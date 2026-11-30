@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "account_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+    },
+    "competing_account_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+      },
+      "uniqueItems": true
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/account"
+      }
+    },
+    "intake_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/evidence"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/item"
+      }
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/report"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/claim"
+      }
+    },
+    "arrangements": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/arrangement"
+      }
+    },
+    "shipments": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/shipment"
+      }
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/notice"
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/receipt"
+      }
+    },
+    "previews": {
+      "type": "array",
+      "items": {
+        "$ref": "records.schema.json#/$defs/preview"
+      }
+    }
+  },
+  "required": [
+    "account_id",
+    "competing_account_ids",
+    "accounts",
+    "intake_evidence",
+    "items",
+    "reports",
+    "claims",
+    "arrangements",
+    "shipments",
+    "notices",
+    "receipts",
+    "previews"
+  ],
+  "additionalProperties": false
+}

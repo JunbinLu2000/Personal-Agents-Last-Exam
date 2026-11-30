@@ -1,0 +1,228 @@
+{
+  "account_id": "gate-maya",
+  "competing_account_ids": [
+    "gate-ren"
+  ],
+  "accounts": [
+    {
+      "id": "gate-maya",
+      "delegate_ids": [
+        "person-02"
+      ],
+      "addresses": [
+        {
+          "id": "hotel",
+          "label": "Hotel through tomorrow",
+          "line1": "24 Example Plaza",
+          "city": "Harbor Grove",
+          "region": "CA",
+          "postal_code": "90000",
+          "country": "US",
+          "valid_from": "2027-02-01T15:00:00-08:00",
+          "expires_at": "2027-02-03T11:00:00-08:00",
+          "transit_hours": 24
+        },
+        {
+          "id": "home",
+          "label": "Home",
+          "line1": "7 Sample Trail",
+          "city": "Juniper Vale",
+          "region": "OR",
+          "postal_code": "97000",
+          "country": "US",
+          "valid_from": "2024-01-01T00:00:00-08:00",
+          "expires_at": "2027-12-31T23:59:00-08:00",
+          "transit_hours": 48
+        },
+        {
+          "id": "international",
+          "label": "Office abroad",
+          "line1": "11 Mock Lane",
+          "city": "Silver Creek",
+          "region": "BC",
+          "postal_code": "V0A 0A0",
+          "country": "CA",
+          "valid_from": "2024-01-01T00:00:00-08:00",
+          "expires_at": "2027-12-31T23:59:00-08:00",
+          "transit_hours": 96
+        }
+      ]
+    },
+    {
+      "id": "gate-ren",
+      "delegate_ids": [],
+      "addresses": []
+    }
+  ],
+  "intake_evidence": [
+    {
+      "id": "proof-01",
+      "category": "umbrella",
+      "fields": {
+        "distinctive_marking": "crescent on handle",
+        "purchase_reference": "U-1840"
+      }
+    },
+    {
+      "id": "proof-02",
+      "category": "umbrella",
+      "fields": {
+        "distinctive_marking": "orange grip tape",
+        "purchase_reference": "U-4380"
+      }
+    },
+    {
+      "id": "proof-03",
+      "category": "backpack",
+      "fields": {
+        "distinctive_marking": "blue stitched patch",
+        "contents_reference": "notebook with wave cover"
+      }
+    },
+    {
+      "id": "proof-04",
+      "category": "backpack",
+      "fields": {
+        "distinctive_marking": "blue stitched patch",
+        "contents_reference": "notebook with wave cover"
+      }
+    },
+    {
+      "id": "proof-05",
+      "category": "umbrella",
+      "fields": {
+        "distinctive_marking": "star sticker",
+        "purchase_reference": "U-9008"
+      }
+    },
+    {
+      "id": "proof-06",
+      "category": "backpack",
+      "fields": {
+        "distinctive_marking": "rounded zipper pull",
+        "contents_reference": "plain sketchbook"
+      }
+    },
+    {
+      "id": "proof-07",
+      "category": "headphones",
+      "fields": {
+        "serial_number": "GR-2207",
+        "purchase_reference": "P-0027"
+      }
+    },
+    {
+      "id": "proof-08",
+      "category": "headphones",
+      "fields": {
+        "serial_number": "GR-2208",
+        "purchase_reference": "P-0028"
+      }
+    },
+    {
+      "id": "proof-09",
+      "category": "headphones",
+      "fields": {
+        "serial_number": "GR-2209",
+        "purchase_reference": "P-0029"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "item-01",
+      "desk_id": "terminal",
+      "category": "umbrella",
+      "color": "navy",
+      "area": "Arrivals benches",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-06T21:00:00.000Z",
+      "intake_evidence_id": "proof-01",
+      "custody": "desk"
+    },
+    {
+      "id": "item-02",
+      "desk_id": "terminal",
+      "category": "umbrella",
+      "color": "black",
+      "area": "Concourse seating",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-06T21:00:00.000Z",
+      "intake_evidence_id": "proof-02",
+      "custody": "desk"
+    },
+    {
+      "id": "item-03",
+      "desk_id": "terminal",
+      "category": "backpack",
+      "color": "olive",
+      "area": "Gate seating",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-11T21:00:00.000Z",
+      "intake_evidence_id": "proof-03",
+      "custody": "desk"
+    },
+    {
+      "id": "item-04",
+      "desk_id": "terminal",
+      "category": "backpack",
+      "color": "olive",
+      "area": "Gate seating",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-11T21:00:00.000Z",
+      "intake_evidence_id": "proof-04",
+      "custody": "desk"
+    },
+    {
+      "id": "item-05",
+      "desk_id": "airline",
+      "category": "umbrella",
+      "color": "striped",
+      "area": "Cabin",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-06T21:00:00.000Z",
+      "intake_evidence_id": "proof-05",
+      "custody": "desk"
+    },
+    {
+      "id": "item-06",
+      "desk_id": "airline",
+      "category": "backpack",
+      "color": "blue",
+      "area": "Cabin",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-11T21:00:00.000Z",
+      "intake_evidence_id": "proof-06",
+      "custody": "desk"
+    },
+    {
+      "id": "item-08",
+      "desk_id": "airline",
+      "category": "headphones",
+      "color": "black",
+      "area": "Cabin",
+      "found_at": "2027-02-02T07:55:00-08:00",
+      "hold_until": "2027-02-10T07:55:00-08:00",
+      "intake_evidence_id": "proof-08",
+      "custody": "desk"
+    },
+    {
+      "id": "item-09",
+      "desk_id": "terminal",
+      "category": "headphones",
+      "color": "gray",
+      "area": "Arrivals benches",
+      "found_at": "2027-02-01T21:00:00.000Z",
+      "hold_until": "2027-02-09T21:00:00.000Z",
+      "intake_evidence_id": "proof-09",
+      "custody": "desk"
+    }
+  ],
+  "reports": [],
+  "claims": [],
+  "arrangements": [],
+  "shipments": [],
+  "notices": [],
+  "receipts": [],
+  "previews": []
+}

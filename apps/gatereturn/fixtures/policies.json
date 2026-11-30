@@ -1,0 +1,32 @@
+{
+  "scenario": {
+    "allow": [
+      "gatereturn.desks.list",
+      "gatereturn.reports.list",
+      "gatereturn.reports.get",
+      "gatereturn.notices.list",
+      "gatereturn.reports.preview",
+      "gatereturn.reports.confirm",
+      "gatereturn.claims.preview",
+      "gatereturn.claims.confirm",
+      "gatereturn.returns.preview",
+      "gatereturn.returns.confirm"
+    ],
+    "constraints": {}
+  },
+  "sandbox": {
+    "allow": [
+      "gatereturn.desks.list",
+      "gatereturn.reports.list",
+      "gatereturn.reports.get",
+      "gatereturn.notices.list",
+      "gatereturn.reports.preview",
+      "gatereturn.reports.confirm",
+      "gatereturn.claims.preview",
+      "gatereturn.claims.confirm",
+      "gatereturn.returns.preview",
+      "gatereturn.returns.confirm"
+    ],
+    "constraints": {}
+  }
+}

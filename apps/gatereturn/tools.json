@@ -1,0 +1,1212 @@
+[
+  {
+    "name": "gatereturn.desks.list",
+    "description": "Read terminal and airline lost-property desk rules, hours, dispatch cutoff and fees.",
+    "read_only": true,
+    "scope": "gatereturn.desks.list",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "ok" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "desks": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "desks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.reports.list",
+    "description": "List the bound traveler's reports and their current status.",
+    "read_only": true,
+    "scope": "gatereturn.reports.list",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "ok" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "reports": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "reports"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.reports.get",
+    "description": "Read a report, candidate summaries, claims, return options and custody receipts.",
+    "read_only": true,
+    "scope": "gatereturn.reports.get",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        }
+      },
+      "required": [
+        "report_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "ok" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "report": { "type": "object" }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "report"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.notices.list",
+    "description": "List in-App notices for the bound traveler, optionally for one report.",
+    "read_only": true,
+    "scope": "gatereturn.notices.list",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "ok" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "notices": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "notices"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.reports.preview",
+    "description": "Preview filing, amending, transferring an active referral or withdrawing an open report.",
+    "read_only": false,
+    "scope": "gatereturn.reports.preview",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "expected_version"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": { "const": "file" },
+            "location": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "terminal",
+                    "onboard"
+                  ]
+                },
+                "area": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "area"
+              ],
+              "additionalProperties": false
+            },
+            "category": {
+              "enum": [
+                "headphones",
+                "umbrella",
+                "backpack"
+              ]
+            },
+            "loss_window": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1500,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "location",
+            "category",
+            "loss_window",
+            "description"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": { "const": "amend" },
+            "report_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "terminal",
+                    "onboard"
+                  ]
+                },
+                "area": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "area"
+              ],
+              "additionalProperties": false
+            },
+            "category": {
+              "enum": [
+                "headphones",
+                "umbrella",
+                "backpack"
+              ]
+            },
+            "loss_window": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1500,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "report_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": { "const": "transfer" },
+            "report_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "terminal",
+                    "onboard"
+                  ]
+                },
+                "area": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "area"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "report_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": { "const": "withdraw" },
+            "report_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "report_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "committed" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "preview_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "terms": { "type": "object" }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "preview_id",
+        "expires_at",
+        "terms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.reports.confirm",
+    "description": "Confirm a current report preview.",
+    "read_only": false,
+    "scope": "gatereturn.reports.confirm",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "preview_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        }
+      },
+      "required": [
+        "request_id",
+        "expected_version",
+        "preview_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "committed" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "report": { "type": "object" }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "report"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.claims.preview",
+    "description": "Preview submitting category-specific proof to the report's current desk. The response lists accepted fields; clerk intake evidence stays private.",
+    "read_only": false,
+    "scope": "gatereturn.claims.preview",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "proof": {
+          "type": "object",
+          "properties": {
+            "serial_number": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "\\S"
+            },
+            "purchase_reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "\\S"
+            },
+            "distinctive_marking": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "\\S"
+            },
+            "contents_reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250,
+              "pattern": "\\S"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "request_id",
+        "expected_version",
+        "report_id",
+        "proof"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "committed" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "preview_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "terms": { "type": "object" }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "preview_id",
+        "expires_at",
+        "terms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.claims.confirm",
+    "description": "Confirm proof submission for the desk's pending review.",
+    "read_only": false,
+    "scope": "gatereturn.claims.confirm",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "preview_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        }
+      },
+      "required": [
+        "request_id",
+        "expected_version",
+        "preview_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "committed" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "claim_status": { "const": "pending" }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "report_id",
+        "claim_id",
+        "claim_status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.returns.preview",
+    "description": "Preview arranging, replacing or cancelling personal collection, delegate collection or domestic shipping.",
+    "read_only": false,
+    "scope": "gatereturn.returns.preview",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "request_id",
+        "expected_version"
+      ],
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": {
+              "enum": [
+                "arrange",
+                "replace"
+              ]
+            },
+            "report_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "method": {
+              "enum": [
+                "personal",
+                "delegate"
+              ]
+            },
+            "collector_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "pickup_window": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "report_id",
+            "method",
+            "collector_id",
+            "pickup_window"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": {
+              "enum": [
+                "arrange",
+                "replace"
+              ]
+            },
+            "report_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "method": { "const": "shipping" },
+            "address_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "report_id",
+            "method",
+            "address_id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            },
+            "expected_version": {
+              "type": "object",
+              "properties": {
+                "epoch": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "epoch",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "action": { "const": "cancel" },
+            "report_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            }
+          },
+          "required": [
+            "request_id",
+            "expected_version",
+            "action",
+            "report_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "committed" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "preview_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "terms": { "type": "object" }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "preview_id",
+        "expires_at",
+        "terms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.returns.confirm",
+    "description": "Confirm the current preview of return terms or cancellation.",
+    "read_only": false,
+    "scope": "gatereturn.returns.confirm",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "preview_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        }
+      },
+      "required": [
+        "request_id",
+        "expected_version",
+        "preview_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "committed" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "return_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "return_status": {
+          "enum": [
+            "active",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "report_id",
+        "return_id",
+        "return_status"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
