@@ -1,0 +1,374 @@
+{
+  "schema": "gatereturn.reference-captures.v1",
+  "purpose": "GUI comparison evidence only; not runtime assets and not redistributed in the App",
+  "started_at": "2026-12-01T02:42:18.386Z",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "browser": "Chromium 141.0.7390.37",
+  "captured_by": "Automated Playwright run of tests/reference.cjs by the contributor (@JunbinLu2000)",
+  "method": "Public pages loaded without login. Only GET requests are allowed; every other request is aborted. Viewport screenshot after scrolling to the named anchor, or a full-page screenshot where noted. No text is typed into any form and nothing is submitted. For R09 only the acknowledgement box is ticked, with all network access cut. For R14 the listed FAQ questions are clicked to show their answers.",
+  "redaction": "None needed: public pages, no personal data entered or displayed. Cookie banners are left as served, except where page_adjustments records that a banner covering the content was hidden in the screenshot (no consent choice was made).",
+  "inaccessible": [
+    {
+      "workflow": "W1 confirmation, W2, W3, W4",
+      "what": "Odin (SEA) pages after \"Submit Report\": the confirmation page and email, day-3 and weekly updates, match notification, ownership verification, pickup and FedEx shipping checkout",
+      "reason": "Reaching them requires filing a real lost-item report with SEA Airport, with real contact details, about an item that was not lost. That would put a false case into a public service and is outside the approved proposal, which uses no production accounts.",
+      "alternative": "Text references: SEA FAQ (R01, R04) and Delta FAQ (R14) describe the confirmation, updates, match notice, verification and shipping steps. Pending reviewer acceptance as the reference for these states."
+    },
+    {
+      "workflow": "W2, W3, W4 (airline)",
+      "what": "Delta \"Manage my report\" (status, update, method of recovery)",
+      "reason": "Needs a filed Delta report and its login; same reason as above.",
+      "alternative": "Delta landing page (R11) and FAQ (R14) as text references. Pending reviewer acceptance."
+    }
+  ],
+  "captures": [
+    {
+      "id": "R01",
+      "workflow": "W1, W4",
+      "kind": "viewport screenshot",
+      "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "shows": "SEA information page: filing is free and online; immediate email confirmation, an update on day 3, then weekly for a month; items held at least 30 days; items lost on the plane go to the airline.",
+      "file": "R01-sea-file-a-report.png",
+      "captured_at": "2026-12-01T02:42:23.736Z",
+      "http_status": 200,
+      "final_url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "title": "Airport Lost and Found | Port of Seattle",
+      "anchor": "File a Report",
+      "sha256": "662b34e1c69a641dd317f033b6c744c4fa2bcc70eeb8b68fe99eb8bd86c2c572",
+      "status": "captured"
+    },
+    {
+      "id": "R02",
+      "workflow": "W1 (desk directory)",
+      "kind": "viewport screenshot",
+      "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "shows": "SEA office location, daily hours 8 a.m.–6 p.m., closed days, drop boxes; start of the FAQ (cost, where to file).",
+      "file": "R02-sea-hours-and-faq.png",
+      "captured_at": "2026-12-01T02:42:30.741Z",
+      "http_status": 200,
+      "final_url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "title": "Airport Lost and Found | Port of Seattle",
+      "anchor": "Business Hours and Contact Information",
+      "sha256": "ab6be29e834518f1a12c847dda248cb8f64c0dde549517b37b6cf52010cc044a",
+      "status": "captured"
+    },
+    {
+      "id": "R03",
+      "workflow": "W1 (routing and referral)",
+      "kind": "viewport screenshot",
+      "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "shows": "SEA FAQ: items left on a flight are reported to the airline (Alaska, American, Delta, Southwest, United links); checkpoint items reach Lost and Found the next business day; software matches reports with found property.",
+      "file": "R03-sea-airline-and-checkpoint-faq.png",
+      "captured_at": "2026-12-01T02:42:37.833Z",
+      "http_status": 200,
+      "final_url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "title": "Airport Lost and Found | Port of Seattle",
+      "anchor": "I left my item(s) on my flight",
+      "sha256": "ee59ddbafd265e060359866d6290ed9337fde7a7e6895fbca8a68e9cbc3a65e6",
+      "status": "captured"
+    },
+    {
+      "id": "R04",
+      "workflow": "W2, W3",
+      "kind": "viewport screenshot",
+      "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "shows": "SEA FAQ: matching by identifying characteristics, owner notified by email or phone with \"restoration options\"; FedEx shipping through the online system; someone else may claim the item for the owner.",
+      "file": "R04-sea-matching-and-return-faq.png",
+      "captured_at": "2026-12-01T02:42:45.266Z",
+      "http_status": 200,
+      "final_url": "https://www.portseattle.org/services-amenities/lost-and-found",
+      "title": "Airport Lost and Found | Port of Seattle",
+      "anchor": "How does Lost and Found find owners",
+      "sha256": "881220fd5b0f4696a8212039b48af18273eb20805a2387202e5532235b71ce21",
+      "status": "captured"
+    },
+    {
+      "id": "R05",
+      "workflow": "W1 (report form, contact)",
+      "kind": "viewport screenshot",
+      "url": "https://sea.odinlf.com/lost-item-inquiry",
+      "shows": "SEA \"Report Lost Items\" form (Odin): official-service notice, airline redirect, YOUR CONTACT INFORMATION (name, email, phone, address).",
+      "file": "R05-odin-header-contact.png",
+      "captured_at": "2026-12-01T02:42:52.417Z",
+      "http_status": 200,
+      "final_url": "https://sea.odinlf.com/lost-item-inquiry",
+      "title": "Odin Lost & Found",
+      "anchor": null,
+      "sha256": "e863932ed2b01c2923c27bccc440f3447058551a263e40743b4be5ec525ba678",
+      "status": "captured"
+    },
+    {
+      "id": "R06",
+      "workflow": "W1 (report form, item)",
+      "kind": "viewport screenshot",
+      "url": "https://sea.odinlf.com/lost-item-inquiry",
+      "shows": "ABOUT THE ITEM: Item Name*, Category* (drop-down), Brand, Model, Color, Material, Serial Number with help, Description.",
+      "file": "R06-odin-about-the-item.png",
+      "captured_at": "2026-12-01T02:42:59.632Z",
+      "http_status": 200,
+      "final_url": "https://sea.odinlf.com/lost-item-inquiry",
+      "title": "Odin Lost & Found",
+      "anchor": "About the item",
+      "sha256": "1de7f8f3aac83aebe5b059922e59a32d4505ec2b37dd746c3cf7ae72269d5465",
+      "status": "captured",
+      "select_options": {
+        "item-category": [
+          "Select category",
+          "Bag",
+          "Bicycle",
+          "Cellphone",
+          "Clothes",
+          "Cosmetics",
+          "Document",
+          "Electronics",
+          "Everyday Items",
+          "Food / Beverage",
+          "Giftcards",
+          "Glasses",
+          "Jewelry",
+          "Key",
+          "Medical products",
+          "Money",
+          "Musical instruments",
+          "Other Items",
+          "Photo equipment",
+          "Smoking utensils",
+          "Sporting goods",
+          "Toys"
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "workflow": "W1 (report form, location), W3",
+      "kind": "viewport screenshot",
+      "url": "https://sea.odinlf.com/lost-item-inquiry",
+      "shows": "WHERE YOU LOST IT: Date Lost, Flight Number / Airline, Where Lost (drop-down incl. concourses and \"On Board the Aircraft\"), Location Details, Additional Notes, Preferred return method* (Ship it to me / Pick it up in person).",
+      "file": "R07-odin-where-and-return-method.png",
+      "captured_at": "2026-12-01T02:43:07.333Z",
+      "http_status": 200,
+      "final_url": "https://sea.odinlf.com/lost-item-inquiry",
+      "title": "Odin Lost & Found",
+      "anchor": "Where you lost it",
+      "sha256": "1cca1d5011fe2f838663030632c3b630c2b394a697a2bbfd682aaa3fa6f99b36",
+      "status": "captured",
+      "select_options": {
+        "lost-place": [
+          "Select category",
+          "Baggage Claim",
+          "Central Terminal",
+          "Dropbox",
+          "Gates - Concourse A",
+          "Gates - Concourse B",
+          "Gates - Concourse C",
+          "Gates - Concourse D",
+          "Gates - North Satellite",
+          "Gates - South Satellite",
+          "Ground Transportation",
+          "Immigration",
+          "North Satellite Train (N-Train)",
+          "On Board the Aircraft",
+          "POSPD",
+          "Rental Car Shuttle",
+          "Restaurant/Store",
+          "Restroom",
+          "South Satellite Train (S-Train)",
+          "Terminal",
+          "Ticketing",
+          "Unknown",
+          "TSA"
+        ]
+      }
+    },
+    {
+      "id": "R08",
+      "workflow": "W1 (report form, submit)",
+      "kind": "viewport screenshot",
+      "url": "https://sea.odinlf.com/lost-item-inquiry",
+      "shows": "PHOTOS (OPTIONAL), Privacy Policy / Terms acknowledgement and the Submit Report button (disabled until acknowledged).",
+      "file": "R08-odin-photos-terms-submit.png",
+      "captured_at": "2026-12-01T02:43:14.606Z",
+      "http_status": 200,
+      "final_url": "https://sea.odinlf.com/lost-item-inquiry",
+      "title": "Odin Lost & Found",
+      "anchor": "Photos (optional)",
+      "sha256": "af9fcd965686e6827dc03d39eb5d8eff93e6557f6475b0b3ede22255e370dd8d",
+      "status": "captured"
+    },
+    {
+      "id": "R09",
+      "workflow": "W1 (refused: required fields)",
+      "kind": "page screenshot, offline validation state",
+      "url": "https://sea.odinlf.com/lost-item-inquiry",
+      "file": "R09-odin-required-check.png",
+      "shows": "Empty Odin form with the acknowledgement ticked: \"Submit Report\" remains disabled because required fields are empty.",
+      "captured_at": "2026-12-01T02:44:07.784Z",
+      "http_status": 200,
+      "final_url": "https://sea.odinlf.com/lost-item-inquiry",
+      "title": "Odin Lost & Found",
+      "sha256": "4a5aca97150d7c857413cf7ab358b9af4cfd18c773dca5d30af5b1b4c15c1128",
+      "status": "captured",
+      "acknowledgement_ticked": true,
+      "submit_disabled": true,
+      "invalid_fields": [
+        {
+          "field": "given-name",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "family-name",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "email",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "tel",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "street-address",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "address-level2",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "country",
+          "message": "Please select an item in the list."
+        },
+        {
+          "field": "postal-code",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "item-title",
+          "message": "Please fill out this field."
+        },
+        {
+          "field": "item-category",
+          "message": "Please select an item in the list."
+        }
+      ],
+      "requests_after_load": [
+        "GET https://sea.odinlf.com/api/auth/session"
+      ],
+      "note": "All network access cut after the page loaded; requests_after_load lists anything the page tried to send (aborted locally)."
+    },
+    {
+      "id": "R10",
+      "workflow": "W1 (who is responsible)",
+      "kind": "full-page screenshot",
+      "url": "https://www.flysfo.com/lost-and-found",
+      "shows": "SFO: the department depends on where the item was last seen: airplane → airline; shuttle bus → bus company; public areas → SFPD Lost and Found (hours, phone); security checkpoints → Covenant Aviation Security.",
+      "file": "R10-sfo-who-is-responsible.png",
+      "captured_at": "2026-12-01T04:33:13.233Z",
+      "http_status": 200,
+      "final_url": "https://www.flysfo.com/lost-and-found",
+      "title": "Lost & Found | San Francisco International Airport",
+      "anchor": null,
+      "sha256": "cc5899020a293ff03c1d8e15ec7a58bb51e68bae2bb99aa78840fe1b1330431e",
+      "status": "captured",
+      "page_adjustments": [
+        "cookie banner hidden locally, no consent choice made (truste-consent-track)"
+      ]
+    },
+    {
+      "id": "R11",
+      "workflow": "W1 (airline desk), W4",
+      "kind": "viewport screenshot",
+      "url": "https://app.nettracer.aero/lf-pax/delta/landing",
+      "shows": "Delta Lost & Found (Reunitus/NetTracer, linked from SEA): report items left onboard, in the gate area or a Sky Club; separate checked-baggage path; \"Manage my report\" to check status, update the report and choose the method of recovery.",
+      "file": "R11-delta-landing.png",
+      "captured_at": "2026-12-01T02:43:32.826Z",
+      "http_status": 200,
+      "final_url": "https://app.nettracer.aero/lf-pax/delta/landing",
+      "title": "Lost & Found | Delta Air Lines",
+      "anchor": null,
+      "sha256": "88cac2a12236f1c0f589633199feaf0c2febd23218820a774075fd5aa0f16a24",
+      "status": "captured"
+    },
+    {
+      "id": "R12",
+      "workflow": "W1 (airline on-board form)",
+      "kind": "viewport screenshot",
+      "url": "https://app.nettracer.aero/lf-pax/delta/report",
+      "shows": "Delta \"Lost Report\" form: Item Information (item type, color/pattern, tracking device, name on item, anything else, photos).",
+      "file": "R12-delta-report-item.png",
+      "captured_at": "2026-12-01T02:43:41.935Z",
+      "http_status": 200,
+      "final_url": "https://app.nettracer.aero/lf-pax/delta/report",
+      "title": "Lost Report | Delta Air Lines",
+      "anchor": null,
+      "sha256": "f15d2f4b01934251204a17622329f40d70fac512d8413eb54b9cffb65eebf4f9",
+      "status": "captured"
+    },
+    {
+      "id": "R13",
+      "workflow": "W1 (airline on-board form)",
+      "kind": "viewport screenshot",
+      "url": "https://app.nettracer.aero/lf-pax/delta/report",
+      "shows": "Delta \"Lost Report\" form: Additional Information: date lost, flight, departure airport and related trip fields.",
+      "file": "R13-delta-report-flight.png",
+      "captured_at": "2026-12-01T02:43:50.769Z",
+      "http_status": 200,
+      "final_url": "https://app.nettracer.aero/lf-pax/delta/report",
+      "title": "Lost Report | Delta Air Lines",
+      "anchor": "Date Lost",
+      "sha256": "3ac712325401f2005745f90997832e98e823c208b2a856c3b7f651d9ee9ecc3a",
+      "status": "captured"
+    },
+    {
+      "id": "R14",
+      "workflow": "W2, W3, W4",
+      "kind": "viewport screenshot",
+      "url": "https://app.nettracer.aero/lf-pax/delta/faq",
+      "shows": "Delta FAQ: email on filing, match notification with verification that the item is yours, updates during the search (about 30 days), return by a shipping checkout link.",
+      "file": "R14-delta-faq.png",
+      "captured_at": "2026-12-01T04:35:40.160Z",
+      "http_status": 200,
+      "final_url": "https://app.nettracer.aero/lf-pax/delta/faq",
+      "title": "FAQ | Delta Air Lines",
+      "anchor": "Will you keep me updated",
+      "sha256": "f2c8fe9c728571ed30a69a556a1c418311b19cf9d6ac7564ba7707d954f122a5",
+      "status": "captured",
+      "page_adjustments": [
+        "expanded FAQ answer: Will you keep me updated…",
+        "expanded FAQ answer: How long will you search…",
+        "expanded FAQ answer: How will I know if my item has been found…",
+        "expanded FAQ answer: If my item is found, how will it be returned…",
+        "cookie banner hidden locally, no consent choice made (privacy-banner)"
+      ]
+    }
+  ],
+  "finished_at": "2026-12-01T02:44:07.900Z",
+  "recaptured": [
+    {
+      "ids": [
+        "R10",
+        "R14"
+      ],
+      "started_at": "2026-12-01T04:33:06.826Z",
+      "finished_at": "2026-12-01T04:33:27.164Z"
+    },
+    {
+      "ids": [
+        "R14"
+      ],
+      "started_at": "2026-12-01T04:33:43.062Z",
+      "finished_at": "2026-12-01T04:33:55.314Z"
+    },
+    {
+      "ids": [
+        "R14"
+      ],
+      "started_at": "2026-12-01T04:35:31.130Z",
+      "finished_at": "2026-12-01T04:35:42.792Z"
+    }
+  ]
+}

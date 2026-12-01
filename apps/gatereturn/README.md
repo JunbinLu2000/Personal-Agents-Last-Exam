@@ -26,6 +26,16 @@ node apps/gatereturn/service.cjs --role infra --run gate-demo --state-dir .state
 
 Send `initialize` and `tools/list` on each connection. Agent writes use the version returned by a fresh Agent read and a unique `request_id`. Infra uses the version returned by `env.snapshot`. To retry an unconfirmed operation, reuse the original arguments and ID. `env.reset` restores the loaded business data and virtual clock, clears receipts, and advances the epoch. `env.load_seed` replaces the reset baseline.
 
+### Business web interface
+
+The traveler pages run on the public Web Host and use the same Agent tools:
+
+```sh
+node runtime/web/server.cjs --registry apps/gatereturn/registry.json --app gatereturn --run gate-demo --profile sandbox
+```
+
+Open the printed access link. The pages cover filing and transfer, proof of ownership, return choices, notices and receipts, as described in the [GUI README](gui/README.md). Desk and carrier events still arrive through a separate Infra MCP connection to the same run and state directory. The [GUI evidence](evidence/comparison.md) compares the pages with the SEA, SFO and Delta references and shows each workflow step by step.
+
 ## Traveler workflows
 
 | Step | Agent tools | Behavior |
@@ -79,4 +89,4 @@ Supply the resulting object to `env.load_seed` with a separately observed `expec
 
 All business records and policies are original synthetic data. The public airport pages were consulted on 2026-11-27 as workflow references. SFO describes how loss location determines who handles a case, and SEA describes the report, identification and return process. The public pages describe procedures. No private airport cases, traveler records, logos, images, third-party forms or site text are packaged. The generator preserves the synthetic source designation and records its method and parameters. [SFO Lost & Found](https://www.flysfo.com/lost-and-found) · [SEA Airport Lost and Found](https://www.portseattle.org/services-amenities/lost-and-found)
 
-V1 covers ordinary items lost in terminals or on planes, two desks, and simulated domestic returns over MCP. It uses Core lifecycle and time operations and has zero required Apps or external services. Task authors may provide itinerary or purchase context through their own fixtures.
+V1 covers ordinary items lost in terminals or on planes, two desks, and simulated domestic returns over MCP and the business web interface. It uses Core lifecycle and time operations and has zero required Apps or external services. Task authors may provide itinerary or purchase context through their own fixtures.

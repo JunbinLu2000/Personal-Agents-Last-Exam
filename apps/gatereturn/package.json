@@ -8,6 +8,10 @@
   },
   "scripts": {
     "test": "node --test tests/business.test.cjs",
-    "example": "node examples/run.cjs"
+    "example": "node examples/run.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "evidence:reference": "node tests/reference.cjs",
+    "evidence:pairs": "node tests/pairs.cjs",
+    "evidence:comparison": "node tests/comparison.cjs"
   }
 }

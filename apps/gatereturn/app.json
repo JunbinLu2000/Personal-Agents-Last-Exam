@@ -32,7 +32,7 @@
       "synthetic"
     ],
     "resources": false,
-    "ui": "MCP only",
+    "ui": "Business Web Host",
     "real_delivery": false
   },
   "limitations": [

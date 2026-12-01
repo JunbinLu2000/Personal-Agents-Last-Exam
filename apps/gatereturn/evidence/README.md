@@ -9,7 +9,7 @@ Scope comes from [PR #247 and its approved plan](https://github.com/MatrAIx-ai/P
 | App-only business behavior | Required | Proposal §4, validation and reset | Passed |
 | Real MCP, separate Agent and Infra stdio connections | Required | Proposal §3, operations and access | Passed |
 | Public verifier | Required | Proposal §4, validation and reset | Passed locally. CI runs it for the submitted commit. |
-| GUI | Not in scope | The proposal's scope boundary defers "a browser interface". `app.json` declares `"ui": "MCP only"`. | N/A. No screenshot comparison or sequence applies. |
+| GUI | Required after approval | The proposal's scope boundary deferred "a browser interface". The maintainer's ruling that every Environment needs a GUI came after plan approval, and the [reviewer's 2026-12-01 request](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/247#issuecomment-7298357086) adds it as a post-approval deliverable. `app.json` now declares `"ui": "Business Web Host"`. | Passed locally: a real-browser walkthrough of W1–W4 (43 steps) on the public Web Host, plus reference captures and side-by-side pairs. See [GUI evidence](#gui-evidence). The reviewer must still accept the substitutes for pages that cannot be captured. |
 | Cross-App dependencies | None required or delivered | Proposal §3: "None required in v1" and "None at runtime". `app.json` declares no dependencies. | N/A |
 | Messaging | None declared | `app.json` declares no messaging directions | N/A |
 | Environment evaluation dataset | Required | [Submission evidence §3](../../../docs/submission-evidence.md#3-environment-dataset-coverage) | Passed for coverage and loading. The real-data anchor needs a maintainer decision. See [dataset coverage](#environment-dataset-coverage). |
@@ -40,6 +40,24 @@ Use a checkout with LF line endings, as CI does. A checkout with `core.autocrlf=
 | Shared copies | `runtime/sdk/sync.cjs --check` | Passed |
 
 The App-only tests use [the in-memory harness](../tests/harness.cjs) with the package files alone. The verifier also runs them that way. The MCP tests use separate public stdio Agent and Infra clients and real Core persistence. Generated reports and runtime state live under ignored local paths.
+
+## GUI evidence
+
+The traveler pages are in [`gui/`](../gui/README.md): `gui/index.html` and `gui/src/app.js`, declared as `pale.web` v1 in `contribution/gui.json`. They run on the unchanged public Web Host and use only the Agent tools. No business rule, tool, schema or event changed. Start the GUI with `node runtime/web/server.cjs --registry apps/gatereturn/registry.json --app gatereturn --run gate-demo --profile sandbox`.
+
+| Evidence (submission evidence §1) | Where | Result |
+| --- | --- | --- |
+| Original pages: SEA information page, SEA's report form (Odin), SFO's responsibility page and Delta's on-board form and FAQ, each with URL, capture time, SHA-256 and workflow | [comparison.md → Original pages](comparison.md#original-pages), [reference/captures.json](reference/captures.json) | 14 captured. Pages that exist only after filing a real report or signing in are not captured. Substitutes are proposed and **pending reviewer decision**. |
+| GateReturn pages with commit, browser, viewport and run | [browser/sequence.json](browser/sequence.json) | 43 steps, Chromium 141.0.7390.37 at 1280 × 900, runs `gatereturn-browser` and `gatereturn-browser-pickup` (account `gate-maya`). `sequence.json` → `revision` records the commit when the package (except `evidence/`) and `runtime/` match HEAD. Otherwise it records the parent commit and the paths that differ. [comparison.md](comparison.md#what-was-captured-and-how) states which case applies. |
+| Side-by-side pairs per workflow, with intentional differences | [comparison.md → Side-by-side pairs](comparison.md#side-by-side-pairs), [pairs/](pairs/pairs.json) | Nine pairs covering W1–W4 |
+| Ordered sequences with refused, stale, edit, cancel and confirmation states, tied to versions, MCP reads and receipts | [comparison.md → Ordered workflow sequences](comparison.md#ordered-workflow-sequences) | Passed. There were 40 GUI writes: 36 committed, 2 `stale_version` conflicts, plus `invalid_loss_window` and `invalid_location` refusals. Reload and independent Infra and Agent MCP updates are covered. The Host refused all 5 boundary probes. There were no browser errors. |
+
+| Stage | Command | Result |
+| --- | --- | --- |
+| GUI walkthrough | `node apps/gatereturn/tests/browser.cjs` | Passed, 43/43 steps |
+| Reference captures | `node apps/gatereturn/tests/reference.cjs` | 14/14 captured (network, GET only, nothing submitted) |
+| Side-by-side pairs | `node apps/gatereturn/tests/pairs.cjs` | 9 images |
+| Evidence index | `node apps/gatereturn/tests/comparison.cjs` | Regenerates [comparison.md](comparison.md) from the three records |
 
 ## Approved delivery checks
 
@@ -138,7 +156,9 @@ Representative synthetic record, trimmed:
 | CI on the submitted commit: `public-runtime (18)`, `public-runtime (22)`, `base-runtime-compatibility` | PR CI | Not run until the commit is pushed. Results and the package digest go in the PR evidence comment. |
 | Human realism and provenance review | Maintainer | Not run |
 | Real-data anchor decision | Maintainer | Open. See above. |
-| Remote deployment, OAuth and HTTPS | — | N/A. Local stdio only, as approved. |
-| Deferred scope | — | N/A for v1, per the proposal: checked baggage, compensation, restricted items, identity documents, real payment and carriers, post-dispatch changes, and a browser interface |
+| GUI reference substitutes for pages behind a real filing or sign-in | Reviewer | Open. See [comparison.md](comparison.md#pages-that-cannot-be-captured-and-proposed-substitutes). |
+| GUI screenshots stamped with the submitted commit | Contributor | Not run until the commit exists. Commit the code, rerun `tests/browser.cjs`, `tests/pairs.cjs` and `tests/comparison.cjs` on that commit, then commit the regenerated evidence on its own. |
+| Remote deployment, OAuth and HTTPS | — | N/A. Local stdio and the loopback Web Host only. |
+| Deferred scope | — | N/A for v1, per the proposal: checked baggage, compensation, restricted items, identity documents, real payment and carriers, and post-dispatch changes. The browser interface was deferred in the plan and has since been added; see [GUI evidence](#gui-evidence). |
 
 Final PR acceptance remains a maintainer step.
