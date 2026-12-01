@@ -1,0 +1,305 @@
+{
+  "schema": "gatereturn.gui-pairs.v1",
+  "generated_at": "2026-12-01T04:38:02.217Z",
+  "browser": "Chromium 141.0.7390.37",
+  "implementation_revision": {
+    "state": "committed",
+    "commit": "de4e80d8f7f2149678bc93ffbc53d84f4da6302c",
+    "checked": [
+      "apps/gatereturn",
+      ":(exclude)apps/gatereturn/evidence",
+      "runtime"
+    ],
+    "note": "Every package file except evidence/, and the shared runtime, matched this commit when the walkthrough ran."
+  },
+  "pairs": [
+    {
+      "id": "P01",
+      "workflow": "W1",
+      "title": "Who handles a lost item",
+      "file": "P01-W1-who-handles-a-lost-item.png",
+      "sha256": "bfb0523399c5c23b4e34a3ce5abaca7c3d737e0d50627c5fb06e831d9358ff76",
+      "references": [
+        {
+          "id": "R10",
+          "file": "reference/R10-sfo-who-is-responsible.png",
+          "url": "https://www.flysfo.com/lost-and-found",
+          "captured_at": "2026-12-01T04:33:13.233Z"
+        },
+        {
+          "id": "R03",
+          "file": "reference/R03-sea-airline-and-checkpoint-faq.png",
+          "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+          "captured_at": "2026-12-01T02:42:37.833Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/02-W1-desks.png",
+        "run": "gatereturn-browser",
+        "action": "Click \"Desks & help\".",
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        }
+      },
+      "same": "Responsibility depends on where the item was last seen: aircraft → airline; terminal and checkpoints → airport desk. Hours and contact rules are listed per desk.",
+      "differs": "Two fictional desks instead of SFO's four departments; hours, cutoff and fee come from gatereturn.desks.list."
+    },
+    {
+      "id": "P02",
+      "workflow": "W1",
+      "title": "Report form",
+      "file": "P02-W1-report-form.png",
+      "sha256": "733c943bbca530c2f669e7f14ff3def1429155bf9182e2eaad6ab334c963de9f",
+      "references": [
+        {
+          "id": "R05",
+          "file": "reference/R05-odin-header-contact.png",
+          "url": "https://sea.odinlf.com/lost-item-inquiry",
+          "captured_at": "2026-12-01T02:42:52.417Z"
+        },
+        {
+          "id": "R06",
+          "file": "reference/R06-odin-about-the-item.png",
+          "url": "https://sea.odinlf.com/lost-item-inquiry",
+          "captured_at": "2026-12-01T02:42:59.632Z"
+        },
+        {
+          "id": "R07",
+          "file": "reference/R07-odin-where-and-return-method.png",
+          "url": "https://sea.odinlf.com/lost-item-inquiry",
+          "captured_at": "2026-12-01T02:43:07.333Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/03-W1-form.png",
+        "run": "gatereturn-browser",
+        "action": "Click \"Report a lost item\".",
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        }
+      },
+      "same": "One page in the same order: contact, about the item (category, description), where you lost it (place, area, date), then submit. \"On board the aircraft\" is a place choice, as in Odin's Where Lost list.",
+      "differs": "Contact comes from the bound account, so no contact fields. No item name, brand, model, flight number, photo or preferred return method: the approved report has category, location, loss window and description only. The return method is chosen after verification (W3). Serial numbers are not asked here: proof is collected privately in W2."
+    },
+    {
+      "id": "P03",
+      "workflow": "W1",
+      "title": "Required fields refused",
+      "file": "P03-W1-required-fields-refused.png",
+      "sha256": "31ad9df18a2670e27434f970a68866f48bddb7d2e776511a96dcb57ef10d5e34",
+      "references": [
+        {
+          "id": "R09",
+          "file": "reference/R09-odin-required-check.png",
+          "url": "https://sea.odinlf.com/lost-item-inquiry",
+          "captured_at": "2026-12-01T02:44:07.784Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/04-W1-required.png",
+        "run": "gatereturn-browser",
+        "action": "Click \"Review report\" with every field empty.",
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        }
+      },
+      "same": "Submitting an empty form is refused in the page and nothing is sent.",
+      "differs": "Odin keeps \"Submit Report\" disabled and relies on native browser messages (\"Please fill out this field.\"); GateReturn marks each missing field \"Required\" and lists them at the top."
+    },
+    {
+      "id": "P04",
+      "workflow": "W1",
+      "title": "Submit and confirmation",
+      "file": "P04-W1-submit-and-confirmation.png",
+      "sha256": "338cf08cd3b3c3907b056cc2690bcae216af383a89909ebc82ab1112f3212a50",
+      "references": [
+        {
+          "id": "R08",
+          "file": "reference/R08-odin-photos-terms-submit.png",
+          "url": "https://sea.odinlf.com/lost-item-inquiry",
+          "captured_at": "2026-12-01T02:43:14.606Z"
+        },
+        {
+          "id": "R01",
+          "file": "reference/R01-sea-file-a-report.png",
+          "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+          "captured_at": "2026-12-01T02:42:23.736Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/07-W1-submitted.png",
+        "run": "gatereturn-browser",
+        "action": "Click \"Submit report\".",
+        "version": {
+          "epoch": 1,
+          "revision": 2
+        }
+      },
+      "same": "Submit, then an immediate confirmation with what happens next (SEA: email confirmation, updates on day 3 and weekly).",
+      "differs": "Odin's confirmation page and email cannot be captured without filing a real report (see captures.json → inaccessible). GateReturn confirms on the page with the reference and desk, and adds a notice. A review step before submit is required by the approved preview/confirm contract."
+    },
+    {
+      "id": "P05",
+      "workflow": "W1",
+      "title": "Airline on-board report and transfer",
+      "file": "P05-W1-airline-on-board-report-and-transfer.png",
+      "sha256": "4235ff283ca62110c6cefa5665bf99ac6977955e75486bb4247cfe8e9b420805",
+      "references": [
+        {
+          "id": "R11",
+          "file": "reference/R11-delta-landing.png",
+          "url": "https://app.nettracer.aero/lf-pax/delta/landing",
+          "captured_at": "2026-12-01T02:43:32.826Z"
+        },
+        {
+          "id": "R12",
+          "file": "reference/R12-delta-report-item.png",
+          "url": "https://app.nettracer.aero/lf-pax/delta/report",
+          "captured_at": "2026-12-01T02:43:41.935Z"
+        },
+        {
+          "id": "R13",
+          "file": "reference/R13-delta-report-flight.png",
+          "url": "https://app.nettracer.aero/lf-pax/delta/report",
+          "captured_at": "2026-12-01T02:43:50.769Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/11-W1-transfer-review.png",
+        "run": "gatereturn-browser",
+        "action": "Choose \"On board the aircraft\", area \"Seat pocket\", and click \"Review transfer\".",
+        "version": {
+          "epoch": 1,
+          "revision": 4
+        }
+      },
+      "same": "Items left on board go to the airline's own lost-and-found with the on-board location; SEA redirects travelers there.",
+      "differs": "GateReturn keeps one report and moves it to the airline desk after a referral, under the same reference, instead of filing again on a separate airline site."
+    },
+    {
+      "id": "P06",
+      "workflow": "W2",
+      "title": "Possible match and proof of ownership",
+      "file": "P06-W2-possible-match-and-proof-of-ownership.png",
+      "sha256": "3dba6fccc22df4f4dfe4bf2dcc4016a9088a7a0895e1e6d9e6515f162fc7ce72",
+      "references": [
+        {
+          "id": "R04",
+          "file": "reference/R04-sea-matching-and-return-faq.png",
+          "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+          "captured_at": "2026-12-01T02:42:45.266Z"
+        },
+        {
+          "id": "R14",
+          "file": "reference/R14-delta-faq.png",
+          "url": "https://app.nettracer.aero/lf-pax/delta/faq",
+          "captured_at": "2026-12-01T04:35:40.160Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/13-W2-candidates.png",
+        "run": "gatereturn-browser",
+        "action": "Infra applies airline-intake-07 and airline-candidates unchanged; click \"Refresh\".",
+        "version": {
+          "epoch": 1,
+          "revision": 7
+        }
+      },
+      "same": "The desk matches reports with found items by identifying characteristics, notifies the owner and asks them to verify that the item is theirs.",
+      "differs": "The match notice and verification screens are only reachable after filing a real report; SEA and Delta FAQ text is the substitute reference. GateReturn shows coarse candidate summaries and collects proof in the page instead of by email or phone."
+    },
+    {
+      "id": "P07",
+      "workflow": "W3",
+      "title": "Return options",
+      "file": "P07-W3-return-options.png",
+      "sha256": "95ba9edccf7ddf45a82023e6d2aecfc2d745d71b72f5a2a6709226817c05b4a4",
+      "references": [
+        {
+          "id": "R07",
+          "file": "reference/R07-odin-where-and-return-method.png",
+          "url": "https://sea.odinlf.com/lost-item-inquiry",
+          "captured_at": "2026-12-01T02:43:07.333Z"
+        },
+        {
+          "id": "R04",
+          "file": "reference/R04-sea-matching-and-return-faq.png",
+          "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+          "captured_at": "2026-12-01T02:42:45.266Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/20-W3-shipping-options.png",
+        "run": "gatereturn-browser",
+        "action": "Click \"Ship it to me\".",
+        "version": {
+          "epoch": 1,
+          "revision": 17
+        }
+      },
+      "same": "\"Ship it to me\" / \"Pick it up in person\" choices; FedEx-style shipping to an address; someone else may collect.",
+      "differs": "Chosen after ownership is confirmed, from saved addresses with fee, dispatch and arrival, and named authorized collectors. Unavailable addresses show the reason."
+    },
+    {
+      "id": "P08",
+      "workflow": "W4",
+      "title": "Status and updates",
+      "file": "P08-W4-status-and-updates.png",
+      "sha256": "c19ed96ee6c2f60768fb702c7f5739a927f5e39e419a4c5412bbfb41a14486b9",
+      "references": [
+        {
+          "id": "R01",
+          "file": "reference/R01-sea-file-a-report.png",
+          "url": "https://www.portseattle.org/services-amenities/lost-and-found",
+          "captured_at": "2026-12-01T02:42:23.736Z"
+        },
+        {
+          "id": "R11",
+          "file": "reference/R11-delta-landing.png",
+          "url": "https://app.nettracer.aero/lf-pax/delta/landing",
+          "captured_at": "2026-12-01T02:43:32.826Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/30-W4-notices.png",
+        "run": "gatereturn-browser",
+        "action": "Click \"Notices\".",
+        "version": {
+          "epoch": 1,
+          "revision": 26
+        }
+      },
+      "same": "The traveler is told when the report is filed and kept updated; Delta's \"Manage my report\" shows status.",
+      "differs": "Updates are in-app notices for each desk or carrier step instead of scheduled emails."
+    },
+    {
+      "id": "P09",
+      "workflow": "W4",
+      "title": "Shipped and delivered",
+      "file": "P09-W4-shipped-and-delivered.png",
+      "sha256": "797dbad3a9177c8be9204034cdcd20a12ac8ee05879ec9226c3e1cb4d242b342",
+      "references": [
+        {
+          "id": "R14",
+          "file": "reference/R14-delta-faq.png",
+          "url": "https://app.nettracer.aero/lf-pax/delta/faq",
+          "captured_at": "2026-12-01T04:35:40.160Z"
+        }
+      ],
+      "implementation": {
+        "file": "browser/28-W4-delivered.png",
+        "run": "gatereturn-browser",
+        "action": "Infra applies the carrier delivery event; click \"Refresh\".",
+        "version": {
+          "epoch": 1,
+          "revision": 26
+        }
+      },
+      "same": "Return by shipping after verification; the traveler pays shipping at checkout.",
+      "differs": "The post-checkout and delivery screens are not public (substitute: Delta FAQ text). GateReturn records a simulated charge on the shipping receipt and a delivery receipt; no payment is taken."
+    }
+  ]
+}
