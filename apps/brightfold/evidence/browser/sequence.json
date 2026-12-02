@@ -1,0 +1,1549 @@
+{
+  "schema": "brightfold.browser-evidence.v1",
+  "passed": true,
+  "captured_at": "2026-12-02T05:42:11.450Z",
+  "app": "brightfold",
+  "app_version": "1.0.0",
+  "app_revision": "a24c726c4d06b9194c842526663195224b19fa2d",
+  "app_revision_state": "committed",
+  "app_revision_note": "Every App file outside evidence/ is tracked and identical to a24c726c4d06b9194c842526663195224b19fa2d.",
+  "parent_head": "a24c726c4d06b9194c842526663195224b19fa2d",
+  "host": "runtime/web/server.cjs",
+  "runtime_version": "1.6.0",
+  "playwright": "1.56.1",
+  "browser": "Chromium 141.0.7390.37",
+  "node": "v20.17.0",
+  "os": "win32",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "locale": "en-US",
+  "timezone": "America/Los_Angeles",
+  "runs": [
+    {
+      "run": "brightfold-browser",
+      "account": "acct-ada",
+      "customer": "Ada Vale",
+      "seed": "fixtures/minimal.json (default)",
+      "initial_time": "2026-11-25T10:00:00-08:00"
+    },
+    {
+      "run": "brightfold-browser-boundary",
+      "account": "acct-theo",
+      "customer": "Theo Lindqvist",
+      "seed": "fixtures/boundary.json (env.load_seed)",
+      "initial_time": "2026-11-25T10:00:00-08:00"
+    }
+  ],
+  "steps": [
+    {
+      "file": "01-W1-start.png",
+      "workflow": "W1",
+      "kind": "start",
+      "action": "Open the business Web Host access link for a fresh sandbox run.",
+      "expected": "Home: header with Services & Pricing, Schedule a pickup, My orders and Notices & invoices; hero with the Pickup / Where widget showing the next open window (Today, 6:00–8:00 PM) and the Home address; the upcoming order-005 card.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/",
+        "view": "Home",
+        "status": "",
+        "text": "Laundry off your list.\nBack folded tomorrow.\nBrightFold picks up, cleans and returns your laundry and dry cleaning in the two-hour windows you choose.\nPickup\nToday, 6:00 PM–8:00 PM\nWhere\nHome · 18 Bobbin Lane\n→\nSchedule a pickup\nPickup scheduled · Dry Cleaning\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · order-005\n›\n24 h Wash & Fold turnaround\n48 h Dry Cleaning turnaround\n2 h free changes until pickup cutoff\n15 min itemized quotes stay valid\n1 simulated invoice per delivery\nHow BrightFold works\nPick a window, choose your care, and follow the order until one invoice arrives. Every change stays on the order.\nSchedule a pickup\nChoose a two-hour pickup window and a return window on any day with room. Each window shows how many places are left, and changes are free until two hours before pickup.\nCleaning to your preferences\nWash & Fold uses your saved detergent preference, or the one you choose for the order. Dry Cleaning is pressed and returned on hangers.\nLaundry that fits your week: pick a service, then a pickup and a return window.\nWash & Fold: $18.00 / bag, 24-hour turnaround.\nDry Cleaning: from $9.00 / garment, 48-hour turnaround.\nSee pricing & details →\nTrack every step\nPicked up, cleaning, ready, out for delivery and delivered: each step appears on your order with a notice. If BrightFold is delayed or closes a window, the order asks you to choose a new one.\nOne invoice at delivery\nYour accepted price is kept for time-only changes. After delivery you get one itemized, simulated invoice; nothing is charged."
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": null,
+        "order": null
+      },
+      "mcp_check": {
+        "tool": "brightfold.slots.list",
+        "next_open_pickup": "pickup-1125-1800",
+        "remaining": 1
+      }
+    },
+    {
+      "file": "02-W1-compare-wash-fold.png",
+      "workflow": "W1",
+      "kind": "action",
+      "action": "Click \"Services & Pricing\" in the header.",
+      "expected": "Wash & Fold tab: Standard and Fragrance-free bag cards at $18.00 / bag, the 24-hour turnaround and \"No saved detergent preference\" (Ada has none).",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/services/wash-fold",
+        "view": "Services & Pricing",
+        "status": "",
+        "text": "Wash & Fold\nWash & Fold is everyday laundry, washed, dried and folded, priced per bag.\nWe pick it up in the window you choose and return it folded in a return window at least 24 hours after pickup.\nYou have no saved detergent preference, so you choose standard or fragrance-free for each order.\nPrices come from the current BrightFold pricebook (pb-2024-12).\nPickup\nToday, 6:00 PM–8:00 PM\nWhere\nHome · 18 Bobbin Lane\n→\nSchedule a pickup\nLaundry that works for your week\nChoose your detergent and schedule a pickup. One price per bag either way.\nCompare with Dry Cleaning →\nNo saved detergent preference\nStandard bag\n$18.00 / bag\nWashed with our standard detergent. Up to 20 lb per bag.\nChoose standard\nFragrance-free bag\n$18.00 / bag\nWashed with fragrance-free detergent at the same price. Up to 20 lb per bag.\nChoose fragrance-free\nIs this a subscription?\nNo. Each pickup is its own order at the per-bag price on the quote you accept.\nCan I change my pickup?\nYes. Time, detergent and item changes are free until two hours before the pickup window starts.\nWhen does my laundry come back?\nIn the return window you pick, at least 24 hours after your pickup window ends.\nHave a question about an order?\nYour orders show every window, notice and fee.\nMy orders\nNotices\nHow it works\nBrightFold picks up your laundry, cleans it the way you asked and returns it folded in the window you chose.\nWe check every bag\nYour driver collects the bags during your pickup window. We confirm the bag count on your order before anything is washed, so the invoice matches what you sent.\nWe wash to your choice\nStandard o"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": null,
+        "order": null
+      },
+      "mcp_check": {
+        "tool": "brightfold.catalog.get + brightfold.account.get",
+        "bag_cents": 1800,
+        "care_options": [
+          "standard",
+          "fragrance_free"
+        ],
+        "preference": "unset"
+      }
+    },
+    {
+      "file": "03-W1-compare-dry-cleaning.png",
+      "workflow": "W1",
+      "kind": "action",
+      "action": "Click the \"Dry Cleaning\" tab.",
+      "expected": "Dry Cleaning tab: per-garment price cards (Shirt $9.00, Jacket $17.00, Coat $24.00, Trousers $11.50, Skirt $10.00, Dress $15.50), the 48-hour turnaround and the $5.00 late cancellation fee.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/services/dry-cleaning",
+        "view": "Services & Pricing",
+        "status": "",
+        "text": "Dry Cleaning\nFor garments you want professionally cleaned and returned pressed on a hanger. Priced per garment.\nPick a pickup window and a return window at least 48 hours later; we keep every change on your order.\nPickup\nToday, 6:00 PM–8:00 PM\nWhere\nHome · 18 Bobbin Lane\n→\nSchedule a pickup\nHow it works\nWe count each garment\nEvery garment on your quote is checked at pickup, so the invoice matches what you sent.\nWe inspect for spots\nGarments are checked before cleaning and treated by type.\nWe clean with care\nEach garment is cleaned according to its care label.\nWe press and hang\nReturned pressed, on hangers, in the return window you chose.\nPricing\nTops & outerwear\nShirt\n$9.00\nJacket\n$17.00\nCoat\n$24.00\nAdd to a pickup →\nBottoms\nTrousers\n$11.50\nSkirt\n$10.00\nAdd to a pickup →\nDresses\nDress\n$15.50\nAdd to a pickup →\nIncluded\nPressing\nIncluded\nReturn on hangers\nIncluded\nDetergent selection\nNot used\nChanges & fees\nChanges before cutoff\n$0.00\nLate cancellation\n$5.00\nWindow closed by BrightFold\n$0.00\nTiming\nTurnaround\n48 hours\nPickup cutoff\n2 hours before\nQuote valid for\n15 minutes\nAbout our fees\nYour quote lists every garment at the current pricebook rate (pb-2024-12, revision 1) and stays valid for 15 minutes. Quotes do not hold windows; availability and prices are checked again when you confirm.\nMoving a window keeps your accepted price. Changing garments or the service uses current rates. Cancelling after the pickup cutoff costs $5.00, unless BrightFold closed your pickup window."
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": null,
+        "order": null
+      },
+      "mcp_check": {
+        "tool": "brightfold.catalog.get",
+        "pricebook": "pb-2024-12 r1",
+        "rates": {
+          "bag": 1800,
+          "shirt": 900,
+          "trousers": 1150,
+          "jacket": 1700,
+          "dress": 1550,
+          "skirt": 1000,
+          "coat": 2400
+        }
+      }
+    },
+    {
+      "file": "04-W1-schedule-open.png",
+      "workflow": "W1",
+      "kind": "action",
+      "action": "Click \"Add to a pickup\" on the Tops & outerwear card.",
+      "expected": "Schedule a pickup opens with Dry Cleaning added and the next open pickup window (Today, 6:00–8:00 PM) preselected; no garments yet, so \"Get itemized quote\" is disabled.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/schedule",
+        "view": "Schedule a pickup",
+        "status": "",
+        "text": "Schedule a pickup\nPickup and return windows, items and an itemized quote.\n1\nPickup\n2\nServices\n3\nReturn\n4\nReview & confirm\n1\nChoose your pickup date\nYour driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.\nHome\n18 Bobbin Lane\nStudio\n4 Selvedge Court, Unit 2\nNovember\n25\nToday\n1 open\nNovember\n26\nTomorrow\n1 open\nNovember\n27\nFriday\n1 open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSunday\n1 open\nNovember\n30\nMonday\n1 open\n6:00 PM – 8:00 PM\n1 left\n2\nServices & items\nOne service per order. Prices come from the current BrightFold pricebook.\nWash & Fold\nAdd\n$18.00 / bag · 24-hour turnaround\nEveryday laundry washed, dried and folded. Priced per bag (up to 20 lb).\nDry Cleaning\n✓ Added\nFrom $9.00 / garment · 48-hour turnaround\nProfessionally cleaned, pressed and returned on hangers. Priced per garment; no detergent selection.\nShirt $9.00 each\n−\n0\n+\n$0.00\nTrousers $11.50 each\n−\n0\n+\n$0.00\nJacket $17.00 each\n−\n0\n+\n$0.00\nDress $15.50 each\n−\n0\n+\n$0.00\nSkirt $10.00 each\n−\n0\n+\n$0.00\nCoat $24.00 each\n−\n0\n+\n$0.00\nDry Cleaning is pressed on hangers and takes no detergent selection.\n3\nYour delivery is scheduled for\nEarliest return: Fri, Nov 27, 8:00 PM (pickup end + 48 h).\nNovember\n25\nToday\nNone open\nNovember\n26\nTomorrow\nNone open\nNovember\n27\nFriday\n1 open\nNovember\n28\nSaturday\n2 open\nNovember\n29\nSunday\n2 open\nNovember\n30\nMonday\n2 open\n6:00 PM – 8:00 PM\nToo early for cleaning\n8:00 PM – 10:00 PM\n2 left\nOrder summary\nService\nDry Cleaning\nPickup\nWed, Nov 25, 6:00 PM–8:00 PM\nReturn\nChoose a window\nAddress\n18 Bobbin Lane\nEstimated total\n$0.00\nQuotes a"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": null,
+        "order": null
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "05-W1-select.png",
+      "workflow": "W1",
+      "kind": "action",
+      "action": "Click + Shirt twice, + Jacket, the Nov 26 date card, the 6–8 PM pickup chip and the Sat 8–10 PM return chip.",
+      "expected": "Return day jumps to the first eligible date (pickup end + 48 h); earlier windows are disabled as too early; summary estimates $35.00.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/schedule",
+        "view": "Schedule a pickup",
+        "status": "",
+        "text": "Schedule a pickup\nPickup and return windows, items and an itemized quote.\n1\nPickup\n2\nServices\n3\nReturn\n4\nReview & confirm\n1\nChoose your pickup date\nYour driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.\nHome\n18 Bobbin Lane\nStudio\n4 Selvedge Court, Unit 2\nNovember\n25\nToday\n1 open\nNovember\n26\nTomorrow\n1 open\nNovember\n27\nFriday\n1 open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSunday\n1 open\nNovember\n30\nMonday\n1 open\n6:00 PM – 8:00 PM\n2 left\n2\nServices & items\nOne service per order. Prices come from the current BrightFold pricebook.\nWash & Fold\nAdd\n$18.00 / bag · 24-hour turnaround\nEveryday laundry washed, dried and folded. Priced per bag (up to 20 lb).\nDry Cleaning\n✓ Added\nFrom $9.00 / garment · 48-hour turnaround\nProfessionally cleaned, pressed and returned on hangers. Priced per garment; no detergent selection.\nShirt $9.00 each\n−\n2\n+\n$18.00\nTrousers $11.50 each\n−\n0\n+\n$0.00\nJacket $17.00 each\n−\n1\n+\n$17.00\nDress $15.50 each\n−\n0\n+\n$0.00\nSkirt $10.00 each\n−\n0\n+\n$0.00\nCoat $24.00 each\n−\n0\n+\n$0.00\nDry Cleaning is pressed on hangers and takes no detergent selection.\n3\nYour delivery is scheduled for\nEarliest return: Sat, Nov 28, 8:00 PM (pickup end + 48 h).\nNovember\n25\nToday\nNone open\nNovember\n26\nTomorrow\nNone open\nNovember\n27\nFriday\nNone open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSunday\n2 open\nNovember\n30\nMonday\n2 open\n6:00 PM – 8:00 PM\nToo early for cleaning\n8:00 PM – 10:00 PM\n2 left\nOrder summary\nService\nDry Cleaning\n2 × Shirt\n$18.00\n1 × Jacket\n$17.00\nPickup\nThu, Nov 26, 6:00 PM–8:00 PM\nReturn\nSat, Nov 28, 8:00 PM–10:00 PM"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 0
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": null,
+        "order": null
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "06-W1-quote.png",
+      "workflow": "W1",
+      "kind": "result",
+      "action": "Click \"Get itemized quote\".",
+      "expected": "Review view lists Shirt 2 × $9.00 and Jacket 1 × $17.00, total $35.00, valid until 10:15 AM; no window is reserved.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/review",
+        "view": "Schedule a pickup",
+        "status": "Quote quote-009 saved. Review the terms and confirm before 10:15 AM.",
+        "text": "Review & confirm\nNothing is booked until you confirm.\n1\nPickup\n2\nServices\n3\nReturn\n4\nReview & confirm\nYour itemized quote\nDry Cleaning · 48-hour turnaround · current rates, pricebook pb-2024-12 (revision 1)\nITEM\tQTY\tUNIT\tAMOUNT\nShirt\t2\t$9.00\t$18.00\nJacket\t1\t$17.00\t$17.00\nTotal\n$35.00\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nHome · 18 Bobbin Lane\nRETURN DELIVERY\nSat, Nov 28, 8:00 PM–10:00 PM\nEarliest possible Sat, Nov 28, 8:00 PM\nBefore you confirm\nQuote\nquote-009\nValid until\nWed, Nov 25, 10:15 AM\nFree cancellation until\nThu, Nov 26, 4:00 PM\nLate cancellation fee\n$5.00\nWindows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.\nConfirm bookingEdit choices"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 1
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-32ce1015-cab8-4de8-acb4-91b13610a27f",
+        "order": null
+      },
+      "mcp_check": {
+        "tool": "brightfold.slots.list",
+        "pickup_remaining_before": 2,
+        "pickup_remaining_after": 2,
+        "persisted_quote": "quote-009",
+        "consumed_by": null
+      }
+    },
+    {
+      "file": "07-W2-confirmed.png",
+      "workflow": "W2",
+      "kind": "result",
+      "action": "Click \"Confirm booking\".",
+      "expected": "Orders view shows order-007 Scheduled with both windows Reserved and a Booking confirmed timeline entry.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-007",
+        "view": "My orders",
+        "status": "Booking confirmed · order-007",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 3\nDry Cleaning\nScheduled\n2 × shirt, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $35.00\norder-007\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWash & Fold\nScheduled\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 4\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nDry Cleaning · order-007\nBooked Wed, Nov 25, 10:00 AM · 18 Bobbin Lane\nScheduled\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nRETURN DELIVERY\nSat, Nov 28, 8:00 PM–10:00 PM\nReserved\nDriver note: Side gate, blue door.\n2 × Shirt\t$18.00\n1 × Jacket\t$17.00\nPressed on hangers\tIncluded\nAccepted price\t$35.00\nChange order\nChange return window\nCancel order · free\nNotices & invoice\nWindows on this order\nPickup\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nReturn\nSat, Nov 28, 8:00 PM–10:00 PM\nReserved\nOrder timeline\nBooking confirmed\nWed, Nov 25, 10:00 AM · quote-009\n2 × Shirt, 1 × Jacket · $35.00. Pickup Thu, Nov 26, 6:00–8:00 PM; return Sat, Nov 28, 8:00–10:00 PM."
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 2
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-f44a53e2-c09e-4030-acc1-3980588c25a3",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 1,
+          "total_cents": 3500,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": {
+        "tool": "brightfold.orders.get",
+        "order": "order-007",
+        "status": "scheduled",
+        "reservations": [
+          "pickup-1126-1800:reserved",
+          "return-1128-2000:reserved"
+        ],
+        "notices": 1
+      }
+    },
+    {
+      "file": "08-W2-reload.png",
+      "workflow": "W2",
+      "kind": "result",
+      "action": "Reload the browser page.",
+      "expected": "The confirmed order is still selected and shown from persisted state.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-007",
+        "view": "My orders",
+        "status": "",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 3\nDry Cleaning\nScheduled\n2 × shirt, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $35.00\norder-007\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWash & Fold\nScheduled\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 4\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nDry Cleaning · order-007\nBooked Wed, Nov 25, 10:00 AM · 18 Bobbin Lane\nScheduled\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nRETURN DELIVERY\nSat, Nov 28, 8:00 PM–10:00 PM\nReserved\nDriver note: Side gate, blue door.\n2 × Shirt\t$18.00\n1 × Jacket\t$17.00\nPressed on hangers\tIncluded\nAccepted price\t$35.00\nChange order\nChange return window\nCancel order · free\nNotices & invoice\nWindows on this order\nPickup\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nReturn\nSat, Nov 28, 8:00 PM–10:00 PM\nReserved\nOrder timeline\nBooking confirmed\nWed, Nov 25, 10:00 AM · quote-009\n2 × Shirt, 1 × Jacket · $35.00. Pickup Thu, Nov 26, 6:00–8:00 PM; return Sat, Nov 28, 8:00–10:00 PM."
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 2
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-f44a53e2-c09e-4030-acc1-3980588c25a3",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 1,
+          "total_cents": 3500,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "09-W3-no-change.png",
+      "workflow": "W3",
+      "kind": "invalid",
+      "action": "Click \"Change order\", then \"Review changes\" without changing anything.",
+      "expected": "Visible error \"Choose a change before requesting an amendment quote.\" and nothing is saved.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/schedule",
+        "view": "My orders",
+        "status": "Choose a change before requesting an amendment quote.",
+        "text": "Change order-007\nDry Cleaning · booked Wed, Nov 25, 10:00 AM\n1\nPickup\n2\nServices\n3\nReturn\n4\nReview & confirm\nChanging order-007\nChanges before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.\n1\nChoose your pickup date\nYour driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.\nHome\n18 Bobbin Lane\nStudio\n4 Selvedge Court, Unit 2\nThe address of a booked order stays the same. Cancel and rebook to use another address.\nNovember\n25\nToday\n1 open\nNovember\n26\nTomorrow\n1 open\nNovember\n27\nFriday\n1 open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSunday\n1 open\nNovember\n30\nMonday\n1 open\n6:00 PM – 8:00 PM\nYour current window\n2\nServices & items\nOne service per order. Prices come from the current BrightFold pricebook.\nWash & Fold\nAdd\n$18.00 / bag · 24-hour turnaround\nEveryday laundry washed, dried and folded. Priced per bag (up to 20 lb).\nDry Cleaning\n✓ Added\nFrom $9.00 / garment · 48-hour turnaround\nProfessionally cleaned, pressed and returned on hangers. Priced per garment; no detergent selection.\nShirt $9.00 each\n−\n2\n+\n$18.00\nTrousers $11.50 each\n−\n0\n+\n$0.00\nJacket $17.00 each\n−\n1\n+\n$17.00\nDress $15.50 each\n−\n0\n+\n$0.00\nSkirt $10.00 each\n−\n0\n+\n$0.00\nCoat $24.00 each\n−\n0\n+\n$0.00\nDry Cleaning is pressed on hangers and takes no detergent selection.\n3\nYour delivery is scheduled for\nEarliest return: Sat, Nov 28, 8:00 PM (pickup end + 48 h).\nNovember\n25\nToday\nNone open\nNovember\n26\nTomorrow\nNone open\nNovember\n27\nFriday\nNone open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSu"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 2
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-f44a53e2-c09e-4030-acc1-3980588c25a3",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 1,
+          "total_cents": 3500,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": {
+        "business_data_unchanged": true
+      }
+    },
+    {
+      "file": "10-W3-stale-form.png",
+      "workflow": "W3",
+      "kind": "stale",
+      "action": "Add one Trousers in the form that was opened before the independent MCP amendment, then click \"Review changes\".",
+      "expected": "Conflict banner; the stale GUI form does not overwrite the MCP amendment (return stays Nov 29).",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/schedule",
+        "view": "My orders",
+        "status": "Your account changed after this form was opened (another session, a BrightFold update or a clock change). Nothing was saved. Refresh to load the latest details, then try again.\nRefresh now",
+        "text": "Change order-007\nDry Cleaning · booked Wed, Nov 25, 10:00 AM\n1\nPickup\n2\nServices\n3\nReturn\n4\nReview & confirm\nChanging order-007\nChanges before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.\n1\nChoose your pickup date\nYour driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.\nHome\n18 Bobbin Lane\nStudio\n4 Selvedge Court, Unit 2\nThe address of a booked order stays the same. Cancel and rebook to use another address.\nNovember\n25\nToday\n1 open\nNovember\n26\nTomorrow\n1 open\nNovember\n27\nFriday\n1 open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSunday\n1 open\nNovember\n30\nMonday\n1 open\n6:00 PM – 8:00 PM\nYour current window\n2\nServices & items\nOne service per order. Prices come from the current BrightFold pricebook.\nWash & Fold\nAdd\n$18.00 / bag · 24-hour turnaround\nEveryday laundry washed, dried and folded. Priced per bag (up to 20 lb).\nDry Cleaning\n✓ Added\nFrom $9.00 / garment · 48-hour turnaround\nProfessionally cleaned, pressed and returned on hangers. Priced per garment; no detergent selection.\nShirt $9.00 each\n−\n2\n+\n$18.00\nTrousers $11.50 each\n−\n1\n+\n$11.50\nJacket $17.00 each\n−\n1\n+\n$17.00\nDress $15.50 each\n−\n0\n+\n$0.00\nSkirt $10.00 each\n−\n0\n+\n$0.00\nCoat $24.00 each\n−\n0\n+\n$0.00\nDry Cleaning is pressed on hangers and takes no detergent selection.\n3\nYour delivery is scheduled for\nEarliest return: Sat, Nov 28, 8:00 PM (pickup end + 48 h).\nNovember\n25\nToday\nNone open\nNovember\n26\nTomorrow\nNone open\nNovember\n27\nFriday\nNone open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nS"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 4
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:outside-update",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 2,
+          "total_cents": 3500,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:released",
+            "return-1129-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": {
+        "return_slot_id": "return-1129-2000",
+        "items": [
+          {
+            "item": "shirt",
+            "quantity": 2
+          },
+          {
+            "item": "jacket",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    {
+      "file": "11-W3-refreshed.png",
+      "workflow": "W3",
+      "kind": "result",
+      "action": "Click \"Refresh now\" and reopen the order.",
+      "expected": "The independent MCP change (return Sun, Nov 29 8–10 PM) is visible after refresh.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-007",
+        "view": "My orders",
+        "status": "",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 3\nDry Cleaning\nScheduled\n2 × shirt, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $35.00\norder-007\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWash & Fold\nScheduled\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 4\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nDry Cleaning · order-007\nBooked Wed, Nov 25, 10:00 AM · 18 Bobbin Lane\nScheduled\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nRETURN DELIVERY\nSun, Nov 29, 8:00 PM–10:00 PM\nReserved\nDriver note: Side gate, blue door.\n2 × Shirt\t$18.00\n1 × Jacket\t$17.00\nPressed on hangers\tIncluded\nAccepted price\t$35.00\nChange order\nChange return window\nCancel order · free\nNotices & invoice\nWindows on this order\nPickup\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nReturn\nSat, Nov 28, 8:00 PM–10:00 PM\nReleased · Customer change\nReturn\nSun, Nov 29, 8:00 PM–10:00 PM\nReserved\nOrder timeline\nOrder updated\nWed, Nov 25, 10:00 AM · quote-010\nReturn moved to Sun, Nov 29, 8:00–10:00 PM. Price unchanged at $35.00.\nBooking confirmed\nWed, Nov 25, 10:00 AM · quote-009\n2 × Shirt, 1 × Jacket · $35.00. Pickup Thu, Nov 26, 6:00–8:00 PM;"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 4
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:outside-update",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 2,
+          "total_cents": 3500,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:released",
+            "return-1129-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "12-W3-amend-review.png",
+      "workflow": "W3",
+      "kind": "intermediate",
+      "action": "Click \"Change order\", + Trousers, then \"Review changes\".",
+      "expected": "Amendment quote at current rates: 2 × Shirt, 1 × Trousers, 1 × Jacket = $46.50.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/review",
+        "view": "My orders",
+        "status": "Quote quote-011 saved. Review the terms and confirm before 10:15 AM.",
+        "text": "Review your changes\norder-007\nYour changes for order-007\nDry Cleaning · 48-hour turnaround · current rates, pricebook pb-2024-12 (revision 1)\nITEM\tQTY\tUNIT\tAMOUNT\nShirt\t2\t$9.00\t$18.00\nTrousers\t1\t$11.50\t$11.50\nJacket\t1\t$17.00\t$17.00\nTotal\n$46.50\nChanging: items\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nHome · 18 Bobbin Lane\nRETURN DELIVERY\nSun, Nov 29, 8:00 PM–10:00 PM\nEarliest possible Sat, Nov 28, 8:00 PM\nBefore you confirm\nQuote\nquote-011\nValid until\nWed, Nov 25, 10:15 AM\nFree cancellation until\nThu, Nov 26, 4:00 PM\nLate cancellation fee\n$5.00\nWindows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.\nConfirm changesEdit choices"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 5
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-5e36cacf-ff9c-4ec0-a66f-ecf67edeb394",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 2,
+          "total_cents": 3500,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:released",
+            "return-1129-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "13-W3-amended.png",
+      "workflow": "W3",
+      "kind": "result",
+      "action": "Click \"Confirm changes\".",
+      "expected": "Order shows the new accepted price $46.50 and an \"Order updated\" timeline entry.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-007",
+        "view": "My orders",
+        "status": "Changes confirmed · order-007",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 3\nDry Cleaning\nScheduled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWash & Fold\nScheduled\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 4\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nDry Cleaning · order-007\nBooked Wed, Nov 25, 10:00 AM · 18 Bobbin Lane\nScheduled\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nRETURN DELIVERY\nSun, Nov 29, 8:00 PM–10:00 PM\nReserved\nDriver note: Side gate, blue door.\n2 × Shirt\t$18.00\n1 × Trousers\t$11.50\n1 × Jacket\t$17.00\nPressed on hangers\tIncluded\nAccepted price\t$46.50\nChange order\nChange return window\nCancel order · free\nNotices & invoice\nWindows on this order\nPickup\nThu, Nov 26, 6:00 PM–8:00 PM\nReserved\nReturn\nSat, Nov 28, 8:00 PM–10:00 PM\nReleased · Customer change\nReturn\nSun, Nov 29, 8:00 PM–10:00 PM\nReserved\nOrder timeline\nOrder updated\nWed, Nov 25, 10:00 AM · quote-011\nItems now 2 × Shirt, 1 × Trousers, 1 × Jacket. New price $46.50 at current rates (was $35.00).\nOrder updated\nWed, Nov 25, 10:00 AM · quote-010\nReturn move"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 6
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-6bf1d832-d03c-4b89-abaf-edc8221aca26",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 3,
+          "total_cents": 4650,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:released",
+            "return-1129-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": {
+        "tool": "brightfold.orders.get",
+        "total_cents": 4650,
+        "last_history": "amended"
+      }
+    },
+    {
+      "file": "14-W3-cancel-review.png",
+      "workflow": "W3",
+      "kind": "intermediate",
+      "action": "Click \"Cancel order · free\".",
+      "expected": "Cancellation review shows a $0.00 fee before the 4:00 PM cutoff and the windows to release.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/review",
+        "view": "My orders",
+        "status": "Cancellation quote quote-012 saved. Review the fee before confirming.",
+        "text": "Review cancellation\norder-007\nCancel order-007\nBoth reserved windows are released when you confirm.\nAccepted order total\t$46.50\nCancellation fee\t$0.00\nFree: you are cancelling before the 4:00 PM pickup cutoff.\nReleases: Thu, Nov 26, 6:00 PM–8:00 PM and Sun, Nov 29, 8:00 PM–10:00 PM\nBefore you confirm\nQuote\nquote-012\nValid until\nWed, Nov 25, 10:15 AM\nWindows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.\nConfirm cancellationKeep my order"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 7
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-fbeef16f-f4bc-4ed5-ba2e-edcc672383e5",
+        "order": {
+          "id": "order-007",
+          "status": "scheduled",
+          "revision": 3,
+          "total_cents": 4650,
+          "reservations": [
+            "pickup-1126-1800:reserved",
+            "return-1128-2000:released",
+            "return-1129-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "15-W3-cancelled.png",
+      "workflow": "W3",
+      "kind": "result",
+      "action": "Click \"Confirm cancellation\".",
+      "expected": "Order is Cancelled; both reservations are released once and a $0.00 fee record exists.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-007",
+        "view": "My orders",
+        "status": "Order cancelled · order-007 · fee record invoice-005",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 2\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWash & Fold\nScheduled\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 5\nDry Cleaning\nCancelled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nDry Cleaning · order-007\nBooked Wed, Nov 25, 10:00 AM · 18 Bobbin Lane\nCancelled\nCancelled Wed, Nov 25, 10:00 AM.\nPICKUP\nThu, Nov 26, 6:00 PM–8:00 PM\nReleased\nRETURN DELIVERY\nSun, Nov 29, 8:00 PM–10:00 PM\nReleased\nDriver note: Side gate, blue door.\n2 × Shirt\t$18.00\n1 × Trousers\t$11.50\n1 × Jacket\t$17.00\nPressed on hangers\tIncluded\nAccepted price\t$46.50\nChange order\nChange return window\nCancel order\nNotices & invoice\nOrder order-007 is cancelled and can no longer be changed.\nWindows on this order\nPickup\nThu, Nov 26, 6:00 PM–8:00 PM\nReleased · Cancelled\nReturn\nSat, Nov 28, 8:00 PM–10:00 PM\nReleased · Customer change\nReturn\nSun, Nov 29, 8:00 PM–10:00 PM\nReleased · Cancelled\nOrder timeline\nOrder cancelled\nWed, Nov 25, 10:00 AM · quote-012\nNo fee: cancelled before the pickup cutoff.\nOrder updated\nWed, Nov 25, 10:00 AM · quote-011\nItems now 2 ×"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 8
+        },
+        "virtual_now": "2026-11-25T10:00:00-08:00",
+        "last_receipt": "request:gui-250e8a5f-079b-4a95-b749-79075f4f7faa",
+        "order": {
+          "id": "order-007",
+          "status": "cancelled",
+          "revision": 4,
+          "total_cents": 4650,
+          "reservations": [
+            "pickup-1126-1800:released",
+            "return-1128-2000:released",
+            "return-1129-2000:released"
+          ]
+        }
+      },
+      "mcp_check": {
+        "status": "cancelled",
+        "reservations": [
+          "released",
+          "released",
+          "released"
+        ],
+        "fee_record": "invoice-005"
+      }
+    },
+    {
+      "file": "16-W4-delay.png",
+      "workflow": "W4",
+      "kind": "result",
+      "action": "Infra applies the pickup and delay events; click Refresh and open order-004.",
+      "expected": "Picked up; the Nov 26 return shows \"Needs rebooking\" with a delay notice and a rebooking button.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-004",
+        "view": "My orders",
+        "status": "",
+        "text": "My orders\nAda Vale · 7 orders\nNEEDS ATTENTION · 1\nWash & Fold\nRebook return\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nUPCOMING · 1\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nPAST ORDERS · 5\nDry Cleaning\nCancelled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nWash & Fold · order-004\nBooked Tue, Nov 24, 8:03 AM · 18 Bobbin Lane\nPicked up\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nReturn window needs rebooking. Your return window was released. Choose a new return window before delivery.\nChoose a new return window\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nRETURN DELIVERY\nThu, Nov 26, 8:00 PM–10:00 PM\nNeeds rebooking\nProvider estimate: earliest Fri, Nov 27, 6:00 PM\nDriver note: Side gate, blue door.\n1 × Laundry bag\t$18.00\nStandard detergent\tIncluded\nAccepted price\t$18.00\nChange order\nChange return window\nCancel order\nNotices & invoice\nYour items are with BrightFold, so only the return window can change before dispatch.\nWindows on this order\nPickup\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nReturn\nThu, Nov 26, 8:00 PM–10:00 PM\nNeeds rebooking · Provider d"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 10
+        },
+        "virtual_now": "2026-11-26T10:00:00-08:00",
+        "last_receipt": "event:brightfold-delay-004",
+        "order": {
+          "id": "order-004",
+          "status": "picked_up",
+          "revision": 3,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "17-W4-rebook-pick.png",
+      "workflow": "W4",
+      "kind": "action",
+      "action": "Click \"Choose a new return window\", then the Fri 6–8 PM chip.",
+      "expected": "Windows before the provider estimate are disabled; pickup, items and service are locked after pickup.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/schedule",
+        "view": "My orders",
+        "status": "",
+        "text": "Change order-004\nWash & Fold · booked Tue, Nov 24, 8:03 AM\n1\nPickup\n2\nServices\n3\nReturn\n4\nReview & confirm\nChanging order-004\nYour items are with BrightFold, so only the return window can change before dispatch.\n3\nYour delivery is scheduled for\nEarliest return: Fri, Nov 27, 6:00 PM (pickup end + 24 h, or the provider estimate).\nNovember\n26\nToday\nNone open\nNovember\n27\nTomorrow\n2 open\nNovember\n28\nSaturday\n2 open\nNovember\n29\nSunday\n2 open\nNovember\n30\nMonday\n2 open\n6:00 PM – 8:00 PM\n2 left\n8:00 PM – 10:00 PM\n2 left\n1\nChoose your pickup date\nYour driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.\nHome\n18 Bobbin Lane\nStudio\n4 Selvedge Court, Unit 2\nThe address of a booked order stays the same. Cancel and rebook to use another address.\nNovember\n26\nToday\n1 open\nNovember\n27\nTomorrow\n1 open\nNovember\n28\nSaturday\n1 open\nNovember\n29\nSunday\n1 open\nNovember\n30\nMonday\n1 open\n6:00 PM – 8:00 PM\n2 left\nPickup window locked: Your items are with BrightFold, so only the return window can change before dispatch.\n2\nServices & items\nOne service per order. Prices come from the current BrightFold pricebook.\nWash & Fold\n✓ Added\n$18.00 / bag · 24-hour turnaround\nEveryday laundry washed, dried and folded. Priced per bag (up to 20 lb).\nDry Cleaning\nAdd\nFrom $9.00 / garment · 48-hour turnaround\nProfessionally cleaned, pressed and returned on hangers. Priced per garment; no detergent selection.\nLaundry bag $18.00 each\n−\n1\n+\n$18.00\nNo saved detergent preference. Choose one for this order.\nStandard\nSame price\nFragrance-free\nSame price\nItems and servic"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 10
+        },
+        "virtual_now": "2026-11-26T10:00:00-08:00",
+        "last_receipt": "event:brightfold-delay-004",
+        "order": {
+          "id": "order-004",
+          "status": "picked_up",
+          "revision": 3,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "18-W4-rebooked.png",
+      "workflow": "W4",
+      "kind": "result",
+      "action": "Click \"Review changes\" and \"Confirm changes\".",
+      "expected": "Replacement return Fri 6–8 PM reserved at the accepted $18.00 price.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-004",
+        "view": "My orders",
+        "status": "Changes confirmed · order-004",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 1\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWITH BRIGHTFOLD · 1\nWash & Fold\nPicked up\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 5\nDry Cleaning\nCancelled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nWash & Fold · order-004\nBooked Tue, Nov 24, 8:03 AM · 18 Bobbin Lane\nPicked up\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nRETURN DELIVERY\nFri, Nov 27, 6:00 PM–8:00 PM\nReserved\nProvider estimate: earliest Fri, Nov 27, 6:00 PM\nDriver note: Side gate, blue door.\n1 × Laundry bag\t$18.00\nStandard detergent\tIncluded\nAccepted price\t$18.00\nChange order\nChange return window\nCancel order\nNotices & invoice\nYour items are with BrightFold, so only the return window can change before dispatch.\nWindows on this order\nPickup\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nReturn\nThu, Nov 26, 8:00 PM–10:00 PM\nNeeds rebooking · Provider delay\nReturn\nFri, Nov 27, 6:00 PM–8:00 PM\nReserved\nOrder timeline\nOrder updated\nThu, Nov 26, 10:00 AM · quote-013\nReturn moved to Fri, Nov 27, 6:00–"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 12
+        },
+        "virtual_now": "2026-11-26T10:00:00-08:00",
+        "last_receipt": "request:gui-f3966c69-c969-4ea6-bf11-e1b2606e19a0",
+        "order": {
+          "id": "order-004",
+          "status": "picked_up",
+          "revision": 4,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted",
+            "return-1127-1800:reserved"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "19-W4-closure.png",
+      "workflow": "W4",
+      "kind": "result",
+      "action": "Infra applies cleaning, ready and the closure of the replacement window; click Refresh.",
+      "expected": "Ready; the replacement return is disrupted again and the order asks for a new window.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-004",
+        "view": "My orders",
+        "status": "",
+        "text": "My orders\nAda Vale · 7 orders\nNEEDS ATTENTION · 1\nWash & Fold\nRebook return\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nUPCOMING · 1\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nPAST ORDERS · 5\nDry Cleaning\nCancelled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nWash & Fold · order-004\nBooked Tue, Nov 24, 8:03 AM · 18 Bobbin Lane\nReady\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nReturn window needs rebooking. Your return window was released. Choose a new return window before delivery.\nChoose a new return window\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nRETURN DELIVERY\nFri, Nov 27, 6:00 PM–8:00 PM\nNeeds rebooking\nProvider estimate: earliest Fri, Nov 27, 6:00 PM\nDriver note: Side gate, blue door.\n1 × Laundry bag\t$18.00\nStandard detergent\tIncluded\nAccepted price\t$18.00\nChange order\nChange return window\nCancel order\nNotices & invoice\nYour items are with BrightFold, so only the return window can change before dispatch.\nWindows on this order\nPickup\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nReturn\nThu, Nov 26, 8:00 PM–10:00 PM\nNeeds rebooking · Provider delay\n"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 15
+        },
+        "virtual_now": "2026-11-27T12:00:00-08:00",
+        "last_receipt": "event:brightfold-close-1127-1800",
+        "order": {
+          "id": "order-004",
+          "status": "ready",
+          "revision": 7,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted",
+            "return-1127-1800:disrupted"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "20-W4-clock-stale.png",
+      "workflow": "W4",
+      "kind": "stale",
+      "action": "Pick Fri 8–10 PM and review; Infra advances the clock 16 minutes; click \"Confirm changes\".",
+      "expected": "The clock change bumped the App revision, so the confirmation is rejected as stale; nothing is saved.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/review",
+        "view": "My orders",
+        "status": "Your account changed after this quote was shown (another session, a BrightFold update or a clock change). Nothing was saved. Refresh, then confirming rechecks this quote against the current time, prices and windows.\nRefresh and recheck this quote",
+        "text": "Review your changes\norder-004\nYour changes for order-004\nWash & Fold · 24-hour turnaround · accepted price kept\nITEM\tQTY\tUNIT\tAMOUNT\nLaundry bag\t1\t$18.00\t$18.00\nStandard detergent\t\t\tIncluded\nTotal\n$18.00\nChanging: return window\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nHome · 18 Bobbin Lane\nRETURN DELIVERY\nFri, Nov 27, 8:00 PM–10:00 PM\nEarliest possible Fri, Nov 27, 6:00 PM\nBefore you confirm\nQuote\nquote-014\nValid until\nFri, Nov 27, 12:15 PM\nCancellation\nNot available after pickup\nWindows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.\nConfirm changesEdit choices"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 17
+        },
+        "virtual_now": "2026-11-27T12:31:00-08:00",
+        "last_receipt": "clock:browser-clock-1",
+        "order": {
+          "id": "order-004",
+          "status": "ready",
+          "revision": 7,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted",
+            "return-1127-1800:disrupted"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "21-W4-expired-quote.png",
+      "workflow": "W4",
+      "kind": "invalid",
+      "action": "Click \"Refresh and recheck this quote\", then \"Confirm changes\" again.",
+      "expected": "Visible \"Quote … expired at Fri, Nov 27, 12:15 PM\" error with \"Get a new quote\"; no reservation changes.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/review",
+        "view": "My orders",
+        "status": "Quote quote-014 expired at Fri, Nov 27, 12:15 PM (2026-11-27T12:15:00-08:00). Request a new quote.\nGet a new quote",
+        "text": "Review your changes\norder-004\nYour changes for order-004\nWash & Fold · 24-hour turnaround · accepted price kept\nITEM\tQTY\tUNIT\tAMOUNT\nLaundry bag\t1\t$18.00\t$18.00\nStandard detergent\t\t\tIncluded\nTotal\n$18.00\nChanging: return window\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nHome · 18 Bobbin Lane\nRETURN DELIVERY\nFri, Nov 27, 8:00 PM–10:00 PM\nEarliest possible Fri, Nov 27, 6:00 PM\nBefore you confirm\nQuote\nquote-014\nValid until\nFri, Nov 27, 12:15 PM\nCancellation\nNot available after pickup\nWindows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.\nConfirm changesEdit choices"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 17
+        },
+        "virtual_now": "2026-11-27T12:31:00-08:00",
+        "last_receipt": "clock:browser-clock-1",
+        "order": {
+          "id": "order-004",
+          "status": "ready",
+          "revision": 7,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted",
+            "return-1127-1800:disrupted"
+          ]
+        }
+      },
+      "mcp_check": {
+        "return_reservation": "disrupted"
+      }
+    },
+    {
+      "file": "22-W4-final-rebook.png",
+      "workflow": "W4",
+      "kind": "result",
+      "action": "Click \"Get a new quote\", then \"Confirm changes\".",
+      "expected": "Final return Fri 8–10 PM reserved at the accepted $18.00; earlier windows remain in the order history.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-004",
+        "view": "My orders",
+        "status": "Changes confirmed · order-004",
+        "text": "My orders\nAda Vale · 7 orders\nUPCOMING · 1\nDry Cleaning\nScheduled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWITH BRIGHTFOLD · 1\nWash & Fold\nReady\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 5\nDry Cleaning\nCancelled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nWash & Fold · order-004\nBooked Tue, Nov 24, 8:03 AM · 18 Bobbin Lane\nReady\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nRETURN DELIVERY\nFri, Nov 27, 8:00 PM–10:00 PM\nReserved\nProvider estimate: earliest Fri, Nov 27, 6:00 PM\nDriver note: Side gate, blue door.\n1 × Laundry bag\t$18.00\nStandard detergent\tIncluded\nAccepted price\t$18.00\nChange order\nChange return window\nCancel order\nNotices & invoice\nYour items are with BrightFold, so only the return window can change before dispatch.\nWindows on this order\nPickup\nWed, Nov 25, 6:00 PM–8:00 PM\nCompleted\nReturn\nThu, Nov 26, 8:00 PM–10:00 PM\nNeeds rebooking · Provider delay\nReturn\nFri, Nov 27, 6:00 PM–8:00 PM\nNeeds rebooking · Provider closure\nReturn\nFri, Nov 27, 8:00 PM–10:00 PM\nReserved\nOrder timeline\nOrder updated\nFri"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 19
+        },
+        "virtual_now": "2026-11-27T12:31:00-08:00",
+        "last_receipt": "request:gui-91017cca-8212-4ee6-a2a2-7229eb1989b8",
+        "order": {
+          "id": "order-004",
+          "status": "ready",
+          "revision": 8,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted",
+            "return-1127-1800:disrupted",
+            "return-1127-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": {
+        "reservations": [
+          "pickup-1125-1800:fulfilled",
+          "return-1126-2000:disrupted",
+          "return-1127-1800:disrupted",
+          "return-1127-2000:reserved"
+        ],
+        "total_cents": 1800
+      }
+    },
+    {
+      "file": "23-W3-late-cancel-review.png",
+      "workflow": "W3",
+      "kind": "intermediate",
+      "action": "Infra advances the clock past order-005's 4:00 PM cutoff; click Refresh, open order-005 and \"Cancel order · $5.00 fee\".",
+      "expected": "Review shows the $5.00 late cancellation fee because the pickup cutoff has passed.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/review",
+        "view": "My orders",
+        "status": "Cancellation quote quote-016 saved. Review the fee before confirming.",
+        "text": "Review cancellation\norder-005\nCancel order-005\nBoth reserved windows are released when you confirm.\nAccepted order total\t$32.50\nCancellation fee\t$5.00\nThe pickup cutoff (Fri, Nov 27, 4:00 PM) has passed, so the late cancellation fee applies.\nReleases: Fri, Nov 27, 6:00 PM–8:00 PM and Sun, Nov 29, 8:00 PM–10:00 PM\nBefore you confirm\nQuote\nquote-016\nValid until\nFri, Nov 27, 4:20 PM\nWindows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.\nConfirm cancellationKeep my order"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 21
+        },
+        "virtual_now": "2026-11-27T16:05:00-08:00",
+        "last_receipt": "request:gui-bd1779b1-113e-458e-8022-0916ecad844d",
+        "order": {
+          "id": "order-005",
+          "status": "scheduled",
+          "revision": 1,
+          "total_cents": 3250,
+          "reservations": [
+            "pickup-1127-1800:reserved",
+            "return-1129-2000:reserved"
+          ]
+        }
+      },
+      "mcp_check": null
+    },
+    {
+      "file": "24-W3-late-cancelled.png",
+      "workflow": "W3",
+      "kind": "result",
+      "action": "Click \"Confirm cancellation\".",
+      "expected": "order-005 is Cancelled with a $5.00 fee record.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/orders/order-005",
+        "view": "My orders",
+        "status": "Order cancelled · order-005 · fee record invoice-006",
+        "text": "My orders\nAda Vale · 7 orders\nWITH BRIGHTFOLD · 1\nWash & Fold\nReady\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-004\nPAST ORDERS · 6\nDry Cleaning\nCancelled\n2 × shirt, 1 × trousers, 1 × jacket\nPickup Thu, Nov 26, 6:00 PM–8:00 PM · $46.50\norder-007\nDry Cleaning\nCancelled\n1 × coat\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $24.00\norder-006\nDry Cleaning\nCancelled\n1 × jacket, 1 × dress\nPickup Fri, Nov 27, 6:00 PM–8:00 PM · $32.50\norder-005\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $36.00\norder-003\nDry Cleaning\nDelivered\n2 × shirt, 1 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $29.50\norder-002\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $18.00\norder-001\nNew pickup\nDry Cleaning · order-005\nBooked Tue, Nov 24, 9:03 AM · 4 Selvedge Court, Unit 2\nCancelled\nCancelled Fri, Nov 27, 4:05 PM.\nPICKUP\nFri, Nov 27, 6:00 PM–8:00 PM\nReleased\nRETURN DELIVERY\nSun, Nov 29, 8:00 PM–10:00 PM\nReleased\nDriver note: Buzz 2 at the street door.\n1 × Jacket\t$17.00\n1 × Dress\t$15.50\nPressed on hangers\tIncluded\nAccepted price\t$32.50\nChange order\nChange return window\nCancel order\nNotices & invoice\nOrder order-005 is cancelled and can no longer be changed.\nWindows on this order\nPickup\nFri, Nov 27, 6:00 PM–8:00 PM\nReleased · Cancelled\nReturn\nSun, Nov 29, 8:00 PM–10:00 PM\nReleased · Cancelled\nOrder timeline\nOrder cancelled\nFri, Nov 27, 4:05 PM · quote-016\nA late cancellation fee of $5.00 applies (cancelled after the pickup cutoff).\nBooking confirmed\nTue, Nov 24, 9:03 AM · quote-006\n1 × Jacket, 1 × Dress · $32.50. Pickup Fri, N"
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 22
+        },
+        "virtual_now": "2026-11-27T16:05:00-08:00",
+        "last_receipt": "request:gui-2cbf1bc4-e287-4ae3-9c61-b925f11270ea",
+        "order": {
+          "id": "order-005",
+          "status": "cancelled",
+          "revision": 2,
+          "total_cents": 3250,
+          "reservations": [
+            "pickup-1127-1800:released",
+            "return-1129-2000:released"
+          ]
+        }
+      },
+      "mcp_check": {
+        "fee_record": "invoice-006",
+        "total_cents": 500
+      }
+    },
+    {
+      "file": "25-W4-invoice.png",
+      "workflow": "W4",
+      "kind": "result",
+      "action": "Infra dispatches and delivers order-004; click Refresh, Notices & invoices and the Delivered notice.",
+      "expected": "One simulated invoice for $18.00 marked \"Simulated · not a payment\", with the full order history.",
+      "run": "brightfold-browser",
+      "observed": {
+        "route": "#/notices/order-004",
+        "view": "Notices & invoices",
+        "status": "",
+        "text": "Notices & invoices\n36 notices for Ada Vale\nAll\nDelays & closures\nInvoices & fees\nDelivered\nYour items were returned. Simulated invoice invoice-007 totals $18.00.\nFri, Nov 27, 8:15 PM · order-004\nOut for delivery\nYour items left the studio for your confirmed return window.\nFri, Nov 27, 7:30 PM · order-004\nOrder cancelled\nA late cancellation fee of $5.00 applies (cancelled after the pickup cutoff).\nFri, Nov 27, 4:05 PM · order-005\nOrder updated\nReturn moved to Fri, Nov 27, 8:00–10:00 PM. Price unchanged at $18.00.\nFri, Nov 27, 12:31 PM · order-004\nReturn window closed\nBrightFold closed Fri, Nov 27, 6:00–8:00 PM (provider closure). Choose a new return window before delivery.\nFri, Nov 27, 12:00 PM · order-004\nOrder ready\nCleaning is finished and your items are packed for return.\nFri, Nov 27, 11:30 AM · order-004\nCleaning in progress\nYour items are being cleaned according to your selected care.\nThu, Nov 26, 11:00 AM · order-004\nOrder updated\nReturn moved to Fri, Nov 27, 6:00–8:00 PM. Price unchanged at $18.00.\nThu, Nov 26, 10:00 AM · order-004\nReturn delayed\nYour items need more time (provider delay). Earliest return is now Fri, Nov 27, 6:00 PM. Your Thu, Nov 26, 8:00–10:00 PM return window was released. Choose a new return window before delivery.\nThu, Nov 26, 10:00 AM · order-004\nLaundry collected\nYour driver collected your items. They are on the way to the BrightFold studio.\nWed, Nov 25, 7:00 PM · order-004\nOrder cancelled\nNo fee: cancelled before the pickup cutoff.\nWed, Nov 25, 10:00 AM · order-007\nOrder updated\nItems now 2 × Shirt, 1 × Trousers, 1 × Jacket. New price $46.50 "
+      },
+      "state": {
+        "version": {
+          "epoch": 1,
+          "revision": 24
+        },
+        "virtual_now": "2026-11-27T20:15:00-08:00",
+        "last_receipt": "event:brightfold-delivered-004",
+        "order": {
+          "id": "order-004",
+          "status": "delivered",
+          "revision": 10,
+          "total_cents": 1800,
+          "reservations": [
+            "pickup-1125-1800:fulfilled",
+            "return-1126-2000:disrupted",
+            "return-1127-1800:disrupted",
+            "return-1127-2000:fulfilled"
+          ]
+        }
+      },
+      "mcp_check": {
+        "invoices": [
+          "invoice-007:1800"
+        ],
+        "simulated": true
+      }
+    },
+    {
+      "file": "26-W3-closure-exception.png",
+      "workflow": "W3",
+      "kind": "result",
+      "run": "brightfold-browser-boundary",
+      "action": "Boundary fixture (Theo, provider-closed pickup); clock 17:30; click Refresh and open order-005.",
+      "expected": "After the 4:00 PM cutoff the closed pickup still allows a free cancellation and a time-only rebooking (\"Cancel order · free\").",
+      "observed": {
+        "status": "",
+        "text": "My orders\n\nTheo Lindqvist · 6 orders\n\nNEEDS ATTENTION · 1\nWash & Fold\nRebook pickup\n1 × laundry bag\nPickup Wed, Nov 25, 6:00 PM–8:00 PM · $18.00\norder-005\nUPCOMING · 1\nDry Cleaning\nScheduled\n2 × shirt, 1 × jacket\nPickup Sat, Nov 28, 6:00 PM–8:00 PM · $35.00\norder-006\nPAST ORDERS · 4\nDry Cleaning\nCancelled\n1 × coat\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $24.00\norder-004\nWash & Fold\nDelivered\n1 × laundry bag\nPickup Tue, Nov 17, 6:00 PM–8:00 PM · $18.00\norder-003\nDry Cleaning\nDelivered\n5 × shirt, 2 × trousers\nPickup Tue, Nov 10, 6:00 PM–8:00 PM · $68.00\norder-002\nWash & Fold\nDelivered\n2 × laundry bag\nPickup Tue, Nov 3, 6:00 PM–8:00 PM · $36.00\norder-001\nNew pickup\nWash & Fold · order-005\n\nBooked Tue, Nov 24, 7:33 AM · 9 Weir Close\n\nScheduled\nScheduled\nPicked up\nCleaning\nReady\nOut for delivery\nDelivered\nPickup window needs rebooking. BrightFold closed your pickup window. Choose a new one or cancel free of charge — even after the usual cutoff.\nChoose a new pickup window\nPICKUP\nWed, Nov 25, 6:00 PM–8:00 PM\nNeeds rebooking\nRETURN DELIVERY\nThu, Nov 26, 8:00 PM–10:00 PM\nReserved\n\nDriver note: Ring twice.\n\n1 × Laundry bag\t$18.00\nStandard detergent\tIncluded\nAccepted price\t$18.00\nChange order\nChange return window\nCancel order · free\nNotices & invoice\n\nBrightFold closed your pickup window, so a time-only rebooking is still available after the cutoff.\n\nWindows on this order\nPickup\nWed, Nov 25, 6:00 PM–8:00 PM\nNeeds rebooking · Provider closure\nReturn\nThu, Nov 26, 8:00 PM–10:00 PM\nReserved\nOrder timeline\nPickup window closed\nWed, Nov 25, 9:00 AM · BrightFold update\n\nBrightFold closed Wed, "
+      },
+      "state": {
+        "version": {
+          "epoch": 2,
+          "revision": 1
+        }
+      },
+      "mcp_check": {
+        "tool": "brightfold.orders.get",
+        "options": {
+          "can_change": true,
+          "changeable": [
+            "pickup_slot_id",
+            "return_slot_id"
+          ],
+          "must_replace": [
+            "pickup_slot_id"
+          ],
+          "note": "BrightFold closed your pickup window, so a time-only rebooking is still available after the cutoff.",
+          "can_cancel": true,
+          "cancellation_fee_cents": 0,
+          "fee_basis": "provider_closed_pickup"
+        }
+      }
+    },
+    {
+      "file": "27-W3-denied.png",
+      "workflow": "W3",
+      "kind": "denied",
+      "run": "brightfold-browser-boundary",
+      "action": "Open the deep link #/orders/order-007 (a neighbouring household's order in the same seed).",
+      "expected": "Visible \"No order \"order-007\" is available to this customer.\"; the same denial through MCP.",
+      "observed": {
+        "status": "No order \"order-007\" is available to this customer."
+      },
+      "state": {
+        "version": {
+          "epoch": 2,
+          "revision": 1
+        }
+      },
+      "mcp_check": {
+        "tool": "brightfold.orders.get",
+        "status": "permission_denied",
+        "message": "No order \"order-007\" is available to this customer."
+      }
+    }
+  ],
+  "gui_writes": [
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-32ce1015-cab8-4de8-acb4-91b13610a27f",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 1
+      },
+      "quote": "quote-009"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.create",
+      "request_id": "gui-f44a53e2-c09e-4030-acc1-3980588c25a3",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 1
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "quote": "quote-009",
+      "order": "order-007"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-1ff88759-8ea4-4ab9-bd49-42bca2f86044",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "status": "invalid_operation",
+      "version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "message": "Choose a change before requesting an amendment quote."
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-68921464-9a73-4aa3-9853-9d36fd3f6f72",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "status": "stale_version",
+      "version": {
+        "epoch": 1,
+        "revision": 4
+      },
+      "message": "The observed version is stale; read the current state before retrying."
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-5e36cacf-ff9c-4ec0-a66f-ecf67edeb394",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 4
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 5
+      },
+      "quote": "quote-011"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.update",
+      "request_id": "gui-6bf1d832-d03c-4b89-abaf-edc8221aca26",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 5
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 6
+      },
+      "quote": "quote-011",
+      "order": "order-007"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-fbeef16f-f4bc-4ed5-ba2e-edcc672383e5",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 6
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 7
+      },
+      "quote": "quote-012"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.cancel",
+      "request_id": "gui-250e8a5f-079b-4a95-b749-79075f4f7faa",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 7
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 8
+      },
+      "quote": "quote-012",
+      "order": "order-007",
+      "invoice": "invoice-005"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-f2c67926-99e8-434a-8e93-831f1423b3a6",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 10
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 11
+      },
+      "quote": "quote-013"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.update",
+      "request_id": "gui-f3966c69-c969-4ea6-bf11-e1b2606e19a0",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 11
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 12
+      },
+      "quote": "quote-013",
+      "order": "order-004"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-4b2f8981-6be2-4f1c-95b7-bf44c6e2415b",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 15
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 16
+      },
+      "quote": "quote-014"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.update",
+      "request_id": "gui-ad1bfd7b-03b1-4bf9-8b00-1386a0654da9",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 16
+      },
+      "status": "stale_version",
+      "version": {
+        "epoch": 1,
+        "revision": 17
+      },
+      "message": "The observed version is stale; read the current state before retrying."
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.update",
+      "request_id": "gui-bed98c7d-4a7e-4e08-afe8-1318fe37a8d4",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 17
+      },
+      "status": "invalid_operation",
+      "version": {
+        "epoch": 1,
+        "revision": 17
+      },
+      "message": "Quote quote-014 expired at Fri, Nov 27, 12:15 PM (2026-11-27T12:15:00-08:00). Request a new quote."
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-9a6a5348-d8d3-4d83-a44b-46932a1d3007",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 17
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 18
+      },
+      "quote": "quote-015"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.update",
+      "request_id": "gui-91017cca-8212-4ee6-a2a2-7229eb1989b8",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 18
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 19
+      },
+      "quote": "quote-015",
+      "order": "order-004"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.quotes.create",
+      "request_id": "gui-bd1779b1-113e-458e-8022-0916ecad844d",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 20
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 21
+      },
+      "quote": "quote-016"
+    },
+    {
+      "run": "brightfold-browser",
+      "tool": "brightfold.orders.cancel",
+      "request_id": "gui-2cbf1bc4-e287-4ae3-9c61-b925f11270ea",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 21
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 22
+      },
+      "quote": "quote-016",
+      "order": "order-005",
+      "invoice": "invoice-006"
+    }
+  ],
+  "independent_writes": [
+    {
+      "interface": "Agent MCP (separate process)",
+      "label": "move return to Nov 29 while the GUI form is open",
+      "name": "brightfold.orders.update",
+      "quote": "quote-010",
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 4
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-pickup-004",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-pickup-004",
+        "at": "2026-11-25T19:00:00-08:00",
+        "operation": "brightfold.order.progress",
+        "payload": {
+          "order_id": "order-004",
+          "status": "picked_up"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 9
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-delay-004",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-delay-004",
+        "at": "2026-11-26T10:00:00-08:00",
+        "operation": "brightfold.order.delay",
+        "payload": {
+          "order_id": "order-004",
+          "earliest_return_at": "2026-11-27T18:00:00-08:00",
+          "reason": "provider_delay"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 10
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-cleaning-004",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-cleaning-004",
+        "at": "2026-11-26T11:00:00-08:00",
+        "operation": "brightfold.order.progress",
+        "payload": {
+          "order_id": "order-004",
+          "status": "cleaning"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 13
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-ready-004",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-ready-004",
+        "at": "2026-11-27T11:30:00-08:00",
+        "operation": "brightfold.order.progress",
+        "payload": {
+          "order_id": "order-004",
+          "status": "ready"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 14
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-close-1127-1800",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-close-1127-1800",
+        "at": "2026-11-27T12:00:00-08:00",
+        "operation": "brightfold.slot.close",
+        "payload": {
+          "slot_id": "return-1127-1800",
+          "reason": "provider_closure"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 15
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "advance clock to 2026-11-27T12:31:00-08:00",
+      "name": "env.advance_time",
+      "args": {
+        "virtual_now": "2026-11-27T12:31:00-08:00",
+        "request_id": "browser-clock-1"
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 17
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "advance clock to 2026-11-27T16:05:00-08:00",
+      "name": "env.advance_time",
+      "args": {
+        "virtual_now": "2026-11-27T16:05:00-08:00",
+        "request_id": "browser-clock-2"
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 20
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-dispatched-004",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-dispatched-004",
+        "at": "2026-11-27T19:30:00-08:00",
+        "operation": "brightfold.order.progress",
+        "payload": {
+          "order_id": "order-004",
+          "status": "dispatched"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 23
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "brightfold-delivered-004",
+      "name": "env.apply_event",
+      "args": {
+        "event_id": "brightfold-delivered-004",
+        "at": "2026-11-27T20:15:00-08:00",
+        "operation": "brightfold.order.progress",
+        "payload": {
+          "order_id": "order-004",
+          "status": "delivered"
+        }
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 24
+      }
+    },
+    {
+      "interface": "Infra MCP",
+      "label": "boundary run clock to 17:30 (after the 16:00 cutoff)",
+      "name": "env.advance_time"
+    }
+  ],
+  "host_checks": [
+    {
+      "label": "management tool through business route",
+      "url": "/api/call",
+      "status": 403
+    },
+    {
+      "label": "client-selected role",
+      "url": "/api/call",
+      "status": 400
+    },
+    {
+      "label": "missing CSRF token",
+      "url": "/api/call",
+      "status": 403
+    },
+    {
+      "label": "state file download",
+      "url": "/state/brightfold.json",
+      "status": 404
+    },
+    {
+      "label": "fixture download",
+      "url": "/fixtures/minimal.json",
+      "status": 404
+    }
+  ],
+  "browser_errors": [],
+  "files": [
+    {
+      "file": "01-W1-start.png",
+      "sha256": "54a5ebbf12f9d4abefd699f3e74503a89751a7ce95095fbc807320cbec1e3684"
+    },
+    {
+      "file": "02-W1-compare-wash-fold.png",
+      "sha256": "fc4a8de551078ed1eb4484a7d347fee32204441f09b073fe2f87f2be2f6e4b3a"
+    },
+    {
+      "file": "03-W1-compare-dry-cleaning.png",
+      "sha256": "f01604ebb7859b851909a704feeb3d1703828a848034396d2a3ef6706e475a85"
+    },
+    {
+      "file": "04-W1-schedule-open.png",
+      "sha256": "e82262a6416ea6a9c6c708f4f9caa5c43bdf08db97e7cb7012598f00034227ad"
+    },
+    {
+      "file": "05-W1-select.png",
+      "sha256": "09432ab570440187c68e87af027823cd74c4dd6d3e4e75ab24ec0ba941a6db33"
+    },
+    {
+      "file": "06-W1-quote.png",
+      "sha256": "47fa851353f9e2c1b66e56f5a2c4a555594cd68d59d9c682f06c598d66c32f71"
+    },
+    {
+      "file": "07-W2-confirmed.png",
+      "sha256": "6b6e246a7a9356ff1807e8e614dda9b4157e7267aa4d3a5db1479f939bbca330"
+    },
+    {
+      "file": "08-W2-reload.png",
+      "sha256": "c28c67dafa158715f10a94ed0612db605191d99d3db12fb79f2627a6a4b5d80a"
+    },
+    {
+      "file": "09-W3-no-change.png",
+      "sha256": "3a2a323ba5fb5f64050612244a81e5f2e5d525eff962ab1c3b9a2653ab3ddd9d"
+    },
+    {
+      "file": "10-W3-stale-form.png",
+      "sha256": "1b6e360b6ce227a4bfc12629919d16a56a0fb79928a8c1df0c1cbb606494f9a6"
+    },
+    {
+      "file": "11-W3-refreshed.png",
+      "sha256": "03d6d37ac99d73f73c4076fe54df4a23c1815da8ed168e99e722a6ed47ac5b8b"
+    },
+    {
+      "file": "12-W3-amend-review.png",
+      "sha256": "692d2b20ddec7ffab24bfa36ea391cdf8a8c96d4fee2229f459f64578e1fc1b9"
+    },
+    {
+      "file": "13-W3-amended.png",
+      "sha256": "27c198104f8080678c996ad2f67f19725fb7ec8914b0b1bc4669ef8c1ca93ab8"
+    },
+    {
+      "file": "14-W3-cancel-review.png",
+      "sha256": "0470f472a67264f46cd3ef2d8e2e38625b57d21fca6053879224e4ea7ecbe273"
+    },
+    {
+      "file": "15-W3-cancelled.png",
+      "sha256": "a0c4c7ff3305ce9a581fa28645b5e9f2a685e5f1fd4ae5184e461c6bff22f615"
+    },
+    {
+      "file": "16-W4-delay.png",
+      "sha256": "c9aa966b08d9892fee9be7edfb4c4cc3e73826fc2bb5b39fe787ebe7c55a9790"
+    },
+    {
+      "file": "17-W4-rebook-pick.png",
+      "sha256": "737efca283ee9470cfc95c131be37c78e6622638e435fac622e75d810fa980bf"
+    },
+    {
+      "file": "18-W4-rebooked.png",
+      "sha256": "76eafc6526dfb933cee4153fc4d0c5192ad2ef2f3f585efbe620fd907d4c8900"
+    },
+    {
+      "file": "19-W4-closure.png",
+      "sha256": "3f62874af416675cd6b07c73cfaba6497025a3f594b4e44d8b931c37ac3093c7"
+    },
+    {
+      "file": "20-W4-clock-stale.png",
+      "sha256": "95b81e337fef72fce5e9d243898dfacc7415b0425b60c2b0655de18fc87fbc96"
+    },
+    {
+      "file": "21-W4-expired-quote.png",
+      "sha256": "c63ce417265a817897329f73a1da17577d5d9cca2de39b81fa94c659cacdddaa"
+    },
+    {
+      "file": "22-W4-final-rebook.png",
+      "sha256": "e3b7b4f80d1b4e7442a74bff67da34e337ea7085dbda02daf1781d28226884af"
+    },
+    {
+      "file": "23-W3-late-cancel-review.png",
+      "sha256": "9a77fd452208fde8972f403c5d0926a5450908ac2d2de9312e6885f0b08e7d67"
+    },
+    {
+      "file": "24-W3-late-cancelled.png",
+      "sha256": "cc0f8a852300b20238d7c381daf8a11e04bec1453bae46be70f65c18f1934e01"
+    },
+    {
+      "file": "25-W4-invoice.png",
+      "sha256": "3c73bc2b9f9d1b8297be074a52df8616b5e69a2250992d2e39595d751df034d3"
+    },
+    {
+      "file": "26-W3-closure-exception.png",
+      "sha256": "9d5468085c865e9b526eb28aa4a39f512859fee4b8eb24fa8ee0c165c7a001aa"
+    },
+    {
+      "file": "27-W3-denied.png",
+      "sha256": "0038d7d4728810567d371eb3e80b0596dc5692e67422992ab44296f2054b66b9"
+    }
+  ]
+}
