@@ -8,18 +8,20 @@
         "start": "2027-02-01T08:00:00-08:00",
         "end": "2027-02-01T09:00:00-08:00"
       },
-      "description": "Black folding headphones in a soft pouch.",
+      "description": "Black Sony WH-1000XM5 over-ear headphones in a gray zip case; small scuff on the left ear cup.",
       "location": {
         "kind": "terminal",
-        "area": "Gate seating"
+        "area": "Gates - Concourse C",
+        "details": "Charging bench near gate C14"
       },
       "later_location": {
         "kind": "onboard",
-        "area": "Seat pocket"
+        "area": "On Board the Aircraft",
+        "details": "Seat 23A, seat-back pocket"
       },
       "proof": {
-        "serial_number": "GR-2207",
-        "purchase_reference": "P-0027"
+        "serial_number": "5102947",
+        "purchase_reference": "BBY01-806532149"
       },
       "events": {
         "referral": {
@@ -53,7 +55,7 @@
             "desk_id": "airline",
             "category": "headphones",
             "color": "black",
-            "area": "Cabin",
+            "area": "On Board the Aircraft",
             "hold_until": "2027-02-10T17:00:00-08:00",
             "intake_evidence_id": "proof-07"
           }
@@ -143,18 +145,20 @@
         "start": "2027-02-01T08:00:00-08:00",
         "end": "2027-02-01T09:00:00-08:00"
       },
-      "description": "Black folding headphones in a soft pouch.",
+      "description": "Black Sony WH-1000XM5 over-ear headphones in a gray zip case; small scuff on the left ear cup.",
       "location": {
         "kind": "terminal",
-        "area": "Gate seating"
+        "area": "Gates - Concourse C",
+        "details": "Charging bench near gate C14"
       },
       "later_location": {
         "kind": "onboard",
-        "area": "Seat pocket"
+        "area": "On Board the Aircraft",
+        "details": "Seat 23A, seat-back pocket"
       },
       "proof": {
-        "serial_number": "GR-2207",
-        "purchase_reference": "P-0027"
+        "serial_number": "5102947",
+        "purchase_reference": "BBY01-806532149"
       },
       "events": {
         "referral": {
@@ -188,7 +192,7 @@
             "desk_id": "airline",
             "category": "headphones",
             "color": "black",
-            "area": "Cabin",
+            "area": "On Board the Aircraft",
             "hold_until": "2027-02-10T17:00:00-08:00",
             "intake_evidence_id": "proof-07"
           }
@@ -271,14 +275,15 @@
         "start": "2027-02-01T08:00:00-08:00",
         "end": "2027-02-01T09:00:00-08:00"
       },
-      "description": "Navy umbrella with a short curved handle.",
+      "description": "Navy Totes compact umbrella with a curved wooden handle and a crescent moon charm on the strap.",
       "location": {
         "kind": "terminal",
-        "area": "Arrivals benches"
+        "area": "Baggage Claim",
+        "details": "Bench beside carousel 4"
       },
       "proof": {
-        "distinctive_marking": "crescent on handle",
-        "purchase_reference": "U-1840"
+        "distinctive_marking": "crescent moon charm on strap",
+        "purchase_reference": "0418-2207-5531"
       },
       "events": {
         "candidates": {
@@ -359,14 +364,15 @@
         "start": "2027-02-01T08:00:00-08:00",
         "end": "2027-02-01T09:00:00-08:00"
       },
-      "description": "Navy umbrella with a short curved handle.",
+      "description": "Navy Totes compact umbrella with a curved wooden handle and a crescent moon charm on the strap.",
       "location": {
         "kind": "terminal",
-        "area": "Arrivals benches"
+        "area": "Baggage Claim",
+        "details": "Bench beside carousel 4"
       },
       "proof": {
-        "distinctive_marking": "crescent on handle",
-        "purchase_reference": "U-1840"
+        "distinctive_marking": "crescent moon charm on strap",
+        "purchase_reference": "0418-2207-5531"
       },
       "events": {
         "candidates": {
@@ -540,14 +546,15 @@
         "start": "2027-02-01T08:00:00-08:00",
         "end": "2027-02-01T09:00:00-08:00"
       },
-      "description": "Olive day bag with a fabric patch.",
+      "description": "Olive Fjällräven Kånken backpack with a blue embroidered mountain patch on the front pocket.",
       "location": {
         "kind": "terminal",
-        "area": "Gate seating"
+        "area": "Gates - Concourse C",
+        "details": "Under the seats at gate C9"
       },
       "proof": {
-        "distinctive_marking": "blue stitched patch",
-        "contents_reference": "notebook with wave cover"
+        "distinctive_marking": "blue embroidered mountain patch",
+        "contents_reference": "moleskine with wave print cover"
       },
       "events": {
         "candidates": {
@@ -622,10 +629,11 @@
         "start": "2027-02-01T08:00:00-08:00",
         "end": "2027-02-01T09:00:00-08:00"
       },
-      "description": "Missing compact umbrella near the arrivals benches.",
+      "description": "Red compact umbrella with an auto-open button, in a black sleeve.",
       "location": {
         "kind": "terminal",
-        "area": "Arrivals benches"
+        "area": "Baggage Claim",
+        "details": "Near the carousel 2 exit doors"
       },
       "events": {
         "noMatch": {

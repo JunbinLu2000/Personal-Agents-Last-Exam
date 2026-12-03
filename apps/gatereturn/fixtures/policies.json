@@ -2,6 +2,7 @@
   "scenario": {
     "allow": [
       "gatereturn.desks.list",
+      "gatereturn.account.get",
       "gatereturn.reports.list",
       "gatereturn.reports.get",
       "gatereturn.notices.list",
@@ -17,6 +18,7 @@
   "sandbox": {
     "allow": [
       "gatereturn.desks.list",
+      "gatereturn.account.get",
       "gatereturn.reports.list",
       "gatereturn.reports.get",
       "gatereturn.notices.list",

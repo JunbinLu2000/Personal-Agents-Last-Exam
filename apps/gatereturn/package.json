@@ -11,7 +11,7 @@
     "example": "node examples/run.cjs",
     "test:browser": "node tests/browser.cjs",
     "evidence:reference": "node tests/reference.cjs",
-    "evidence:pairs": "node tests/pairs.cjs",
-    "evidence:comparison": "node tests/comparison.cjs"
+    "evidence:layout": "node tests/layout.cjs",
+    "history:check": "node fixtures/build-history.cjs --check"
   }
 }

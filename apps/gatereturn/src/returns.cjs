@@ -82,4 +82,4 @@ function planReturn(ctx, data, report, input) {
   return {basis, public_terms: {action: input.action, method: input.method, ...terms}, terms};
 }
 
-module.exports = {options, planReturn, returnIssue};
+module.exports = {options, planReturn, returnIssue, addressView, collectorOptions};

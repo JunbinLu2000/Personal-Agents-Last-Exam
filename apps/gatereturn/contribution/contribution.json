@@ -22,6 +22,11 @@
           "caller": "agent"
         },
         {
+          "name": "gatereturn.account.get",
+          "effect": "read",
+          "caller": "agent"
+        },
+        {
           "name": "gatereturn.reports.list",
           "effect": "read",
           "caller": "agent"

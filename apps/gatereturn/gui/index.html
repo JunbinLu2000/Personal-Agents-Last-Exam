@@ -1,22 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GateReturn · Lost property</title>
-<link rel="stylesheet" href="/shared/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GateReturn airport and airline lost property: report a lost item, prove ownership and arrange its return. A simulated service.">
+  <title>GateReturn</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/src/app.js"></script>
 </head>
 <body>
-<div id="app" class="gr-shell">
-  <header class="gr-top">
-    <div class="gr-brand" aria-label="GateReturn"><span class="gr-glyph" aria-hidden="true"></span><span class="gr-word"><b>Gate</b>Return</span><small>Airport &amp; airline lost property</small></div>
-    <nav id="nav" aria-label="GateReturn"></nav>
-    <button id="refresh" type="button">Refresh</button>
-  </header>
-  <div id="status" role="status" aria-live="polite"></div>
-  <main id="content" class="gr-main"></main>
-  <footer class="gr-foot">All times are desk time (<span id="zone">UTC−08:00</span>). GateReturn is a simulated service: no real items, shipments or payments.</footer>
-</div>
-<script type="module" src="/app.js"></script>
+  <div id="app" aria-busy="true"><p class="wrap page">Loading GateReturn…</p></div>
 </body>
 </html>

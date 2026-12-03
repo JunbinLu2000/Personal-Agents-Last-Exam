@@ -41,7 +41,7 @@ async function rejected(flow, name, args, status, reason) {
 
 test('W1 filing routes an onboard loss to the airline desk and desks.list publishes the desk rules', async () => {
   const flow = newFlow();
-  const reportId = await flow.file('umbrella', {...umbrella, location: {kind: 'onboard', area: 'Seat pocket'}});
+  const reportId = await flow.file('umbrella', {...umbrella, location: {kind: 'onboard', area: 'On Board the Aircraft', details: 'Seat 14C, overhead bin'}});
   assert.equal((await flow.report(reportId)).desk_id, 'airline');
   const {desks} = await flow.read('desks.list');
   assert.deepEqual(desks.map(({id, opens, closes, dispatch, fee_cents, offset}) => [id, opens, closes, dispatch, fee_cents, offset]),
@@ -252,4 +252,119 @@ test('W4 an expired hold marks the active arrangement expired', async () => {
   await flow.advance(at(6, '13:00'));
   const [arrangement] = (await flow.report(reportId)).arrangements;
   assert.deepEqual([arrangement.status, arrangement.reason], ['expired', 'hold_expired']);
+});
+
+// Review 6121611965 follow-ups: reused intake evidence, desk-consistent locations, reference-form fields,
+// readable notices, paging and the account read.
+
+test('W2 an intake event and a seed reject clerk evidence that already describes another item', async () => {
+  const flow = newFlow();
+  // proof-01 is umbrella evidence already bound to item-01; the category matches, so only reuse can reject it.
+  await flow.reject({event_id: 'terminal-intake-evidence-reused', at: at(2, '08:05'), operation: 'gatereturn.item_received',
+    payload: {item_id: 'item-78', desk_id: 'terminal', category: 'umbrella', color: 'navy', intake_evidence_id: 'proof-01'}},
+  /already describes another item/);
+  const shared = structuredClone(baseline);
+  shared.items.find(row => row.id === 'item-02').intake_evidence_id = 'proof-01';
+  assert.throws(() => fixture(shared), {code: 'invalid_seed', message: /intake evidence reference/});
+});
+
+test('W1 a transfer must state a place the referral desk serves; an amendment to another desk\'s place asks for a referral', async () => {
+  const flow = newFlow();
+  const reportId = await flow.file('headphones', headphones);
+  await flow.event(headphones.events.referral);
+  await rejected(flow, 'reports.preview', {action: 'transfer', report_id: reportId}, 'invalid_location', /Airline Cabin Property/);
+  await rejected(flow, 'reports.preview', {action: 'transfer', report_id: reportId, location: headphones.location}, 'invalid_location');
+  const other = await flow.file('umbrella', umbrella);
+  const preview = await flow.write('reports.preview', {action: 'amend', report_id: other, location: headphones.later_location});
+  assert.equal(preview.terms.referral_needed, 'airline');
+  await flow.write('reports.confirm', {preview_id: preview.preview_id});
+  const amended = await flow.report(other);
+  assert.deepEqual([amended.desk_id, amended.location.area, amended.referral_needed], ['terminal', 'On Board the Aircraft', 'airline']);
+  const {notices} = await flow.read('notices.list', {report_id: other});
+  assert.match(notices.at(-1).text, /handled by Airline Cabin Property/);
+});
+
+test('W1 reports keep the reference form\'s item, flight and return preference, with a readable reference number', async () => {
+  const flow = newFlow();
+  const item = {name: 'Sony WH-1000XM5 headphones', brand: 'Sony', model: 'WH-1000XM5', color: 'Black', material: 'Plastic and faux leather'};
+  const filed = await flow.confirm('reports', {action: 'file', category: 'headphones', location: headphones.location,
+    loss_window: headphones.loss_window, description: headphones.description, item, flight: 'AS 1187', preferred_return: 'shipping'});
+  const summary = filed.report;
+  assert.match(summary.reference, /^GR-270202-\d{4}$/);
+  assert.deepEqual([summary.item, summary.flight, summary.preferred_return, summary.location.details],
+    [item, 'AS 1187', 'shipping', 'Charging bench near gate C14']);
+  const second = await flow.file('umbrella', umbrella);
+  assert.notEqual((await flow.report(second)).reference, summary.reference);
+  // Candidate summaries stay limited to five fields; brand and model are not disclosed to other claimants.
+  await flow.event(headphones.events.referral);
+  await flow.confirm('reports', {action: 'transfer', report_id: summary.report_id, location: headphones.later_location});
+  await flow.event(headphones.events.intake);
+  await flow.event(headphones.events.candidates);
+  const [candidate] = (await flow.report(summary.report_id)).latest_response.candidates;
+  assert.deepEqual(Object.keys(candidate).sort(), ['area', 'category', 'color', 'desk_id', 'found_date']);
+  // An amendment keeps earlier reference-form fields unless it replaces them.
+  await flow.confirm('reports', {action: 'amend', report_id: summary.report_id, flight: 'AS 1189'});
+  const amended = await flow.report(summary.report_id);
+  assert.deepEqual([amended.item.model, amended.flight, amended.preferred_return, amended.revision, amended.desk_id],
+    ['WH-1000XM5', 'AS 1189', 'shipping', 3, 'airline']);
+});
+
+test('W4 notices are plain language and the clock adds day-3 and weekly updates without writing anything', async () => {
+  const flow = newFlow();
+  const reportId = await flow.file('umbrella', scenarios['umbrella-no-match']);
+  const reference = (await flow.report(reportId)).reference;
+  const [filed] = (await flow.read('notices.list', {report_id: reportId})).notices;
+  assert.equal(filed.title, 'Report ' + reference + ' received');
+  assert.match(filed.text, /last seen at Baggage Claim \(near the carousel 2 exit doors\) on Mon, Feb 1\. Terminal Lost Property compares/);
+  await flow.advance(at(9, '12:00').replace('02-09', '02-12'));
+  const before = await flow.snapshot();
+  const {notices, total} = await flow.read('notices.list', {report_id: reportId});
+  assert.deepEqual(notices.map(row => [row.type, row.derived || false, iso(row.at)]),
+    [['report_file', false, iso(at(2, '08:00'))], ['status_update', true, iso(at(5, '08:00'))], ['status_update', true, '2027-02-12T16:00:00.000Z']]);
+  assert.equal(total, 3);
+  const after = await flow.snapshot();
+  assert.deepEqual([after.version, after.snapshot.data], [before.version, before.snapshot.data]);
+  for (const row of notices) assert.doesNotMatch(row.title + row.text, /report-\d|item-\d|proof-\d|\d{4}-\d\d-\d\dT/);
+});
+
+test('W4 report and notice lists filter by status and page with a cursor', async () => {
+  const flow = newFlow();
+  const ids = [];
+  for (const name of ['umbrella-owner', 'backpack-inconclusive', 'umbrella-no-match']) ids.push(await flow.file(name.split('-')[0], scenarios[name]));
+  const first = await flow.read('reports.list', {status: ['open'], order: 'newest', limit: 2});
+  assert.deepEqual([first.reports.map(row => row.report_id), first.total, first.next_cursor], [[ids[2], ids[1]], 3, '2']);
+  const second = await flow.read('reports.list', {status: ['open'], order: 'newest', limit: 2, cursor: first.next_cursor});
+  assert.deepEqual([second.reports.map(row => row.report_id), second.next_cursor], [[ids[0]], null]);
+  await flow.confirm('reports', {action: 'withdraw', report_id: ids[2]});
+  const past = baseline.reports.find(row => row.status === 'withdrawn').id;
+  assert.deepEqual((await flow.read('reports.list', {status: ['withdrawn']})).reports.map(row => row.report_id), [past, ids[2]]);
+  assert.equal((await flow.read('reports.list')).total, baseline.reports.length + 3);
+  assert.throws(() => flow.read('reports.list', {cursor: '99'}), {code: 'invalid_cursor'});
+  const all = (await flow.read('notices.list')).notices;
+  const notices = await flow.read('notices.list', {order: 'newest', limit: 1});
+  assert.deepEqual([notices.notices[0].type, notices.total, notices.next_cursor], ['report_withdraw', all.length, '1']);
+});
+
+test('W1 account.get and desks.list give the contact details, collectors and the public place and category lists', async () => {
+  const flow = newFlow();
+  const {account} = await flow.read('account.get');
+  assert.deepEqual([account.name, account.phone, account.home_address.city, account.collectors.map(row => row.name)],
+    ['Maya Chen', '(503) 555-0148', 'Portland', ['Maya Chen', 'Alex Rivera']]);
+  const {places, categories} = await flow.read('desks.list');
+  const desk = value => places.find(row => row.value === value).desk_id;
+  assert.deepEqual([desk('On Board the Aircraft'), desk('Gates - Concourse C'), desk('TSA')], ['airline', 'terminal', 'terminal']);
+  assert.equal(places.some(row => row.value === 'Dropbox'), false);
+  assert.equal(categories.length, 21);
+  assert.deepEqual(categories.filter(row => row.supported).map(row => [row.reference_category, row.id]),
+    [['Bag', 'backpack'], ['Electronics', 'headphones'], ['Everyday Items', 'umbrella']]);
+});
+
+test('W4 the prewritten same-window collection event is refused when a replacement put two arrangements in its window', async () => {
+  const {flow, reportId} = await verifiedUmbrella();
+  await flow.advance(at(2, '09:05'));
+  await flow.collect(reportId, 'personal', 'person-01', umbrella.pickup_window);
+  await flow.collect(reportId, 'delegate', 'person-02', umbrella.pickup_window, 'replace');
+  const sameWindow = scenarios['umbrella-revocation'].events.sameWindow;
+  await flow.reject(sameWindow, /More than one event target/);
+  assert.deepEqual((await flow.report(reportId)).arrangements.map(row => [row.method, row.status]), [['personal', 'replaced'], ['delegate', 'active']]);
 });

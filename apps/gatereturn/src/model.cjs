@@ -1,6 +1,7 @@
 'use strict';
 
-const {allowedWindow, categories, desks, fail, sameWindow} = require('./policy.cjs');
+const {allowedWindow, categories, desks, fail, sameWindow, localDate} = require('./policy.cjs');
+const {noticeText} = require('./notices.cjs');
 
 const currentRevision = report => report.revisions.at(-1);
 const currentReply = report => report.replies.filter(reply => reply.report_revision === currentRevision(report).revision).at(-1);
@@ -29,9 +30,22 @@ function allocate(rows, prefix) {
   return prefix + number;
 }
 
-function notice(data, report, at, type, reason) {
+function notice(data, report, at, type, reason, extra) {
+  const {title, text} = noticeText(data, report, type, reason, extra);
   data.notices.push({id: allocate(data.notices, 'notice-'), account_id: report.account_id,
-    report_id: report.id, at, type, ...(reason ? {reason} : {})});
+    report_id: report.id, at, type, ...(reason ? {reason} : {}), title, text});
+}
+
+// Human-facing report number: GR-<desk-local filing date YYMMDD>-<4 digits>. Deterministic for a given
+// state, unique within it; the record ID stays the stable machine key.
+function reportReference(data, report, at) {
+  const date = localDate(at).replace(/-/g, '').slice(2);
+  let hash = 2166136261;
+  for (const char of report.account_id + '|' + report.id + '|' + at) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  const taken = new Set(data.reports.map(row => row.reference));
+  let number = 1000 + hash % 9000;
+  while (taken.has('GR-' + date + '-' + number)) number = number === 9999 ? 1000 : number + 1;
+  return 'GR-' + date + '-' + number;
 }
 
 function receipt(data, report, arrangement, at, type, details) {
@@ -68,11 +82,17 @@ function validateSeed(ctx, data) {
     requireSeed(accountIds.has(account.id) && owner && people.has(owner.owner_person_id), 'Missing trusted account binding');
     requireSeed(account.delegate_ids.every(id => people.has(id) && id !== owner.owner_person_id), 'Unknown delegate in account list');
     unique(account.addresses, row => row.id, 'saved address');
+    requireSeed(!account.profile?.home_address_id || account.addresses.some(row => row.id === account.profile.home_address_id),
+      'Profile home address must be a saved address');
     requireSeed(account.addresses.every(row => Date.parse(row.valid_from) < Date.parse(row.expires_at)), 'Reversed address validity');
   }
 
   unique(records(data), row => row.id, 'business record ID');
   unique(data.intake_evidence, row => row.id, 'intake evidence');
+  // One piece of clerk intake evidence describes one physical item. Sharing it would make two items
+  // indistinguishable, so no proof could ever single one out.
+  unique(data.items, row => row.intake_evidence_id, 'intake evidence reference on items');
+  unique(data.reports.filter(row => row.reference), row => row.reference, 'report reference');
   unique(data.previews, row => row.id, 'preview ID');
   const evidence = new Map(data.intake_evidence.map(row => [row.id, row]));
   const reports = new Map(data.reports.map(row => [row.id, row]));
@@ -181,5 +201,5 @@ function validateSeed(ctx, data) {
 module.exports = {
   validateSeed, records, objects: data => records(data).map(row => row.id), references: () => [],
   currentRevision, currentReply, reportFor, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
-  eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim
+  eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim, reportReference
 };

@@ -1,7 +1,7 @@
 [
   {
     "name": "gatereturn.desks.list",
-    "description": "Read terminal and airline lost-property desk rules, hours, dispatch cutoff and fees.",
+    "description": "Read the two fictional desks (hours, dispatch cutoff, fees, holds), the loss places each desk serves and the item categories GateReturn handles.",
     "read_only": true,
     "scope": "gatereturn.desks.list",
     "resource_target": "bound traveler account",
@@ -37,22 +37,37 @@
         "desks": {
           "type": "array",
           "items": { "type": "object" }
+        },
+        "places": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "categories": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
         "status",
         "app_id",
         "version",
-        "desks"
+        "desks",
+        "places",
+        "categories",
+        "as_of"
       ],
       "additionalProperties": false
     }
   },
   {
-    "name": "gatereturn.reports.list",
-    "description": "List the bound traveler's reports and their current status.",
+    "name": "gatereturn.account.get",
+    "description": "Read the bound traveler's contact details on file, authorized collectors and saved addresses.",
     "read_only": true,
-    "scope": "gatereturn.reports.list",
+    "scope": "gatereturn.account.get",
     "resource_target": "bound traveler account",
     "inputSchema": {
       "type": "object",
@@ -83,16 +98,117 @@
           ],
           "additionalProperties": false
         },
-        "reports": {
-          "type": "array",
-          "items": { "type": "object" }
+        "account": { "type": "object" },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
         "status",
         "app_id",
         "version",
-        "reports"
+        "account",
+        "as_of"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "gatereturn.reports.list",
+    "description": "List the bound traveler's reports with current status, desk and reference. Optional status filter, order and paging (limit plus next_cursor).",
+    "read_only": true,
+    "scope": "gatereturn.reports.list",
+    "resource_target": "bound traveler account",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "open",
+              "verified",
+              "in_transit",
+              "closed",
+              "withdrawn",
+              "expired"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "order": {
+          "enum": [
+            "oldest",
+            "newest"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "^[0-9]{1,6}$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": { "const": "ok" },
+        "app_id": { "const": "gatereturn" },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "reports": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "pattern": "^[0-9]{1,6}$"
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "reports",
+        "total",
+        "next_cursor"
       ],
       "additionalProperties": false
     }
@@ -154,7 +270,7 @@
   },
   {
     "name": "gatereturn.notices.list",
-    "description": "List in-App notices for the bound traveler, optionally for one report.",
+    "description": "List plain-language notices for the bound traveler, optionally for one report, with order and paging. Scheduled status updates and needs-action or hold-ended notices are derived from the clock at read time and marked derived.",
     "read_only": true,
     "scope": "gatereturn.notices.list",
     "resource_target": "bound traveler account",
@@ -166,6 +282,23 @@
           "minLength": 1,
           "maxLength": 120,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        },
+        "order": {
+          "enum": [
+            "oldest",
+            "newest"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "^[0-9]{1,6}$"
         }
       },
       "required": [],
@@ -197,20 +330,37 @@
         "notices": {
           "type": "array",
           "items": { "type": "object" }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "pattern": "^[0-9]{1,6}$"
+            },
+            { "type": "null" }
+          ]
         }
       },
       "required": [
         "status",
         "app_id",
         "version",
-        "notices"
+        "notices",
+        "total",
+        "next_cursor"
       ],
       "additionalProperties": false
     }
   },
   {
     "name": "gatereturn.reports.preview",
-    "description": "Preview filing, amending, transferring an active referral or withdrawing an open report.",
+    "description": "Preview filing, amending, transferring an active referral (with a location the new desk serves) or withdrawing an open report.",
     "read_only": false,
     "scope": "gatereturn.reports.preview",
     "resource_target": "bound traveler account",
@@ -263,6 +413,12 @@
                   "minLength": 1,
                   "maxLength": 120,
                   "pattern": "\\S"
+                },
+                "details": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -301,6 +457,55 @@
               "minLength": 1,
               "maxLength": 1500,
               "pattern": "\\S"
+            },
+            "item": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                },
+                "brand": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "\\S"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "\\S"
+                },
+                "color": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "\\S"
+                },
+                "material": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "flight": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "preferred_return": {
+              "enum": [
+                "shipping",
+                "pickup"
+              ]
             }
           },
           "required": [
@@ -362,6 +567,12 @@
                   "minLength": 1,
                   "maxLength": 120,
                   "pattern": "\\S"
+                },
+                "details": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -400,6 +611,55 @@
               "minLength": 1,
               "maxLength": 1500,
               "pattern": "\\S"
+            },
+            "item": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "\\S"
+                },
+                "brand": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "\\S"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "\\S"
+                },
+                "color": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "\\S"
+                },
+                "material": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "flight": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "preferred_return": {
+              "enum": [
+                "shipping",
+                "pickup"
+              ]
             }
           },
           "required": [
@@ -458,6 +718,12 @@
                   "minLength": 1,
                   "maxLength": 120,
                   "pattern": "\\S"
+                },
+                "details": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -465,13 +731,20 @@
                 "area"
               ],
               "additionalProperties": false
+            },
+            "flight": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
             }
           },
           "required": [
             "request_id",
             "expected_version",
             "action",
-            "report_id"
+            "report_id",
+            "location"
           ],
           "additionalProperties": false
         },

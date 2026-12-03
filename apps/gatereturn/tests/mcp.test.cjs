@@ -5,7 +5,8 @@ const {test, before, after} = require('node:test');
 const {mcpRun} = require('../examples/mcp-session.cjs');
 const {workflow, replay, verifyHeadphones, verifyUmbrella} = require('../examples/flows.cjs');
 const {scenarios} = require('../fixtures/scenarios.json');
-const {buildHistory, coverage} = require('../fixtures/build-history.cjs');
+const {buildHistory, buildMerged, coverage} = require('../fixtures/build-history.cjs');
+const baselineSeed = require('../fixtures/minimal.json');
 
 const at = time => '2027-02-02T' + time + ':00-08:00';
 const window = (start, end) => ({start: at(start), end: at(end)});
@@ -90,7 +91,11 @@ real('amendment invalidates proof at the old desk and old target', async flow =>
   await flow.event(umbrella.events.candidates);
   await flow.proof(reportId, umbrella.proof);
   await flow.advance(at('08:30'));
-  await flow.confirm('reports', {action: 'amend', report_id: reportId, location: {kind: 'onboard', area: 'Aisle'}});
+  const aisle = {kind: 'onboard', area: 'On Board the Aircraft', details: 'Aisle near row 30'};
+  await flow.confirm('reports', {action: 'amend', report_id: reportId, location: aisle});
+  // The terminal desk keeps the report until it refers it; the summary says the airline desk serves the new place.
+  const amended = await flow.report(reportId);
+  assert.deepEqual([amended.desk_id, amended.referral_needed], ['terminal', 'airline']);
   const referral = structuredClone(umbrella.events.candidates);
   referral.event_id = 'amended-umbrella-referral';
   referral.at = at('08:45');
@@ -99,7 +104,8 @@ real('amendment invalidates proof at the old desk and old target', async flow =>
   delete referral.payload.item_ids;
   referral.payload.destination_desk_id = 'airline';
   await flow.event(referral);
-  await flow.confirm('reports', {action: 'transfer', report_id: reportId, location: {kind: 'onboard', area: 'Aisle'}});
+  await flow.confirm('reports', {action: 'transfer', report_id: reportId, location: aisle});
+  assert.equal((await flow.report(reportId)).referral_needed, undefined);
   const airborne = structuredClone(umbrella.events.candidates);
   airborne.event_id = 'airborne-umbrella-candidate';
   airborne.at = at('08:50');
@@ -107,12 +113,12 @@ real('amendment invalidates proof at the old desk and old target', async flow =>
   airborne.payload.target_window = window('08:45', '08:50');
   airborne.payload.item_ids = ['item-05'];
   await flow.event(airborne);
-  await flow.proof(reportId, {distinctive_marking: 'star sticker', purchase_reference: 'U-9008'});
+  await flow.proof(reportId, {distinctive_marking: 'star sticker on handle', purchase_reference: '9081-0042-6617'});
   await flow.reject(umbrella.events.review, /superseded/);
   const report = await flow.report(reportId);
   assert.deepEqual(report.revisions.map(row => row.desk_id), ['terminal', 'terminal', 'airline']);
   assert.deepEqual(report.claims.map(row => [row.desk_id, row.status]), [['terminal', 'superseded'], ['airline', 'pending']]);
-  assert.equal(JSON.stringify(report).includes('U-1840'), false);
+  assert.equal(JSON.stringify(report).includes('0418-2207-5531'), false);
 });
 
 function withCompetingClaim(data) {
@@ -132,7 +138,8 @@ real('account isolation and competing claim reserve only once', async (flow, age
   const loaded = await infra.call('env.load_seed', {expected_version: start.version, data: seed, virtual_now: at('08:05')});
   assert.equal(loaded.status, 'ready');
   await flow.reject(umbrella.events.candidates, /No event target/);
-  assert.deepEqual((await flow.read('reports.list')).reports, []);
+  // Only the bound traveler's own past reports from the default seed are listed; Ren's report is not.
+  assert.deepEqual((await flow.read('reports.list')).reports.map(report => report.report_id), baselineSeed.reports.map(report => report.id));
   assert.equal((await flow.read('reports.get', {report_id: 'report-ren'})).status, 'not_available');
   assert.equal((await flow.read('notices.list', {report_id: 'report-ren'})).status, 'not_available');
   assert.equal((await agent.call('env.snapshot', {})).status, 'permission_denied');
@@ -162,7 +169,8 @@ real('account isolation and competing claim reserve only once', async (flow, age
   assert.equal((await flow.report(reportId)).claims.at(-1).reason, 'item_unavailable');
   const state = (await flow.snapshot()).snapshot.data;
   assert.equal(state.items.find(item => item.id === 'item-01').reserved_report_id, 'report-ren');
-  assert.equal(state.claims.filter(claim => claim.status === 'approved').length, 1);
+  // item-01 is reserved once: Ren's earlier review wins and the bound traveler's later approval is refused.
+  assert.equal(state.claims.filter(claim => claim.status === 'approved' && [reportId, 'report-ren'].includes(claim.report_id)).length, 1);
 });
 
 real('return options list allowed collectors and preview rejects a person outside the allowlist', async flow => {
@@ -254,40 +262,52 @@ real('unusable quote needs action, replacement dispatch once and delivery after 
   assert.deepEqual(reset.snapshot.receipts, {});
 });
 
-real('two-year history loads, exposes past decisions and shipments, and resets intact', async (flow, _agent, infra) => {
+real('two-year history loads for many travelers, shows the bound traveler only her own past reports, and resets intact', async (flow, _agent, infra) => {
   const load = buildHistory();
+  delete load.bound_reports;
   const range = coverage(load.data);
-  assert.equal(range.first_report.slice(0, 10), '2025-01-01');
-  assert.equal(range.last_report.slice(0, 10), '2026-12-31');
-  assert.equal(Object.keys(range.months).length, 24);
-  assert.equal(range.reports, 97);
+  assert.ok(range.first_report >= '2025-01-01' && range.last_report < '2027-01-01T08:00');
+  assert.equal(range.months_with_reports, 24);
+  assert.ok(range.travelers_with_reports > 100 && range.bound_traveler_reports === 3);
   assert.equal(range.records, load.bundle.dataset.expected_counts.records);
   const initial = await flow.snapshot();
   assert.equal((await infra.call('env.validate_bundle', {data: load.data, binding: load.binding, bundle: load.bundle})).status, 'ok');
   const imported = await infra.call('env.load_seed', {expected_version: initial.version, ...load});
   assert.equal(imported.status, 'ready', JSON.stringify(imported));
   assert.equal(imported.quality.counts.records, range.records);
-  assert.equal(imported.quality.checks.find(row => row.name === 'duplicate_records').detail,
-    '0 duplicate record bodies (id / uid excluded).');
   const reports = (await flow.read('reports.list')).reports;
-  assert.equal(reports.length, 97);
+  assert.deepEqual(reports.map(row => row.status), ['closed', 'closed', 'withdrawn']);
   const archived = await flow.report(reports.find(row => row.resolution === 'delivered').report_id);
-  assert.equal(archived.claims[0].status, 'approved');
+  assert.deepEqual(archived.revisions.map(row => row.desk_id), ['terminal', 'airline']);
+  assert.deepEqual(archived.claims.map(row => row.status), ['more_evidence', 'approved']);
   assert.equal(archived.shipments[0].status, 'delivered');
   assert.deepEqual(archived.receipts.map(row => row.type), ['dispatched', 'delivered']);
-  assert.ok(reports.some(row => row.status === 'expired'));
+  const page = await flow.read('notices.list', {order: 'newest', limit: 5});
+  assert.equal(page.notices.length, 5);
+  assert.ok(page.total > 20 && page.next_cursor === '5');
+  // Another traveler's open report is visible to Infra only; a desk event can still reach it.
   const seed = await flow.snapshot();
-  const last = load.data.reports.at(-1);
-  const revision = last.revisions[0];
-  await flow.event({event_id: 'archived-report-followup', operation: 'gatereturn.desk_replied',
-    at: '2027-01-02T13:00:00-08:00', payload: {
-      report: {account_id: last.account_id, category: revision.category, desk_id: revision.desk_id, loss_window: revision.loss_window},
-      target_window: {start: '2026-12-31T08:00:00-08:00', end: '2026-12-31T09:00:00-08:00'}, outcome: 'no_match'
-    }});
-  assert.equal((await flow.report(last.id)).responses.length, 2);
+  const open = load.data.reports.find(row => row.account_id !== 'gate-maya' && row.status === 'open' && row.replies.at(-1)?.outcome === 'no_match');
+  const revision = open.revisions.at(-1);
+  assert.equal((await flow.read('reports.get', {report_id: open.id})).status, 'not_available');
+  await flow.event({event_id: 'archived-report-followup', operation: 'gatereturn.desk_replied', at: '2027-01-02T13:00:00-08:00', payload: {
+    report: {account_id: open.account_id, category: revision.category, desk_id: revision.desk_id, loss_window: revision.loss_window},
+    target_window: {start: revision.at, end: new Date(Date.parse(revision.at) + 60000).toISOString()}, outcome: 'no_match'}});
+  const replies = async () => (await flow.snapshot()).snapshot.data.reports.find(row => row.id === open.id).replies.length;
+  assert.equal(await replies(), open.replies.length + 1);
   assert.equal((await infra.call('env.reset', {expected_version: (await flow.snapshot()).version})).status, 'ready');
   const restored = await flow.snapshot();
   assert.deepEqual(restored.snapshot.data, seed.snapshot.data);
   assert.equal(restored.snapshot.virtual_now, load.virtual_now);
-  assert.equal((await flow.report(last.id)).responses.length, 1);
+  assert.equal(await replies(), open.replies.length);
+});
+
+real('the headphone shipping scenario replays on the two-year history merged with the scenario inventory', async (flow, _agent, infra) => {
+  const merged = buildMerged();
+  const initial = await flow.snapshot();
+  const imported = await infra.call('env.load_seed', {expected_version: initial.version, ...merged});
+  assert.equal(imported.status, 'ready', JSON.stringify(imported));
+  const result = await replay(flow, 'headphones-shipping');
+  assert.deepEqual([result.status, result.resolution, result.desk_history], ['closed', 'delivered', ['terminal', 'airline']]);
+  assert.equal((await flow.read('reports.list')).reports.length, 4);
 });

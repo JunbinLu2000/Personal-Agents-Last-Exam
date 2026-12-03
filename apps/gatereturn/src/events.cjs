@@ -29,9 +29,11 @@ function receive(data, {at, payload}) {
   requireEvent(!itemFor(data, id), 'This item ID is already in use.');
   requireEvent(data.intake_evidence.some(row => row.id === intake_evidence_id && row.category === category),
     'Clerk intake evidence is missing or belongs to a different category.');
+  requireEvent(!data.items.some(row => row.intake_evidence_id === intake_evidence_id),
+    'This clerk intake evidence already describes another item.');
   const hold_until = payload.hold_until || new Date(Date.parse(at) + categories[category].hold_days * DAY).toISOString();
   requireEvent(Date.parse(hold_until) > Date.parse(at), 'The hold must end after intake.');
-  const area = payload.area || (desk_id === 'airline' ? 'Cabin' : 'Terminal');
+  const area = payload.area || (desk_id === 'airline' ? 'On Board the Aircraft' : 'Terminal');
   data.items.push({id, desk_id, category, color, intake_evidence_id, found_at: at, area, hold_until, custody: 'desk'});
 }
 
@@ -53,7 +55,7 @@ function reply(data, event) {
   report.replies.push({revision: report.replies.length + 1, report_revision: revision.revision, at: event.at, outcome,
     ...(destination_desk_id ? {destination_desk_id} : {}), ...(item_ids ? {item_ids} : {})});
   supersedeClaim(data, report, event.at, 'desk_response_changed');
-  notice(data, report, event.at, 'desk_' + outcome);
+  notice(data, report, event.at, 'desk_' + outcome, null, {destination: destination_desk_id, count: item_ids?.length});
 }
 
 function review(data, event) {
@@ -69,6 +71,7 @@ function review(data, event) {
     return {item, evidence};
   }));
   let {status, reason} = decision;
+  let hold_until;
   if (status === 'matched') {
     const {item} = decision;
     if (item.custody === 'desk' && !item.reserved_report_id && Date.parse(event.at) < Date.parse(item.hold_until)) {
@@ -76,13 +79,14 @@ function review(data, event) {
       Object.assign(report, {status: 'verified', verified_item_id: item.id});
       status = 'approved';
       reason = 'ownership_verified';
+      hold_until = item.hold_until;
     } else {
       status = 'declined';
       reason = 'item_unavailable';
     }
   }
   Object.assign(claim, {status, reason, decided_at: event.at});
-  notice(data, report, event.at, 'claim_' + status, reason);
+  notice(data, report, event.at, 'claim_' + status, reason, {hold_until});
 }
 
 function delivery(data, {at, payload}) {
@@ -98,7 +102,7 @@ function delivery(data, {at, payload}) {
   item.custody = 'delivered';
   Object.assign(report, {status: 'closed', resolution: 'delivered'});
   receipt(data, report, arrangement, at, 'delivered', {shipment_ref});
-  notice(data, report, at, 'return_delivered');
+  notice(data, report, at, 'return_delivered', null, {shipment_ref});
 }
 
 function handoff(ctx, data, event) {
@@ -136,7 +140,10 @@ function handoff(ctx, data, event) {
     report.status = 'in_transit';
     receipt(data, report, arrangement, at, 'dispatched', {shipment_ref, address: terms.address, charge_cents: terms.fee_cents});
   }
-  notice(data, report, at, 'return_' + payload.stage);
+  const shipment = payload.stage === 'dispatched' ? data.shipments.at(-1) : null;
+  notice(data, report, at, 'return_' + payload.stage, null, shipment
+    ? {shipment_ref: shipment.shipment_ref, arrival_at: shipment.arrival_at, fee_cents: shipment.fee_cents}
+    : {collector_id: payload.collector_id, people: ctx.binding.people});
 }
 
 function applyEvent(ctx, data, event) {
