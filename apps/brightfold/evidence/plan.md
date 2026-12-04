@@ -38,10 +38,11 @@ The 12-02 revision adds about 2.75–3.25 person-days, mostly GUI construction a
 | MCP workflows, provider events, retries, reset and isolation | @JunbinLu2000 | 2026-11-30 | Done locally (`evidence/mcp.json`) |
 | Evaluation dataset, slicing, coverage report | @JunbinLu2000 | 2026-11-30 | Done locally (`evidence/coverage.json`) |
 | Product-structured GUI, reference captures, ordered browser sequence | @JunbinLu2000 | 2026-12-02 | Done locally. Rebuilt after the GUI note; the walkthrough was rerun. |
-| Measured layout comparison, average ≥ 0.5 on every reachable pair | @JunbinLu2000 | 2026-12-02 | Done locally: 3 pairs scored, average 0.97 (`evidence/layout/`). Four signed-in pairs are N/A, pending the reviewer's confirmation. |
+| Measured layout comparison, average ≥ 0.5 on every reachable pair | @JunbinLu2000 | 2026-12-02 | Done locally: 3 pairs scored, average 0.97 on 2026-12-02 and 0.98 after review round 2 (`evidence/layout/`). The four signed-in pairs are N/A, and the reviewer agreed to that on 2026-12-03. |
 | Clean public checkout and independent base validators, Node 18/22 | @JunbinLu2000 | 2026-12-02 | See `evidence/reproduction.md` |
 | Commit, push to PR #230, CI "App runtime validation" (`public-runtime` on Node 18/22, `base-runtime-compatibility`, `business-web`) | Author (manual) | by 2026-12-05 | App commit `a24c726` and the evidence commit were created locally on 2026-12-02; push and CI pending. The `gui-layout-compare` workflow runs only when the skill itself changes, so its checks were run locally from the clean export instead. |
 | Bind the evidence index to the final commit, `/submit-implementation` | Author (manual) | by 2026-12-08 | Pending |
+| Review round 2 ([comment 7395360625](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/230#issuecomment-7395360625)): service-tab routes, long lists on the delivered data, type sizes, side-by-side check, index lines | @JunbinLu2000 | 2026-12-04 | Done and committed locally (`e63317a`, merge `79c65d9`, `7b6c15d`), including photographs through `web.root`; see `evidence/README.md` → Review round 2. Push pending. |
 | Reviewer feedback buffer | Author and reviewer | until 2026-12-13T23:57Z | Pending |
 
 Dependencies are limited to the public App/Core contracts, the Web Host and the layout skill on `main`. No neighbouring PR blocks this work.

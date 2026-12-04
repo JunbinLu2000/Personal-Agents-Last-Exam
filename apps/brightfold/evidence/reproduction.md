@@ -15,6 +15,7 @@ NODE22=/path/to/node22 NODE18=/path/to/node18 LAYOUT_PYTHON=/path/to/python-with
 | Reference | Commit | Runtime tree |
 | --- | --- | --- |
 | Public `main` at reproduction time | `a53babc328865678d04ca6d971ae7e4e0a3273ca` (2026-12-02) | `a8eea6d0732025121161598420a9353d686e9dc6` |
+| Public `main` merged in review round 2 (`79c65d9`) | `4d815e7c733d100a6783b1d59048c7eb0e450af6` (2026-12-04 re-run) | `a8eea6d0732025121161598420a9353d686e9dc6` |
 | Approved proposal (PR #230 head) | `bb07cc902bdf396402a796458599bcf7d63c6d9a` | `08f71d867dafce5d7e45e4fd1aa4f2fcad0b173a` |
 | `main` when PR #230 opened (independent base 2) | `a4bce023953061483c41de5a287ba5e43f4a5648` | `08f71d867dafce5d7e45e4fd1aa4f2fcad0b173a` |
 | App commit (branch `brightfold-v1` from the PR head) | `a24c726c4d06b9194c842526663195224b19fa2d` (parent `bb07cc9`) | `08f71d867dafce5d7e45e4fd1aa4f2fcad0b173a` |
@@ -22,6 +23,16 @@ NODE22=/path/to/node22 NODE18=/path/to/node18 LAYOUT_PYTHON=/path/to/python-with
 Between the 11-30 run and `a53babc`, the runtime changed only in `runtime/web/server.cjs`, which gained optional App static roots, a stylesheet and an icon, and in its tests. BrightFold uses none of these. Its page and controller run unchanged on both Host versions.
 
 Environment: Windows 11 with Git Bash. Node v22.16.0 and v18.20.8; in-tree runs used v20.17.0. Playwright 1.56.1 with Chromium 141.0.7390.37. Python 3.12.4 with `playwright==1.56.0` for the layout skill. Final run on 2026-12-02 on App commit `a24c726c4d06b9194c842526663195224b19fa2d`; the reports are in `.artifacts/brightfold-repro-a-reports/`, outside the package.
+
+**Re-run for review round 2 (2026-12-04).** After the merge of public `main` `4d815e7` (`79c65d9`), the script was run again with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6`, from App commit `7b6c15d`. `main` `4d815e7` has the same runtime tree as `a53babc`. The results are the same as in the 2026-12-02 run in every row below:
+
+- App tests 23/23, the example, generated-data and schema checks, and the coverage count all pass on Node 22; tests and example also pass on Node 18.
+- `app:verify` passes 44/44 on Node 22 and 18. The verifiers from public `main` and from the PR's original base also pass 44/44, and so does the approved commit with the App.
+- `contracts:check` passes. The real MCP suite passes 98/98 on Node 22 and 18.
+- The browser walkthrough passes: 30 steps and 5 route checks; the 12 photographs load and the icon is served (200), with no browser errors. The layout skill's unit and browser checks pass.
+- The shared suite is 20/22 on Node 22 and 18, failing the same two platform stages (`app-diagnostics`, `business-web-host`). The control export of `4d815e7` without BrightFold fails the same two.
+
+The reports stay outside the App, in the author's tree.
 
 ## Results (clean export of public `main` plus the exact App copy)
 
@@ -37,11 +48,11 @@ Environment: Windows 11 with Git Bash. Node v22.16.0 and v18.20.8; in-tree runs 
 | Web Host tests | `npm run test:web` | 4/5: the symlink test failed (platform, below) | — |
 | Web Host browser acceptance | `npm run test:web:browser` | passed | — |
 | BrightFold real MCP | `npm run test:mcp` | passed (98/98) | passed (98/98) |
-| BrightFold browser walkthrough | `npm run test:browser` | passed (27 steps, no browser errors) | — |
+| BrightFold browser walkthrough | `npm run test:browser` | passed (27 steps, no browser errors; 30 steps with 12 photographs in the 2026-12-04 re-run) | — |
 | Layout skill unit checks | `python -m unittest discover -s tests -p test_gui_layout_compare.py` | passed (12 tests) | — |
 | Layout skill browser checks | `python tests/gui_layout_compare/browser_checks.py` (Chromium) | passed (3 checks) | — |
 
-The measured layout comparison itself (`npm run test:layout`) needs the live Rinse pages, so it runs in the author's tree rather than in this offline script. Its run is recorded in [layout/run.json](layout/run.json): 3/3 pairs scored, average 0.97, `pass`.
+The measured layout comparison itself (`npm run test:layout`) needs the live Rinse pages, so it runs in the author's tree rather than in this offline script. Its run is recorded in [layout/run.json](layout/run.json): 3/3 pairs scored, average 0.97, `pass`, on 2026-12-02. After review round 2, the BrightFold pages were re-measured against the recorded Rinse facts (`LAYOUT_REFERENCE=recorded`), for an average of 0.98.
 
 ## Independent base validators
 

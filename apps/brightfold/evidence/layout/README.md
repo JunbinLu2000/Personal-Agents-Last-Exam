@@ -2,12 +2,16 @@
 
 This folder answers the [GUI note on PR #230](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/230#issuecomment-7330158114). It uses `pale-env:gui-layout-compare` (added in #319). Both pages were measured in a real browser at the same viewport, and each pair is scored from 0 to 1. Pairs whose reference exists only inside a Rinse account are listed as N/A, with the reason, and are left out of both measurement lists.
 
-**Result: pass. All 3 requested pairs were scored, and the average is 0.97 against a pass mark of 0.50.** The report page is [report/index.html](report/index.html). Open it from a checkout, because GitHub shows HTML as source.
+**Result: pass. All 3 requested pairs were scored, and the average is 0.98 against a pass mark of 0.50.** The report page is [report/index.html](report/index.html). Open it from a checkout, because GitHub shows HTML as source.
+
+**What the average rests on.** The skill compares 13 structures, and a pair scores only the structures present on at least one of its two pages. `W1-home` compares 6 of them, `W1-dry-cleaning` 7 and `W1-wash-fold` 9; side rail, list rows and cells per row are on neither page of any pair. Most of the score therefore comes from the page frame: top bar, content start and width, columns, and the card grids. **W2–W4 are unmeasured.** Their Rinse pages exist only inside an account, so those four pairs are N/A and have no score (see below). The reviewer agreed to that N/A on 2026-12-03 ([comment 7395360625](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/230#issuecomment-7395360625)). Three pairs cover only the public W1 pages.
+
+**Type, not scored.** The report lists text sizes without scoring them. The [review](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/230#issuecomment-7395360625) found 14 px body text against Rinse's 20 px and a 60 px hero heading against 88 px. They now match: the body is 20 px and the headings are 88 / 48 / 48 px on both sides.
 
 | Pair | Workflow state | Reference (live page, measured 2026-12-02) | BrightFold page | Layout |
 | --- | --- | --- | --- | --- |
 | `W1-home` | W1 start: services, prices and the pickup entry point | https://www.rinse.com/ | `#/` (home, signed-in customer) | **1.00** |
-| `W1-wash-fold` | W1 service comparison, Wash & Fold | https://www.rinse.com/services-pricing/wash-and-fold/ | `#/services/wash-fold` | **0.95** |
+| `W1-wash-fold` | W1 service comparison, Wash & Fold | https://www.rinse.com/services-pricing/wash-and-fold/ | `#/services/wash-fold` | **0.96** |
 | `W1-dry-cleaning` | W1 service comparison, Dry Cleaning | https://www.rinse.com/services-pricing/dry-cleaning/ | `#/services/dry-cleaning` | **0.96** |
 | `W1-schedule` | W1 window picker, items, itemized quote | N/A: inside a Rinse account | `#/schedule` | N/A |
 | `W2-review-confirm` | W2 review the stored quote, confirm pickup and return | N/A: inside a Rinse account | `#/review` | N/A |
@@ -22,11 +26,11 @@ The BrightFold pages for these states follow the vendor's App Store images inste
 
 | Pair | Worst rows | Why the difference stays |
 | --- | --- | --- |
-| `W1-dry-cleaning` | card height 273 vs 438 (62%), picture share 6% vs 7% | BrightFold's approved catalog has six garments. Rinse lists about 25 across six categories. The six price cards therefore hold one to three rows each, plus the Included, Changes & fees and Timing cards. Padding the cards with invented garments would break the approved scope. |
-| `W1-wash-fold` | card width 352 vs 234 (66%), card height 251 vs 336 (75%) | The largest card grid on BrightFold's page is its three question cards, and they are equal-width. On Rinse the largest is its "How it works" steps; Rinse's question cards are sized to their text, so they do not form a grid. BrightFold's four steps are 234 px wide, the same as Rinse's. |
-| `W1-home` | picture share 42% vs 38% (90%) | Rinse's hero is a full-bleed video of its own branded bag. BrightFold draws its own artwork in the same place: a bag, a folded stack and a garment on a hanger, drawn on canvas, with no third-party media and no SVG content. |
+| `W1-dry-cleaning` | card height 290 vs 438 (66%), picture share 6% vs 7% | BrightFold's approved catalog has six garments. Rinse lists about 25 across six categories. The six price cards therefore hold one to three rows each, plus the Included, Changes & fees and Timing cards. Padding the cards with invented garments would break the approved scope. |
+| `W1-wash-fold` | card width 352 vs 234 (66%), card height 281 vs 336 (84%) | The largest card grid on BrightFold's page is its three question cards, and they are equal-width. On Rinse the largest is its "How it works" steps; Rinse's question cards are sized to their text, so they do not form a grid. BrightFold's four steps are 234 px wide, the same as Rinse's. |
+| `W1-home` | picture share 42% vs 38% (90%) | Rinse's hero is a full-bleed video of its own branded bag. BrightFold shows a full-bleed photograph of folded towels in the same place (Wikimedia Commons, credited in `gui/media/credits.json`). |
 
-Colours and type sizes are listed in the report but not scored. BrightFold keeps its own violet and sun palette and its own wordmark, because the reference is a comparison of workflow and layout, not of branding.
+Colours and type sizes are listed in the report but not scored. The type sizes now match Rinse's (see above). BrightFold keeps its own violet and sun palette and its own wordmark, because the reference is a comparison of workflow and layout, not of branding.
 
 ## Before and after
 
@@ -55,13 +59,13 @@ Colours and type sizes are listed in the report but not scored. BrightFold keeps
 
 | | |
 | --- | --- |
-| Measured | 2026-12-02T05:43Z |
-| App | BrightFold 1.0.0 at App commit `a24c726c4d06b9194c842526663195224b19fa2d`. `run.json` → `app.revision_state` is `committed`, meaning every App file outside `evidence/` matched that commit. GUI file hashes are in `app.gui_sha256`. |
-| Host | Public Web Host `runtime/web/server.cjs`, runtime 1.6.0, profile `sandbox`, run `brightfold-layout`, account `acct-ada` (`fixtures/minimal.json`, the default seed), virtual clock 2026-11-25T10:00:00-08:00, Core version epoch 1 revision 0 (nothing written) |
+| Measured | BrightFold pages: the time in `run.json` → `measured_at` (2026-12-04). Rinse pages: 2026-12-02T05:43Z (`run.json` → `reference_measured_at`). The 2026-12-04 run used `LAYOUT_REFERENCE=recorded`: it re-measured only the BrightFold pages after the type and list changes, and scored them against the reference facts, pixelated pictures, capture log and probe of the 2026-12-02 live run, which are unchanged byte for byte. rinse.com was not loaded again. |
+| App | BrightFold 1.0.0. `run.json` → `app.revision_state` says whether every App file outside `evidence/` matched a commit (`committed`, with the commit) or was a working copy (`uncommitted`, with its parent). GUI file hashes are in `app.gui_sha256`. |
+| Host | Public Web Host `runtime/web/server.cjs` at public `main` `4d815e7` (merged into this branch; the runtime tree is the same as at `a53babc`), runtime 1.6.0, profile `sandbox`, run `brightfold-layout`, account `acct-ada` (`fixtures/minimal.json`, the default seed), virtual clock 2026-11-25T10:00:00-08:00, Core version epoch 1 revision 0 (nothing written) |
 | Tool | `skills/env/skills/gui-layout-compare/scripts` at public `main` `a53babc328865678d04ca6d971ae7e4e0a3273ca`, exported with `git -c core.autocrlf=false archive`. Script SHA-256 values in `run.json` match the blobs on `main`. |
 | Browser | Chromium 141.0.7390.37 (Playwright's build, the one the browser walkthrough also uses), headless, through Python 3.12.4 and `playwright==1.56.0` (the version pinned in `tests/gui_layout_compare/requirements.txt`) |
 | Viewport | 1280 × 900, device scale factor 1 (the GUI evidence viewport), settle time 1500 ms |
-| References | Live public pages, no sign-in, no forms submitted. No MHTML was used, so none is stored. |
+| References | Live public pages measured on 2026-12-02, no sign-in, no forms submitted. No MHTML was used, so none is stored. |
 | Personal details | Before the report copies a reference picture, `tests/layout.cjs` reloads the page once at the same viewport. `tests/redact.cjs` finds the visitor ZIP code in the header and photos of real customers or staff (the review faces and the contact portrait), and those boxes are pixelated. The boxes are listed in `capture-log.json` → `redactions`. The scores come from the facts, so pixelation does not change them. If the check page cannot load, the run stops rather than keep an unchecked picture. |
 
 ## Reproduce
@@ -74,12 +78,14 @@ LAYOUT_SCRIPTS=skills/env/skills/gui-layout-compare/scripts \
 node apps/brightfold/tests/layout.cjs          # or: cd apps/brightfold && npm run test:layout
 ```
 
+Add `LAYOUT_REFERENCE=recorded` to re-measure only the BrightFold pages and score them against the reference already in this folder; the live Rinse pages are not loaded.
+
 `tests/layout.cjs` does the following:
 
 1. Starts the App on the Web Host in a fresh sandbox run, with the default seed and clock.
 2. Runs step 2 of the skill for the BrightFold pages: `--first` with the access link the Host prints, then each `#/` route.
-3. Runs step 2 for the live Rinse pages, retrying failures and logging every attempt.
-4. Probes the sign-in wall.
+3. Runs step 2 for the live Rinse pages, retrying failures and logging every attempt (skipped with `LAYOUT_REFERENCE=recorded`).
+4. Probes the sign-in wall (skipped with `LAYOUT_REFERENCE=recorded`).
 5. Runs step 3 (score and report).
 6. Writes this folder. The script exits non-zero unless the run passes.
 

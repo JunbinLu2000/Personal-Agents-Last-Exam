@@ -128,5 +128,10 @@
    "box_format": "x,y,w,h in page pixels of the report picture",
    "method": "mosaic (tests/redact.cjs)"
   }
- ]
+ ],
+ "reference_source": {
+  "mode": "recorded",
+  "measured_at": "2026-12-02T05:43:41.154Z",
+  "note": "The reference side was not loaded again: its facts, pixelated pictures, attempts, probe and redaction boxes are those of the live run measured at 2026-12-02T05:43:41.154Z."
+ }
 }

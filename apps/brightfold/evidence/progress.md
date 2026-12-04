@@ -1,6 +1,20 @@
 # Delivery progress log
 
-Newest first. Times are UTC. App commit `a24c726c4d06b9194c842526663195224b19fa2d` and the evidence-only commit after it were made locally on 2026-12-02 at the author's request. No push, PR update, comment or lifecycle command was made.
+Newest first. Times are UTC. The first submission was App commit `a24c726c4d06b9194c842526663195224b19fa2d` and evidence commit `ca7d0b65f9649e1150d19283f24bd3b2fb2337cf` (2026-12-02).
+
+## 2026-12-04 (review round 2)
+
+- Read the [implementation review](https://github.com/MatrAIx-ai/Personal-Agents-Last-Exam/pull/230#issuecomment-7395360625) of 2026-12-03 through the API (7 issue comments, no formal reviews, no inline threads). Reproduced its three findings on the unchanged code: Back from Dry Cleaning to Wash & Fold kept the old heading; `#/notices` on the delivered data was 88,134 px with 715 rows and `#/orders` 14,956 px with 118 cards, each row ending in an order ID; body text was 14 px and the hero heading 60 px.
+- Routes: `applyRoute` redraws whenever the address differs from the page on screen. While checking it, found a second way for the two to disagree. A Back or typed hash that arrives while a request is in flight was dropped, and the finishing action could navigate over it. Both are fixed: such a route is now applied once the request finishes.
+- Long lists: notices are paged 12 at a time under day headings, and past orders 8 at a time under month headings. Page and filter are in the route. Orders are named by service and pickup day, and order, quote, invoice and pricebook IDs are no longer shown.
+- Type: the body is 20 px, and the hero heading is 88 px in condensed capitals; the headline copy is shortened to fit. Public-page copy is 17–20 px, and signed-in pages use a 17 px reading size.
+- `tests/browser.cjs`: added route checks (Back, Forward and a typed hash between the tabs) and a third run on `data/evaluation.json` (steps 28–30). The walkthrough now has 30 steps.
+- `tests/layout.cjs`: added `LAYOUT_REFERENCE=recorded`. It re-measures the BrightFold pages against the 2026-12-02 Rinse facts without loading rinse.com again. Result: 1.00, 0.96 and 0.96, an average of 0.98. The type rows now match (20 / 20, 88 / 88).
+- Added `tests/side-by-side.cjs` and `evidence/side-by-side/`, and recorded the judgement in `comparison.md`. The side-by-side look showed drawn artwork standing where Rinse shows photographs.
+- The index now says plainly that W2–W4 are unmeasured and how many structures each pair compares.
+- Committed the fixes as `e63317a`, then merged public `main` `4d815e7` (`79c65d9`) for the Host's App root and icon. The runtime tree is the same as at `a53babc`.
+- Photographs (`7b6c15d`): `pale.web` declares `root: gui` and `icon: gui/favicon.svg`. Twelve freely licensed Wikimedia Commons photos, one per slot, replace the canvas scenes; they are credited in `gui/media/credits.json` and in the footer. The page links `/favicon.svg`, so the `favicon.ico` 404 is gone and no console error remains. The walkthrough checks that every photo loads with alt text and that the icon is served.
+- Regenerated the walkthrough, the layout run (1.00, 0.96, 0.96; average 0.98) and the side-by-side pictures on `7b6c15d`, then the manifest. Nothing was pushed.
 
 ## 2026-12-02 (commit)
 
