@@ -10,6 +10,9 @@
 //   LAYOUT_SCRIPTS  the skill's scripts directory (default: <repo>/skills/env/skills/gui-layout-compare/scripts)
 //   LAYOUT_BROWSER  chromium (default; Playwright's build, the same one the browser walkthrough uses) or chrome
 //   LAYOUT_SKILL_SOURCE  optional note on where LAYOUT_SCRIPTS came from (recorded in run.json)
+//   LAYOUT_REFERENCE  live (default) or recorded. "recorded" re-measures only the BrightFold pages and
+//                     scores them against the reference facts, pictures, capture log and probe already in
+//                     evidence/layout/, so rinse.com is not loaded again; run.json keeps both dates.
 //
 // It starts the App on the public Web Host in a fresh sandbox run (default fixture and clock),
 // measures each candidate page and each live reference page at the evidence viewport, retries a
@@ -39,6 +42,8 @@ const browser = process.env.LAYOUT_BROWSER || 'chromium';
 const viewport = {width: 1280, height: 900};
 const settleMs = 1500;
 const attempts = 3;
+const referenceMode = process.env.LAYOUT_REFERENCE || 'live';
+if (!['live', 'recorded'].includes(referenceMode)) throw new Error('LAYOUT_REFERENCE must be live or recorded');
 
 // One pair per page the reference product shows without an account. Names match on both sides.
 const PAIRS = [
@@ -119,51 +124,74 @@ async function main() {
       if (!/BrightFold/.test(titleOf(cand.log, p.name) || '')) throw new Error('candidate ' + p.name + ' is not the BrightFold page');
     }
 
-    // Reference: live pages; a failed page is retried and every attempt is logged.
     const ref = {data: {}};
-    let todo = PAIRS.map(p => [p.name, p.reference]);
-    for (let attempt = 1; attempt <= attempts && todo.length; attempt++) {
-      const got = await facts(path.join(work, 'reference-' + attempt + '.json'), todo, {shots: path.join(work, 'shots-ref')});
-      const failed = [];
-      for (const [name, url] of todo) {
-        const f = got.data[name];
-        log.attempts.push({at: new Date().toISOString(), attempt, name, url, status: f.measurement_error ? 'failed' : 'measured', error: f.measurement_error || null, title: titleOf(got.log, name), final_url: f.url || null});
-        if (f.measurement_error) failed.push([name, url]);
-        else ref.data[name] = {...f, shot: f.shot && path.posix.join('shots-ref', path.basename(f.shot))};
-      }
-      todo = failed;
-    }
-    for (const [name, url] of todo) ref.data[name] = {facts_version: 9, url, measurement_error: 'failed after ' + attempts + ' attempts; see capture-log.json'};
-    fs.writeFileSync(path.join(work, 'reference.json'), JSON.stringify(ref.data, null, 1));
-    const probe = await facts(path.join(work, 'probe.json'), PROBES);
-    log.probes = PROBES.map(([name, url]) => ({at: new Date().toISOString(), name, url, final_url: probe.data[name].url, title: titleOf(probe.log, name), error: probe.data[name].measurement_error || null}));
-
-    // Pixelate personal details in the reference pictures before the report copies them: the
-    // visitor ZIP code the site shows in its header and photos of real customers or staff.
-    // Detection reloads each measured page once at the same viewport; if that load fails, the
-    // run stops rather than publish an unchecked picture.
-    log.redactions = [];
-    const checker = await chromiumNode.launch();
-    try {
+    let referenceMeasuredAt = new Date().toISOString();
+    const recordedShots = {};
+    if (referenceMode === 'recorded') {
+      // Reference: the facts, pixelated pictures, capture log and probe of the last live run, unchanged.
+      const prior = file => JSON.parse(fs.readFileSync(path.join(out, file), 'utf8'));
+      const [prevRef, prevLog, prevRun] = [prior('reference.json'), prior('capture-log.json'), prior('run.json')];
+      fs.mkdirSync(path.join(work, 'shots-ref'), {recursive: true});
       for (const p of PAIRS) {
-        const f = ref.data[p.name];
-        if (!f || f.measurement_error || !f.shot) continue;
-        const page = await checker.newPage({viewport, deviceScaleFactor: 1});
-        try {
-          await page.goto(p.reference, {waitUntil: 'domcontentloaded', timeout: 90000});
-          await page.waitForLoadState('networkidle', {timeout: 20000}).catch(() => {});
-          await page.waitForTimeout(settleMs);
-          await page.evaluate(() => window.scrollTo(0, 0));
-          const boxes = (await findSensitive(page, 'page')).filter(b => b.y < 2400);
-          await pixelate(checker, path.join(work, f.shot), boxes);
-          log.redactions.push({at: new Date().toISOString(), name: p.name, url: p.reference,
-            boxes: boxes.map(b => ({reason: b.reason, box: [b.x, b.y, b.w, b.h]})), box_format: 'x,y,w,h in page pixels of the report picture', method: 'mosaic (tests/redact.cjs)'});
-        } finally {
-          await page.close();
-        }
+        const f = prevRef[p.name];
+        if (!f || f.measurement_error) throw new Error('no recorded reference facts for ' + p.name + '; run with LAYOUT_REFERENCE=live');
+        const shot = f.shot ? path.posix.join('shots-ref', p.name + path.extname(f.shot)) : null;
+        if (shot) fs.copyFileSync(path.join(out, f.shot), path.join(work, shot));
+        recordedShots[p.name] = f.shot;
+        ref.data[p.name] = {...f, shot};
       }
-    } finally {
-      await checker.close();
+      fs.writeFileSync(path.join(work, 'reference.json'), JSON.stringify(ref.data, null, 1));
+      fs.copyFileSync(path.join(out, 'probe.json'), path.join(work, 'probe.json'));
+      referenceMeasuredAt = prevRun.reference_measured_at || prevRun.measured_at;
+      Object.assign(log, {attempts: prevLog.attempts, probes: prevLog.probes, redactions: prevLog.redactions,
+        reference_source: {mode: 'recorded', measured_at: referenceMeasuredAt, note: 'The reference side was not loaded again: its facts, pixelated pictures, attempts, probe and redaction boxes are those of the live run measured at ' + referenceMeasuredAt + '.'}});
+    } else {
+      // Reference: live pages; a failed page is retried and every attempt is logged.
+      let todo = PAIRS.map(p => [p.name, p.reference]);
+      for (let attempt = 1; attempt <= attempts && todo.length; attempt++) {
+        const got = await facts(path.join(work, 'reference-' + attempt + '.json'), todo, {shots: path.join(work, 'shots-ref')});
+        const failed = [];
+        for (const [name, url] of todo) {
+          const f = got.data[name];
+          log.attempts.push({at: new Date().toISOString(), attempt, name, url, status: f.measurement_error ? 'failed' : 'measured', error: f.measurement_error || null, title: titleOf(got.log, name), final_url: f.url || null});
+          if (f.measurement_error) failed.push([name, url]);
+          else ref.data[name] = {...f, shot: f.shot && path.posix.join('shots-ref', path.basename(f.shot))};
+        }
+        todo = failed;
+      }
+      for (const [name, url] of todo) ref.data[name] = {facts_version: 9, url, measurement_error: 'failed after ' + attempts + ' attempts; see capture-log.json'};
+      fs.writeFileSync(path.join(work, 'reference.json'), JSON.stringify(ref.data, null, 1));
+      const probe = await facts(path.join(work, 'probe.json'), PROBES);
+      log.probes = PROBES.map(([name, url]) => ({at: new Date().toISOString(), name, url, final_url: probe.data[name].url, title: titleOf(probe.log, name), error: probe.data[name].measurement_error || null}));
+
+      // Pixelate personal details in the reference pictures before the report copies them: the
+      // visitor ZIP code the site shows in its header and photos of real customers or staff.
+      // Detection reloads each measured page once at the same viewport; if that load fails, the
+      // run stops rather than publish an unchecked picture.
+      log.redactions = [];
+      const checker = await chromiumNode.launch();
+      try {
+        for (const p of PAIRS) {
+          const f = ref.data[p.name];
+          if (!f || f.measurement_error || !f.shot) continue;
+          const page = await checker.newPage({viewport, deviceScaleFactor: 1});
+          try {
+            await page.goto(p.reference, {waitUntil: 'domcontentloaded', timeout: 90000});
+            await page.waitForLoadState('networkidle', {timeout: 20000}).catch(() => {});
+            await page.waitForTimeout(settleMs);
+            await page.evaluate(() => window.scrollTo(0, 0));
+            const boxes = (await findSensitive(page, 'page')).filter(b => b.y < 2400);
+            await pixelate(checker, path.join(work, f.shot), boxes);
+            log.redactions.push({at: new Date().toISOString(), name: p.name, url: p.reference,
+              boxes: boxes.map(b => ({reason: b.reason, box: [b.x, b.y, b.w, b.h]})), box_format: 'x,y,w,h in page pixels of the report picture', method: 'mosaic (tests/redact.cjs)'});
+          } finally {
+            await page.close();
+          }
+        }
+      } finally {
+        await checker.close();
+      }
+      log.reference_source = {mode: 'live', measured_at: referenceMeasuredAt};
     }
 
     // Score and write the report page beside the facts.
@@ -194,11 +222,27 @@ async function main() {
     fs.writeFileSync(path.join(out, 'layout-compare.txt'), text.stdout.replace(/\r\n/g, '\n'));
     const reportPage = path.join(out, 'report/index.html');
     fs.writeFileSync(reportPage, fs.readFileSync(reportPage, 'utf8').replace(/\r\n/g, '\n'));
+    if (referenceMode === 'recorded') {
+      // Keep each recorded picture under the name it was published with, so an unchanged reference
+      // stays byte-for-byte unchanged in evidence/.
+      const refFacts = JSON.parse(fs.readFileSync(path.join(out, 'reference.json'), 'utf8'));
+      let html = fs.readFileSync(reportPage, 'utf8');
+      for (const p of PAIRS) {
+        const now = refFacts[p.name].shot;
+        const was = recordedShots[p.name];
+        if (!now || !was || now === was) continue;
+        fs.renameSync(path.join(out, now), path.join(out, was));
+        html = html.split(path.posix.relative('report', now)).join(path.posix.relative('report', was));
+        refFacts[p.name].shot = was;
+      }
+      fs.writeFileSync(reportPage, html);
+      fs.writeFileSync(path.join(out, 'reference.json'), JSON.stringify(refFacts, null, 1) + '\n');
+    }
     fs.writeFileSync(path.join(out, 'layout-compare.json'), JSON.stringify(result, null, 1) + '\n');
     fs.writeFileSync(path.join(out, 'capture-log.json'), JSON.stringify(log, null, 1) + '\n');
     const revision = appRevision(appRoot);
     fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({
-      schema: 'brightfold.layout-run.v1', measured_at: new Date().toISOString(), app: {id: 'brightfold', version: require('../app.json').version, parent_head: revision.parent_head,
+      schema: 'brightfold.layout-run.v1', measured_at: new Date().toISOString(), reference_mode: referenceMode, reference_measured_at: referenceMeasuredAt, app: {id: 'brightfold', version: require('../app.json').version, parent_head: revision.parent_head,
         revision: revision.commit || 'uncommitted working copy', revision_state: revision.state, revision_note: revision.note,
         gui_sha256: {'gui/index.html': sha(path.join(appRoot, 'gui/index.html')), 'gui/src/app.js': sha(path.join(appRoot, 'gui/src/app.js'))}},
       host: {file: 'runtime/web/server.cjs', runtime_version: require(path.join(runtime, 'package.json')).version, profile: 'sandbox', run, account: account.id,
@@ -210,7 +254,8 @@ async function main() {
       result: {average: result.average, status: result.status, pass: result.pass, complete: result.complete, pass_mark: result.pass_mark, ceiling: result.ceiling},
       commands: {
         candidate: 'python layout_facts.py candidate.json --width 1280 --height 900 --browser ' + browser + ' --settle-ms ' + settleMs + ' --shots shots-app --first "http://127.0.0.1:<port>/#access=<token printed by the Host>" ' + PAIRS.map(p => p.name + '="http://127.0.0.1:<port>/' + p.candidate + '"').join(' '),
-        reference: 'python layout_facts.py reference.json --width 1280 --height 900 --browser ' + browser + ' --settle-ms ' + settleMs + ' --shots shots-ref ' + PAIRS.map(p => p.name + '=' + p.reference).join(' '),
+        reference: (referenceMode === 'recorded' ? '(not run in this measurement: LAYOUT_REFERENCE=recorded reused the facts measured at ' + referenceMeasuredAt + ' with) ' : '') +
+          'python layout_facts.py reference.json --width 1280 --height 900 --browser ' + browser + ' --settle-ms ' + settleMs + ' --shots shots-ref ' + PAIRS.map(p => p.name + '=' + p.reference).join(' '),
         compare: 'python layout_compare.py reference.json candidate.json --title "' + title + '" --report report > layout-compare.txt'
       }
     }, null, 1) + '\n');

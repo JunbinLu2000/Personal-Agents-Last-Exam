@@ -9,8 +9,12 @@
 import {el} from '/shared/client.js';
 
 // ---------------------------------------------------------------- styles (App-owned)
+// Type scale: Rinse's public pages set 20 px body text and an 88 px hero heading, so the page
+// body is 20 px and public-page copy runs 18–20 px. Signed-in pages follow the Rinse app screens
+// at a 17 px reading size (.bf-split). The Host's shared sheet sets 14 px; this sheet overrides it.
 const css = `
-.bf-shell{min-height:100vh;background:#fff;color:#1f2433;font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;
+body{font-size:20px}
+.bf-shell{min-height:100vh;background:#fff;color:#1f2433;font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;font-size:20px;line-height:1.5;
   --v:#5b4bdb;--v2:#eeebff;--deep:#221b4b;--sun:#ffb547;--sun2:#fff3dd;--mint:#2f9e77;--ok:#1f8f63;--warn:#a65a00;--bad:#c2413a;--line:#e6e3ef;--mute:#6b6f80;--ink:#1f2433}
 .bf-shell button{font:inherit}
 .bf-shell .primary{background:var(--v);border-color:var(--v);color:#fff}
@@ -27,7 +31,7 @@ const css = `
 .bf-word b{font-weight:750}.bf-word{font-weight:350}
 .bf-glyph{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--v) 0 55%,var(--sun) 55% 100%);box-shadow:inset -6px -6px 0 #ffffff55;flex:none}
 #nav{display:flex;gap:24px;flex:1 1 auto;min-width:0;white-space:nowrap}
-#nav button{border:0;background:transparent;padding:23px 0 21px;border-radius:0;color:#2b2f3f;font-weight:550;font-size:15px;border-bottom:2px solid transparent}
+#nav button{border:0;background:transparent;padding:22px 0 20px;border-radius:0;color:#2b2f3f;font-weight:550;font-size:16px;border-bottom:2px solid transparent}
 #nav button:hover{color:var(--v);background:transparent}
 #nav button[aria-current=page]{color:var(--v);border-bottom-color:var(--v)}
 .bf-account{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute);white-space:nowrap;flex:none}
@@ -40,11 +44,11 @@ const css = `
 .bf-subnav{height:62px;display:flex;align-items:center;justify-content:center;background:#fff;position:sticky;top:70px;z-index:19}
 .bf-subnav[hidden]{display:none}
 .bf-tabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 4px 16px #1f243314,0 0 0 1px var(--line)}
-.bf-tabs button{border:0;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:#6b6f80;display:flex;align-items:center;gap:8px}
+.bf-tabs button{border:0;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:#6b6f80;display:flex;align-items:center;gap:8px}
 .bf-tabs button[aria-current=page]{background:var(--sun2);color:var(--ink)}
 .bf-tabs .dot{width:10px;height:10px;border-radius:3px;background:var(--v)}.bf-tabs .dot.dry_clean{background:var(--sun)}
 /* status */
-#status{width:min(1104px,calc(100% - 48px));margin:16px auto 0;font-size:14px;height:auto;min-height:0;line-height:1.5}
+#status{width:min(1104px,calc(100% - 48px));margin:16px auto 0;font-size:16px;height:auto;min-height:0;line-height:1.5}
 #status:empty{display:none}
 #status:not(:empty){display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:#eaf6f0;color:#155a3e;border:1px solid #c8eadb;position:sticky;top:80px;z-index:21;box-shadow:0 8px 24px #1f24331a}
 #status[data-kind=error]{background:#fdeceb;color:#8f2a24;border-color:#f6c9c5}
@@ -55,103 +59,105 @@ const css = `
 .bf-cta-pill{display:inline-flex;align-items:center;gap:0;border-radius:999px;background:#fff;color:var(--ink);border:0;padding:6px 6px 6px 0;min-width:420px;text-align:left;box-shadow:0 8px 24px #1f24331f,0 0 0 1px #e9e6f2}
 .bf-cta-pill:hover{background:#fff;box-shadow:0 8px 24px #1f243333,0 0 0 1px var(--v)}
 .bf-cta-pill .seg{display:grid;padding:2px 22px;line-height:1.25}.bf-cta-pill .seg+.seg{border-left:1px solid var(--line)}
-.bf-cta-pill .seg b{font-size:14px}.bf-cta-pill .seg span{font-size:12px;color:var(--mute)}
-.bf-cta-pill .go{margin-left:auto;width:48px;height:48px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--ink);flex:none}
-.bf-link{border:0;background:none;padding:0;color:var(--v);font-weight:600;font-size:15px}
+.bf-cta-pill .seg b{font-size:16px}.bf-cta-pill .seg span{font-size:14px;color:var(--mute)}
+.bf-cta-pill .go{margin-left:auto;width:52px;height:52px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--ink);flex:none}
+.bf-link{border:0;background:none;padding:0;color:var(--v);font-weight:600;font-size:18px}
 .bf-link:hover{background:none;text-decoration:underline}
 .bf-icon{display:block;flex:none}
-.bf-pill{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650;background:#f0eff6;color:#4b4f63;white-space:nowrap}
+.bf-pill{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:650;background:#f0eff6;color:#4b4f63;white-space:nowrap}
 .bf-pill.on{background:var(--v);color:#fff}.bf-pill.ok{background:#e3f4ec;color:var(--ok)}.bf-pill.warn{background:#fff1dc;color:var(--warn)}.bf-pill.bad{background:#fde7e5;color:var(--bad)}.bf-pill.info{background:var(--v2);color:var(--v)}
 /* home */
 .bf-hero{position:relative;overflow:hidden;min-height:830px;background:#1d1742;color:#fff}
 .bf-hero-art{position:absolute;top:0;right:0;height:100%;width:auto}
 .bf-hero-in{position:relative;padding:120px 0 170px}
-.bf-hero h1{color:#fff;font-size:60px;line-height:1.02;font-weight:800;letter-spacing:-.035em;max-width:780px;margin:0 0 28px}
+.bf-hero h1{color:#fff;font-family:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;text-transform:uppercase;
+  font-size:88px;line-height:.98;font-weight:700;letter-spacing:-.01em;max-width:780px;margin:0 0 30px}
 .bf-hero h1 span{display:block;color:var(--sun)}
-.bf-hero .lead{font-size:21px;line-height:1.45;max-width:440px;margin:0 0 30px;color:#f3f1ff}
-.bf-upcoming{display:flex;align-items:center;gap:14px;margin-top:22px;padding:12px 16px;border-radius:14px;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;text-align:left;max-width:420px}
+.bf-hero .lead{font-size:24px;line-height:1.4;font-weight:600;max-width:500px;margin:0 0 32px;color:#f3f1ff}
+.bf-upcoming{display:flex;align-items:center;gap:14px;margin-top:24px;padding:12px 16px;border-radius:14px;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;text-align:left;max-width:460px;font-size:17px}
 .bf-upcoming:hover{background:#ffffff2e}
-.bf-upcoming small{color:#e5e1ff;font-size:13px;display:block}.bf-upcoming .chev{margin-left:auto;font-size:24px}
+.bf-upcoming small{color:#e5e1ff;font-size:15px;display:block}.bf-upcoming .chev{margin-left:auto;font-size:26px}
 .bf-upcoming.alert{background:#c2413a55;border-color:#ffb4ad88}
-.bf-upcoming.empty{display:block;font-size:14px}
+.bf-upcoming.empty{display:block;font-size:17px}
 .bf-strip{position:absolute;left:0;right:0;bottom:0;height:78px;background:#0f0b2acc;display:flex;align-items:center}
-.bf-strip .bf-wrap{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:#d9d4ff}
-.bf-strip b{color:#fff;font-size:20px;font-weight:750;margin-right:4px}
+.bf-strip .bf-wrap{display:flex;justify-content:space-between;gap:16px;font-size:15px;color:#d9d4ff}
+.bf-strip b{color:#fff;font-size:22px;font-weight:750;margin-right:4px}
 .bf-how{display:grid;grid-template-columns:512px 512px;justify-content:center;padding:120px 0 72px}
 .bf-how aside{position:relative}.bf-how-art{position:sticky;top:110px;display:block}
-.bf-how-steps{padding-left:56px}.bf-how-steps h2{margin:0 0 16px}.bf-how-steps>p{font-size:17px;color:#5b5f70;margin:0 0 48px}
+.bf-how-steps{padding-left:56px}.bf-how-steps h2{margin:0 0 16px}.bf-how-steps>p{font-size:20px;color:#5b5f70;margin:0 0 48px}
 .bf-feature{display:flex;gap:22px;min-height:620px}.bf-feature:last-child{min-height:0}
-.bf-feature h3{font-size:26px;font-weight:600;margin:6px 0 12px}
-.bf-feature p{color:#5b5f70;font-size:17px;margin:0 0 18px}
+.bf-feature h3{font-size:28px;font-weight:600;margin:6px 0 12px}
+.bf-feature p{color:#5b5f70;font-size:20px;margin:0 0 18px}
 .bf-feature .bf-icon,.bf-istep .bf-icon,.bf-faq .bf-icon{border:1.5px solid #2a2f45;border-radius:12px;padding:6px;box-sizing:content-box;background:#fff}
 .bf-mini{border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 6px 18px #1f24330d;background:#fff}
-.bf-mini>p{font-size:15px;color:#3b3f52;margin:0 0 12px}
-.bf-mini-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:10px;background:#f4f2fb;padding:12px;margin-bottom:10px;font-size:14px}
+.bf-mini>p{font-size:18px;color:#3b3f52;margin:0 0 12px}
+.bf-mini-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-radius:10px;background:#f4f2fb;padding:12px;margin-bottom:10px;font-size:17px}
 .bf-mini-row:hover{background:var(--v2)}
 /* service pages */
 .bf-svc-hero{display:grid;grid-template-columns:458px 550px;justify-content:space-between;padding:40px 0 72px}
 .bf-svc-hero.wash_fold .text{min-height:552px}
 .bf-svc-hero h1{font-size:48px;line-height:1.1;font-weight:650;margin:0 0 30px}
-.bf-svc-hero .text p{font-size:16px;color:#2f3344;margin:0 0 22px}
+.bf-svc-hero .text p{font-size:20px;color:#2f3344;margin:0 0 22px}
 .bf-svc-hero .bf-cta-pill{margin-top:10px}
 .bf-svc-hero .media{padding-top:60px}
 .bf-media-art{display:block;border-radius:12px;box-shadow:0 14px 34px #1f243326}
-.bf-week{display:grid;grid-template-columns:1fr 351px 351px;gap:24px;padding:40px 0 56px;align-items:start}
+.bf-week{display:grid;grid-template-columns:1fr 351px 351px;gap:24px;padding:40px 0 56px;align-items:stretch}.bf-week .intro{align-self:start}
 .bf-week .intro h2{margin:0 0 22px}.bf-week .intro p{color:#2f3344;margin:0 0 18px}
-.bf-pref{display:flex;align-items:center;gap:10px;margin-top:36px!important;font-size:14px;color:var(--mute)!important}
+.bf-pref{display:flex;align-items:center;gap:10px;margin-top:36px!important;font-size:17px;color:var(--mute)!important}
 .bf-bag{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 6px 18px #1f24330d;display:flex;flex-direction:column}
-.bf-bag .head{display:flex;justify-content:space-between;align-items:baseline;padding:22px 24px 0}
-.bf-bag h3{font-size:24px;font-weight:600;margin:0}.bf-bag .head b{font-size:17px;font-weight:600}
-.bf-bag p{font-size:14px;color:var(--mute);margin:8px 24px 14px}.bf-bag .bf-pill{align-self:flex-start;margin:0 24px 12px}
-.bf-bag-art{display:block}
-.bf-bag-go{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px;font-weight:650;color:var(--v);background:#fff}
+.bf-bag .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:22px 24px 0}
+.bf-bag h3{font-size:24px;font-weight:600;margin:0;line-height:1.25}.bf-bag .head b{font-size:19px;font-weight:600;white-space:nowrap}
+.bf-bag p{font-size:17px;color:var(--mute);margin:8px 24px 14px}.bf-bag .bf-pill{align-self:flex-start;margin:0 24px 12px}
+.bf-bag-art{display:block;margin-top:auto}
+.bf-bag-go{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px;font-weight:650;color:var(--v);background:#fff;font-size:18px}
 .bf-faqs{display:flex;flex-wrap:wrap;gap:24px;padding:24px 0}
 .bf-faq{flex:1 1 auto;width:0;border:1px solid var(--line);border-radius:14px;padding:24px 24px 30px}
-.bf-faq h3{font-size:22px;font-weight:600;margin:18px 0 14px}.bf-faq p{font-size:14px;color:var(--mute);margin:0;line-height:1.75}
+.bf-faq h3{font-size:24px;font-weight:600;margin:18px 0 14px;line-height:1.3}.bf-faq p{font-size:17px;color:var(--mute);margin:0;line-height:1.65}
 .bf-ask{flex:1 1 100%;display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
-.bf-ask h3{font-size:20px;font-weight:600;margin:0}.bf-ask p{margin:0;color:var(--mute);font-size:14px}
-.bf-ask .acts{margin-left:auto;display:flex;gap:10px}.bf-ask .acts button{font-size:13px;font-weight:600;color:var(--v);border-color:#cfc9f3}
+.bf-ask h3{font-size:24px;font-weight:600;margin:0}.bf-ask p{margin:0;color:var(--mute);font-size:17px}
+.bf-ask .acts{margin-left:auto;display:flex;gap:10px}.bf-ask .acts button{font-size:15px;font-weight:600;color:var(--v);border-color:#cfc9f3}
 .bf-isteps-sec{padding:64px 0 40px}.bf-isteps-sec h2{margin:0 0 24px}
-.bf-intro{font-size:17px;color:#2f3344;margin:0 0 8px}
+.bf-intro{font-size:20px;color:#2f3344;margin:0 0 8px}
 .bf-isteps{display:grid;grid-template-columns:repeat(4,1fr);gap:56px;margin-top:40px}
 .bf-istep{position:relative;padding-bottom:24px}
 .bf-istep:not(:last-child)::after{content:"";position:absolute;top:31px;left:76px;right:-20px;height:1px;background:linear-gradient(90deg,#d8d5e5,#d8d5e5 92%,transparent)}
-.bf-istep h3{font-size:19px;font-weight:600;margin:28px 0 14px;line-height:1.3}.bf-istep p{font-size:14px;color:var(--mute);margin:0;line-height:1.75}
+.bf-istep h3{font-size:22px;font-weight:600;margin:28px 0 14px;line-height:1.3}.bf-istep p{font-size:17px;color:var(--mute);margin:0;line-height:1.65}
 .bf-pricing{padding:56px 0 24px}.bf-pricing h2{margin:0 0 36px}
 .bf-prices{display:grid;grid-template-columns:repeat(3,348px);justify-content:space-between;gap:30px 0}
 .bf-pcard{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 18px #1f24330d;align-self:start}
 .bf-pcard .band{position:relative;height:96px}.bf-band-art{display:block}
 .bf-pcard .band h3{position:absolute;left:24px;bottom:18px;color:#fff;font-size:30px;font-weight:650;margin:0;text-shadow:0 2px 8px #0005}
-.bf-prow{display:flex;justify-content:space-between;padding:15px 24px;border-bottom:1px solid #efedf5;font-size:16px}
+.bf-prow{display:flex;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #efedf5;font-size:19px}
 .bf-prow:last-child{border-bottom:0;padding-bottom:24px}
-.bf-pcard-go{display:block;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 24px;text-align:left;color:var(--v);font-weight:650;background:#fff}.bf-prow b{font-weight:500}
-.bf-fees{padding:56px 0 72px}.bf-fees h2{margin:0 0 20px}.bf-fees p{max-width:820px;color:#2f3344;margin:0 0 14px}
+.bf-pcard-go{display:block;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 24px;text-align:left;color:var(--v);font-weight:650;background:#fff;font-size:18px}.bf-prow b{font-weight:500}
+.bf-fees{padding:56px 0 72px}.bf-fees h2{margin:0 0 20px}.bf-fees p{max-width:860px;color:#2f3344;margin:0 0 14px;font-size:20px}
 /* signed-in pages */
 .bf-pagehead{width:min(1104px,calc(100% - 48px));margin:0 auto;padding:32px 0 20px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.bf-pagehead h1{font-size:36px;font-weight:650;margin:0 0 4px}
-.bf-progress{display:flex;gap:8px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute)}
+.bf-pagehead h1{font-size:40px;font-weight:650;margin:0 0 4px}
+.bf-pagehead .bf-hint{font-size:17px}
+.bf-progress{display:flex;gap:8px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--mute)}
 .bf-progress li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#f4f3f9}
-.bf-progress li span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);font-weight:700;font-size:12px}
+.bf-progress li span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid var(--line);font-weight:700;font-size:13px}
 .bf-progress li.done span{background:var(--v);border-color:var(--v);color:#fff}
 .bf-progress li.now{background:var(--sun2);color:var(--ink);font-weight:650}.bf-progress li.now span{background:var(--sun);border-color:var(--sun)}
-.bf-split{width:min(1104px,calc(100% - 48px));margin:0 auto;padding:0 0 64px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
-.bf-split.list{grid-template-columns:340px minmax(0,1fr)}
+.bf-split{width:min(1104px,calc(100% - 48px));margin:0 auto;padding:0 0 64px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start;font-size:17px}
+.bf-split.list{grid-template-columns:380px minmax(0,1fr)}
 .bf-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 6px 18px #1f24330a}
 .bf-card+.bf-card,.bf-card+.bf-alert,.bf-alert+.bf-card{margin-top:16px}
-.bf-card h3{font-size:18px;margin:0 0 4px;font-weight:650}
+.bf-card h3{font-size:22px;margin:0 0 4px;font-weight:650;line-height:1.3}
 .bf-step{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.bf-step .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--v);color:#fff;font-size:13px;font-weight:700;flex:none}
+.bf-step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--v);color:#fff;font-size:15px;font-weight:700;flex:none}
 .bf-step>.bf-pill{margin-left:auto}
-.bf-hint{color:var(--mute);font-size:13px;margin:4px 0 0}
-.bf-lock{background:#f4f3f9;border-radius:10px;padding:10px 12px;color:#4b4f63;font-size:13px;margin:10px 0}
+.bf-hint{color:var(--mute);font-size:15px;margin:4px 0 0}
+.bf-lock{background:#f4f3f9;border-radius:10px;padding:10px 12px;color:#4b4f63;font-size:15px;margin:10px 0}
 .bf-days{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;margin-top:12px}
-.bf-day{min-width:112px;text-align:center;border:1.5px solid var(--line);border-radius:16px;padding:12px 10px;background:#fff;box-shadow:0 2px 6px #1f24330a}
+.bf-day{min-width:116px;text-align:center;border:1.5px solid var(--line);border-radius:16px;padding:12px 10px;background:#fff;box-shadow:0 2px 6px #1f24330a}
 .bf-day[aria-pressed=true]{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun2)}
-.bf-day .m{font-size:13px;color:var(--mute);display:block}.bf-day .d{font-size:30px;font-weight:600;display:block;line-height:1.15}.bf-day .w{font-size:13px;display:block}
-.bf-day small{font-size:11px;color:var(--ok)}
+.bf-day .m{font-size:15px;color:var(--mute);display:block}.bf-day .d{font-size:32px;font-weight:600;display:block;line-height:1.15}.bf-day .w{font-size:15px;display:block}
+.bf-day small{font-size:13px;color:var(--ok)}
 .bf-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.bf-chip{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:left;min-width:150px}
-.bf-chip b{display:block;font-size:14px}.bf-chip span{font-size:12px;color:var(--mute)}
+.bf-chip{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:left;min-width:160px}
+.bf-chip b{display:block;font-size:17px}.bf-chip span{font-size:14px;color:var(--mute)}
 .bf-chip[aria-pressed=true]{border-color:var(--sun);background:var(--sun2)}
 .bf-chip:disabled{background:#f7f7fa}
 .bf-chip.warn span{color:var(--warn)}
@@ -160,7 +166,7 @@ const css = `
 .bf-service[aria-pressed=true]{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun2)}
 .bf-service .top{display:flex;align-items:center;gap:12px}
 .bf-service .top .bf-pill{margin-left:auto}
-.bf-service .name{font-weight:650;font-size:17px}
+.bf-service .name{font-weight:650;font-size:20px}
 .bf-service .bf-pill.on{background:var(--sun);color:var(--ink)}
 .bf-lines{display:grid;gap:8px;margin-top:12px}
 .bf-line{display:grid;grid-template-columns:1fr auto 80px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #f0eef6}
@@ -175,37 +181,40 @@ const css = `
 .bf-addr button{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;text-align:left;min-width:200px}
 .bf-addr button[aria-pressed=true]{border-color:var(--v);background:var(--v2)}
 .bf-summary{position:sticky;top:90px}
-.bf-sum-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #ebe8f3;font-size:14px}
+.bf-sum-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #ebe8f3;font-size:16px}
 .bf-sum-row span:first-child{color:var(--mute)}.bf-sum-row span:last-child{text-align:right}
-.bf-total{display:flex;justify-content:space-between;font-size:19px;font-weight:750;padding:12px 0 4px}
-.bf-cta{width:100%;margin-top:14px;padding:13px;border-radius:999px;font-weight:700;font-size:15px}
+.bf-total{display:flex;justify-content:space-between;font-size:22px;font-weight:750;padding:12px 0 4px}
+.bf-cta{width:100%;margin-top:14px;padding:14px;border-radius:999px;font-weight:700;font-size:17px}
 .bf-summary .primary.bf-cta{background:linear-gradient(90deg,var(--v),#7b5ce6);border:0}
-.bf-perks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;font-size:13px;color:var(--mute)}
+.bf-perks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;font-size:15px;color:var(--mute)}
 .bf-perks li{display:flex;gap:10px;align-items:center}
-.bf-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-.bf-table th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:6px 0;border-bottom:1px solid var(--line)}
-.bf-table td{padding:9px 0;border-bottom:1px solid #f0eef6}.bf-table td.r,.bf-table th.r{text-align:right}
+.bf-table{width:100%;border-collapse:collapse;font-size:16px;margin-top:8px}
+.bf-table th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;padding:6px 0;border-bottom:1px solid var(--line)}
+.bf-table td{padding:10px 0;border-bottom:1px solid #f0eef6}.bf-table td.r,.bf-table th.r{text-align:right}
 .bf-legs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .bf-leg{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.bf-leg .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:650}
+.bf-leg .k{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:650}
 .bf-leg .v{font-weight:650;margin:2px 0 6px}
-.bf-alert{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
+.bf-alert{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}
 .bf-alert.warn{background:#fff4e2;border:1px solid #ffd99a;color:#6e4300}
 .bf-alert.bad{background:#fdeceb;border:1px solid #f6c9c5;color:#8f2a24}
 .bf-alert.ok{background:#eaf6f0;border:1px solid #c8eadb;color:#155a3e}
 .bf-alert button{margin-top:8px}
-.bf-note{display:flex;gap:10px;align-items:center;background:var(--sun2);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+.bf-note{display:flex;gap:10px;align-items:center;background:var(--sun2);border-radius:10px;padding:10px 12px;font-size:16px;margin:12px 0 0}
 .bf-list{display:flex;flex-direction:column;gap:8px}
-.bf-group{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:14px 4px 2px;font-weight:650}
+.bf-group{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:14px 4px 2px;font-weight:650}
 .bf-group:first-child{margin-top:0}
-.bf-order{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;text-align:left;display:flex;gap:12px;align-items:flex-start}
+.bf-day-head{font-size:15px;font-weight:650;color:var(--ink);margin:12px 4px 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.bf-order{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;text-align:left;display:flex;gap:12px;align-items:flex-start;font-size:17px}
 .bf-order .body{display:grid;gap:2px;flex:1}
 .bf-order[aria-pressed=true]{border-color:var(--v);box-shadow:0 0 0 3px var(--v2)}
 .bf-order .t{display:flex;justify-content:space-between;gap:8px;font-weight:650}
-.bf-order small{color:var(--mute)}
+.bf-order small{color:var(--mute);font-size:15px}
+.bf-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:15px;color:var(--mute)}
+.bf-pager button{border-radius:999px;padding:7px 14px;font-size:15px;font-weight:600}
 .bf-orderhead{border-top:4px solid var(--v)}
 .bf-track{display:grid;grid-template-columns:repeat(6,1fr);margin:20px 0 8px;padding:0;position:relative}
-.bf-track li{list-style:none;text-align:center;font-size:12px;color:var(--mute);position:relative}
+.bf-track li{list-style:none;text-align:center;font-size:14px;color:var(--mute);position:relative}
 .bf-track li::before{content:"";display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#fff;border:2px solid #cfcbe0;position:relative;z-index:1}
 .bf-track li::after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:repeating-linear-gradient(90deg,#cfcbe0 0 6px,transparent 6px 10px)}
 .bf-track li:first-child::after{display:none}
@@ -217,31 +226,31 @@ const css = `
 .bf-timeline li{padding:0 0 14px 16px;position:relative}
 .bf-timeline li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--v)}
 .bf-timeline li.provider::before{background:var(--sun)}
-.bf-timeline time{font-size:12px;color:var(--mute);display:block}
-.bf-timeline p{font-size:13px;color:#3b3f52;margin-top:2px}
-.bf-res{font-size:13px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;margin-top:8px}
-.bf-notice{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;text-align:left}
+.bf-timeline time{font-size:14px;color:var(--mute);display:block}
+.bf-timeline p{font-size:16px;color:#3b3f52;margin-top:2px}
+.bf-res{font-size:16px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;margin-top:8px}
+.bf-notice{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;text-align:left;font-size:17px}
 .bf-notice[aria-pressed=true]{border-color:var(--v);box-shadow:0 0 0 3px var(--v2)}
-.bf-notice b{display:block}.bf-notice p{font-size:13px;color:#3b3f52;margin:2px 0}.bf-notice small{color:var(--mute)}
+.bf-notice b{display:block}.bf-notice p{font-size:16px;color:#3b3f52;margin:2px 0}.bf-notice small{color:var(--mute);font-size:14px}
 .bf-invoice{border:1px solid var(--line);border-radius:16px;padding:24px;background:#fff;box-shadow:0 6px 18px #1f24330a}
 .bf-invoice header{display:flex;justify-content:space-between;align-items:start;border-bottom:2px solid var(--ink);padding-bottom:12px}
-.bf-stamp{border:2px dashed var(--warn);color:var(--warn);border-radius:8px;padding:6px 10px;font-weight:750;font-size:12px;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-2deg)}
-.bf-filters{display:flex;gap:6px;margin-bottom:10px}
-.bf-filters button{border-radius:999px;padding:6px 12px;font-size:12px}
+.bf-stamp{border:2px dashed var(--warn);color:var(--warn);border-radius:8px;padding:6px 10px;font-weight:750;font-size:13px;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-2deg)}
+.bf-filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.bf-filters button{border-radius:999px;padding:6px 12px;font-size:14px}
 .bf-filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .bf-empty{color:var(--mute);text-align:center;padding:30px 10px}
 /* footer */
 .bf-foot{background:#17132f;color:#cfcae8;margin-top:24px}
 .bf-foot-in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;padding:56px 0 40px}
-.bf-foot .bf-brand{color:#fff}.bf-foot p{font-size:14px;margin:14px 0 0;max-width:340px}
-.bf-foot h4{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 12px}
-.bf-foot button{display:block;border:0;background:none;color:#cfcae8;padding:4px 0;font-size:14px;text-align:left}
+.bf-foot .bf-brand{color:#fff}.bf-foot p{font-size:16px;margin:14px 0 0;max-width:360px}
+.bf-foot h4{color:#fff;font-size:14px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 12px}
+.bf-foot button{display:block;border:0;background:none;color:#cfcae8;padding:4px 0;font-size:16px;text-align:left}
 .bf-foot button:hover{color:#fff;background:none}
-.bf-foot .fine{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:20px;max-width:none;font-size:12px;color:#a49fc4}
+.bf-foot .fine{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:20px;max-width:none;font-size:14px;color:#a49fc4}
 @media (max-width:1100px){.bf-svc-hero,.bf-week,.bf-how{grid-template-columns:1fr}.bf-svc-hero.wash_fold .text{min-height:0}.bf-how aside{display:none}.bf-how-steps{padding-left:0}
   .bf-isteps{grid-template-columns:1fr 1fr}.bf-prices{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}.bf-account .bf-where{display:none}}
 @media (max-width:980px){.bf-split,.bf-split.list{grid-template-columns:1fr}.bf-summary{position:static}.bf-services,.bf-legs{grid-template-columns:1fr}.bf-top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:12px}
-  #nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto}#nav button{padding:8px 0}.bf-subnav{top:0;position:static}.bf-hero h1{font-size:48px}.bf-foot-in{grid-template-columns:1fr 1fr}.bf-strip{position:static;height:auto;padding:14px 0}.bf-strip .bf-wrap{flex-wrap:wrap}}
+  #nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto}#nav button{padding:8px 0}.bf-subnav{top:0;position:static}.bf-hero h1{font-size:64px}.bf-foot-in{grid-template-columns:1fr 1fr}.bf-strip{position:static;height:auto;padding:14px 0}.bf-strip .bf-wrap{flex-wrap:wrap}}
 `;
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(css);
@@ -255,7 +264,15 @@ const fmt = (opts) => new Intl.DateTimeFormat('en-US', {timeZone: ZONE, ...opts}
 const dayKey = v => fmt({year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(v));
 const timeOf = v => fmt({hour: 'numeric', minute: '2-digit'}).format(new Date(v));
 const when = v => fmt({weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}).format(new Date(v));
-const range = s => fmt({weekday: 'short', month: 'short', day: 'numeric'}).format(new Date(s.start)) + ', ' + timeOf(s.start) + '–' + timeOf(s.end);
+// Dates read the way the site shows them ("Fri, Nov 27"), with the year only when it is not the
+// year of the simulated clock — the delivered history spans 2025 and 2026.
+const yearOf = v => fmt({year: 'numeric'}).format(new Date(v));
+const withYear = v => (model && yearOf(v) !== yearOf(model.asOf) ? {year: 'numeric'} : {});
+const shortDate = v => fmt({weekday: 'short', month: 'short', day: 'numeric', ...withYear(v)}).format(new Date(v));
+const longDate = v => fmt({weekday: 'long', month: 'long', day: 'numeric', ...withYear(v)}).format(new Date(v));
+const monthOf = v => fmt({month: 'long', year: 'numeric'}).format(new Date(v));
+const sinceDate = v => fmt({month: 'long', day: 'numeric', year: 'numeric'}).format(new Date(v));
+const range = s => shortDate(s.start) + ', ' + timeOf(s.start) + '–' + timeOf(s.end);
 const words = v => String(v ?? '').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
 const careLabel = c => c === 'fragrance_free' ? 'Fragrance-free' : c === 'standard' ? 'Standard' : 'No detergent selection';
 const STEPS = ['scheduled', 'picked_up', 'cleaning', 'ready', 'dispatched', 'delivered'];
@@ -278,6 +295,10 @@ let view = 'home';
 let tab = 'wash_fold';     // Services & Pricing tab
 let selected = null;
 let noticeFilter = 'all';
+let noticePage = 1;        // Notices & invoices list page (newest first)
+let orderPage = 1;         // My orders: page of past orders (newest first)
+const PAGE_SIZE = {notices: 12, orders: 8};
+const NOTICE_FILTERS = ['all', 'changes', 'billing'];
 
 function status(text, kind = 'ok', action = null) {
   const box = $('status');
@@ -314,6 +335,7 @@ async function write(name, args, version) {
 async function run(action) {
   if (busy) return;
   busy = true;
+  actionHash = location.hash;
   $('app').setAttribute('aria-busy', 'true');
   try {
     await action();
@@ -327,7 +349,19 @@ async function run(action) {
   } finally {
     busy = false;
     $('app').removeAttribute('aria-busy');
+    if (routeQueued) { routeQueued = false; onRoute(); }
   }
+}
+
+// A Back/Forward or a typed hash that arrives while a request is in flight is applied as soon as
+// it finishes, so the address bar and the page never disagree. One fragment navigation fires both
+// popstate and hashchange; the second sees the hash its own action started from and is ignored.
+let routeQueued = false;
+let actionHash = null;
+function onRoute() {
+  if (!model) return;
+  if (busy) { if (location.hash !== actionHash) routeQueued = true; return; }
+  run(applyRoute);
 }
 
 async function readAll() {
@@ -362,7 +396,7 @@ async function recheckQuote() {
   await refresh();
   pending = {...keep, version: model.version};
   go('review', {keep: true});
-  status('Account refreshed. Confirming will recheck quote ' + keep.quote.id + ' against the current time, prices and windows.');
+  status('Account refreshed. Confirming will recheck this quote against the current time, prices and windows.');
 }
 
 async function reload() {
@@ -377,26 +411,36 @@ async function reload() {
 }
 
 // ---------------------------------------------------------------- routing
+// The route carries everything a page shows: the service tab, the selected order and the list
+// page and filter (#/orders/<id>?page=2, #/notices?page=3&show=changes), so reload, Back/Forward
+// and a typed or pasted link all reopen the same page and state.
 function routeOf(v = view) {
+  const query = params => { const q = new URLSearchParams(Object.entries(params).filter(([, x]) => x)).toString(); return q ? '?' + q : ''; };
   if (v === 'services') return '#/services/' + SLUG[tab];
   if (v === 'build') return '#/schedule';
   if (v === 'review') return '#/review';
-  if (v === 'orders') return '#/orders' + (selected ? '/' + selected : '');
-  if (v === 'activity') return '#/notices' + (selected ? '/' + selected : '');
+  if (v === 'orders') return '#/orders' + (selected ? '/' + selected : '') + query({page: orderPage > 1 && orderPage});
+  if (v === 'activity') return '#/notices' + (selected ? '/' + selected : '') + query({page: noticePage > 1 && noticePage, show: noticeFilter !== 'all' && noticeFilter});
   return '#/';
 }
 
 function parseRoute(hash) {
-  const [head, id] = hash.replace(/^#\/?/, '').split('/');
+  const [where, search = ''] = hash.replace(/^#\/?/, '').split('?');
+  const [head, id] = where.split('/');
+  const q = new URLSearchParams(search);
+  const page = Math.max(1, Number.parseInt(q.get('page'), 10) || 1);
   if (head === 'services') return {view: 'services', tab: id === 'dry-cleaning' ? 'dry_clean' : 'wash_fold'};
   if (head === 'schedule') return {view: 'build'};
   if (head === 'review') return {view: 'review'};
-  if (head === 'orders') return {view: 'orders', order: id};
-  if (head === 'notices' || head === 'activity') return {view: 'activity', order: id};
+  if (head === 'orders') return {view: 'orders', order: id || null, page};
+  if (head === 'notices' || head === 'activity') return {view: 'activity', order: id || null, page, show: NOTICE_FILTERS.includes(q.get('show')) ? q.get('show') : 'all'};
   return {view: 'home'};
 }
 
 function go(next, {keep = false} = {}) {
+  // The person navigated (Back/Forward or a typed hash) while this action ran: their route wins
+  // and is applied when the action finishes (run → onRoute).
+  if (routeQueued) return;
   const moved = next !== view;
   view = next;
   if (!keep) status('');
@@ -407,10 +451,15 @@ function go(next, {keep = false} = {}) {
 }
 
 // Back/forward and typed deep links. An order link goes through the same authorized read, so a
-// foreign ID shows the server's denial and nothing else.
+// foreign ID shows the server's denial and nothing else. The page is redrawn whenever the route
+// differs from what is on screen — the view, the service tab, or a list page or filter — not only
+// when the view changes: both service tabs share one view.
 async function applyRoute() {
+  const shown = routeOf();
   const r = parseRoute(location.hash);
   if (r.view === 'services') tab = r.tab;
+  if (r.view === 'orders') orderPage = r.page;
+  if (r.view === 'activity') { noticePage = r.page; noticeFilter = r.show; }
   if (r.view === 'review' && !pending) r.view = 'build';
   if (r.order && (r.order !== selected || !detail)) {
     view = r.view;
@@ -418,7 +467,14 @@ async function applyRoute() {
     await openOrder(r.order, r.view);
     return;
   }
-  if (r.view !== view) { view = r.view; render(); window.scrollTo(0, 0); }
+  const moved = r.view !== view;
+  view = r.view;
+  if (moved || routeOf() !== shown) {
+    render();
+    window.scrollTo(0, 0);
+  }
+  // A page number past the end is clamped while drawing; show the page actually drawn.
+  if (location.hash !== routeOf() && parseRoute(routeOf()).view === parseRoute(location.hash).view) history.replaceState(null, '', location.pathname + routeOf());
 }
 
 async function openOrder(id, target = 'orders') {
@@ -443,6 +499,35 @@ const svcById = id => model.services.find(s => s.id === id);
 const rate = item => model.pricebook.rates[item];
 const fromPrice = s => Math.min(...s.items.map(i => rate(i.id)));
 const nextPickup = () => model.slots.find(s => s.kind === 'pickup' && s.bookable);
+// Orders are named the way the customer knows them — service and pickup day — not by internal ID.
+function orderName(o) {
+  const s = o && (model.orders.find(x => x.id === o.id) || o);
+  if (!s) return 'Your order';
+  const svc = svcById(s.service_id || s.choices?.service_id);
+  const start = s.pickup?.start || slotById(s.choices?.pickup_slot_id)?.start;
+  return (svc ? svc.name : 'Order') + (start ? ' · pickup ' + shortDate(start) : '');
+}
+// Rows under a heading per day or month, in the order given.
+function grouped(rows, keyOf, headOf, draw) {
+  const out = [];
+  let last = null;
+  for (const r of rows) {
+    const key = keyOf(r);
+    if (key !== last) { out.push(el('h3', {class: 'bf-day-head'}, headOf(r))); last = key; }
+    out.push(draw(r));
+  }
+  return out;
+}
+// Newer / Older paging for a long list; the page is part of the route.
+function pager(kind, page, pages, total, size, goTo) {
+  if (pages <= 1) return null;
+  const from = (page - 1) * size + 1;
+  const to = Math.min(total, page * size);
+  return el('nav', {class: 'bf-pager', 'aria-label': (kind === 'orders' ? 'Past orders' : 'Notices') + ' pages', 'data-pager': kind, 'data-page': String(page), 'data-pages': String(pages)},
+    el('button', {type: 'button', 'data-page-go': 'newer', disabled: page <= 1, onclick: () => goTo(page - 1)}, '‹ Newer'),
+    el('span', {}, from + '–' + to + ' of ' + total + ' · page ' + page + ' of ' + pages),
+    el('button', {type: 'button', 'data-page-go': 'older', disabled: page >= pages, onclick: () => goTo(page + 1)}, 'Older ›'));
+}
 const section = view => view === 'home' ? null : view === 'review' || view === 'build'
   ? ((draft?.mode === 'update' || (pending && pending.quote.action !== 'create')) ? 'orders' : 'build') : view;
 
@@ -495,13 +580,13 @@ function home() {
   const badge = upcoming ? el('button', {type: 'button', class: 'bf-upcoming' + (upcoming.needs_rebooking.length ? ' alert' : ''), 'data-order-link': upcoming.id, onclick: () => run(() => openOrder(upcoming.id))},
     icon(upcoming.needs_rebooking.length ? 'alert' : 'calendar', 40, true),
     el('span', {}, el('b', {}, upcoming.needs_rebooking.length ? 'Action needed · ' + svc.name : (upcoming.status === 'scheduled' ? 'Pickup scheduled' : STEP_LABEL[upcoming.status]) + ' · ' + svc.name),
-      el('small', {}, upcoming.needs_rebooking.length ? 'Choose a new ' + upcoming.needs_rebooking.join(' & ') + ' window for ' + upcoming.id : 'Pickup ' + range(upcoming.pickup) + ' · ' + upcoming.id)),
+      el('small', {}, upcoming.needs_rebooking.length ? 'Choose a new ' + upcoming.needs_rebooking.join(' & ') + ' window for the ' + shortDate(upcoming.pickup.start) + ' pickup' : 'Pickup ' + range(upcoming.pickup))),
     el('span', {class: 'chev', 'aria-hidden': 'true'}, '›')) : el('p', {class: 'bf-upcoming empty'}, 'No upcoming pickups. Choose a window to get started.');
   const promises = [['24 h', 'Wash & Fold turnaround'], ['48 h', 'Dry Cleaning turnaround'], ['2 h', 'free changes until pickup cutoff'],
     [model.policy.quote_valid_minutes + ' min', 'itemized quotes stay valid'], ['1', 'simulated invoice per delivery']];
   const hero = el('section', {class: 'bf-hero'}, art('hero', 1280, 830, 'bf-hero-art'),
     el('div', {class: 'bf-hero-in bf-wrap'},
-      el('h1', {}, 'Laundry off your list.', el('span', {}, 'Back folded tomorrow.')),
+      el('h1', {}, 'Laundry, done. ', el('span', {}, 'Off your list.')),
       el('p', {class: 'lead'}, 'BrightFold picks up, cleans and returns your laundry and dry cleaning in the two-hour windows you choose.'),
       pickupWidget(), badge),
     el('div', {class: 'bf-strip'}, el('div', {class: 'bf-wrap'}, ...promises.map(([k, v]) => el('span', {}, el('b', {}, k), ' ' + v)))));
@@ -556,7 +641,7 @@ function washFold(s) {
     serviceHero(s, ['Wash & Fold is everyday laundry, washed, dried and folded, priced per bag.',
       'We pick it up in the window you choose and return it folded in a return window at least ' + s.turnaround_hours + ' hours after pickup.',
       pref.status === 'saved' ? 'Your saved detergent preference is ' + careLabel(pref.detergent).toLowerCase() + '; you can choose differently for any order.' : 'You have no saved detergent preference, so you choose standard or fragrance-free for each order.',
-      'Prices come from the current BrightFold pricebook (' + model.pricebook.id + ').'], art('wash', 550, 365, 'bf-media-art')),
+      'Prices are the current BrightFold rates, in effect since ' + sinceDate(model.pricebook.effective_at) + '.'], art('wash', 550, 365, 'bf-media-art')),
     el('section', {class: 'bf-week bf-wrap'}, el('div', {class: 'intro'}, el('h2', {}, 'Laundry that works for your week'), el('p', {}, 'Choose your detergent and schedule a pickup. One price per bag either way.'),
       link('Compare with Dry Cleaning', async () => { tab = 'dry_clean'; go('services'); }),
       el('p', {class: 'bf-pref'}, icon('drop', 28), pref.status === 'saved' ? 'Saved preference: ' + careLabel(pref.detergent) : 'No saved detergent preference')),
@@ -589,7 +674,7 @@ function dryCleaning(s) {
       ['hanger', 'We press and hang', 'Returned pressed, on hangers, in the return window you chose.']]),
     el('section', {class: 'bf-pricing bf-wrap'}, el('h2', {}, 'Pricing'), el('div', {class: 'bf-prices'}, ...cards)),
     el('section', {class: 'bf-fees bf-wrap'}, el('h2', {}, 'About our fees'),
-      el('p', {}, 'Your quote lists every garment at the current pricebook rate (' + model.pricebook.id + ', revision ' + model.pricebook.revision + ') and stays valid for ' + model.policy.quote_valid_minutes + ' minutes. Quotes do not hold windows; availability and prices are checked again when you confirm.'),
+      el('p', {}, 'Your quote lists every garment at the current rate (in effect since ' + sinceDate(model.pricebook.effective_at) + ') and stays valid for ' + model.policy.quote_valid_minutes + ' minutes. Quotes do not hold windows; availability and prices are checked again when you confirm.'),
       el('p', {}, 'Moving a window keeps your accepted price. Changing garments or the service uses current rates. Cancelling after the pickup cutoff costs ' + money(model.policy.late_cancellation_fee_cents) + ', unless BrightFold closed your pickup window.'))];
 }
 
@@ -682,7 +767,7 @@ function builder() {
   const blocks = [];
   if (update) {
     blocks.push(el('div', {class: 'bf-alert ' + (draft.options.must_replace.length ? 'warn' : 'ok')},
-      el('b', {}, 'Changing ' + draft.order.id), el('div', {}, draft.options.note || 'Changes before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.')));
+      el('b', {}, 'Changing ' + orderName(draft.order)), el('div', {}, draft.options.note || 'Changes before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.')));
   }
   const cards = {};
   const addr = model.addresses.map(a => el('button', {type: 'button', 'aria-pressed': String(draft.address_id === a.id), disabled: update, 'data-address': a.id,
@@ -713,7 +798,7 @@ function builder() {
     ...windowPicker('return'), can('return_slot_id') ? null : lock('Return window locked: ' + (draft.options.note || 'not changeable now.'))));
   const order = draft.focus === 'return' ? ['return', 'pickup', 'services'] : ['pickup', 'services', 'return'];
   const at = !draft.pickup_slot_id ? 0 : !svc || !draftItems().length ? 1 : !draft.return_slot_id ? 2 : 3;
-  return [pageHead(update ? 'Change ' + draft.order.id : 'Schedule a pickup', update ? svcById(draft.order.choices.service_id).name + ' · booked ' + when(draft.order.created_at) : 'Pickup and return windows, items and an itemized quote.', progress(at)),
+  return [pageHead(update ? 'Change your order' : 'Schedule a pickup', update ? orderName(draft.order) + ' · booked ' + when(draft.order.created_at) : 'Pickup and return windows, items and an itemized quote.', progress(at)),
     el('div', {class: 'bf-split'}, el('div', {}, ...blocks, ...order.map(k => cards[k])), summary())];
 }
 
@@ -755,14 +840,14 @@ async function requestQuote() {
   const result = await write('quotes.create', args, draft.version);
   pending = {quote: result.quote, version: result.version, draft};
   go('review', {keep: true});
-  status('Quote ' + result.quote.id + ' saved. Review the terms and confirm before ' + timeOf(result.quote.expires_at) + '.');
+  status('Quote saved. Review the terms and confirm before ' + timeOf(result.quote.expires_at) + '.');
 }
 
 async function requestCancel() {
   const result = await write('quotes.create', {action: 'cancel', order_id: detail.order.id}, detail.version);
   pending = {quote: result.quote, version: result.version, draft: null};
   go('review', {keep: true});
-  status('Cancellation quote ' + result.quote.id + ' saved. Review the fee before confirming.');
+  status('Cancellation quote saved. Review the fee before confirming.');
 }
 
 // ---------------------------------------------------------------- W2: review & confirm
@@ -775,7 +860,7 @@ function review() {
   const confirmLabel = {create: 'Confirm booking', update: 'Confirm changes', cancel: 'Confirm cancellation'}[quote.action];
   if (quote.action === 'cancel') {
     const order = detail?.order;
-    left.push(card(el('h3', {}, 'Cancel ' + t.order_id), el('p', {class: 'bf-hint'}, 'Both reserved windows are released when you confirm.'),
+    left.push(card(el('h3', {}, 'Cancel ' + orderName({id: t.order_id})), el('p', {class: 'bf-hint'}, 'Both reserved windows are released when you confirm.'),
       el('table', {class: 'bf-table'}, el('tbody', {}, el('tr', {}, el('td', {}, 'Accepted order total'), el('td', {class: 'r'}, money(t.accepted_total_cents))),
         el('tr', {}, el('td', {}, el('b', {}, 'Cancellation fee')), el('td', {class: 'r'}, el('b', {}, money(t.fee_cents)))))),
       el('div', {class: 'bf-alert ' + (t.fee_cents ? 'warn' : 'ok')}, {before_cutoff: 'Free: you are cancelling before the ' + timeOf(t.cutoff_at) + ' pickup cutoff.',
@@ -785,22 +870,22 @@ function review() {
   } else {
     const rows = t.price.lines.map(l => el('tr', {}, el('td', {}, l.label), el('td', {class: 'r'}, String(l.quantity)), el('td', {class: 'r'}, money(l.unit_cents)), el('td', {class: 'r'}, money(l.amount_cents))));
     if (t.choices.care) rows.push(el('tr', {}, el('td', {}, careLabel(t.choices.care) + ' detergent'), el('td', {class: 'r'}, ''), el('td', {class: 'r'}, ''), el('td', {class: 'r'}, 'Included')));
-    left.push(card(el('h3', {}, quote.action === 'create' ? 'Your itemized quote' : 'Your changes for ' + t.order_id),
-      el('p', {class: 'bf-hint'}, t.service.name + ' · ' + t.service.turnaround_hours + '-hour turnaround · ' + (t.price_basis === 'accepted_price' ? 'accepted price kept' : 'current rates, pricebook ' + t.price.pricebook_id + ' (revision ' + t.price.pricebook_revision + ')')),
+    left.push(card(el('h3', {}, quote.action === 'create' ? 'Your itemized quote' : 'Your changes to ' + orderName({id: t.order_id})),
+      el('p', {class: 'bf-hint'}, t.service.name + ' · ' + t.service.turnaround_hours + '-hour turnaround · ' + (t.price_basis === 'accepted_price' ? 'accepted price kept' : t.price.pricebook_id === model.pricebook.id ? 'current rates, in effect since ' + sinceDate(model.pricebook.effective_at) : 'current rates')),
       el('table', {class: 'bf-table'}, el('thead', {}, el('tr', {}, el('th', {}, 'Item'), el('th', {class: 'r'}, 'Qty'), el('th', {class: 'r'}, 'Unit'), el('th', {class: 'r'}, 'Amount'))), el('tbody', {}, ...rows)),
       el('div', {class: 'bf-total'}, el('span', {}, 'Total'), el('span', {}, money(t.price.total_cents))),
       quote.action === 'update' ? el('p', {class: 'bf-hint'}, 'Changing: ' + t.changes.map(c => ({service_id: 'service', items: 'items', care: 'detergent', pickup_slot_id: 'pickup window', return_slot_id: 'return window'}[c])).join(', ')) : null,
       el('div', {class: 'bf-legs'}, el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Pickup'), el('div', {class: 'v'}, range(t.pickup)), el('div', {class: 'bf-hint'}, t.address.label + ' · ' + t.address.line1)),
         el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Return delivery'), el('div', {class: 'v'}, range(t.return)), el('div', {class: 'bf-hint'}, 'Earliest possible ' + when(t.earliest_return_at))))));
   }
-  right.push(el('h3', {}, 'Before you confirm'), row('Quote', quote.id), row('Valid until', when(quote.expires_at)),
+  right.push(el('h3', {}, 'Before you confirm'), row('Quote saved', when(quote.created_at)), row('Valid until', when(quote.expires_at)),
     ...(quote.action === 'cancel' ? [] : quote.action === 'update' && detail?.order.status !== 'scheduled' ? [row('Cancellation', 'Not available after pickup')]
       : [row('Free cancellation until', when(t.cancellation.free_until)), row('Late cancellation fee', money(t.cancellation.late_fee_cents))]),
     el('p', {class: 'bf-hint'}, 'Windows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.'),
     el('button', {type: 'button', class: 'primary bf-cta', onclick: () => run(confirmQuote)}, confirmLabel),
     button(quote.action === 'cancel' ? 'Keep my order' : 'Edit choices', () => { const back = pending.draft; pending = null; if (back) { draft = back; go('build'); } else go('orders'); }, {class: 'bf-cta'}));
   const title = {create: 'Review & confirm', update: 'Review your changes', cancel: 'Review cancellation'}[quote.action];
-  return [pageHead(title, quote.action === 'create' ? 'Nothing is booked until you confirm.' : t.order_id, quote.action === 'create' ? progress(3) : null),
+  return [pageHead(title, quote.action === 'create' ? 'Nothing is booked until you confirm.' : orderName({id: t.order_id}), quote.action === 'create' ? progress(3) : null),
     el('div', {class: 'bf-split'}, el('div', {}, ...left), el('aside', {class: 'bf-card bf-summary', 'aria-label': 'Terms'}, ...right))];
 }
 
@@ -821,7 +906,8 @@ async function confirmQuote() {
   selected = result.order.id;
   await refresh();
   go('orders', {keep: true});
-  status({create: 'Booking confirmed', update: 'Changes confirmed', cancel: 'Order cancelled'}[quote.action] + ' · ' + result.order.id + (result.invoice ? ' · fee record ' + result.invoice.id : ''));
+  status({create: 'Booking confirmed', update: 'Changes confirmed', cancel: 'Order cancelled'}[quote.action] + ' · ' + orderName(result.order) +
+    (result.invoice ? ' · ' + (result.invoice.total_cents ? money(result.invoice.total_cents) + ' fee recorded' : 'no fee') : ''));
 }
 
 // ---------------------------------------------------------------- W3/W4: orders
@@ -831,16 +917,26 @@ function orderCard(o) {
   return el('button', {type: 'button', class: 'bf-order', 'aria-pressed': String(o.id === selected), 'data-order': o.id, onclick: () => run(() => openOrder(o.id))},
     icon(o.service_id === 'wash_fold' ? 'bag' : 'hanger', 36),
     el('span', {class: 'body'}, el('span', {class: 't'}, el('span', {}, svc.name), o.needs_rebooking.length ? pill('Rebook ' + o.needs_rebooking.join(' & '), 'bad') : pill(STEP_LABEL[o.status], statusTone(o.status))),
-      el('small', {}, items), el('small', {}, 'Pickup ' + range(o.pickup) + ' · ' + money(o.total_cents)), el('small', {}, o.id)));
+      el('small', {}, items), el('small', {}, 'Pickup ' + range(o.pickup) + ' · ' + money(o.total_cents))));
 }
 
+// Open orders first, in full; past orders newest first, a page at a time, under month headings.
 function orderList() {
   const groups = [['Needs attention', o => o.needs_rebooking.length], ['Upcoming', o => o.status === 'scheduled' && !o.needs_rebooking.length],
-    ['With BrightFold', o => ['picked_up', 'cleaning', 'ready', 'dispatched'].includes(o.status) && !o.needs_rebooking.length], ['Past orders', o => o.status === 'delivered' || o.status === 'cancelled']];
+    ['With BrightFold', o => ['picked_up', 'cleaning', 'ready', 'dispatched'].includes(o.status) && !o.needs_rebooking.length]];
   const list = [];
   for (const [label, test] of groups) {
     const rows = [...model.orders].filter(test).reverse();
     if (rows.length) list.push(el('div', {class: 'bf-group'}, label + ' · ' + rows.length), ...rows.map(orderCard));
+  }
+  const past = model.orders.filter(o => o.status === 'delivered' || o.status === 'cancelled')
+    .sort((a, b) => Date.parse(b.pickup.start) - Date.parse(a.pickup.start) || b.id.localeCompare(a.id));
+  const pages = Math.max(1, Math.ceil(past.length / PAGE_SIZE.orders));
+  orderPage = Math.min(Math.max(1, orderPage), pages);
+  if (past.length) {
+    const rows = past.slice((orderPage - 1) * PAGE_SIZE.orders, orderPage * PAGE_SIZE.orders);
+    list.push(el('div', {class: 'bf-group'}, 'Past orders · ' + past.length), ...grouped(rows, o => monthOf(o.pickup.start), o => monthOf(o.pickup.start), orderCard),
+      pager('orders', orderPage, pages, past.length, PAGE_SIZE.orders, p => { orderPage = p; go('orders', {keep: true}); window.scrollTo(0, 0); }));
   }
   return el('div', {class: 'bf-list', 'aria-label': 'Orders'}, ...(list.length ? list : [el('p', {class: 'bf-empty'}, 'No orders yet.')]),
     button('New pickup', () => { draft = null; pending = null; go('build'); }, {class: 'primary bf-cta'}));
@@ -856,7 +952,7 @@ function timeline(d) {
   const notices = new Map(d.notices.map(n => [n.history_id, n]));
   return el('ol', {class: 'bf-timeline'}, ...[...d.order.history].reverse().map(h => {
     const n = notices.get(h.id);
-    return el('li', {class: PROVIDER_TYPES.has(h.type) ? 'provider' : ''}, el('b', {}, n?.title || words(h.type)), el('time', {datetime: h.at}, when(h.at) + (h.event_id ? ' · BrightFold update' : h.quote_id ? ' · ' + h.quote_id : '')), n ? el('p', {}, n.body) : null);
+    return el('li', {class: PROVIDER_TYPES.has(h.type) ? 'provider' : ''}, el('b', {}, n?.title || words(h.type)), el('time', {datetime: h.at}, when(h.at) + (h.event_id ? ' · BrightFold update' : h.quote_id ? ' · your request' : '')), n ? el('p', {}, n.body) : null);
   }));
 }
 
@@ -874,7 +970,7 @@ function orderDetail() {
   };
   const blocks = [];
   blocks.push(el('section', {class: 'bf-card bf-orderhead'}, el('div', {class: 'bf-step'}, icon(order.choices.service_id === 'wash_fold' ? 'bag' : 'hanger', 44, true),
-    el('div', {}, el('h3', {}, svc.name + ' · ' + order.id), el('p', {class: 'bf-hint'}, 'Booked ' + when(order.created_at) + ' · ' + address?.line1)), pill(STEP_LABEL[order.status], statusTone(order.status))), tracker(order),
+    el('div', {}, el('h3', {}, orderName(order)), el('p', {class: 'bf-hint'}, 'Booked ' + when(order.created_at) + ' · ' + address?.line1)), pill(STEP_LABEL[order.status], statusTone(order.status))), tracker(order),
   ...detail.needs_rebooking.map(l => el('div', {class: 'bf-alert bad'}, el('b', {}, (l === 'pickup' ? 'Pickup' : 'Return') + ' window needs rebooking. '),
     l === 'pickup' ? 'BrightFold closed your pickup window. Choose a new one or cancel free of charge — even after the usual cutoff.' : 'Your return window was released. Choose a new return window before delivery.',
     el('div', {}, button(l === 'pickup' ? 'Choose a new pickup window' : 'Choose a new return window', () => { draft = newDraft(order, l); go('build'); }, {class: 'primary'})))),
@@ -911,24 +1007,32 @@ function invoiceView() {
       el('header', {}, el('div', {}, el('div', {class: 'bf-brand'}, el('span', {class: 'bf-glyph', 'aria-hidden': 'true'}), el('span', {class: 'bf-word'}, el('b', {}, 'Bright'), 'Fold')),
         el('p', {class: 'bf-hint'}, doc.kind === 'service' ? 'Simulated service invoice' : 'Cancellation fee record')), el('span', {class: 'bf-stamp'}, 'Simulated · not a payment')),
       el('div', {class: 'bf-legs'}, el('div', {}, el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Billed to'), el('div', {class: 'v'}, model.account.name), el('div', {class: 'bf-hint'}, address?.line1 + ', ' + address?.city))),
-        el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Document'), el('div', {class: 'v'}, doc.id), el('div', {class: 'bf-hint'}, 'Issued ' + when(doc.issued_at) + ' · ' + order.id))),
+        el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Order'), el('div', {class: 'v'}, orderName(order)), el('div', {class: 'bf-hint'}, 'Issued ' + when(doc.issued_at)))),
       el('table', {class: 'bf-table'}, el('thead', {}, el('tr', {}, el('th', {}, 'Description'), el('th', {class: 'r'}, 'Qty'), el('th', {class: 'r'}, 'Unit'), el('th', {class: 'r'}, 'Amount'))),
         el('tbody', {}, ...doc.lines.map(l => el('tr', {}, el('td', {}, l.label), el('td', {class: 'r'}, String(l.quantity)), el('td', {class: 'r'}, money(l.unit_cents)), el('td', {class: 'r'}, money(l.amount_cents)))))),
       el('div', {class: 'bf-total'}, el('span', {}, 'Total'), el('span', {}, money(doc.total_cents))),
-      el('p', {class: 'bf-hint'}, doc.label + ' Based on quotes ' + doc.quote_ids.join(', ') + '.')));
-  } else blocks.push(card(el('h3', {}, order.id + ' · ' + STEP_LABEL[order.status]), el('p', {class: 'bf-hint'}, 'The simulated invoice appears after delivery. A cancelled order shows its fee record here.')));
-  blocks.push(card(el('h3', {}, 'History for ' + order.id), timeline(detail), button('Open order', () => go('orders'))));
+      el('p', {class: 'bf-hint'}, doc.label + ' Based on ' + (doc.quote_ids.length === 1 ? 'the quote you accepted' : 'the ' + doc.quote_ids.length + ' quotes you accepted') + '.')));
+  } else blocks.push(card(el('h3', {}, orderName(order) + ' · ' + STEP_LABEL[order.status]), el('p', {class: 'bf-hint'}, 'The simulated invoice appears after delivery. A cancelled order shows its fee record here.')));
+  blocks.push(card(el('h3', {}, 'Order history'), timeline(detail), button('Open order', () => go('orders'))));
   return el('div', {}, ...blocks);
 }
 
+// Notices newest first, a page at a time, under day headings; each row names its order by
+// service and pickup day.
 function activity() {
   const filters = [['all', 'All'], ['changes', 'Delays & closures'], ['billing', 'Invoices & fees']];
   const pick = {all: () => true, changes: n => n.type === 'delayed' || n.type === 'window_closed', billing: n => n.type === 'delivered' || n.type === 'cancelled'}[noticeFilter];
   const rows = [...model.notices].filter(pick).reverse();
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE.notices));
+  noticePage = Math.min(Math.max(1, noticePage), pages);
+  const shown = rows.slice((noticePage - 1) * PAGE_SIZE.notices, noticePage * PAGE_SIZE.notices);
+  const today = dayKey(model.asOf);
+  const row = n => el('button', {type: 'button', class: 'bf-notice', 'aria-pressed': String(n.order_id === selected), 'data-notice': n.id, onclick: () => run(() => openOrder(n.order_id, 'activity'))},
+    el('b', {}, n.title), el('p', {}, n.body), el('small', {}, timeOf(n.at) + ' · ' + orderName({id: n.order_id})));
   const list = el('div', {class: 'bf-list', 'aria-label': 'Notices'}, el('div', {class: 'bf-filters', role: 'group', 'aria-label': 'Filter notices'},
-    ...filters.map(([id, label]) => el('button', {type: 'button', 'aria-pressed': String(noticeFilter === id), onclick: () => { noticeFilter = id; render(); }}, label))),
-  ...(rows.length ? rows.map(n => el('button', {type: 'button', class: 'bf-notice', 'aria-pressed': String(n.order_id === selected), 'data-notice': n.id, onclick: () => run(() => openOrder(n.order_id, 'activity'))},
-    el('b', {}, n.title), el('p', {}, n.body), el('small', {}, when(n.at) + ' · ' + n.order_id))) : [el('p', {class: 'bf-empty'}, 'No notices.')]));
+    ...filters.map(([id, label]) => el('button', {type: 'button', 'aria-pressed': String(noticeFilter === id), onclick: () => { noticeFilter = id; noticePage = 1; go('activity', {keep: true}); }}, label))),
+  ...(shown.length ? grouped(shown, n => dayKey(n.at), n => (dayKey(n.at) === today ? 'Today · ' : '') + longDate(n.at), row) : [el('p', {class: 'bf-empty'}, 'No notices.')]),
+  pager('notices', noticePage, pages, rows.length, PAGE_SIZE.notices, p => { noticePage = p; go('activity', {keep: true}); window.scrollTo(0, 0); }));
   return [pageHead('Notices & invoices', model.notices.length + ' notices for ' + model.account.name), el('div', {class: 'bf-split list'}, list, invoiceView())];
 }
 
@@ -1143,8 +1247,8 @@ function icon(kind, size = 40, filled = false) {
 // ---------------------------------------------------------------- start
 $('refresh').onclick = () => run(reload);
 $('home').onclick = () => go('home');
-window.addEventListener('popstate', () => { if (model) run(applyRoute); });
-window.addEventListener('hashchange', () => { if (model) run(applyRoute); });
+window.addEventListener('popstate', onRoute);
+window.addEventListener('hashchange', onRoute);
 run(async () => {
   const token = new URLSearchParams(location.hash.slice(1)).get('access');
   if (token) history.replaceState(null, '', location.pathname + '#/');

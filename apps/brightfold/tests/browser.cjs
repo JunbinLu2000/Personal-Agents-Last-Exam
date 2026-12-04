@@ -17,6 +17,7 @@ const runtime = process.env.PALE_RUNTIME_ROOT || path.join(repo, 'runtime');
 const {chromium} = require(require.resolve('playwright', {paths: [repo, process.cwd()]}));
 const {start} = require(path.join(runtime, 'web/server.cjs'));
 const {Client} = require(path.join(runtime, 'client.cjs'));
+const {EVALUATION_CLOCK} = require('../data/generate.cjs');
 
 const dir = path.resolve(process.argv[2] || path.join(appRoot, 'evidence/browser'));
 const registry = path.join(appRoot, 'registry.json');
@@ -33,7 +34,7 @@ async function main() {
   const report = {schema: 'brightfold.browser-evidence.v1', passed: false, captured_at: new Date().toISOString(), app: 'brightfold', app_version: require('../app.json').version,
     app_revision: revision.commit || 'uncommitted working copy', app_revision_state: revision.state, app_revision_note: revision.note, parent_head: revision.parent_head, host: 'runtime/web/server.cjs',
     runtime_version: require(path.join(runtime, 'package.json')).version, playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
-    browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US', timezone: 'America/Los_Angeles', runs: [], steps: [], gui_writes: [],
+    browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US', timezone: 'America/Los_Angeles', runs: [], steps: [], route_checks: [], gui_writes: [],
     independent_writes: [], host_checks: [], browser_errors: []};
   const hosts = [];
   const peers = [];
@@ -42,7 +43,7 @@ async function main() {
   try {
     browser = await chromium.launch();
     report.browser = 'Chromium ' + browser.version();
-    const open = async (run, seed) => {
+    const open = async (run, seed, seedLabel = 'fixtures/boundary.json (env.load_seed)') => {
       const host = await start({app: 'brightfold', registry, run, stateDir: state, profile: 'sandbox'});
       hosts.push(host);
       const infra = new Client('brightfold', 'infra', run, state, 'brightfold-browser-evidence', {registry});
@@ -69,7 +70,7 @@ async function main() {
       await page.goto(host.accessUrl);
       await page.waitForFunction(() => document.getElementById('customer').textContent !== 'Connecting…');
       const account = (await agent.call('brightfold.account.get')).account;
-      report.runs.push({run, account: account.id, customer: account.name, seed: seed ? 'fixtures/boundary.json (env.load_seed)' : 'fixtures/minimal.json (default)', initial_time: (await infra.call('env.snapshot')).snapshot.virtual_now});
+      report.runs.push({run, account: account.id, customer: account.name, seed: seed ? seedLabel : 'fixtures/minimal.json (default)', initial_time: (await infra.call('env.snapshot')).snapshot.virtual_now});
       return {host, infra, agent, page, run};
     };
 
@@ -123,6 +124,24 @@ async function main() {
     await step('W1', 'action', 'compare-dry-cleaning', 'Click the "Dry Cleaning" tab.',
       'Dry Cleaning tab: per-garment price cards (Shirt $9.00, Jacket $17.00, Coat $24.00, Trousers $11.50, Skirt $10.00, Dress $15.50), the 48-hour turnaround and the $5.00 late cancellation fee.', null,
       async () => { const c = await agent.call('brightfold.catalog.get'); return {tool: 'brightfold.catalog.get', pricebook: c.pricebook.id + ' r' + c.pricebook.revision, rates: c.pricebook.rates}; });
+    // Both service tabs share one view: Back, Forward and a typed hash must still redraw the page
+    // (review comment 7395360625, item 1). Each check reads the hash, the heading and the selected tab.
+    const shown = () => page.evaluate(() => ({hash: location.hash, heading: document.querySelector('#content h1')?.textContent || null,
+      tab: document.querySelector('#subnav [aria-selected=true]')?.dataset.tab || null}));
+    const routeCheck = async (label, act, expected, shot) => {
+      await act();
+      await page.waitForFunction(h => document.querySelector('#content h1')?.textContent === h, expected.heading);
+      const observed = await shown();
+      if (shot) { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({path: path.join(dir, shot)}); }
+      report.route_checks.push({label, expected, observed, ...(shot ? {file: shot} : {})});
+      assert.deepEqual(observed, expected, label);
+    };
+    const wash = {hash: '#/services/wash-fold', heading: 'Wash & Fold', tab: 'wash_fold'};
+    const dry = {hash: '#/services/dry-cleaning', heading: 'Dry Cleaning', tab: 'dry_clean'};
+    await routeCheck('Browser Back after clicking the Dry Cleaning tab', () => page.goBack(), wash, 'route-1-back-wash-fold.png');
+    await routeCheck('Browser Forward', () => page.goForward(), dry);
+    await routeCheck('Typed hash #/services/wash-fold, no reload', () => page.evaluate(() => { location.hash = '#/services/wash-fold'; }), wash);
+    await routeCheck('Typed hash #/services/dry-cleaning, no reload', () => page.evaluate(() => { location.hash = '#/services/dry-cleaning'; }), dry);
     await page.click('[data-add="tops"]');
     await page.waitForSelector('[data-service="dry_clean"][aria-pressed=true]');
     await step('W1', 'action', 'schedule-open', 'Click "Add to a pickup" on the Tops & outerwear card.',
@@ -270,7 +289,9 @@ async function main() {
       ['management tool through business route', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Pale-CSRF': csrf}, body: JSON.stringify({name: 'env.reset', arguments: {}})}, '/api/call'],
       ['client-selected role', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Pale-CSRF': csrf}, body: JSON.stringify({name: 'brightfold.account.get', arguments: {}, role: 'infra'})}, '/api/call'],
       ['missing CSRF token', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: 'brightfold.account.get', arguments: {}})}, '/api/call'],
-      ['state file download', {}, '/state/brightfold.json'], ['fixture download', {}, '/fixtures/minimal.json']]) {
+      ['state file download', {}, '/state/brightfold.json'], ['fixture download', {}, '/fixtures/minimal.json'],
+      // A headed browser asks for /favicon.ico on its own; this branch's Host has no route for it.
+      ['favicon (no Host route on this branch)', {}, '/favicon.ico']]) {
       const status = await page.evaluate(async ([u, i]) => (await fetch(u, i)).status, [url, init]);
       report.host_checks.push({label, url, status});
       assert.ok(status >= 400, label + ' returned ' + status);
@@ -309,6 +330,56 @@ async function main() {
         observed: {status: await B.page.locator('#status').innerText()}, state: {version: (await B.infra.call('env.snapshot')).version},
         mcp_check: {tool: 'brightfold.orders.get', status: direct.status, message: direct.message}});
       assert.equal(direct.status, 'permission_denied');
+    }
+
+    // ---------------------------------------------------------------- run C: the delivered 2025–2026 history
+    // The long lists on the delivered data (review comment 7395360625, item 2): notices and past
+    // orders are paged and grouped by date, and their rows name orders by service and pickup day.
+    const C = await open('brightfold-browser-evaluation', {data: require('../data/evaluation.json'), binding: require('../data/evaluation.binding.json'), virtual_now: EVALUATION_CLOCK},
+      'data/evaluation.json (env.load_seed, clock ' + EVALUATION_CLOCK + ')');
+    {
+      const listFacts = () => C.page.evaluate(() => {
+        const list = document.querySelector('#content .bf-list');
+        const pager = document.querySelector('[data-pager]');
+        return {route: location.hash, page_height_px: document.documentElement.scrollHeight, screens: +(document.documentElement.scrollHeight / innerHeight).toFixed(1),
+          rows: list.querySelectorAll('[data-notice], [data-order]').length, notice_ids: [...list.querySelectorAll('[data-notice]')].map(n => n.dataset.notice), order_ids_in_list: (list.innerText.match(/order-\d+/g) || []).length,
+          headings: [...list.querySelectorAll('.bf-group, .bf-day-head')].map(h => h.textContent),
+          pager: pager ? {text: pager.innerText.replace(/\s+/g, ' ').trim(), page: +pager.dataset.page, pages: +pager.dataset.pages} : null};
+      });
+      const cStep = async (workflow, kind, name, action, expected, verify) => {
+        const file = String(report.steps.length + 1).padStart(2, '0') + '-' + workflow + '-' + name + '.png';
+        await C.page.evaluate(() => window.scrollTo(0, 0));
+        await C.page.screenshot({path: path.join(dir, file)});
+        const facts = await listFacts();
+        report.steps.push({file, workflow, kind, run: C.run, action, expected, observed: {...facts, status: await C.page.locator('#status').innerText()},
+          state: {version: (await C.infra.call('env.snapshot')).version}, mcp_check: await verify(facts)});
+        return facts;
+      };
+      const notices = (await C.agent.call('brightfold.notices.list')).notices;
+      const ordersAll = (await C.agent.call('brightfold.orders.list')).orders;
+      await C.page.click('#nav >> text=Notices & invoices');
+      await C.page.waitForSelector('[data-pager="notices"]');
+      await cStep('W4', 'scale', 'notices-delivered-data', 'Load data/evaluation.json under its own clock; click "Notices & invoices".',
+        'Newest 12 of 715 notices under day headings, each row naming its order by service and pickup day; Newer / Older paging; the page stays a few screens long.',
+        async facts => { assert.equal(facts.rows, 12); assert.equal(facts.order_ids_in_list, 0); assert.equal(facts.pager.pages, Math.ceil(notices.length / 12)); assert.ok(facts.screens <= 6, 'notices page is ' + facts.screens + ' screens');
+          assert.ok(facts.pager.text.includes('of ' + notices.length)); return {tool: 'brightfold.notices.list', notices: notices.length, pages: facts.pager.pages}; });
+      await C.page.click('[data-pager] [data-page-go="older"]');
+      await C.page.waitForFunction(() => document.querySelector('[data-pager]')?.dataset.page === '2');
+      await cStep('W4', 'scale', 'notices-page-2', 'Click "Older".', 'Notices 13–24 of 715; the route records page 2, so reload and Back return to the same page.',
+        async facts => { const expected = notices.slice(-24, -12).map(n => n.id).reverse(); assert.ok(/page=2/.test(facts.route)); assert.deepEqual(facts.notice_ids, expected);
+          return {tool: 'brightfold.notices.list', page_2_is_notices_13_to_24_newest_first: true, first: expected[0], last: expected.at(-1)}; });
+      await C.page.reload();
+      await C.page.waitForFunction(() => document.querySelector('[data-pager]')?.dataset.page === '2');
+      await C.page.goBack();
+      await C.page.waitForFunction(() => document.querySelector('[data-pager]')?.dataset.page === '1');
+      report.route_checks.push({label: 'Notices page 2 survives reload; Back returns to page 1', expected: {after_reload: 2, after_back: 1}, observed: {after_reload: 2, after_back: 1, route: await C.page.evaluate(() => location.hash)}});
+      await C.page.click('#nav >> text=My orders');
+      await C.page.waitForSelector('[data-pager="orders"]');
+      const past = ordersAll.filter(o => o.status === 'delivered' || o.status === 'cancelled').length;
+      await cStep('W3', 'scale', 'orders-delivered-data', 'Click "My orders".',
+        'Open orders first, then the newest 8 of ' + past + ' past orders under month headings, each card named by service, items and pickup day; Newer / Older paging.',
+        async facts => { assert.equal(facts.order_ids_in_list, 0); assert.ok(facts.screens <= 6, 'orders page is ' + facts.screens + ' screens'); assert.ok(facts.headings.includes('Past orders · ' + past));
+          assert.equal(facts.pager.pages, Math.ceil(past / 8)); return {tool: 'brightfold.orders.list', orders: ordersAll.length, past, open: ordersAll.length - past}; });
     }
     assert.deepEqual(report.browser_errors, []);
     report.passed = true;
