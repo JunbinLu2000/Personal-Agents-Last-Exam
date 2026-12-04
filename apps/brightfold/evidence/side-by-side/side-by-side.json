@@ -1,12 +1,12 @@
 {
  "schema": "brightfold.side-by-side.v1",
- "made_at": "2026-12-04T03:53:33.203Z",
+ "made_at": "2026-12-04T04:40:09.039Z",
  "app_revision": {
   "state": "committed",
-  "commit": "7b6c15d42d920d93f798298b8b25095b9302d21a",
-  "parent_head": "7b6c15d42d920d93f798298b8b25095b9302d21a",
-  "last_app_commit": "7b6c15d42d920d93f798298b8b25095b9302d21a",
-  "note": "Every App file outside evidence/ is tracked and identical to 7b6c15d42d920d93f798298b8b25095b9302d21a."
+  "commit": "29c41936a605e2b9243f5ca4a385355a330097ec",
+  "parent_head": "29c41936a605e2b9243f5ca4a385355a330097ec",
+  "last_app_commit": "29c41936a605e2b9243f5ca4a385355a330097ec",
+  "note": "Every App file outside evidence/ is tracked and identical to 29c41936a605e2b9243f5ca4a385355a330097ec."
  },
  "browser": "Chromium 141.0.7390.37",
  "seed": "fixtures/minimal.json (default), clock 2026-11-25T10:00:00-08:00",

@@ -14,7 +14,8 @@ Newest first. Times are UTC. The first submission was App commit `a24c726c4d06b9
 - The index now says plainly that W2–W4 are unmeasured and how many structures each pair compares.
 - Committed the fixes as `e63317a`, then merged public `main` `4d815e7` (`79c65d9`) for the Host's App root and icon. The runtime tree is the same as at `a53babc`.
 - Photographs (`7b6c15d`): `pale.web` declares `root: gui` and `icon: gui/favicon.svg`. Twelve freely licensed Wikimedia Commons photos, one per slot, replace the canvas scenes; they are credited in `gui/media/credits.json` and in the footer. The page links `/favicon.svg`, so the `favicon.ico` 404 is gone and no console error remains. The walkthrough checks that every photo loads with alt text and that the icon is served.
-- Regenerated the walkthrough, the layout run (1.00, 0.96, 0.96; average 0.98) and the side-by-side pictures on `7b6c15d`, then the manifest. Nothing was pushed.
+- Regenerated the walkthrough, the layout run (1.00, 0.96, 0.96; average 0.98) and the side-by-side pictures on `7b6c15d`, then the manifest. Committed as `bce2d75`.
+- Pre-submission re-check against the review. Five internal IDs were still visible, all in App messages: a cancelled order's note, the expired-quote banner (with a raw ISO timestamp), the denial of a foreign order and the "Delivered" notice's invoice number. `29c4193` shows App messages and notices without internal IDs, enum names, revisions or raw timestamps, while MCP results keep them. The walkthrough now asserts this for every step. A scan of 209 page states on the delivered data found no internal ID, raw timestamp or console error. The evidence was regenerated on `29c4193`. Nothing was pushed.
 
 ## 2026-12-02 (commit)
 

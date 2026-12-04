@@ -24,12 +24,12 @@ Between the 11-30 run and `a53babc`, the runtime changed only in `runtime/web/se
 
 Environment: Windows 11 with Git Bash. Node v22.16.0 and v18.20.8; in-tree runs used v20.17.0. Playwright 1.56.1 with Chromium 141.0.7390.37. Python 3.12.4 with `playwright==1.56.0` for the layout skill. Final run on 2026-12-02 on App commit `a24c726c4d06b9194c842526663195224b19fa2d`; the reports are in `.artifacts/brightfold-repro-a-reports/`, outside the package.
 
-**Re-run for review round 2 (2026-12-04).** After the merge of public `main` `4d815e7` (`79c65d9`), the script was run again with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6`, from App commit `7b6c15d`. `main` `4d815e7` has the same runtime tree as `a53babc`. The results are the same as in the 2026-12-02 run in every row below:
+**Re-run for review round 2 (2026-12-04).** After the merge of public `main` `4d815e7` (`79c65d9`), the script was run again with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6`, from App commit `7b6c15d` and again from `29c4193`, with the same results. `main` `4d815e7` has the same runtime tree as `a53babc`. The results are the same as in the 2026-12-02 run in every row below:
 
 - App tests 23/23, the example, generated-data and schema checks, and the coverage count all pass on Node 22; tests and example also pass on Node 18.
 - `app:verify` passes 44/44 on Node 22 and 18. The verifiers from public `main` and from the PR's original base also pass 44/44, and so does the approved commit with the App.
 - `contracts:check` passes. The real MCP suite passes 98/98 on Node 22 and 18.
-- The browser walkthrough passes: 30 steps and 5 route checks; the 12 photographs load and the icon is served (200), with no browser errors. The layout skill's unit and browser checks pass.
+- The browser walkthrough passes: 30 steps and 5 route checks. The 12 photographs load, the icon is served (200), and no step shows an internal ID or raw timestamp. There are no browser errors. The layout skill's unit and browser checks pass.
 - The shared suite is 20/22 on Node 22 and 18, failing the same two platform stages (`app-diagnostics`, `business-web-host`). The control export of `4d815e7` without BrightFold fails the same two.
 
 The reports stay outside the App, in the author's tree.
