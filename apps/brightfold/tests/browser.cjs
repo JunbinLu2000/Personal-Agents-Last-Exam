@@ -263,7 +263,7 @@ async function main() {
     await waitStatus('Account refreshed');
     await button('Confirm changes');
     await page.waitForFunction(() => document.getElementById('status').dataset.kind === 'error');
-    await step('W4', 'invalid', 'expired-quote', 'Click "Refresh and recheck this quote", then "Confirm changes" again.', 'Visible "Quote … expired at Fri, Nov 27, 12:15 PM" error with "Get a new quote"; no reservation changes.', 'order-004',
+    await step('W4', 'invalid', 'expired-quote', 'Click "Refresh and recheck this quote", then "Confirm changes" again.', 'Visible "This quote expired at Fri, Nov 27, 12:15 PM" error with "Get a new quote"; no reservation changes.', 'order-004',
       async () => { const o = await order('order-004'); return {return_reservation: o.reservations.find(r => r.id === o.return_reservation_id).status}; });
     await button('Get a new quote');
     await waitStatus('saved');
@@ -340,7 +340,7 @@ async function main() {
       await B.page.screenshot({path: path.join(dir, denied)});
       const direct = await B.agent.call('brightfold.orders.get', {order_id: 'order-007'});
       report.steps.push({file: denied, workflow: 'W3', kind: 'denied', run: B.run, action: 'Open the deep link #/orders/order-007 (a neighbouring household\'s order in the same seed).',
-        expected: 'Visible "No order "order-007" is available to this customer."; the same denial through MCP.',
+        expected: 'Visible "No order with that reference is available to this customer."; the same denial through MCP, which names the ID it was given.',
         observed: {status: await B.page.locator('#status').innerText()}, state: {version: (await B.infra.call('env.snapshot')).version},
         mcp_check: {tool: 'brightfold.orders.get', status: direct.status, message: direct.message}});
       assert.equal(direct.status, 'permission_denied');
@@ -395,6 +395,12 @@ async function main() {
         async facts => { assert.equal(facts.order_ids_in_list, 0); assert.ok(facts.screens <= 6, 'orders page is ' + facts.screens + ' screens'); assert.ok(facts.headings.includes('Past orders · ' + past));
           assert.equal(facts.pager.pages, Math.ceil(past / 8)); return {tool: 'brightfold.orders.list', orders: ordersAll.length, past, open: ordersAll.length - past}; });
     }
+    // The page names orders by service and pickup day and windows by date: no internal order,
+    // quote, invoice or window ID and no raw timestamp in any step's visible text or banner.
+    const internal = /\b(?:order|quote|invoice)-\d+\b|\b(?:pickup|return)-\d{4}(?:\d{4})?-\d{4}\b|\d{4}-\d\d-\d\dT\d\d:\d\d/g;
+    report.visible_text_check = {pattern: internal.source, hits: report.steps.map(s => ({file: s.file,
+      found: [...((s.observed.text || '') + '\n' + (s.observed.status || '')).matchAll(internal)].map(m => m[0])})).filter(x => x.found.length)};
+    assert.deepEqual(report.visible_text_check.hits, [], 'internal IDs or raw timestamps on the page');
     assert.deepEqual(report.browser_errors, []);
     report.passed = true;
   } finally {

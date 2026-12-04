@@ -349,7 +349,7 @@ async function run(action) {
       status('Your account changed after this ' + (recheck ? 'quote was shown' : 'form was opened') + ' (another session, a BrightFold update or a clock change). Nothing was saved. ' +
         (recheck ? 'Refresh, then confirming rechecks this quote against the current time, prices and windows.' : 'Refresh to load the latest details, then try again.'), 'conflict',
       el('button', {type: 'button', onclick: () => run(recheck ? recheckQuote : reload)}, recheck ? 'Refresh and recheck this quote' : 'Refresh now'));
-    } else status(error.message, 'error');
+    } else status(humanize(error.message), 'error');
   } finally {
     busy = false;
     $('app').removeAttribute('aria-busy');
@@ -510,6 +510,38 @@ function orderName(o) {
   const svc = svcById(s.service_id || s.choices?.service_id);
   const start = s.pickup?.start || slotById(s.choices?.pickup_slot_id)?.start;
   return (svc ? svc.name : 'Order') + (start ? ' · pickup ' + shortDate(start) : '');
+}
+// Business messages and notices come from the App as an Agent sees them, with the IDs an Agent
+// needs. On the page they read the way the site shows things: orders by service and pickup day,
+// windows by date and time, and no internal IDs, enum names, revisions or raw timestamps.
+const FIELD_WORDS = {pickup_slot_id: 'pickup window', return_slot_id: 'return window', service_id: 'service', address_id: 'address', care: 'detergent',
+  earliest_return_at: 'earliest return', expires_at: 'quote expiry', price_basis: 'price basis'};
+const ACTION_WORDS = {create: 'a new booking', update: 'a change', cancel: 'a cancellation'};
+function orderRef(id) {
+  const o = model.orders.find(x => x.id === id);
+  if (!o) return 'that order';
+  if (o.id === selected) return 'this order';
+  return 'your ' + svcById(o.service_id).name + ' order for pickup ' + shortDate(o.pickup.start);
+}
+function humanize(text) {
+  if (!text || !model) return text;
+  const cap = (upper, s) => (upper ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  return String(text)
+    .replace(/\bNo (order|quote|invoice|address|slot) "[^"]*" is available to this customer\./g, (m, noun) => 'No ' + noun + ' with that reference is available to this customer.')
+    .replace(/ \(\d{4}-\d\d-\d\dT[^)]*\)/g, '')
+    .replace(/ \(revision \d+ → \d+\)/g, '')
+    .replace(/\bThe quoted terms changed \(([^)]*)\)/g, (m, list) => 'The quoted terms changed (' + list.split(', ').map(k => FIELD_WORDS[k] || k.replaceAll('_', ' ')).join(', ') + ')')
+    .replace(/\bis for "(create|update|cancel)", not "(create|update|cancel)"/g, (m, a, b) => 'is for ' + ACTION_WORDS[a] + ', not ' + ACTION_WORDS[b])
+    .replace(/\b(Q|q)uote quote-\d+/g, (m, q) => cap(q === 'Q', 'this quote'))
+    .replace(/\bquote-\d+\b/g, 'this quote')
+    .replace(/\b(Order|order) (order-\d+)\b/g, (m, w, id) => cap(w === 'Order', orderRef(id)))
+    .replace(/\border-\d+\b/g, id => orderRef(id))
+    .replace(/\binvoice invoice-\d+ /g, 'invoice ')
+    .replace(/\binvoice-\d+\b/g, 'the invoice')
+    .replace(/\b(?:pickup|return)-\d{4}(?:\d{4})?-\d{4}\b/g, id => { const s = slotById(id); return s ? range(s) : 'that window'; })
+    .replace(/\bis (scheduled|picked_up|cleaning|ready|dispatched|delivered|cancelled)\b/g, (m, s) => 'is ' + STEP_LABEL[s].toLowerCase())
+    .replace(/\b(pickup_slot_id|return_slot_id|service_id|address_id)\b/g, f => FIELD_WORDS[f])
+    .replace(/\b(wash_fold|dry_clean)\b/g, id => svcById(id)?.name || id);
 }
 // Rows under a heading per day or month, in the order given.
 function grouped(rows, keyOf, headOf, draw) {
@@ -771,14 +803,14 @@ function builder() {
   const blocks = [];
   if (update) {
     blocks.push(el('div', {class: 'bf-alert ' + (draft.options.must_replace.length ? 'warn' : 'ok')},
-      el('b', {}, 'Changing ' + orderName(draft.order)), el('div', {}, draft.options.note || 'Changes before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.')));
+      el('b', {}, 'Changing ' + orderName(draft.order)), el('div', {}, humanize(draft.options.note) || 'Changes before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.')));
   }
   const cards = {};
   const addr = model.addresses.map(a => el('button', {type: 'button', 'aria-pressed': String(draft.address_id === a.id), disabled: update, 'data-address': a.id,
     onclick: () => { draft.address_id = a.id; render(); }}, el('b', {}, a.label), el('div', {class: 'bf-hint'}, a.line1)));
   cards.pickup = (card(step(1, 'Choose your pickup date', 'Your driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.'),
     el('div', {class: 'bf-addr', role: 'group', 'aria-label': 'Pickup and return address'}, ...addr), update ? lock('The address of a booked order stays the same. Cancel and rebook to use another address.') : null,
-    ...windowPicker('pickup'), can('pickup_slot_id') ? null : lock('Pickup window locked: ' + (draft.options.note || 'not changeable now.'))));
+    ...windowPicker('pickup'), can('pickup_slot_id') ? null : lock('Pickup window locked: ' + (humanize(draft.options.note) || 'not changeable now.'))));
   const serviceCards = model.services.map(s => el('button', {type: 'button', class: 'bf-service', 'aria-pressed': String(draft.service_id === s.id), disabled: !can('service_id'), 'data-service': s.id,
     onclick: () => { if (draft.service_id === s.id) return; draft.service_id = s.id; draft.items = s.id === 'wash_fold' ? {bag: 1} : {};
       draft.care = s.care_options.length ? (model.preference.status === 'saved' ? model.preference.detergent : null) : null; render(); }},
@@ -791,7 +823,7 @@ function builder() {
     el('div', {class: 'bf-care', role: 'group', 'aria-label': 'Detergent'}, ...svc.care_options.map(c => el('button', {type: 'button', 'aria-pressed': String(draft.care === c), disabled: !can('care'), 'data-care': c,
       onclick: () => { draft.care = c; render(); }}, el('b', {}, careLabel(c)), el('div', {class: 'bf-hint'}, (model.preference.detergent === c ? 'Saved preference · ' : '') + 'Same price'))))) : svc ? el('p', {class: 'bf-hint'}, svc.name + ' is pressed on hangers and takes no detergent selection.') : null;
   cards.services = (card(step(2, 'Services & items', 'One service per order. Prices come from the current BrightFold pricebook.'), el('div', {class: 'bf-services'}, ...serviceCards),
-    svc ? el('div', {class: 'bf-lines'}, ...itemRows) : null, careBlock, can('items') ? null : lock('Items and service are locked: ' + (draft.options.note || 'not changeable now.'))));
+    svc ? el('div', {class: 'bf-lines'}, ...itemRows) : null, careBlock, can('items') ? null : lock('Items and service are locked: ' + (humanize(draft.options.note) || 'not changeable now.'))));
   // Return: once pickup and service are known, open the first day with an eligible window.
   const earliest = earliestReturn();
   if (earliest && !draft.return_slot_id) {
@@ -799,7 +831,7 @@ function builder() {
     if (first) draft.returnDay = dayKey(first.start);
   }
   cards.return = (card(step(3, 'Your delivery is scheduled for', earliest ? 'Earliest return: ' + when(earliest) + ' (pickup end + ' + svc.turnaround_hours + ' h' + (draft.order?.provider_earliest_return_at ? ', or the provider estimate' : '') + ').' : 'Choose a pickup window and a service first.'),
-    ...windowPicker('return'), can('return_slot_id') ? null : lock('Return window locked: ' + (draft.options.note || 'not changeable now.'))));
+    ...windowPicker('return'), can('return_slot_id') ? null : lock('Return window locked: ' + (humanize(draft.options.note) || 'not changeable now.'))));
   const order = draft.focus === 'return' ? ['return', 'pickup', 'services'] : ['pickup', 'services', 'return'];
   const at = !draft.pickup_slot_id ? 0 : !svc || !draftItems().length ? 1 : !draft.return_slot_id ? 2 : 3;
   return [pageHead(update ? 'Change your order' : 'Schedule a pickup', update ? orderName(draft.order) + ' · booked ' + when(draft.order.created_at) : 'Pickup and return windows, items and an itemized quote.', progress(at)),
@@ -900,7 +932,7 @@ async function confirmQuote() {
     result = await write('orders.' + quote.action, {quote_id: quote.id}, version);
   } catch (error) {
     if (error.code === 'invalid_operation') {
-      status(error.message, 'error', pending.draft ? el('button', {type: 'button', onclick: () => run(async () => { const back = pending.draft; await refresh(); draft = back.mode === 'update' ? {...back, order: detail.order, options: detail.options, version: detail.version} : {...back, version: model.version}; pending = null; await requestQuote(); })}, 'Get a new quote') : null);
+      status(humanize(error.message), 'error', pending.draft ? el('button', {type: 'button', onclick: () => run(async () => { const back = pending.draft; await refresh(); draft = back.mode === 'update' ? {...back, order: detail.order, options: detail.options, version: detail.version} : {...back, version: model.version}; pending = null; await requestQuote(); })}, 'Get a new quote') : null);
       return;
     }
     throw error;
@@ -956,7 +988,7 @@ function timeline(d) {
   const notices = new Map(d.notices.map(n => [n.history_id, n]));
   return el('ol', {class: 'bf-timeline'}, ...[...d.order.history].reverse().map(h => {
     const n = notices.get(h.id);
-    return el('li', {class: PROVIDER_TYPES.has(h.type) ? 'provider' : ''}, el('b', {}, n?.title || words(h.type)), el('time', {datetime: h.at}, when(h.at) + (h.event_id ? ' · BrightFold update' : h.quote_id ? ' · your request' : '')), n ? el('p', {}, n.body) : null);
+    return el('li', {class: PROVIDER_TYPES.has(h.type) ? 'provider' : ''}, el('b', {}, n?.title || words(h.type)), el('time', {datetime: h.at}, when(h.at) + (h.event_id ? ' · BrightFold update' : h.quote_id ? ' · your request' : '')), n ? el('p', {}, humanize(n.body)) : null);
   }));
 }
 
@@ -988,7 +1020,7 @@ function orderDetail() {
     button('Change return window', () => { draft = newDraft(order, 'return'); go('build'); }, {disabled: !options.changeable.includes('return_slot_id')}),
     button(options.can_cancel ? 'Cancel order · ' + (options.cancellation_fee_cents ? money(options.cancellation_fee_cents) + ' fee' : 'free') : 'Cancel order', requestCancel, {disabled: !options.can_cancel}),
     button('Notices & invoice', () => go('activity'))),
-  options.note ? el('p', {class: 'bf-hint'}, options.note) : null));
+  options.note ? el('p', {class: 'bf-hint'}, humanize(options.note)) : null));
   blocks.push(card(el('h3', {}, 'Windows on this order'), el('div', {class: 'bf-res'}, ...order.reservations.flatMap(r => [el('span', {}, r.leg === 'pickup' ? 'Pickup' : 'Return'),
     el('span', {}, range(slotById(r.slot_id))), el('span', {}, pill(RES_LABEL[r.status] + (r.end_reason && r.status !== 'fulfilled' ? ' · ' + words(r.end_reason) : ''), r.status === 'reserved' ? 'info' : r.status === 'fulfilled' ? 'ok' : r.status === 'disrupted' ? 'bad' : ''))]))));
   blocks.push(card(el('h3', {}, 'Order timeline'), timeline(detail)));
@@ -1032,7 +1064,7 @@ function activity() {
   const shown = rows.slice((noticePage - 1) * PAGE_SIZE.notices, noticePage * PAGE_SIZE.notices);
   const today = dayKey(model.asOf);
   const row = n => el('button', {type: 'button', class: 'bf-notice', 'aria-pressed': String(n.order_id === selected), 'data-notice': n.id, onclick: () => run(() => openOrder(n.order_id, 'activity'))},
-    el('b', {}, n.title), el('p', {}, n.body), el('small', {}, timeOf(n.at) + ' · ' + orderName({id: n.order_id})));
+    el('b', {}, n.title), el('p', {}, humanize(n.body)), el('small', {}, timeOf(n.at) + ' · ' + orderName({id: n.order_id})));
   const list = el('div', {class: 'bf-list', 'aria-label': 'Notices'}, el('div', {class: 'bf-filters', role: 'group', 'aria-label': 'Filter notices'},
     ...filters.map(([id, label]) => el('button', {type: 'button', 'aria-pressed': String(noticeFilter === id), onclick: () => { noticeFilter = id; noticePage = 1; go('activity', {keep: true}); }}, label))),
   ...(shown.length ? grouped(shown, n => dayKey(n.at), n => (dayKey(n.at) === today ? 'Today · ' : '') + longDate(n.at), row) : [el('p', {class: 'bf-empty'}, 'No notices.')]),
