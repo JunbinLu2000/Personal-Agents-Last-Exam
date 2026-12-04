@@ -96,4 +96,4 @@ Driver assignment, routing, post-dispatch disruption, real payments, subscriptio
 
 ## Provenance
 
-Code, text and records are original and MIT-licensed. Customers, addresses, garments, orders, prices and policies are invented. [Rinse's public pages](https://www.rinse.com/faqs/) and its App Store listing are workflow references for the GUI comparison only. Their screenshots are review evidence in `evidence/reference/` and `evidence/layout/report/`. They are not runtime assets, and their branding, text and prices are not reused.
+Code, text and records are original and MIT-licensed. The photographs in `gui/media/photos/` are third-party works from Wikimedia Commons under their own licences (CC0, CC BY or CC BY-SA), credited in `gui/media/credits.json` and in the page footer. Customers, addresses, garments, orders, prices and policies are invented. [Rinse's public pages](https://www.rinse.com/faqs/) and its App Store listing are workflow references for the GUI comparison only. Their screenshots are review evidence in `evidence/reference/` and `evidence/layout/report/`. They are not runtime assets, and their branding, text and prices are not reused.

@@ -4,7 +4,7 @@
 
 **Host:** the public business Web Host, `runtime/web/server.cjs`. `contribution/gui.json` declares it as `pale.web` v1: the `gui/index.html` page, the `gui/src/app.js` controller, and the business audience `agent` and `user`. The legacy top-level surface in that file stays `reviewer`-only, because Core's contribution check requires it (`runtime/core/contribution.cjs`); it does not add a reviewer console.
 
-The Host serves exactly those two files, plus its own shared `client.js` and `style.css`. It binds to loopback, requires a per-start session with CSRF, and forwards only Agent-visible business tools. The page calls `/api/call` with the same tools and arguments an Agent would use, so its pages and the MCP tools read and write the same run-scoped state and the same clock.
+`pale.web` also declares `"root": "gui"` and `"icon": "gui/favicon.svg"` (Host on `main` `a53babc` or later). The Host serves the page, the controller, its own shared `client.js` and `style.css`, the icon at `/favicon.svg`, and the photographs under `gui/media/` from the App root. It binds to loopback, requires a per-start session with CSRF, and forwards only Agent-visible business tools. The page calls `/api/call` with the same tools and arguments an Agent would use, so its pages and the MCP tools read and write the same run-scoped state and the same clock.
 
 ```sh
 node runtime/web/server.cjs --registry apps/brightfold/registry.json --app brightfold --run laundry --profile sandbox
@@ -38,7 +38,11 @@ The measured comparison of the three public pages against the live Rinse pages i
 - **Stale forms:** forms and reviews keep the version they observed. A stale write shows a conflict banner and saves nothing. The banner stays visible under the header while scrolling. "Refresh now" re-reads. On a review, "Refresh and recheck this quote" re-reads the version and lets the server recheck the stored quote, which then reports expiry or changed terms.
 - **Retries:** an unchanged write reuses its request ID, so a lost response cannot repeat an effect.
 - **Simulated time:** the header shows the App's virtual clock from `as_of`. Cutoffs and availability come from the server.
-- **Safety:** all text goes through the shared `el()` helper as text nodes, with no HTML injection. Styling uses a constructed stylesheet owned by the controller, compatible with the Host's `style-src 'self'` CSP. Illustrations and icons are original BrightFold drawings on `<canvas>`, marked `aria-hidden`: no third-party media, no SVG content and nothing fetched. The Host and its CSP are unchanged.
+- **Safety:** all text goes through the shared `el()` helper as text nodes, with no HTML injection. Styling uses a constructed stylesheet owned by the controller, compatible with the Host's `style-src 'self'` CSP. Icons are original BrightFold line drawings on `<canvas>`, marked `aria-hidden`. Nothing is fetched from another origin. The Host and its CSP are unchanged.
+
+## Pictures
+
+Photographs stand where Rinse shows photos or video: the home hero and "How BrightFold works", both service heroes, the two bag cards and the six price-card bands. Each slot has its own picture. They are freely licensed photos from Wikimedia Commons (CC0, CC BY 2.0/4.0, CC BY-SA 2.0/4.0), cropped and resized for their slot, in `gui/media/photos/`. [`gui/media/credits.json`](media/credits.json) gives each one's title, author, licence, source page and the change made, and the footer's "Photo credits" lists them. No photo shows a person, and no Rinse picture is used. The full-size downloads stay outside the repository.
 
 ## Not implemented in v1
 

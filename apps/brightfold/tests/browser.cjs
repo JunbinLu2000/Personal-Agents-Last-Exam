@@ -34,7 +34,7 @@ async function main() {
   const report = {schema: 'brightfold.browser-evidence.v1', passed: false, captured_at: new Date().toISOString(), app: 'brightfold', app_version: require('../app.json').version,
     app_revision: revision.commit || 'uncommitted working copy', app_revision_state: revision.state, app_revision_note: revision.note, parent_head: revision.parent_head, host: 'runtime/web/server.cjs',
     runtime_version: require(path.join(runtime, 'package.json')).version, playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
-    browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US', timezone: 'America/Los_Angeles', runs: [], steps: [], route_checks: [], gui_writes: [],
+    browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US', timezone: 'America/Los_Angeles', runs: [], steps: [], route_checks: [], photo_checks: [], gui_writes: [],
     independent_writes: [], host_checks: [], browser_errors: []};
   const hosts = [];
   const peers = [];
@@ -142,6 +142,16 @@ async function main() {
     await routeCheck('Browser Forward', () => page.goForward(), dry);
     await routeCheck('Typed hash #/services/wash-fold, no reload', () => page.evaluate(() => { location.hash = '#/services/wash-fold'; }), wash);
     await routeCheck('Typed hash #/services/dry-cleaning, no reload', () => page.evaluate(() => { location.hash = '#/services/dry-cleaning'; }), dry);
+    // Every photograph on the three public pages loads from the App root (gui/media/).
+    for (const route of ['#/', '#/services/wash-fold', '#/services/dry-cleaning']) {
+      await page.evaluate(r => { location.hash = r; }, route);
+      await page.waitForFunction(() => document.querySelectorAll('img[data-photo]').length && [...document.querySelectorAll('img[data-photo]')].every(i => i.complete));
+      const photos = await page.evaluate(() => [...document.querySelectorAll('img[data-photo]')].map(i => ({photo: i.dataset.photo, src: i.getAttribute('src'), loaded: i.naturalWidth > 0, alt: i.alt})));
+      report.photo_checks.push({route, photos});
+      assert.ok(photos.every(p => p.loaded && p.alt), route + ' has a photo that did not load or has no alt text');
+    }
+    await page.evaluate(() => { location.hash = '#/services/dry-cleaning'; });
+    await page.waitForSelector('[data-group="tops"]');
     await page.click('[data-add="tops"]');
     await page.waitForSelector('[data-service="dry_clean"][aria-pressed=true]');
     await step('W1', 'action', 'schedule-open', 'Click "Add to a pickup" on the Tops & outerwear card.',
@@ -289,15 +299,19 @@ async function main() {
       ['management tool through business route', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Pale-CSRF': csrf}, body: JSON.stringify({name: 'env.reset', arguments: {}})}, '/api/call'],
       ['client-selected role', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Pale-CSRF': csrf}, body: JSON.stringify({name: 'brightfold.account.get', arguments: {}, role: 'infra'})}, '/api/call'],
       ['missing CSRF token', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name: 'brightfold.account.get', arguments: {}})}, '/api/call'],
-      ['state file download', {}, '/state/brightfold.json'], ['fixture download', {}, '/fixtures/minimal.json'],
-      // A headed browser asks for /favicon.ico on its own; this branch's Host has no route for it.
-      ['favicon (no Host route on this branch)', {}, '/favicon.ico']]) {
+      ['state file download', {}, '/state/brightfold.json'], ['fixture download', {}, '/fixtures/minimal.json']]) {
       const status = await page.evaluate(async ([u, i]) => (await fetch(u, i)).status, [url, init]);
       report.host_checks.push({label, url, status});
       assert.ok(status >= 400, label + ' returned ' + status);
     }
 
     probing = false;
+    // The App's icon is served by the Host (pale.web "icon"), and the page links it, so a browser
+    // does not request a missing /favicon.ico.
+    const icon = await page.evaluate(async () => { const r = await fetch('/favicon.svg'); return {status: r.status, type: r.headers.get('content-type'), linked: document.querySelector('link[rel=icon]')?.getAttribute('href')}; });
+    report.host_checks.push({label: 'App icon (pale.web icon)', url: '/favicon.svg', status: icon.status, content_type: icon.type, linked_from_page: icon.linked});
+    assert.equal(icon.status, 200);
+    assert.equal(icon.linked, '/favicon.svg');
 
     // ---------------------------------------------------------------- run B: closure exception and denied access
     const B = await open('brightfold-browser-boundary', {data: require('../fixtures/boundary.json'), binding: require('../fixtures/boundary.binding.json'), virtual_now: '2026-11-25T10:00:00-08:00'});

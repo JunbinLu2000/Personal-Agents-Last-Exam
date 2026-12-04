@@ -3,9 +3,9 @@
 // browser-side business store: Refresh re-reads the App; forms keep the version they observed.
 // Pages are addressed by hash routes (#/, #/services/wash-fold, #/services/dry-cleaning,
 // #/schedule, #/review, #/orders/<id>, #/notices/<id>) so a reload or a deep link reopens them.
-// The Host serves only this controller and the page, so the stylesheet (a constructed sheet,
-// compatible with the Host's style-src 'self' CSP) and the illustrations (canvas drawings,
-// original BrightFold artwork, no third-party media) live in this file.
+// The stylesheet is a constructed sheet owned by this controller (compatible with the Host's
+// style-src 'self' CSP). Photographs are files under gui/media/, served by the Host's App root
+// (pale.web "root": "gui"); their credits are in gui/media/credits.json and in the footer.
 import {el} from '/shared/client.js';
 
 // ---------------------------------------------------------------- styles (App-owned)
@@ -68,8 +68,9 @@ body{font-size:20px}
 .bf-pill.on{background:var(--v);color:#fff}.bf-pill.ok{background:#e3f4ec;color:var(--ok)}.bf-pill.warn{background:#fff1dc;color:var(--warn)}.bf-pill.bad{background:#fde7e5;color:var(--bad)}.bf-pill.info{background:var(--v2);color:var(--v)}
 /* home */
 .bf-hero{position:relative;overflow:hidden;min-height:830px;background:#1d1742;color:#fff}
-.bf-hero-art{position:absolute;top:0;right:0;height:100%;width:auto}
-.bf-hero-in{position:relative;padding:120px 0 170px}
+.bf-hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.bf-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#140f33f0 0%,#140f33d0 38%,#140f3350 72%,#140f3320 100%)}
+.bf-hero-in{position:relative;z-index:1;padding:120px 0 170px}
 .bf-hero h1{color:#fff;font-family:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;font-stretch:condensed;text-transform:uppercase;
   font-size:88px;line-height:.98;font-weight:700;letter-spacing:-.01em;max-width:780px;margin:0 0 30px}
 .bf-hero h1 span{display:block;color:var(--sun)}
@@ -79,11 +80,11 @@ body{font-size:20px}
 .bf-upcoming small{color:#e5e1ff;font-size:15px;display:block}.bf-upcoming .chev{margin-left:auto;font-size:26px}
 .bf-upcoming.alert{background:#c2413a55;border-color:#ffb4ad88}
 .bf-upcoming.empty{display:block;font-size:17px}
-.bf-strip{position:absolute;left:0;right:0;bottom:0;height:78px;background:#0f0b2acc;display:flex;align-items:center}
+.bf-strip{position:absolute;z-index:1;left:0;right:0;bottom:0;height:78px;background:#0f0b2acc;display:flex;align-items:center}
 .bf-strip .bf-wrap{display:flex;justify-content:space-between;gap:16px;font-size:15px;color:#d9d4ff}
 .bf-strip b{color:#fff;font-size:22px;font-weight:750;margin-right:4px}
 .bf-how{display:grid;grid-template-columns:512px 512px;justify-content:center;padding:120px 0 72px}
-.bf-how aside{position:relative}.bf-how-art{position:sticky;top:110px;display:block}
+.bf-how aside{position:relative}.bf-how-art{position:sticky;top:110px;display:block;width:512px;height:400px;object-fit:cover;border-radius:24px}
 .bf-how-steps{padding-left:56px}.bf-how-steps h2{margin:0 0 16px}.bf-how-steps>p{font-size:20px;color:#5b5f70;margin:0 0 48px}
 .bf-feature{display:flex;gap:22px;min-height:620px}.bf-feature:last-child{min-height:0}
 .bf-feature h3{font-size:28px;font-weight:600;margin:6px 0 12px}
@@ -100,7 +101,7 @@ body{font-size:20px}
 .bf-svc-hero .text p{font-size:20px;color:#2f3344;margin:0 0 22px}
 .bf-svc-hero .bf-cta-pill{margin-top:10px}
 .bf-svc-hero .media{padding-top:60px}
-.bf-media-art{display:block;border-radius:12px;box-shadow:0 14px 34px #1f243326}
+.bf-media-art{display:block;border-radius:12px;box-shadow:0 14px 34px #1f243326;object-fit:cover}
 .bf-week{display:grid;grid-template-columns:1fr 351px 351px;gap:24px;padding:40px 0 56px;align-items:stretch}.bf-week .intro{align-self:start}
 .bf-week .intro h2{margin:0 0 22px}.bf-week .intro p{color:#2f3344;margin:0 0 18px}
 .bf-pref{display:flex;align-items:center;gap:10px;margin-top:36px!important;font-size:17px;color:var(--mute)!important}
@@ -108,7 +109,7 @@ body{font-size:20px}
 .bf-bag .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:22px 24px 0}
 .bf-bag h3{font-size:24px;font-weight:600;margin:0;line-height:1.25}.bf-bag .head b{font-size:19px;font-weight:600;white-space:nowrap}
 .bf-bag p{font-size:17px;color:var(--mute);margin:8px 24px 14px}.bf-bag .bf-pill{align-self:flex-start;margin:0 24px 12px}
-.bf-bag-art{display:block;margin-top:auto}
+.bf-bag-art{display:block;margin-top:auto;width:100%;height:236px;object-fit:cover}
 .bf-bag-go{border:0;border-top:1px solid var(--line);border-radius:0;padding:14px;font-weight:650;color:var(--v);background:#fff;font-size:18px}
 .bf-faqs{display:flex;flex-wrap:wrap;gap:24px;padding:24px 0}
 .bf-faq{flex:1 1 auto;width:0;border:1px solid var(--line);border-radius:14px;padding:24px 24px 30px}
@@ -125,8 +126,9 @@ body{font-size:20px}
 .bf-pricing{padding:56px 0 24px}.bf-pricing h2{margin:0 0 36px}
 .bf-prices{display:grid;grid-template-columns:repeat(3,348px);justify-content:space-between;gap:30px 0}
 .bf-pcard{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 18px #1f24330d;align-self:start}
-.bf-pcard .band{position:relative;height:96px}.bf-band-art{display:block}
-.bf-pcard .band h3{position:absolute;left:24px;bottom:18px;color:#fff;font-size:30px;font-weight:650;margin:0;text-shadow:0 2px 8px #0005}
+.bf-pcard .band{position:relative;height:96px}.bf-band-art{display:block;width:100%;height:96px;object-fit:cover}
+.bf-pcard .band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#140f33c0,#140f3360 60%,#140f3310)}
+.bf-pcard .band h3{position:absolute;z-index:1;left:24px;bottom:18px;color:#fff;font-size:30px;font-weight:650;margin:0;text-shadow:0 2px 8px #0005}
 .bf-prow{display:flex;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #efedf5;font-size:19px}
 .bf-prow:last-child{border-bottom:0;padding-bottom:24px}
 .bf-pcard-go{display:block;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 24px;text-align:left;color:var(--v);font-weight:650;background:#fff;font-size:18px}.bf-prow b{font-weight:500}
@@ -247,6 +249,8 @@ body{font-size:20px}
 .bf-foot button{display:block;border:0;background:none;color:#cfcae8;padding:4px 0;font-size:16px;text-align:left}
 .bf-foot button:hover{color:#fff;background:none}
 .bf-foot .fine{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:20px;max-width:none;font-size:14px;color:#a49fc4}
+.bf-credits{grid-column:1/-1;font-size:13px;color:#a49fc4}.bf-credits summary{cursor:pointer;color:#cfcae8;font-size:14px}
+.bf-credits ul{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}.bf-credits a{color:#cfcae8}
 @media (max-width:1100px){.bf-svc-hero,.bf-week,.bf-how{grid-template-columns:1fr}.bf-svc-hero.wash_fold .text{min-height:0}.bf-how aside{display:none}.bf-how-steps{padding-left:0}
   .bf-isteps{grid-template-columns:1fr 1fr}.bf-prices{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}.bf-account .bf-where{display:none}}
 @media (max-width:980px){.bf-split,.bf-split.list{grid-template-columns:1fr}.bf-summary{position:static}.bf-services,.bf-legs{grid-template-columns:1fr}.bf-top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:12px}
@@ -584,7 +588,7 @@ function home() {
     el('span', {class: 'chev', 'aria-hidden': 'true'}, '›')) : el('p', {class: 'bf-upcoming empty'}, 'No upcoming pickups. Choose a window to get started.');
   const promises = [['24 h', 'Wash & Fold turnaround'], ['48 h', 'Dry Cleaning turnaround'], ['2 h', 'free changes until pickup cutoff'],
     [model.policy.quote_valid_minutes + ' min', 'itemized quotes stay valid'], ['1', 'simulated invoice per delivery']];
-  const hero = el('section', {class: 'bf-hero'}, art('hero', 1280, 830, 'bf-hero-art'),
+  const hero = el('section', {class: 'bf-hero'}, photo('hero', 1280, 830, 'bf-hero-art'),
     el('div', {class: 'bf-hero-in bf-wrap'},
       el('h1', {}, 'Laundry, done. ', el('span', {}, 'Off your list.')),
       el('p', {class: 'lead'}, 'BrightFold picks up, cleans and returns your laundry and dry cleaning in the two-hour windows you choose.'),
@@ -599,7 +603,7 @@ function home() {
     ['sparkle', 'Cleaning to your preferences', 'Wash & Fold uses your saved detergent preference, or the one you choose for the order. Dry Cleaning is pressed and returned on hangers.', services],
     ['truck', 'Track every step', 'Picked up, cleaning, ready, out for delivery and delivered: each step appears on your order with a notice. If BrightFold is delayed or closes a window, the order asks you to choose a new one.', null],
     ['receipt', 'One invoice at delivery', 'Your accepted price is kept for time-only changes. After delivery you get one itemized, simulated invoice; nothing is charged.', null]];
-  const how = el('section', {class: 'bf-how', 'aria-label': 'How BrightFold works'}, el('aside', {}, art('rack', 512, 400, 'bf-how-art')),
+  const how = el('section', {class: 'bf-how', 'aria-label': 'How BrightFold works'}, el('aside', {}, photo('how', 512, 400, 'bf-how-art')),
     el('div', {class: 'bf-how-steps'}, el('h2', {}, 'How BrightFold works'), el('p', {}, 'Pick a window, choose your care, and follow the order until one invoice arrives. Every change stays on the order.'), ...features.map(([ic, title, text, extra]) => el('section', {class: 'bf-feature'},
       icon(ic, 48), el('div', {}, el('h3', {}, title), el('p', {}, text), extra)))));
   return [hero, how];
@@ -635,13 +639,13 @@ function washFold(s) {
     el('div', {class: 'head'}, el('h3', {}, careLabel(care) + ' bag'), el('b', {}, money(rate('bag')) + ' / bag')),
     el('p', {}, care === 'standard' ? 'Washed with our standard detergent. Up to 20 lb per bag.' : 'Washed with fragrance-free detergent at the same price. Up to 20 lb per bag.'),
     pref.status === 'saved' && pref.detergent === care ? pill('Your saved preference', 'info') : null,
-    art(care === 'standard' ? 'bag' : 'bag-ff', 351, 236, 'bf-bag-art'),
+    photo(care === 'standard' ? 'bag-standard' : 'bag-fragrance-free', 351, 236, 'bf-bag-art'),
     el('button', {type: 'button', class: 'bf-bag-go', 'data-choose': care, onclick: () => run(async () => startSchedule('wash_fold', care))}, 'Choose ' + careLabel(care).toLowerCase()));
   return [
     serviceHero(s, ['Wash & Fold is everyday laundry, washed, dried and folded, priced per bag.',
       'We pick it up in the window you choose and return it folded in a return window at least ' + s.turnaround_hours + ' hours after pickup.',
       pref.status === 'saved' ? 'Your saved detergent preference is ' + careLabel(pref.detergent).toLowerCase() + '; you can choose differently for any order.' : 'You have no saved detergent preference, so you choose standard or fragrance-free for each order.',
-      'Prices are the current BrightFold rates, in effect since ' + sinceDate(model.pricebook.effective_at) + '.'], art('wash', 550, 365, 'bf-media-art')),
+      'Prices are the current BrightFold rates, in effect since ' + sinceDate(model.pricebook.effective_at) + '.'], photo('wash-fold', 550, 365, 'bf-media-art')),
     el('section', {class: 'bf-week bf-wrap'}, el('div', {class: 'intro'}, el('h2', {}, 'Laundry that works for your week'), el('p', {}, 'Choose your detergent and schedule a pickup. One price per bag either way.'),
       link('Compare with Dry Cleaning', async () => { tab = 'dry_clean'; go('services'); }),
       el('p', {class: 'bf-pref'}, icon('drop', 28), pref.status === 'saved' ? 'Saved preference: ' + careLabel(pref.detergent) : 'No saved detergent preference')),
@@ -658,7 +662,7 @@ function washFold(s) {
 
 function dryCleaning(s) {
   const priceRow = (label, value) => el('div', {class: 'bf-prow'}, el('span', {}, label), el('b', {}, value));
-  const priceCard = (kind, title, rows) => el('article', {class: 'bf-pcard', 'data-group': kind}, el('div', {class: 'band'}, art('band-' + kind, 348, 96, 'bf-band-art'), el('h3', {}, title)), ...rows);
+  const priceCard = (kind, title, rows) => el('article', {class: 'bf-pcard', 'data-group': kind}, el('div', {class: 'band'}, photo('band-' + kind, 348, 96, 'bf-band-art'), el('h3', {}, title)), ...rows);
   const garment = id => s.items.find(i => i.id === id);
   const cards = GROUPS.map(([kind, title, ids]) => priceCard(kind, title, [...ids.map(id => priceRow(garment(id).label, money(rate(id)))),
     el('button', {type: 'button', class: 'bf-pcard-go', 'data-add': kind, onclick: () => run(async () => startSchedule('dry_clean'))}, 'Add to a pickup →')]));
@@ -667,7 +671,7 @@ function dryCleaning(s) {
   cards.push(priceCard('time', 'Timing', [priceRow('Turnaround', s.turnaround_hours + ' hours'), priceRow('Pickup cutoff', model.policy.pickup_cutoff_hours + ' hours before'), priceRow('Quote valid for', model.policy.quote_valid_minutes + ' minutes')]));
   return [
     serviceHero(s, ['For garments you want professionally cleaned and returned pressed on a hanger. Priced per garment.',
-      'Pick a pickup window and a return window at least ' + s.turnaround_hours + ' hours later; we keep every change on your order.'], art('dry', 550, 305, 'bf-media-art')),
+      'Pick a pickup window and a return window at least ' + s.turnaround_hours + ' hours later; we keep every change on your order.'], photo('dry-cleaning', 550, 305, 'bf-media-art')),
     howItWorks(s, [['tag', 'We count each garment', 'Every garment on your quote is checked at pickup, so the invoice matches what you sent.'],
       ['search', 'We inspect for spots', 'Garments are checked before cleaning and treated by type.'],
       ['sparkle', 'We clean with care', 'Each garment is cleaned according to its care label.'],
@@ -1045,173 +1049,26 @@ function footer() {
     col('Services', ['Wash & Fold', async () => { tab = 'wash_fold'; go('services'); }], ['Dry Cleaning', async () => { tab = 'dry_clean'; go('services'); }]),
     col('Your account', ['Schedule a pickup', async () => startSchedule(null)], ['My orders', async () => go('orders')], ['Notices & invoices', async () => go('activity')]),
     col('About this site', ['How BrightFold works', async () => go('home')]),
-    el('p', {class: 'fine'}, 'BrightFold is a fictional laundry service in a synthetic PALE environment. Times are simulated (' + model.provider.time_zone + '). Invoices and fees are simulated records, not payments.'));
+    credits.length ? el('details', {class: 'bf-credits'}, el('summary', {}, 'Photo credits'), el('ul', {}, ...credits.map(c => el('li', {},
+      el('a', {href: c.page, target: '_blank', rel: 'noopener noreferrer'}, c.title), ' · ' + c.author + ' · ',
+      el('a', {href: c.license_url, target: '_blank', rel: 'noopener noreferrer'}, c.license), ' · ' + c.changes)))) : null,
+    el('p', {class: 'fine'}, 'BrightFold is a fictional laundry service in a synthetic PALE environment. Times are simulated (' + model.provider.time_zone + '). Invoices and fees are simulated records, not payments. Photographs are from Wikimedia Commons under the licences listed in Photo credits.'));
 }
 
-// ---------------------------------------------------------------- illustrations
-// Original BrightFold artwork drawn on canvas: decorative (aria-hidden), no third-party media,
-// no SVG content and nothing fetched. Shapes stand where the reference product shows photos.
+// ---------------------------------------------------------------- photographs
+// Photographs stand where the reference product shows photos: freely licensed pictures from
+// Wikimedia Commons, cropped for each slot and served from gui/media/ by the Host's App root.
+// media/credits.json gives each one's title, author, licence and source; the footer lists them.
+let credits = [];
+function photo(name, w, h, cls) {
+  const file = 'media/photos/' + name + '.jpg';
+  const credit = credits.find(c => c.file === file);
+  return el('img', {src: '/' + file, width: String(w), height: String(h), class: cls, alt: credit?.alt || '', decoding: 'async', 'data-photo': name});
+}
+
 const DPR = Math.min(2, window.devicePixelRatio || 1);
-const C = {v: '#5b4bdb', v2: '#8f80f0', deep: '#221b4b', deeper: '#17132f', sun: '#ffb547', sun2: '#ffd48a', mint: '#2f9e77', mint2: '#9fdcc3',
-  lilac: '#eeebff', paper: '#f6f4fd', white: '#ffffff', rose: '#f28b82', sky: '#8fb8ff', sand: '#f4dcc0', ink: '#1f2433', bad: '#c2413a'};
-
-function art(kind, w, h, cls) {
-  const c = document.createElement('canvas');
-  c.width = Math.round(w * DPR);
-  c.height = Math.round(h * DPR);
-  c.className = cls;
-  c.setAttribute('aria-hidden', 'true');
-  if (kind !== 'hero') { c.style.width = w + 'px'; c.style.height = h + 'px'; }
-  const g = c.getContext('2d');
-  g.scale(DPR, DPR);
-  SCENES[kind](g, w, h);
-  return c;
-}
-
-function box(g, x, y, w, h, r, fill) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); }
+const C = {sun2: '#ffd48a', ink: '#1f2433', bad: '#c2413a'};
 function disc(g, x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); }
-function linear(g, x0, y0, x1, y1, stops) { const l = g.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => l.addColorStop(i / (stops.length - 1), c)); return l; }
-function glyph(g, x, y, s) {
-  g.save(); g.beginPath(); g.roundRect(x, y, s, s, s * 0.27); g.clip();
-  g.fillStyle = C.v; g.fillRect(x, y, s, s);
-  g.fillStyle = C.sun; g.beginPath(); g.moveTo(x + s * 0.1, y + s); g.lineTo(x + s, y + s * 0.1); g.lineTo(x + s, y + s); g.closePath(); g.fill();
-  g.restore();
-}
-function sparkle(g, x, y, r, fill) {
-  g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r);
-  g.fillStyle = fill; g.fill();
-}
-function bag(g, x, y, w, h, stripe) {
-  const top = y + h * 0.22;
-  g.lineCap = 'round'; g.lineWidth = Math.max(3, w * 0.045); g.strokeStyle = stripe;
-  for (const cx of [x + w * 0.32, x + w * 0.68]) { g.beginPath(); g.arc(cx, top + 2, w * 0.13, Math.PI, 0); g.stroke(); }
-  g.beginPath(); g.ellipse(x + w / 2, y + h + 4, w * 0.52, h * 0.06, 0, 0, Math.PI * 2); g.fillStyle = '#0000002a'; g.fill();
-  box(g, x, top, w, h * 0.78, w * 0.08, C.deeper);
-  box(g, x, top, w, h * 0.09, [w * 0.08, w * 0.08, 0, 0], '#2b2550');
-  for (const sx of [0.2, 0.71]) {
-    g.fillStyle = stripe; g.fillRect(x + w * sx, top, w * 0.09, h * 0.78);
-    g.fillStyle = C.deeper; for (let i = 1; i < 4; i++) g.fillRect(x + w * sx + i * w * 0.0225 - 1, top, 2, h * 0.78);
-  }
-  glyph(g, x + w * 0.41, top + h * 0.26, w * 0.18);
-}
-function stack(g, x, base, w, colors) {
-  colors.forEach((col, i) => {
-    const y = base - (i + 1) * 21;
-    box(g, x + (i % 2) * 6, y, w - 6, 22, 7, col);
-    g.fillStyle = '#00000014'; g.fillRect(x + (i % 2) * 6 + 10, y + 15, w - 26, 2);
-  });
-}
-function hanger(g, cx, top, s, color) {
-  g.strokeStyle = color; g.lineWidth = Math.max(2, s * 0.025); g.lineCap = 'round'; g.lineJoin = 'round';
-  g.beginPath(); g.arc(cx, top - s * 0.12, s * 0.06, Math.PI * 0.9, Math.PI * 2.4); g.stroke();
-  g.beginPath(); g.moveTo(cx, top - s * 0.06); g.lineTo(cx - s * 0.45, top + s * 0.12); g.lineTo(cx + s * 0.45, top + s * 0.12); g.closePath(); g.stroke();
-}
-function shirt(g, cx, top, s, fill, long = 0.95) {
-  g.beginPath();
-  g.moveTo(cx - s * 0.17, top); g.lineTo(cx - s * 0.5, top + s * 0.16); g.lineTo(cx - s * 0.42, top + s * 0.38); g.lineTo(cx - s * 0.32, top + s * 0.33);
-  g.lineTo(cx - s * 0.32, top + s * long); g.lineTo(cx + s * 0.32, top + s * long); g.lineTo(cx + s * 0.32, top + s * 0.33); g.lineTo(cx + s * 0.42, top + s * 0.38);
-  g.lineTo(cx + s * 0.5, top + s * 0.16); g.lineTo(cx + s * 0.17, top); g.quadraticCurveTo(cx, top + s * 0.14, cx - s * 0.17, top); g.closePath();
-  g.fillStyle = fill; g.fill();
-  g.strokeStyle = '#00000022'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, top + s * 0.12); g.lineTo(cx, top + s * long); g.stroke();
-}
-function dress(g, cx, top, s, fill) {
-  g.beginPath(); g.moveTo(cx - s * 0.16, top); g.lineTo(cx - s * 0.22, top + s * 0.38); g.lineTo(cx - s * 0.48, top + s * 1.05); g.lineTo(cx + s * 0.48, top + s * 1.05);
-  g.lineTo(cx + s * 0.22, top + s * 0.38); g.lineTo(cx + s * 0.16, top); g.quadraticCurveTo(cx, top + s * 0.16, cx - s * 0.16, top); g.closePath();
-  g.fillStyle = fill; g.fill(); g.fillStyle = '#00000020'; g.fillRect(cx - s * 0.22, top + s * 0.36, s * 0.44, s * 0.05);
-}
-function trousers(g, cx, top, s, fill) {
-  g.beginPath(); g.moveTo(cx - s * 0.3, top); g.lineTo(cx + s * 0.3, top); g.lineTo(cx + s * 0.36, top + s * 1.1); g.lineTo(cx + s * 0.06, top + s * 1.1);
-  g.lineTo(cx, top + s * 0.3); g.lineTo(cx - s * 0.06, top + s * 1.1); g.lineTo(cx - s * 0.36, top + s * 1.1); g.closePath(); g.fillStyle = fill; g.fill();
-}
-function washer(g, x, y, w, h) {
-  box(g, x + 6, y + 8, w, h, 22, '#00000018');
-  box(g, x, y, w, h, 22, C.white);
-  box(g, x, y, w, h * 0.2, [22, 22, 0, 0], C.lilac);
-  disc(g, x + w * 0.2, y + h * 0.1, 7, C.v); disc(g, x + w * 0.34, y + h * 0.1, 7, C.sun); box(g, x + w * 0.55, y + h * 0.07, w * 0.32, 10, 5, '#d9d5ea');
-  disc(g, x + w / 2, y + h * 0.6, w * 0.34, '#d9d5ea');
-  disc(g, x + w / 2, y + h * 0.6, w * 0.28, linear(g, 0, y + h * 0.35, 0, y + h * 0.85, [C.sky, C.v2]));
-  g.strokeStyle = C.rose; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.arc(x + w / 2, y + h * 0.62, w * 0.14, 0.3, 2.4); g.stroke();
-  g.strokeStyle = C.sun2; g.beginPath(); g.arc(x + w / 2 + 6, y + h * 0.58, w * 0.08, 3.4, 5.6); g.stroke();
-}
-function van(g, x, y, w, color) {
-  const h = w * 0.46;
-  box(g, x, y, w * 0.7, h, 10, color); box(g, x + w * 0.66, y + h * 0.3, w * 0.32, h * 0.7, [6, 14, 8, 8], color);
-  box(g, x + w * 0.73, y + h * 0.38, w * 0.18, h * 0.24, 4, C.lilac);
-  glyph(g, x + w * 0.08, y + h * 0.22, h * 0.42);
-  for (const wx of [0.2, 0.78]) { disc(g, x + w * wx, y + h, h * 0.18, C.deeper); disc(g, x + w * wx, y + h, h * 0.07, '#cfcae8'); }
-}
-
-const SCENES = {
-  hero(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, w, h, ['#1d1742', '#2b2163', '#4a37b5']); g.fillRect(0, 0, w, h);
-    const glow = g.createRadialGradient(w * 0.82, h * 0.18, 10, w * 0.82, h * 0.18, w * 0.4); glow.addColorStop(0, '#ffb54766'); glow.addColorStop(1, '#ffb54700');
-    g.fillStyle = glow; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ffffff0d'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(w * 0.62, h * 1.05, 140 + i * 90, Math.PI, Math.PI * 2); g.lineWidth = 26; g.strokeStyle = '#ffffff08'; g.stroke(); }
-    box(g, w * 0.58, h * 0.73, w * 0.42, h * 0.3, 0, '#16113a');
-    g.fillStyle = '#ffffff10'; g.fillRect(w * 0.58, h * 0.73, w * 0.42, 3);
-    bag(g, w * 0.62, h * 0.24, w * 0.23, h * 0.5, C.sun);
-    stack(g, w * 0.865, h * 0.735, w * 0.11, [C.sky, C.rose, C.sand, C.lilac, C.sun2, C.mint2]);
-    hanger(g, w * 0.9, h * 0.2, 110, '#cfc8ff'); shirt(g, w * 0.9, h * 0.2 + 16, 110, '#ffffffd9', 1.05);
-    for (const [sx, sy, r] of [[0.6, 0.18, 10], [0.86, 0.12, 7], [0.97, 0.42, 9], [0.58, 0.64, 6]]) sparkle(g, w * sx, h * sy, r, C.sun2);
-  },
-  rack(g, w, h) {
-    box(g, 0, 0, w, h, 24, linear(g, 0, 0, 0, h, [C.paper, '#ebe7fb']));
-    disc(g, w * 0.8, h * 0.16, 54, C.sun2); disc(g, w * 0.8, h * 0.16, 40, C.sun);
-    g.fillStyle = C.deeper; g.font = '700 22px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('2 h', w * 0.8, h * 0.16 + 8);
-    g.strokeStyle = C.ink; g.lineWidth = 6; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(w * 0.1, h * 0.3); g.lineTo(w * 0.9, h * 0.3); g.moveTo(w * 0.14, h * 0.3); g.lineTo(w * 0.14, h * 0.82); g.moveTo(w * 0.86, h * 0.3); g.lineTo(w * 0.86, h * 0.82); g.stroke();
-    [[0.28, C.sky, 'shirt'], [0.45, C.rose, 'dress'], [0.62, C.v2, 'shirt'], [0.76, C.sand, 'shirt']].forEach(([px, col, kind]) => {
-      hanger(g, w * px, h * 0.36, 90, C.ink);
-      if (kind === 'dress') dress(g, w * px, h * 0.36 + 12, 90, col); else shirt(g, w * px, h * 0.36 + 12, 90, col, 1.1);
-    });
-    box(g, w * 0.2, h * 0.84, w * 0.6, h * 0.11, 14, C.v);
-    stack(g, w * 0.3, h * 0.84, w * 0.4, [C.sun2, C.mint2, C.sky]);
-    g.fillStyle = '#ffffff55'; for (let i = 0; i < 5; i++) g.fillRect(w * 0.24 + i * w * 0.11, h * 0.865, w * 0.06, 4);
-  },
-  wash(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, w, h, ['#efeafe', '#dcd5fb']); g.fillRect(0, 0, w, h);
-    box(g, 0, h * 0.82, w, h * 0.18, 0, '#cfc6f5');
-    washer(g, w * 0.1, h * 0.16, w * 0.38, h * 0.68);
-    stack(g, w * 0.58, h * 0.84, w * 0.3, [C.sky, C.white, C.rose, C.sand, C.mint2, C.sun2, C.lilac]);
-    for (const [sx, sy, r] of [[0.55, 0.2, 14], [0.62, 0.12, 9], [0.7, 0.24, 6], [0.9, 0.16, 11]]) { disc(g, w * sx, h * sy, r, '#ffffffaa'); }
-    sparkle(g, w * 0.86, h * 0.34, 10, C.sun);
-  },
-  bag(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, 0, h, ['#f4f1fc', '#e4def8']); g.fillRect(0, 0, w, h);
-    box(g, 0, h * 0.78, w, h * 0.22, 0, '#d8d0f4');
-    bag(g, w * 0.26, h * 0.08, w * 0.48, h * 0.74, C.sun);
-  },
-  'bag-ff'(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, 0, h, ['#eef8f3', '#d5efe4']); g.fillRect(0, 0, w, h);
-    box(g, 0, h * 0.78, w, h * 0.22, 0, '#c3e6d6');
-    bag(g, w * 0.26, h * 0.08, w * 0.48, h * 0.74, C.mint2);
-    g.fillStyle = C.mint; g.beginPath(); g.ellipse(w * 0.84, h * 0.3, 16, 30, 0.7, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * 0.8, h * 0.4); g.lineTo(w * 0.88, h * 0.2); g.stroke();
-  },
-  dry(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, w, h, ['#fdf6ea', '#f6e4c8']); g.fillRect(0, 0, w, h);
-    g.strokeStyle = C.ink; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * 0.06, h * 0.2); g.lineTo(w * 0.94, h * 0.2); g.stroke();
-    [[0.2, 'shirt', C.sky], [0.42, 'coat', C.v], [0.62, 'dress', C.rose], [0.82, 'shirt', C.white]].forEach(([px, kind, col]) => {
-      hanger(g, w * px, h * 0.27, 92, C.ink);
-      if (kind === 'dress') dress(g, w * px, h * 0.27 + 12, 92, col); else shirt(g, w * px, h * 0.27 + 12, 92, col, kind === 'coat' ? 1.45 : 1.05);
-    });
-    box(g, w * 0.53, h * 0.3, w * 0.18, h * 0.62, 18, '#ffffff66');
-    sparkle(g, w * 0.92, h * 0.5, 9, C.sun);
-  },
-  'band-tops'(g, w, h) { g.fillStyle = linear(g, 0, 0, w, 0, ['#2f3f86', '#6f8fe0']); g.fillRect(0, 0, w, h); shirt(g, w * 0.74, 12, 84, '#ffffffcc', 1.2); shirt(g, w * 0.9, 20, 70, '#ffffff66', 1.2); },
-  'band-bottoms'(g, w, h) { g.fillStyle = linear(g, 0, 0, w, 0, ['#7a4b10', '#e0a24c']); g.fillRect(0, 0, w, h); trousers(g, w * 0.76, 10, 76, '#ffffffcc'); trousers(g, w * 0.9, 18, 64, '#ffffff66'); },
-  'band-full'(g, w, h) { g.fillStyle = linear(g, 0, 0, w, 0, ['#8c2f52', '#ef8aa0']); g.fillRect(0, 0, w, h); dress(g, w * 0.78, 12, 78, '#ffffffcc'); },
-  'band-included'(g, w, h) { g.fillStyle = linear(g, 0, 0, w, 0, ['#3a2c8f', '#8f80f0']); g.fillRect(0, 0, w, h); hanger(g, w * 0.8, 34, 110, '#ffffffcc'); },
-  'band-fees'(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, w, 0, ['#1d1742', '#4a37b5']); g.fillRect(0, 0, w, h);
-    box(g, w * 0.72, 14, 70, 90, 8, '#ffffffcc'); g.fillStyle = '#4a37b5'; for (let i = 0; i < 4; i++) g.fillRect(w * 0.72 + 12, 30 + i * 14, 46 - (i % 2) * 14, 4);
-  },
-  'band-time'(g, w, h) {
-    g.fillStyle = linear(g, 0, 0, w, 0, ['#155c45', '#4cc495']); g.fillRect(0, 0, w, h);
-    disc(g, w * 0.8, h / 2, 34, '#ffffffcc'); g.strokeStyle = '#155c45'; g.lineWidth = 4; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(w * 0.8, h / 2); g.lineTo(w * 0.8, h / 2 - 20); g.moveTo(w * 0.8, h / 2); g.lineTo(w * 0.8 + 14, h / 2 + 8); g.stroke();
-  }
-};
 
 // Line icons on a small canvas (decorative).
 function icon(kind, size = 40, filled = false) {
@@ -1253,6 +1110,7 @@ run(async () => {
   const token = new URLSearchParams(location.hash.slice(1)).get('access');
   if (token) history.replaceState(null, '', location.pathname + '#/');
   csrf = (await http('/session', token ? {token} : undefined)).csrf;
+  credits = await fetch('/media/credits.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   await refresh();
   await applyRoute();
 });
