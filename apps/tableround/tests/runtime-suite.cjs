@@ -29,13 +29,24 @@ function exportTree(dir, withApp) {
   if (withApp) fs.cpSync(APP, path.join(dir, 'apps', 'tableround'), {recursive: true, filter: src => !src.startsWith(path.join(APP, 'evidence'))});
 }
 
+// Failure details quote local paths (the temporary trees, the user's home): record them as <tmp> and <home>.
+function scrub(text) {
+  let out = text;
+  for (const [dir, label] of [[os.tmpdir(), '<tmp>'], [os.homedir(), '<home>']]) {
+    for (const form of [dir, dir.split(path.sep).join('/'), dir.split(path.sep).join('\\\\')]) {
+      out = out.replace(new RegExp(form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), label);
+    }
+  }
+  return out;
+}
+
 function run(dir, label) {
   const reports = path.join(dir, '.reports');
   const contracts = spawnSync(process.execPath, ['runtime/build-contracts.cjs', '--check'], {cwd: dir, encoding: 'utf8'});
   const started = Date.now();
   const suite = spawnSync(process.execPath, ['runtime/tests/run.cjs'], {cwd: dir, encoding: 'utf8', env: {...process.env, PALE_REPORT_DIR: reports}, timeout: 3600000, maxBuffer: 64 * 1024 * 1024});
   const summary = JSON.parse(fs.readFileSync(path.join(reports, 'summary.json'), 'utf8'));
-  const tail = name => { const f = path.join(reports, name + '.log'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(l => /not ok|Error|EPERM|assert|mode|0o?600|expected/i.test(l)).slice(0, 4).join(' / ').slice(0, 400) : ''; };
+  const tail = name => { const f = path.join(reports, name + '.log'); return fs.existsSync(f) ? scrub(fs.readFileSync(f, 'utf8')).split(/\r?\n/).filter(l => /not ok|Error|EPERM|assert|mode|0o?600|expected/i.test(l)).slice(0, 4).join(' / ').slice(0, 400) : ''; };
   return {label, contracts_check: {exit_code: contracts.status, output: (contracts.stdout + contracts.stderr).trim().split(/\r?\n/).pop()},
     exit_code: suite.status, duration_ms: Date.now() - started, passed: summary.stages.filter(s => s.status === 'passed').length, total: summary.stages.length,
     stages: summary.stages.map(s => ({name: s.name, status: s.status, ...(s.status !== 'passed' ? {detail: tail(s.name)} : {})}))};
@@ -60,7 +71,7 @@ function main() {
       `- \`npm test\` (runtime/tests/run.cjs): with TableRound ${withApp.passed}/${withApp.total} stages; without ${without.passed}/${without.total}. Stages whose result differs: ${diff.length ? diff.join(', ') : 'none'}.`, '',
       '| Stage | With TableRound | Without | Note |', '| --- | --- | --- | --- |',
       ...withApp.stages.map(s => { const w = without.stages.find(x => x.name === s.name) || {}; return `| ${s.name} | ${s.status} | ${w.status} | ${(s.detail || w.detail || '').replace(/\|/g, '\\|')} |`; }), '',
-      'Stages that fail identically in both trees are platform limits of this Windows host, not TableRound: `app-diagnostics` expects POSIX 0600 file modes, which NTFS does not report. Any stage listed as differing would be caused by the App.', ''];
+      'Stages that fail identically in both trees are platform limits of this Windows host, not TableRound: `app-diagnostics` expects POSIX 0600 file modes, which NTFS does not report; `business-web-host` creates a symbolic link in its static-root test, which Windows refuses (EPERM) without Developer Mode or administrator rights. Any stage listed as differing would be caused by the App. Local paths in the notes are recorded as `<tmp>` and `<home>`.', ''];
     fs.writeFileSync(path.join(APP, 'evidence', 'runtime-suite.md'), md.join('\n'));
     console.log(`with ${withApp.passed}/${withApp.total}, without ${without.passed}/${without.total}, differing: ${diff.join(', ') || 'none'}`);
     if (diff.length) process.exitCode = 1;
