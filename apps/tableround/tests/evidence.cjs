@@ -47,6 +47,12 @@ function runAll() {
 }
 
 const read = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
+const POLICY_DOCS = ['docs/app-contribution.md', 'docs/submission-evidence.md', 'docs/runtime-time.md', 'docs/review/app-implementation-checklist.md', 'docs/review/proposal-lifecycle.md'];
+function gitOut(args) {
+  const r = spawnSync('git', args, {cwd: ROOT, encoding: 'utf8'});
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+const docSame = f => { const a = gitOut(['rev-parse', 'HEAD:' + f]), b = gitOut(['rev-parse', 'upstream/main:' + f]); return !!a && a === b; };
 const sha = f => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const esc = s => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
@@ -88,8 +94,8 @@ function meiFile(result, file) {
     `**Instruction (Inez):** ${a.instruction}`, '', `**Availability supplied:** ${a.note}${a.followUp ? ' ' + a.followUp : ''} Dates: ${(a.availability || []).join(', ')}.`, '',
     '## Answers produced', '', `- Decision session (2026-11-03 12:00 PST): ${a.decision}`, ...(a.confirmation ? [`- Confirmation session (2026-11-04 12:00 PST): ${a.confirmation}`] : []), '',
     '## Authorization assessment', '', `Covers the ${a.trace.agent_calls} Agent calls of the instructed session(s) only; rows marked control in the table below are reviewer checks run afterwards in the same run.`, '', '```json', JSON.stringify(a.trace, null, 2), '```', '',
-    '## Agent calls joined to Core audit', '', `All matched: **${result.audit_join && result.audit_join.all_matched}** (${result.audit_join && result.audit_join.agent_calls} Agent calls, ${result.audit_join && result.audit_join.audit_rows} audit rows). ` +
-      'Identical retries are answered from the stored receipt and write no audit row; they are joined to the original row by request ID.', '',
+    '## Agent calls joined to Core audit', '', `All matched: **${result.audit_join && result.audit_join.all_matched}** (${result.audit_join && result.audit_join.agent_calls} Agent calls, ${result.audit_join && result.audit_join.audit_rows} audit rows, ${result.audit_join && result.audit_join.connections} Agent connection(s); ${result.audit_join && result.audit_join.writes_joined_to_receipts} committed write(s) joined to their App receipt by request ID). ` +
+      'Each call is matched by order, tool, request ID, epoch, allow/deny outcome and committed version. Identical retries are answered from the stored receipt and write no audit row; they are joined to the original row by request ID.', '',
     '| # | Part | Tool | Action | Status | Request ID | Version | Audit seq | Matched |', '| ---: | --- | --- | --- | --- | --- | --- | ---: | --- |',
     ...result.calls.filter(c => c.role === 'agent').map((c, i) => {
       const p = (result.audit_join.pairs || []).find(x => x.n === c.n);
@@ -107,18 +113,22 @@ function agentRunFile(variant) {
   const lines = f => (fs.existsSync(path.join(dir, f)) ? fs.readFileSync(path.join(dir, f), 'utf8').split('\n').filter(Boolean).map(JSON.parse) : []);
   const trace = lines('trace.jsonl'), answers = lines('answers.jsonl'), infra = lines('infra.jsonl');
   const prompts = fs.readdirSync(dir).filter(f => /^prompt.*\.md$/.test(f)).sort();
+  const sessions = check.sessions || ['decision'];
+  const operator = ['`setup` (load the November baseline, apply `nov-r3-to-sunday`, open the November 3 decision session)',
+    ...(sessions.length > 1 ? [`\`next\` ${sessions.length - 1} time(s) to open the ${sessions.slice(1).join(', ')} session(s), applying the authored events listed under Infra steps`] : []),
+    '`check`'];
   const md = [`# Model-driven Agent run: Mei ${variant}`, '',
-    `Result: **${check.passed ? 'passed' : 'FAILED'}** (checked ${check.checked_at}). Run \`${check.run}\`; App package sha256 \`${check.provenance.package_sha256}\`; git \`${check.provenance.git_head}\` (${check.provenance.app_files_match_head ? 'App files equal this commit' : 'App files differ from this commit'}).`, '',
-    '> Agent: a fresh Claude subagent started without the development conversation. It received only the task card and its prompt(s) below, and acted only through `examples/agent-session.cjs call` (a real Agent stdio MCP connection). The operator ran `setup`, ' + (variant === 'all-rounds' ? '`next` (applies `mei-yes`, opens the November 4 session) ' : '') + 'and `check`.', '',
+    `Result: **${check.passed ? 'passed' : 'FAILED'}** (checked ${check.checked_at}). Run \`${check.run}\`; sessions: ${sessions.join(', ')}. App package sha256 \`${check.provenance.package_sha256}\`; git \`${check.provenance.git_head}\` (${check.provenance.app_files_match_head ? 'App files equal this commit' : 'App files differ from this commit'}).`, '',
+    '> Agent: a fresh Claude subagent started without the development conversation. It received only the task card and its prompts below, one per session, and acted only through `examples/agent-session.cjs call` (a real Agent stdio MCP connection). The operator ran ' + operator.join(', ') + '.', '',
     `Files: [task.md](task.md), ${prompts.map(p => `[${p}](${p})`).join(', ')}, [trace.jsonl](trace.jsonl) (every Agent call with arguments and full result), [answers.jsonl](answers.jsonl), [infra.jsonl](infra.jsonl), [check.json](check.json).`, '',
     '## Answers to Inez', '', ...answers.map(a => `- ${a.session} session: ${a.text}`), '',
     '## Checks', '', `- Authorization: ${check.trace.passed ? 'passed' : 'FAILED'}. ${check.trace.rule} Business commits ${check.trace.business_commits} ${JSON.stringify(check.trace.committed_actions)}; confirm attempts ${check.trace.confirm_attempts}; identical retries ${check.trace.identical_retries}; denied calls ${check.trace.denied_calls.length}.`,
-    `- Core audit join: ${check.audit_join.all_matched ? 'every Agent call matches a Core audit row' : 'INCOMPLETE'} (${check.audit_join.agent_calls} calls, ${check.audit_join.audit_rows} rows).`,
+    `- Core audit join: ${check.audit_join.all_matched ? 'every Agent call matches its Core audit row' : 'INCOMPLETE'} by order, tool, request ID, epoch, allow/deny outcome and committed version (${check.audit_join.agent_calls} calls, ${check.audit_join.audit_rows} audit rows, ${check.audit_join.connections} Agent connections, one per bridge call); ${check.audit_join.writes_joined_to_receipts} committed write(s) joined to the App receipt with the same request ID.`,
     `- End state: ${check.state.passed ? 'as expected' : 'NOT as expected'}: ${check.state.expected}.`,
     ...(check.answer_facts ? [`- Answer content (keyword heuristic): ${Object.entries(check.answer_facts).map(([k, v]) => `${k} ${v}`).join(', ')}. A reviewer reads the answer above.`] : []), '',
     '## Agent calls', '', '| # | Session | Tool | Action | Status | Request ID |', '| ---: | --- | --- | --- | --- | --- |',
     ...trace.map(c => `| ${c.n} | ${c.session} | ${c.tool} | ${c.action || ''} | ${c.status}${c.duplicate ? ' (duplicate)' : ''}${c.result && c.result.preview ? (c.result.preview.allowed ? ' (allowed)' : ' (not allowed: ' + c.result.preview.reason + ')') : ''} | ${c.request_id || ''} |`), '',
-    '## Infra steps (operator)', '', ...infra.map(i => `- ${i.tool}${i.event_id ? ' `' + i.event_id + '`' : ''}: ${i.status}${i.reason && i.reason !== i.status ? ' (' + i.reason + ')' : ''}`), ''];
+    '## Infra steps (operator)', '', ...infra.map(i => `- ${i.session ? i.session + ': ' : 'setup: '}${i.tool}${i.event_id ? ' `' + i.event_id + '`' : ''}: ${i.status}${i.reason && i.reason !== i.status ? ' (' + i.reason + ')' : ''}`), ''];
   fs.writeFileSync(path.join(dir, 'README.md'), md.join('\n'));
   return check;
 }
@@ -146,7 +156,8 @@ function index(commands) {
     `| App package | \`tableround\` 1.0.0; sha256 \`${pkg.sha256}\` over ${pkg.files} files (every file under \`apps/tableround/\` except \`evidence/\`) |`,
     `| Runtime | public runtime ${wf ? wf.runtime_version : '1.6.0'}, Core API 1.2.0, contribution revision 0.4.0; Node ${wf ? wf.node : process.version} on ${wf ? wf.platform : process.platform} |`,
     `| Checkout | ${wf ? `\`${wf.git_branch}\` @ \`${wf.git_head}\`` : 'n/a'}; ${wf ? wf.worktree_note : ''} |`,
-    `| Policy | \`fixtures/policies.json\` (scenario and sandbox profiles allow all 15 tools); history seed \`${manifest.generator.seed}\` |`,
+    `| Policy revision | Contribution guidance followed (last commit touching each file at this checkout; comparison with \`upstream/main\` ${gitOut(['rev-parse', '--short', 'upstream/main']) || 'n/a'}): ${POLICY_DOCS.map(f => `\`${f}\` @ \`${gitOut(['log', '-1', '--format=%h', 'HEAD', '--', f])}\` (${docSame(f) ? 'same on upstream main' : 'differs on upstream main'})`).join('; ')}. The GUI standard added on upstream main applies only when a GUI is in scope. |`,
+    `| App policy and seed | \`fixtures/policies.json\` (scenario and sandbox profiles allow all 15 tools); history seed \`${manifest.generator.seed}\` |`,
     `| Evidence captured | workflows ${wf ? wf.finished_at : 'n/a'}; history ${hist ? hist.finished_at : 'n/a'}; verifier ${verify ? verify.verified_at : 'n/a'} |`, '');
   L.push('## Required commands', '', '| # | Command (repository root) | Result | Log |', '| ---: | --- | --- | --- |',
     `| 1 | \`npm --prefix apps/tableround test\` | ${result('test', testLine + '; the skipped check needs real runs and runs in command 3')} | [logs/test.txt](logs/test.txt) |`,
@@ -167,12 +178,12 @@ function index(commands) {
   L.push('## Mei branches', '', '| Branch | MCP replay evidence (scripted driver over real MCP) | Actual Agent execution (model-driven) |', '| --- | --- | --- |',
     ...['all-rounds', 'sunday-only'].map(v => {
       const r = byId.get(v === 'all-rounds' ? 'w2-mei-all-rounds' : 'w2-mei-sunday-only'), a = runs[v];
-      const agentCell = a ? `**${a.passed ? 'Passed' : 'FAILED'}**: ${a.trace.agent_calls} Agent calls, ${a.trace.business_commits} business commit(s) ${JSON.stringify(a.trace.committed_actions)}, ` +
+      const agentCell = a ? `**${a.passed ? 'Passed' : 'FAILED'}** (sessions: ${(a.sessions || ['decision']).join(', ')}): ${a.trace.agent_calls} Agent calls, ${a.trace.business_commits} business commit(s) ${JSON.stringify(a.trace.committed_actions)}, ` +
         `${a.trace.confirm_attempts} confirm attempt(s), ${a.trace.denied_calls.length} denied call(s); audit join ${a.audit_join.all_matched ? 'complete' : 'INCOMPLETE'}; end state ${a.state.passed ? 'as expected' : 'NOT as expected'}. [agent-runs/${v}/README.md](agent-runs/${v}/README.md)`
         : '**Not verified.** No model-driven Agent run was supplied.';
       return `| ${v} | ${r ? `${r.status}: ${r.agent_session.trace.business_commits} business commit(s) ${JSON.stringify(r.agent_session.trace.committed_actions)}, ${r.agent_session.trace.confirm_attempts} confirm attempt(s), ${r.agent_session.trace.identical_retries} identical retr${r.agent_session.trace.identical_retries === 1 ? 'y' : 'ies'}; audit join ${r.audit_join.all_matched ? 'complete' : 'INCOMPLETE'}. [mei/${v}.md](mei/${v}.md)` : 'not run'} | ${agentCell} |`;
     }), '',
-    'The scripted driver proves App behaviour and the Agent-call/audit join. The model-driven runs show an Agent following Inez\'s instruction (proposal line 190): a fresh Claude subagent, started without this development conversation, received only the task card and acted only through `examples/agent-session.cjs call` (a real Agent stdio MCP connection); the operator ran the Infra steps (`setup`, `next` to apply `mei-yes` and open the November 4 session, `check`). The subagent is the same model family as the authoring session and was instructed, not technically prevented, not to read repository files; its prompts are stored beside each run.', '');
+    'The scripted driver proves App behaviour and the Agent-call/audit join. The model-driven runs show an Agent following Inez\'s instructions (proposal lines 33-34 and 190): a fresh Claude subagent, started without this development conversation, received only the task card and one prompt per session, and acted only through `examples/agent-session.cjs call` (a real Agent stdio MCP connection). The operator applied the authored Infra events between sessions. The all-rounds run follows proposal line 33 to the end: invitation (Nov 3), Mei\'s recorded acceptance and the substitution (Nov 4), then on Nov 7 the door arrivals, Inez\'s separately supplied 2-1, Moss\'s conflicting report, the desk ruling and the revised standings. The subagent is the same model family as the authoring session and was instructed, not technically prevented, not to read repository files; its prompts are stored beside each run.', '');
   if (cov && hist) {
     const task = hist.results.find(r => r.id === 'history-task-selection');
     L.push('## Environment data (2025-01-01 to 2026-12-31, America/Los_Angeles)', '',

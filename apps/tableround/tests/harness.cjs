@@ -14,10 +14,22 @@ const ADMIN = ['env.reset', 'env.load_seed', 'env.apply_event', 'env.snapshot', 
 const clone = x => JSON.parse(JSON.stringify(x));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
 
+// Top-level argument checks (required, unknown keys, type, enum, pattern,
+// integer bounds). Core validates the full JSON Schema; this keeps the
+// harness from accepting arguments that Core would reject.
 function checkArgs(tool, args) {
-  const schema = tool.inputSchema;
-  for (const key of schema.required || []) if (args[key] === undefined) fail('invalid_arguments', 'Arguments do not match inputSchema');
-  for (const key of Object.keys(args)) if (!schema.properties[key]) fail('invalid_arguments', 'Arguments do not match inputSchema');
+  const schema = tool.inputSchema, bad = () => fail('invalid_arguments', 'Arguments do not match inputSchema');
+  for (const key of schema.required || []) if (args[key] === undefined) bad();
+  for (const [key, value] of Object.entries(args)) {
+    const p = schema.properties[key];
+    if (!p) bad();
+    if (p.enum && !p.enum.includes(value)) bad();
+    if (p.type === 'string' && (typeof value !== 'string' || (p.pattern && !new RegExp(p.pattern).test(value)) ||
+      (p.minLength !== undefined && value.length < p.minLength) || (p.maxLength !== undefined && value.length > p.maxLength))) bad();
+    if (p.type === 'integer' && (!Number.isInteger(value) || (p.minimum !== undefined && value < p.minimum) || (p.maximum !== undefined && value > p.maximum))) bad();
+    if (p.type === 'array' && (!Array.isArray(value) || (p.minItems !== undefined && value.length < p.minItems) || (p.maxItems !== undefined && value.length > p.maxItems))) bad();
+    if (p.type === 'object' && (value === null || typeof value !== 'object' || Array.isArray(value))) bad();
+  }
 }
 
 function createHarness(start = defaults) {

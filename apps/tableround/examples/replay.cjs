@@ -95,7 +95,7 @@ async function workflows(mcp, only) {
       await check.run(s, env);
       if (check.meiBranch) {
         const snap = (await conn.infra.call('env.snapshot', {})).snapshot;
-        audit = M.joinAudit(s.calls, snap.audit);
+        audit = M.joinAudit(s.calls, snap.audit, snap.data);
         s.ok('every Agent call joins a Core audit row by order, tool, request ID and version', audit.all_matched, audit.pairs.filter(p => !p.matched));
         mei = s.mei;
       }

@@ -91,7 +91,7 @@ function createSession(conn, {label}) {
     },
     ok(label, condition, observed) {
       assertions.push({label, passed: !!condition, observed: compact(observed)});
-      assert.ok(condition, `${s.label}: ${label}\n${JSON.stringify(observed, null, 1).slice(0, 1500)}`);
+      assert.ok(condition, `${s.label}: ${label}\n${String(JSON.stringify(observed === undefined ? null : observed, null, 1)).slice(0, 1500)}`);
     },
     equal(label, actual, expected) {
       const passed = (() => { try { assert.deepStrictEqual(actual, expected); return true; } catch { return false; } })();

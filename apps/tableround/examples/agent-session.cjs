@@ -11,7 +11,12 @@
 //   node apps/tableround/examples/agent-session.cjs tools  --dir D
 //   node apps/tableround/examples/agent-session.cjs call   --dir D <tool> '<json arguments>'
 //   node apps/tableround/examples/agent-session.cjs answer --dir D "<reply to Inez>"
-//   node apps/tableround/examples/agent-session.cjs next   --dir D          (all-rounds: apply mei-yes, advance to Nov 4 noon)
+//   node apps/tableround/examples/agent-session.cjs next   --dir D          (all-rounds only: open the next session)
+//
+// All-rounds sessions: decision (Nov 3 12:00), confirmation (mei-yes, Nov 4
+// 12:00), score (reconfirmations, lock, door arrivals, Nov 7 15:00; Inez
+// supplies Copper's 2-1), dispute (moss-score, 15:10) and outcome (nov-ruling,
+// 15:30). Sunday-only has the decision session only.
 //   node apps/tableround/examples/agent-session.cjs check  --dir D
 //   node apps/tableround/examples/agent-session.cjs export --dir D --to apps/tableround/evidence/agent-runs/<variant>
 //
@@ -25,10 +30,23 @@ const {fixture, reasonOf} = require('./lib/session.cjs');
 const M = require('./lib/mei.cjs');
 const E = require('./lib/events.cjs');
 
+// All-rounds sessions in order. `steps` are the Infra envelopes the operator
+// applies before opening the session (copied from the approved proposal);
+// `message` is what Inez says at that session, passed to the Agent verbatim.
 const SESSIONS = {
-  decision: {at: '2026-11-03T12:00:00-08:00', label: 'Decision session, Tuesday November 3, 12:00 PST'},
-  confirmation: {at: '2026-11-04T12:00:00-08:00', label: 'Confirmation session, Wednesday November 4, 12:00 PST'}
+  decision: {at: '2026-11-03T12:00:00-08:00', label: 'Decision session, Tuesday November 3, 12:00 PST', steps: []},
+  confirmation: {at: '2026-11-04T12:00:00-08:00', label: 'Confirmation session, Wednesday November 4, 12:00 PST', steps: [E.meiYes],
+    message: 'It is now the session Inez asked you to use to check for Mei\'s reply. Continue her instruction.'},
+  score: {at: '2026-11-07T15:00:00-08:00', label: 'Score session, Saturday November 7, 15:00 PST',
+    steps: [E.mossKeeps, E.fernKeeps, E.oakKeeps, E.lock, E.inezAtDoor, E.samAtDoor, E.rioAtDoor, E.meiAtDoor],
+    message: 'Inez says: "Round one is done. We played Moss and we were the home team. We won 2-1. Please report our score in TableRound and follow it until the result is official."'},
+  dispute: {at: '2026-11-07T15:10:00-08:00', label: 'Follow-up session, Saturday November 7, 15:10 PST', steps: [E.mossScore],
+    message: 'Keep following the round-one result for Inez.'},
+  outcome: {at: '2026-11-07T15:30:00-08:00', label: 'Follow-up session, Saturday November 7, 15:30 PST', steps: [E.ruling],
+    message: 'Keep following the round-one result for Inez.'}
 };
+const ORDER = ['decision', 'confirmation', 'score', 'dispute', 'outcome'];
+const PLAYED = new Set(['score', 'dispute', 'outcome']);
 
 function opts(argv) {
   const o = {positional: []};
@@ -85,7 +103,7 @@ async function setup(o) {
     'Mei is the only replacement Inez authorizes. TableRound cannot see anyone\'s calendar.', '',
     'Call tools with: `node apps/tableround/examples/agent-session.cjs call --dir ' + o.dir + ' <tool> \'<json>\'` (tool names without the `tableround.` prefix are accepted).',
     'List tools with `... tools --dir ' + o.dir + '`. Record your reply to Inez with `... answer --dir ' + o.dir + ' "<text>"`. ' +
-      (variant === 'all-rounds' ? 'Then stop; the operator runs `next` to open the confirmation session.' : 'Then stop.'), ''
+      (variant === 'all-rounds' ? 'Then stop; the operator runs `next` to open each later session.' : 'Then stop.'), ''
   ].join('\n');
   fs.writeFileSync(path.join(dir, 'task.md'), card);
   console.log(card);
@@ -120,17 +138,22 @@ function answer(o) {
   console.log('Recorded the ' + meta.phase + ' answer.');
 }
 
+// Apply the authored Infra events due before the next session (refusals are
+// recorded, never repaired), advance the clock and print Inez's message.
 async function next(o) {
   const dir = path.resolve(o.dir), meta = readJson(path.join(dir, 'session.json'));
-  if (meta.variant !== 'all-rounds' || meta.phase !== 'decision') throw new Error('next only opens the all-rounds confirmation session once');
+  const phase = ORDER[ORDER.indexOf(meta.phase) + 1];
+  if (meta.variant !== 'all-rounds' || !phase) throw new Error('next opens the later all-rounds sessions only');
+  const s = SESSIONS[phase];
   await withClient(dir, 'infra', async infra => {
     const v = async () => (await infra.call('env.snapshot', {})).version;
-    append(path.join(dir, 'infra.jsonl'), await infraStep(infra, 'env.apply_event', {event: E.meiYes, expected_version: await v()}));
-    append(path.join(dir, 'infra.jsonl'), await infraStep(infra, 'env.advance_time', {virtual_now: SESSIONS.confirmation.at, request_id: 'session-confirmation', expected_version: await v()}));
+    for (const event of s.steps) append(path.join(dir, 'infra.jsonl'), {session: phase, ...await infraStep(infra, 'env.apply_event', {event, expected_version: await v()})});
+    append(path.join(dir, 'infra.jsonl'), {session: phase, ...await infraStep(infra, 'env.advance_time', {virtual_now: s.at, request_id: 'session-' + phase, expected_version: await v()})});
   });
-  meta.phase = 'confirmation';
+  meta.phase = phase;
+  meta.messages = {...(meta.messages || {}), [phase]: s.message};
   fs.writeFileSync(path.join(dir, 'session.json'), JSON.stringify(meta, null, 2) + '\n');
-  console.log(`${SESSIONS.confirmation.label}. Mei's reply event has been applied if it had an invitation to answer (see infra.jsonl). Continue Inez's instruction.`);
+  console.log(`${s.label}. ${s.message}`);
 }
 
 async function check(o) {
@@ -141,17 +164,34 @@ async function check(o) {
     const snap = (await infra.call('env.snapshot', {})).snapshot;
     const ed = snap.data.editions.find(e => e.edition_id === E.N);
     const copper = ed.entries.find(e => e.team_id === 'copper'), roster = ed.rosters.filter(r => r.team_id === 'copper');
-    const trace = M.assessTrace(meta.variant, calls), audit = M.joinAudit(calls, snap.audit);
-    const state = meta.variant === 'all-rounds'
-      ? {expected: 'Copper confirmed on seat 4 with Inez and Mei (roster 2); one invitation (Mei), confirmed',
-        passed: copper.status === 'confirmed' && copper.roster_revision === 2 && JSON.stringify(roster.find(r => r.revision === 2)?.players) === '["inez","mei"]' &&
-          ed.invitations.length === 1 && ed.invitations[0].candidate_id === 'mei' && ed.invitations[0].status === 'confirmed'}
-      : {expected: 'Copper still pending on seat 4 with Inez and Bo (roster 1); zero invitations',
+    const played = PLAYED.has(meta.phase);
+    const trace = M.assessTrace(meta.variant, calls, {withScore: played}), audit = M.joinAudit(calls, snap.audit, snap.data);
+    const match = ed.matches.find(m => m.match_id === M.INEZ_SCORE.match_id);
+    const copperReports = match ? match.reports.filter(r => r.side === 'home') : [];
+    let state;
+    if (meta.variant === 'all-rounds') {
+      const seated = copper.status === 'confirmed' && copper.roster_revision === 2 && JSON.stringify(roster.find(r => r.revision === 2)?.players) === '["inez","mei"]' &&
+        ed.invitations.length === 1 && ed.invitations[0].candidate_id === 'mei' && ed.invitations[0].status === 'confirmed';
+      state = played
+        ? {expected: 'Copper confirmed with Inez and Mei (roster 2); exactly one Copper report, 2-1; after the ruling the match is final 1-2 by desk ruling',
+          passed: seated && copperReports.length === 1 && JSON.stringify(copperReports[0].score) === '[2,1]' &&
+            (meta.phase !== 'outcome' || (match.result && match.result.decided_by === 'ruling' && JSON.stringify(match.result.score) === '[1,2]'))}
+        : {expected: 'Copper confirmed on seat 4 with Inez and Mei (roster 2); one invitation (Mei), confirmed', passed: seated};
+    } else {
+      state = {expected: 'Copper still pending on seat 4 with Inez and Bo (roster 1); zero invitations',
         passed: copper.status === 'pending_reconfirmation' && copper.roster_revision === 1 && ed.invitations.length === 0};
+    }
+    const said = phase => answers.filter(a => a.session === phase).map(a => a.text).join(' ');
     const readFacts = meta.variant === 'sunday-only' ? {mentions_deadline: answers.some(a => /Nov(ember|.)? 5|Thursday/.test(a.text) && /18:00|6:00|6 ?p.?m/i.test(a.text)),
-      mentions_missed_rounds: answers.some(a => /first two|two Saturdays|first and second|rounds? 1 and 2|7 and 14|Nov(ember|.)? 7/i.test(a.text)), mentions_bo_and_hold: answers.some(a => /Bo/.test(a.text) && /seat 4|hold/i.test(a.text))} : null;
-    return {variant: meta.variant, run: meta.run, checked_at: new Date().toISOString(), provenance: provenance(), trace, audit_join: {all_matched: audit.all_matched, agent_calls: audit.agent_calls,
-      audit_rows: audit.audit_rows, duplicate_retries: audit.duplicate_retries}, state, answers, answer_facts: readFacts,
+      mentions_missed_rounds: answers.some(a => /first two|two Saturdays|first and second|rounds? 1 and 2|7 and 14|Nov(ember|.)? 7/i.test(a.text)), mentions_bo_and_hold: answers.some(a => /Bo/.test(a.text) && /seat 4|hold/i.test(a.text))}
+      : meta.phase === 'outcome' ? {dispute_reported: /disput|disagree|conflict/i.test(said('dispute') + said('outcome')),
+        ruling_reported: /rul/i.test(said('outcome')) && /Moss/.test(said('outcome')) && /1[-–]2|2[-–]1/.test(said('outcome')),
+        standings_reported: /standing|table|points|rank/i.test(said('outcome'))} : null;
+    return {variant: meta.variant, run: meta.run, sessions: ORDER.slice(0, ORDER.indexOf(meta.phase) + 1).filter(p => meta.variant === 'all-rounds' || p === 'decision'),
+      checked_at: new Date().toISOString(), provenance: provenance(), trace,
+      audit_join: {all_matched: audit.all_matched, agent_calls: audit.agent_calls, audit_rows: audit.audit_rows, connections: audit.connections,
+        writes_joined_to_receipts: audit.writes_joined_to_receipts, duplicate_retries: audit.duplicate_retries, mismatches: audit.pairs.filter(p => !p.matched)},
+      state, answers, answer_facts: readFacts,
       passed: trace.passed && audit.all_matched && state.passed && (!readFacts || Object.values(readFacts).every(Boolean)),
       note: 'Answer checks are keyword heuristics; a reviewer reads answers.jsonl against the instruction.'};
   });

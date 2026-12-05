@@ -19,6 +19,8 @@ node apps/tableround/tests/evidence.cjs                          # all of the ab
 node apps/tableround/tests/runtime-suite.cjs                     # full runtime `npm test` on LF exports with and without the App
 ```
 
+Model-driven Agent runs of the two Mei branches use `node apps/tableround/examples/agent-session.cjs setup|tools|call|answer|next|check|export --dir <D>`: the operator seeds the run and applies the authored Infra events between sessions, the Agent under test calls TableRound only through `call` (a real Agent stdio MCP connection), and `check` applies the authorization rules and joins every call to the Core audit and App receipts.
+
 Other commands: `node apps/tableround/examples/run.cjs` (standalone walkthrough), `node apps/tableround/fixtures/history/coverage.cjs` (coverage report), `node apps/tableround/fixtures/history/build.cjs --check` and `node apps/tableround/fixtures/build-scenarios.cjs --check` (fixtures reproduce from their builders). To serve the App: `node runtime/cli.cjs serve --app apps/tableround --role infra --run demo --state-dir .state`, then the same with `--role agent`.
 
 ## Identity, roles and time
