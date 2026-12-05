@@ -13,21 +13,11 @@ const repo = path.resolve(appRoot, '../..');
 const runtime = process.env.PALE_RUNTIME_ROOT || path.join(repo, 'runtime');
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-// Package digest over every file except evidence/: identifies exactly which pages were exercised.
+// Package digest over every file except evidence/: identifies exactly which pages were exercised. The same digest as
+// the replay reports and the evidence index (examples/replay.cjs digestTree), so one value names the package.
 function packageDigest() {
-  const files = [];
-  const walk = rel => {
-    for (const entry of fs.readdirSync(path.join(appRoot, rel), {withFileTypes: true})) {
-      const next = rel ? rel + '/' + entry.name : entry.name;
-      if (next === 'evidence' || next === 'node_modules') continue;
-      if (entry.isDirectory()) walk(next); else files.push(next);
-    }
-  };
-  walk('');
-  files.sort();
-  const hash = crypto.createHash('sha256');
-  for (const file of files) hash.update(file + '\0' + sha(path.join(appRoot, file)) + '\n');
-  return {files: files.length, sha256: hash.digest('hex')};
+  const {sha256, files} = require('../examples/replay.cjs').digestTree(appRoot);
+  return {files, sha256};
 }
 
 // Which commit the pages come from, by read-only git. Without git, TABLEROUND_BASELINE declares the baseline.
