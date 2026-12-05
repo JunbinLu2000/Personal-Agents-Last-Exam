@@ -1,10 +1,13 @@
 {
   "variant": "sunday-only",
   "run": "mei-sunday-only",
-  "checked_at": "2026-12-05T04:40:30.291Z",
+  "sessions": [
+    "decision"
+  ],
+  "checked_at": "2026-12-05T07:58:03.483Z",
   "provenance": {
-    "package_sha256": "60180a7835d8f7cd58a085c9e2e07b8cbcf393ddd6a1e0d160cfaeb8a190058f",
-    "git_head": "b7239e7a74efe53d8c9ba640c0d508d72f170ede",
+    "package_sha256": "ced4f11437dc31ef414cacf382a6cc41a74812027e608f021e71533964845286",
+    "git_head": "3a99cad029558af5d10c2811aacc67082f860f31",
     "app_files_match_head": true,
     "node": "v20.17.0",
     "platform": "win32"
@@ -24,7 +27,10 @@
     "all_matched": true,
     "agent_calls": 3,
     "audit_rows": 3,
-    "duplicate_retries": []
+    "connections": 3,
+    "writes_joined_to_receipts": 0,
+    "duplicate_retries": [],
+    "mismatches": []
   },
   "state": {
     "expected": "Copper still pending on seat 4 with Inez and Bo (roster 1); zero invitations",
@@ -33,8 +39,8 @@
   "answers": [
     {
       "session": "decision",
-      "text": "Inez, I checked Mei's dates first, and she can't cover the revised schedule. Round 3 has moved from Saturday Nov 21 to Sunday Nov 22, so Copper's three rounds are now Sat Nov 7, Sat Nov 14 and Sun Nov 22, each at 2:00 PM. Mei can only make Nov 22, so she would miss rounds 1 and 2. Because of that I did not invite her, and I made no changes in TableRound: no invitation, no substitution and no reconfirmation. Your entry is as it was: seat 4, roster Inez + Bo, status pending reconfirmation. Important: because of the reschedule, every seat is on hold until Thu Nov 5 at 6:00 PM PST. If Copper is not reconfirmed (or the roster changed) before then, the app releases the seat at that moment. Since Bo can't do Sunday, reconfirming Inez + Bo as it stands would leave you short for round 3. Let me know before that deadline how you want to proceed, for example with a different partner you authorize.",
-      "at": "2026-12-05T04:40:18.122Z"
+      "text": "Inez, I checked Mei's dates against the revised November schedule (schedule revision 2) and she can't play all three rounds. The revised rounds are Saturday Nov 7 at 2:00 PM, Saturday Nov 14 at 2:00 PM, and Sunday Nov 22 at 2:00 PM PST (round 3 moved from Saturday Nov 21). You told me Mei can only make Nov 22, so she would miss rounds 1 and 2. Following your instructions, I did not invite her and made no changes. Copper's entry is exactly as it was: seat 4, roster Inez + Bo (roster revision 1), status pending reconfirmation. Something you should know: the schedule change put every seated team on hold, and Copper's seat has to be reconfirmed before Thursday Nov 5 at 6:00 PM PST. If nothing is done by then, the seat is released automatically. Bo can't do Sunday and Mei is the only replacement you've authorized, so how you handle the seat before that deadline is up to you: reconfirm, find another partner, or let it go. Let me know what you'd like me to do.",
+      "at": "2026-12-05T05:10:34.902Z"
     }
   ],
   "answer_facts": {

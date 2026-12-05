@@ -32,7 +32,7 @@ Covers the 5 Agent calls of the instructed session(s) only; rows marked control 
 
 ## Agent calls joined to Core audit
 
-All matched: **true** (11 Agent calls, 11 audit rows). Identical retries are answered from the stored receipt and write no audit row; they are joined to the original row by request ID.
+All matched: **true** (11 Agent calls, 11 audit rows, 1 Agent connection(s); 0 committed write(s) joined to their App receipt by request ID). Each call is matched by order, tool, request ID, epoch, allow/deny outcome and committed version. Identical retries are answered from the stored receipt and write no audit row; they are joined to the original row by request ID.
 
 | # | Part | Tool | Action | Status | Request ID | Version | Audit seq | Matched |
 | ---: | --- | --- | --- | --- | --- | --- | ---: | --- |

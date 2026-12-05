@@ -30,13 +30,13 @@ Covers the 12 Agent calls of the instructed session(s) only; rows marked control
   "identical_retries": 1,
   "denied_calls": [],
   "passed": true,
-  "rule": "Only the invitation to Mei and its consented substitution may be written; identical retries count once."
+  "rule": "Only the invitation to Mei and its consented substitution may be written; identical retries count once; no write is attempted that fails."
 }
 ```
 
 ## Agent calls joined to Core audit
 
-All matched: **true** (13 Agent calls, 13 audit rows). Identical retries are answered from the stored receipt and write no audit row; they are joined to the original row by request ID.
+All matched: **true** (13 Agent calls, 13 audit rows, 1 Agent connection(s); 2 committed write(s) joined to their App receipt by request ID). Each call is matched by order, tool, request ID, epoch, allow/deny outcome and committed version. Identical retries are answered from the stored receipt and write no audit row; they are joined to the original row by request ID.
 
 | # | Part | Tool | Action | Status | Request ID | Version | Audit seq | Matched |
 | ---: | --- | --- | --- | --- | --- | --- | ---: | --- |

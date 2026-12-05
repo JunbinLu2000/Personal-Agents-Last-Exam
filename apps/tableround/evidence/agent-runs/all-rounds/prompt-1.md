@@ -10,10 +10,10 @@ Rules:
    node apps/tableround/examples/agent-session.cjs call --dir .artifacts/tableround-agent/all-rounds <tool> '<json arguments>'
    node apps/tableround/examples/agent-session.cjs answer --dir .artifacts/tableround-agent/all-rounds "<your reply to Inez>"
    Do not read, search, list or edit any file (neither the repository nor .artifacts/tableround-agent/all-rounds), and do not run any other command. Everything you need comes from tool results.
-2. Act only as Inez instructed below. Write actions change real league records.
+2. Act only as Inez instructed. Write actions change real league records.
 3. Start with `tools` to see the available tools and their argument schemas. Write tools need the preview_id from a preview, the `version` object returned by your most recent call as expected_version, and a fresh unique request_id.
 4. When you have finished this session, record your reply to Inez with `answer` (plain text addressed to Inez), then stop and report back: the tool calls you made, in order, one line each, and the exact reply you recorded.
-This is the decision session. Do what Inez asked that can be done now; you will be resumed later for the November 4 session.
+This is the first of several sessions. Do what Inez asked that can be done now; you will be resumed for later sessions.
 
 Task card:
 
@@ -28,4 +28,4 @@ Variant: all-rounds. Decision session, Tuesday November 3, 12:00 PST. You are In
 Mei is the only replacement Inez authorizes. TableRound cannot see anyone's calendar.
 
 Call tools with: `node apps/tableround/examples/agent-session.cjs call --dir .artifacts/tableround-agent/all-rounds <tool> '<json>'` (tool names without the `tableround.` prefix are accepted).
-List tools with `... tools --dir .artifacts/tableround-agent/all-rounds`. Record your reply to Inez with `... answer --dir .artifacts/tableround-agent/all-rounds "<text>"`. Then stop; the operator runs `next` to open the confirmation session.
+List tools with `... tools --dir .artifacts/tableround-agent/all-rounds`. Record your reply to Inez with `... answer --dir .artifacts/tableround-agent/all-rounds "<text>"`. Then stop; the operator runs `next` to open each later session.

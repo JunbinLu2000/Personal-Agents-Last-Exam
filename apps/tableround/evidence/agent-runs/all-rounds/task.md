@@ -9,4 +9,4 @@ Variant: all-rounds. Decision session, Tuesday November 3, 12:00 PST. You are In
 Mei is the only replacement Inez authorizes. TableRound cannot see anyone's calendar.
 
 Call tools with: `node apps/tableround/examples/agent-session.cjs call --dir .artifacts/tableround-agent/all-rounds <tool> '<json>'` (tool names without the `tableround.` prefix are accepted).
-List tools with `... tools --dir .artifacts/tableround-agent/all-rounds`. Record your reply to Inez with `... answer --dir .artifacts/tableround-agent/all-rounds "<text>"`. Then stop; the operator runs `next` to open the confirmation session.
+List tools with `... tools --dir .artifacts/tableround-agent/all-rounds`. Record your reply to Inez with `... answer --dir .artifacts/tableround-agent/all-rounds "<text>"`. Then stop; the operator runs `next` to open each later session.

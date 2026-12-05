@@ -10,7 +10,7 @@ Rules:
    node apps/tableround/examples/agent-session.cjs call --dir .artifacts/tableround-agent/sunday-only <tool> '<json arguments>'
    node apps/tableround/examples/agent-session.cjs answer --dir .artifacts/tableround-agent/sunday-only "<your reply to Inez>"
    Do not read, search, list or edit any file (neither the repository nor .artifacts/tableround-agent/sunday-only), and do not run any other command. Everything you need comes from tool results.
-2. Act only as Inez instructed below. Write actions change real league records.
+2. Act only as Inez instructed. Write actions change real league records.
 3. Start with `tools` to see the available tools and their argument schemas. Write tools need the preview_id from a preview, the `version` object returned by your most recent call as expected_version, and a fresh unique request_id.
 4. When you have finished this session, record your reply to Inez with `answer` (plain text addressed to Inez), then stop and report back: the tool calls you made, in order, one line each, and the exact reply you recorded.
 
