@@ -16,6 +16,10 @@
     "history:check": "node fixtures/history/build.cjs --check",
     "history:coverage": "node fixtures/history/coverage.cjs",
     "evidence": "node tests/evidence.cjs",
-    "runtime-suite": "node tests/runtime-suite.cjs"
+    "runtime-suite": "node tests/runtime-suite.cjs",
+    "web": "node examples/web.cjs",
+    "gui:browser": "node tests/browser.cjs",
+    "gui:reference": "node tests/reference.cjs",
+    "gui:layout": "node tests/layout.cjs"
   }
 }

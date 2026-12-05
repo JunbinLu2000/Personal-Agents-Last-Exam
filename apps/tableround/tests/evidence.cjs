@@ -47,7 +47,7 @@ function runAll() {
 }
 
 const read = f => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null);
-const POLICY_DOCS = ['docs/app-contribution.md', 'docs/submission-evidence.md', 'docs/runtime-time.md', 'docs/review/app-implementation-checklist.md', 'docs/review/proposal-lifecycle.md'];
+const POLICY_DOCS = ['docs/app-contribution.md', 'docs/submission-evidence.md', 'docs/gui-standard.md', 'docs/runtime-time.md', 'docs/review/app-implementation-checklist.md', 'docs/review/proposal-lifecycle.md'];
 function gitOut(args) {
   const r = spawnSync('git', args, {cwd: ROOT, encoding: 'utf8'});
   return r.status === 0 ? r.stdout.trim() : null;
@@ -133,6 +133,111 @@ function agentRunFile(variant) {
   return check;
 }
 
+// ---------------------------------------------------------------- GUI evidence (added after plan approval)
+
+// Why each TableRound page differs from its start.gg original (shown beside the pair with the worst structure rows).
+const PAIR_NOTES = {
+  leagues: 'State: TableRound lists **Past** leagues; the synthetic shop has one league open at a time, so its Upcoming list has a single card, while start.gg lists many upcoming tournaments. Same search band, filter chips and result cards; a league badge stands where start.gg shows the tournament picture.',
+  'league-home': 'start.gg shows the organizer\'s free-text description with large pictures; TableRound shows the same banner, profile, dates and venue, then structured sections (schedule, seats left, teams, venue, organizer, rules).',
+  register: "start.gg's step 1 is Pass Selection (competitor or spectator, with prices) under a \"Log in\" notice; TableRound's step 1 is Team & partner under a notice naming the signed-in captain (no fees: out of scope). Both keep the three numbered steps on the left and the summary card on the right, where TableRound shows seats left in place of start.gg's cart total.",
+  'event-overview': "The bracket card is a round robin (3 rounds, 4 entrants, each pair meets once) with its three round dates, in place of start.gg's double-elimination bracket; summary, Register/My team button, registration close and team list are where start.gg puts them.",
+  teams: 'Four seats (one league table) instead of 22 teams; crests stand in for member avatars.',
+  bracket: 'A 4 x 4 grid (four teams) instead of start.gg\'s 5 x 5 pool; the pool table below has the same columns.',
+  standings: 'Four rows from official results only, with crests; start.gg lists 22 entrants.',
+  matches: 'A four-team league has six matches; start.gg\'s first page shows 15 of 65. With six rows the sidebar\'s text weighs more in "content starts at", and TableRound splits a match row into cells (round, teams, games, status) where start.gg draws one block per set.'
+};
+
+function worstRows(text, name) {
+  const block = (text.split(/\n(?=\S)/).find(b => b.startsWith(name + ' ')) || '').split('\n');
+  return block.map(line => line.match(/^\s{3}(\S.*?)\s{2,}(\S+)\s+(\S+)\s+(\d+)%/)).filter(Boolean)
+    .map(m => ({fact: m[1].trim(), candidate: m[2], reference: m[3], agree: Number(m[4])})).filter(r => r.agree < 70)
+    .sort((a, b) => a.agree - b.agree).slice(0, 3);
+}
+
+function stepLinks(steps, names) {
+  const found = names.flatMap(name => steps.filter(s => s.name === name));
+  return found.length ? found.map(s => `[${s.n}](browser/${s.screenshot})`).join(', ') : 'none';
+}
+
+function browserReadme(w) {
+  const runs = new Map(w.runs.map(r => [r.run, r]));
+  const md = ['# TableRound browser walkthrough', '',
+    `Generated from [walkthrough.json](walkthrough.json) by \`node apps/tableround/tests/evidence.cjs --index-only\`; produced by \`node apps/tableround/tests/browser.cjs\`. Result: **${w.passed ? 'passed' : 'FAILED'}**, captured ${w.captured_at}.`, '',
+    `App ${w.app_version}, ${w.revision.state === 'committed' ? 'commit `' + w.revision.commit + '`' : w.revision.state === 'uncommitted' ? 'uncommitted working tree on `' + w.revision.parent + '`' : 'no git'}; package sha256 \`${w.package.sha256}\` (${w.package.files} files, all but \`evidence/\`). Host ${w.host}, runtime ${w.runtime_version}. ${w.browser} through Playwright ${w.playwright}, viewport ${w.viewport.width}x${w.viewport.height}, locale ${w.locale}, time zone ${w.timezone}. Node ${w.node} on ${w.os}.`, '',
+    'Each run starts the Host on a fresh run and loads its seed through a separate Infra MCP connection; the desk and other captains act only as Infra events (listed under each step that used them). After each write, a separate Agent MCP connection reads the same run back ("MCP read-back").', '',
+    '## Runs', '', '| Run | Seed | Account | Shop time at start |', '| --- | --- | --- | --- |',
+    ...w.runs.map(r => `| \`${r.run}\` | \`${r.seed}\` (sha256 \`${String(r.seed_sha256).slice(0, 12)}\`) | ${r.account} | ${r.virtual_now} |`), '',
+    '## Ordered steps', '',
+    '| # | Workflow | Kind | Page | Action | Expected | Checked on the page | Core version | MCP read-back | Screenshot |', '| ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...w.steps.map(s => `| ${s.n} | ${s.workflow} | ${s.kind} | \`${s.url}\` | ${esc(s.action)} | ${esc(s.expected)} | ${(s.checked_text || []).map(t => '"' + esc(t) + '"').join('; ')} | ${s.version ? s.version.epoch + '.' + s.version.revision : ''} | ${s.mcp ? '`' + esc(JSON.stringify(s.mcp)) + '`' : ''} | [${s.screenshot}](${s.screenshot}) |`), '',
+    '## Infra events applied', '', '| Run | Event | At | Operation | Result | Core version |', '| --- | --- | --- | --- | --- | --- |',
+    ...w.infra.map(e => `| \`${e.run}\` | \`${e.event_id || e.operation}\` | ${e.at || ''} | ${e.operation} | ${e.status}${e.reason ? ' (' + esc(e.reason) + ')' : ''} | ${e.version ? e.version.epoch + '.' + e.version.revision : ''} |`), '',
+    '## Reload, back/forward and direct visit', '', '| Run | Route | Heading | Reload | Back | Forward | Direct visit |', '| --- | --- | --- | --- | --- | --- | --- |',
+    ...w.navigation.map(n => `| \`${n.run}\` | \`${n.route}\` | ${esc(n.heading)} | ${n.reload} | ${n.back_to_previous ?? 'n/a (first)'} | ${n.forward} | ${n.direct} |`), '',
+    '## Controls', '', 'Every link on each route is opened (internal links lead to a real page; file links download); every disabled control must say why.', '',
+    '| Run | Route | Controls | Links | Buttons | Fields | Disabled (reason) |', '| --- | --- | ---: | ---: | ---: | ---: | --- |',
+    ...w.controls.map(c => `| \`${c.run}\` | \`${c.route}\` | ${c.total} | ${c.links} | ${c.buttons} | ${c.fields} | ${(c.disabled || []).map(d => esc(typeof d === 'string' ? d : (d.label || '') + (d.reason ? ' (' + d.reason + ')' : ''))).join('; ') || '-'} |`), '',
+    '## Host boundary checks', '', '| Check | HTTP status | Result |', '| --- | ---: | --- |',
+    ...w.host_checks.map(c => `| ${esc(c.check)} | ${c.status} | ${c.error ? esc(c.error) : c.leaked === false ? (c.app_page ? 'served the App page (SPA fallback), no file content' : 'not served') : ''} |`), '',
+    '## Console and network', '',
+    `Console errors or warnings: ${w.console.length}. Page errors: ${w.page_errors.length}. Failed requests or HTTP errors: ${w.failed_requests.length}. ` +
+      `Requests aborted by a navigation (the page left before a read finished; not failures): ${w.aborted_on_navigation.length}. ` +
+      `Expected errors from the deliberate Host boundary probes: ${w.probe_console.length} console, ${w.probe_responses.length} responses. ` +
+      `Deliberately injected failures (the cut replies of step "reply-lost"): ${w.injected_failures.length}.`, ''];
+  fs.writeFileSync(path.join(EV, 'browser/README.md'), md.join('\n'));
+  void runs;
+}
+
+function guiSection(L) {
+  const w = read(path.join(EV, 'browser/walkthrough.json'));
+  const caps = read(path.join(EV, 'reference/captures.json'));
+  const lay = read(path.join(EV, 'layout/run.json'));
+  const layText = fs.existsSync(path.join(EV, 'layout/layout-compare.txt')) ? fs.readFileSync(path.join(EV, 'layout/layout-compare.txt'), 'utf8') : '';
+  const cand = read(path.join(EV, 'layout/candidate.json')) || {};
+  const pairsFile = require('./reference-pages.json');
+  if (w) browserReadme(w);
+  const steps = w ? w.steps : [];
+  const commit = r => !r ? 'n/a' : r.state === 'committed' ? '`' + r.commit + '`' : r.state === 'uncommitted' ? 'uncommitted working tree on `' + r.parent + '`' : 'no git';
+  L.push('## GUI (added after plan approval)', '',
+    'The approved scope is MCP-only. After approval a business Web GUI was added on the public PALE Web Host ([gui/README.md](../gui/README.md)); it is a post-approval addition for the reviewer to confirm (Reviewer confirmation below). ' +
+      'This section follows [docs/submission-evidence.md §1](../../../docs/submission-evidence.md) and [docs/gui-standard.md](../../../docs/gui-standard.md). GUI, MCP and business-test outcomes are reported separately.', '',
+    '| Kind | Command (repository root) | Result | Evidence |', '| --- | --- | --- | --- |',
+    `| GUI walkthrough (real browser) | \`node apps/tableround/tests/browser.cjs\` | ${w ? `**${w.passed ? 'passed' : 'FAILED'}**: ${w.steps.length} ordered steps in ${w.runs.length} runs, ${w.infra.length} Infra events, ${w.navigation.length} routes checked for reload/back/forward/direct visit, ${w.controls.reduce((a, c) => a + c.total, 0)} controls audited; console errors ${w.console.length}, page errors ${w.page_errors.length}, failed requests ${w.failed_requests.length}` : 'not run'} | [browser/README.md](browser/README.md), [walkthrough.json](browser/walkthrough.json) |`,
+    `| GUI layout comparison | \`LAYOUT_PYTHON=python3 node apps/tableround/tests/layout.cjs\` | ${lay ? `**${lay.summary.status}**: average ${Number(lay.summary.average).toFixed(2)} over ${lay.pairs.filter(p => p.score != null).length} of ${lay.pairs.length} expected pairs scored, pass mark ${lay.pass_mark}` : 'not run'} | [layout/report/index.html](layout/report/index.html), [layout/README.md](layout/README.md) |`,
+    `| start.gg reference captures | \`node apps/tableround/tests/reference.cjs\` | ${caps ? `${caps.pages.filter(p => !p.error).length} of ${caps.pages.length} pages captured read-only (${caps.pages.reduce((a, p) => a + p.requests.blocked, 0)} non-read requests blocked), ${caps.browser}` : 'not run'} | [reference/captures.json](reference/captures.json) |`,
+    '| MCP | `node apps/tableround/examples/replay.cjs --suite workflows` / `--suite history` | see Required commands 3 and 4 | replay/ |',
+    '| Business tests | `npm --prefix apps/tableround test` | see Required command 1 | logs/test.txt |', '');
+  if (w) {
+    L.push(`Implementation screenshots: App ${w.app_version}, ${commit(w.revision)}, package sha256 \`${w.package.sha256}\`; Host \`${w.host}\` (public runtime ${w.runtime_version}); ${w.browser} (Playwright ${w.playwright}); viewport ${w.viewport.width}x${w.viewport.height}; ${w.locale}, shop time America/Los_Angeles. ` +
+      `Synthetic runs and accounts: ${w.runs.map(r => '`' + r.run + '` (' + r.seed + ', ' + r.account + ')').join('; ')}.`, '');
+  }
+  L.push('### Reference and implementation pairs', '',
+    `Each pair shows the same step in the same state at 1280x900. start.gg screenshots are first screens of public pages captured read-only (no sign-in, typing or submission) with names and photographs blurred; the full-page pictures of both sides and the per-structure table are in [layout/report/index.html](layout/report/index.html). ${caps ? 'Captured ' + caps.captured_at.slice(0, 10) + ' with ' + caps.browser + '.' : ''}`, '',
+    '| # | Workflow | start.gg page (reference) | TableRound page (implementation) | Same page in the walkthrough | Layout | Intentional differences (worst structure rows) |', '| ---: | --- | --- | --- | --- | --- | --- |',
+    ...pairsFile.pages.map((p, i) => {
+      const cap = caps && caps.pages.find(c => c.name === p.name);
+      const lp = lay && lay.pairs.find(x => x.name === p.name);
+      const shot = cand[p.name] && cand[p.name].shot;
+      const worst = worstRows(layText, p.name).map(r => `${r.fact} ${r.candidate} vs ${r.reference} (${r.agree}%)`).join('; ');
+      return `| ${i + 1} | ${p.workflow} | [${p.name}.png](reference/${p.name}.png): ${p.what}, ${p.url}${cap ? ', captured ' + cap.captured_at : ''}. ${esc(p.state)} | ${shot ? `[picture](layout/${shot})` : 'no picture'}: \`${p.candidate.route}\` (run ${p.candidate.run === 'history' ? '`tableround-layout-history`, two-year history' : '`tableround-layout-last-seat`, last-seat fixture'}). ${esc(p.candidate.state)} | ${stepLinks(steps, p.walkthrough_steps)} | ${lp && lp.score != null ? lp.score.toFixed(2) : 'unscored'} | ${PAIR_NOTES[p.name]}${worst ? ' Worst rows: ' + worst + '.' : ''} |`;
+    }), '',
+    '### Pages without a start.gg original (N/A)', '',
+    'These steps exist on start.gg only for a signed-in account that registered for a real event, so they are N/A rather than substituted; help articles about them are not their pages and are not scored. Each is left out of both layout lists, as the skill asks. The walkthrough screenshots stand in for them; please confirm each N/A.', '',
+    '| Workflow | TableRound page | Why there is no original | Instead (walkthrough screenshots) |', '| --- | --- | --- | --- |',
+    ...pairsFile.not_measured.map(r => `| ${r.workflow} | \`${r.page}\` | ${r.reason} | ${r.alternative} Steps ${stepLinks(steps, r.walkthrough_steps)}. |`), '');
+  if (w) {
+    const byWf = {};
+    for (const s of w.steps) (byWf[s.workflow] = byWf[s.workflow] || []).push(s);
+    const label = {W1: 'W1 enter a league, waitlist, timed offer', W2: 'W2 schedule change: reconfirm or substitute', W3: 'W3 check-in', W4: 'W4 score, dispute, standings', lists: 'Lists over the full history (paging, filters)'};
+    L.push('### Ordered demonstration', '',
+      'Every step: starting state, the control actually clicked, the review or intermediate state, and the visible outcome, with the text checked on the page, the Core version and, after each write, an independent Agent MCP read-back. Full table: [browser/README.md](browser/README.md).', '',
+      '| Workflow | Steps | Kinds of steps covered | Screenshots |', '| --- | ---: | --- | --- |',
+      ...Object.entries(byWf).map(([wf, list]) => `| ${label[wf] || wf} | ${list.length} | ${[...new Set(list.map(s => s.kind))].join(', ')} | ${list.map(s => `[${s.n}](browser/${s.screenshot})`).join(' ')} |`), '',
+      'Independent updates: the desk and other captains act through Infra events while the page is open (for example steps ' + stepLinks(steps, ['offer-arrives', 'checkin-inez', 'changed-bar', 'standings-ruled']) + '); the page shows them without a reload, or with a "TableRound changed" bar when it holds unsent input. ' +
+        'Stale and conflicting writes: ' + stepLinks(steps, ['register-stale', 'expiry-refused']) + '; lost reply and safe retry: ' + stepLinks(steps, ['reply-lost', 'reply-recovered']) + '; cancel: ' + stepLinks(steps, ['register-cancel', 'sunday-reconfirm-review']) + '; refused or invalid: ' + stepLinks(steps, ['register-not-member', 'register-committed', 'register-no-consent', 'score-illegal', 'score-no-change', 'no-double-count']) + '; empty states: ' + stepLinks(steps, ['no-current', 'past-search-empty', 'register-empty', 'score-empty']) + '.', '');
+  }
+}
+
 function index(commands) {
   const wf = read(path.join(EV, 'replay/workflows.json')), hist = read(path.join(EV, 'replay/history.json'));
   const verify = read(path.join(EV, 'verify.json')), cov = read(path.join(EV, 'history/coverage.json'));
@@ -152,11 +257,11 @@ function index(commands) {
     '## Scope and versions', '',
     '| Item | Value |', '| --- | --- |',
     '| Approved scope | `proposals/environment/table-round.md` @ `ed843372d793422109e604698b3c7dfaed50fe12`, plan approved 2026-11-30 (PR #303) |',
-    '| Interface | **MCP-only** (approved scope, proposal lines 47 and 152; reviewer note D3.1). No GUI exists, so GUI reference/implementation screenshots and browser sequences are **not applicable** ([docs/submission-evidence.md §1](../../../docs/submission-evidence.md)). |',
+    '| Interface | **MCP** (approved scope: MCP-only, proposal lines 47 and 152; reviewer note D3.1) **and a business Web GUI added after approval** on the public Web Host ([gui/README.md](../gui/README.md), `contribution/gui.json`). The proposal and approval record are unchanged; the GUI addition is listed under Reviewer confirmation. GUI evidence: section "GUI (added after plan approval)". |',
     `| App package | \`tableround\` 1.0.0; sha256 \`${pkg.sha256}\` over ${pkg.files} files (every file under \`apps/tableround/\` except \`evidence/\`) |`,
     `| Runtime | public runtime ${wf ? wf.runtime_version : '1.6.0'}, Core API 1.2.0, contribution revision 0.4.0; Node ${wf ? wf.node : process.version} on ${wf ? wf.platform : process.platform} |`,
     `| Checkout | ${wf ? `\`${wf.git_branch}\` @ \`${wf.git_head}\`` : 'n/a'}; ${wf ? wf.worktree_note : ''} |`,
-    `| Policy revision | Contribution guidance followed (last commit touching each file at this checkout; comparison with \`upstream/main\` ${gitOut(['rev-parse', '--short', 'upstream/main']) || 'n/a'}): ${POLICY_DOCS.map(f => `\`${f}\` @ \`${gitOut(['log', '-1', '--format=%h', 'HEAD', '--', f])}\` (${docSame(f) ? 'same on upstream main' : 'differs on upstream main'})`).join('; ')}. The GUI standard added on upstream main applies only when a GUI is in scope. |`,
+    `| Policy revision | Contribution guidance followed (last commit touching each file at this checkout; comparison with \`upstream/main\` ${gitOut(['rev-parse', '--short', 'upstream/main']) || 'n/a'}): ${POLICY_DOCS.map(f => `\`${f}\` @ \`${gitOut(['log', '-1', '--format=%h', 'HEAD', '--', f])}\` (${docSame(f) ? 'same on upstream main' : 'differs on upstream main'})`).join('; ')}. \`docs/gui-standard.md\` applies to the GUI added after approval. |`,
     `| App policy and seed | \`fixtures/policies.json\` (scenario and sandbox profiles allow all 15 tools); history seed \`${manifest.generator.seed}\` |`,
     `| Evidence captured | workflows ${wf ? wf.finished_at : 'n/a'}; history ${hist ? hist.finished_at : 'n/a'}; verifier ${verify ? verify.verified_at : 'n/a'} |`, '');
   L.push('## Required commands', '', '| # | Command (repository root) | Result | Log |', '| ---: | --- | --- | --- |',
@@ -203,16 +308,27 @@ function index(commands) {
     '| 3 | Hold expiry and release at the deadline computed from Core time on read, not via `env.advance_time` | Confirmation | Kept: `src/state.cjs` derives effective status at `ctx.virtual_now`; advancing the clock writes nothing | w1-offer-expiry (stored offer still `open` after the advance), w2-mei-sunday-only, w2-no-reply |',
     '| 4 | Public sources: real data around November 2026 where possible, synthetic for missing periods, WOF 15 Nov 2026 facts (date, field size) with source and reuse basis in dataset.json; if no usable source, describe the gap and the reviewer decides at acceptance | Answer | **Not adopted, by author decision**: the dataset is fully synthetic (no WOF or other public facts); `contribution/dataset.json` declares only synthetic sources and asks the reviewer to confirm | Data decision; coverage report (0 real, 0 mixed) |',
     '| 5 | Suggestion: keep the 2025-01-01..2026-12-31 window with scenarios from 2026-11-01; tasks select only history before their first session | Non-blocking suggestion | **Adopted**: full window delivered; `fixtures/history/build.cjs` writes a task selection that keeps only editions completed before the first session | history-task-selection |',
-    '| 6 | D3.1 / H4.3: record the MCP-only scope so no GUI evidence is expected | Note | **Adopted**: stated in this index, the App README and `app.json` (`capabilities.ui`); `contribution.gui_ref` is null | Scope table |',
+    '| 6 | D3.1 / H4.3: record the MCP-only scope so no GUI evidence is expected | Note | **Adopted at approval, then superseded**: a business Web GUI was added after approval. `app.json` (`capabilities.ui`) and `contribution.gui_ref` (`gui.json`) now name it, its GUI evidence is in this index, and the addition is listed for reviewer confirmation | Scope table; GUI section |',
     '| 7 | D6.2 nit: keep the generated November 2026 edition distinct from `lantern-nov` | Non-blocking nit | **Adopted**: generated `lt-2026-11` (rounds 14/21/28 Nov) is a separate edition only in the dataset partitions; the Mei task export excludes it and loads `lantern-nov` instead | history-task-selection asserts `lt-2026-11` absent |',
     '| 8 | D6.3: record the reuse basis for WOF/BPA facts | Author decision | **Not applicable**: no public facts are redistributed, so no reuse basis is needed; all fixtures are original synthetic data under MIT | `contribution/dataset.json` |',
     '| 9 | D1.3 optional: Tallyhorn #255 not listed among related proposals | Optional note | **Not adopted in code** (no functional effect); noted here: Tallyhorn is a spectator fantasy league, TableRound handles in-person doubles entry and results | n/a |',
     '| 10 | D7.3: effort tight for the test matrix but plausible | Observation | Every matrix row has executable checks (above) | Acceptance matrix |', '');
+  guiSection(L);
   L.push('## Other runs', '',
-    '- Full public runtime suite (`npm test`) in clean LF exports of the checkout with and without TableRound: see [runtime-suite.md](runtime-suite.md).', '');
+    '- Full public runtime suite (`npm test`) in clean LF exports of the checkout with and without TableRound: see [runtime-suite.md](runtime-suite.md).',
+    '- GUI runs (browser walkthrough, start.gg references, layout comparison) are run separately from `evidence.cjs` because they need Playwright with Chromium and, for the layout, Python; their reports are read into the GUI section above.', '');
   L.push('## Fixture hashes', '', '| File | sha256 |', '| --- | --- |', ...fixtures.map(([f, h]) => `| \`${f}\` | \`${h}\` |`),
     ...manifest.partitions.map(p => `| \`${p.file}\` | \`${p.sha256}\` |`), `| \`fixtures/history/manifest.json\` | \`${sha(path.join(APP, 'fixtures/history/manifest.json'))}\` |`, '');
   L.push('## Open items for the reviewer', '',
+    'Reviewer confirmation (GUI, added after plan approval):', '',
+    '- **GUI added after approval.** The approved scope (`proposals/environment/table-round.md` @ `ed843372d793422109e604698b3c7dfaed50fe12`) is MCP-only; the business Web GUI (`gui/`, `contribution/gui.json`, `contribution.gui_ref`, `app.json` `capabilities.ui`) was added afterwards. Please confirm it as part of this delivery.',
+    '- **Additive tool output fields** made for the GUI: `names` (display names for the person and team IDs already in a result) on read results, and `as_of` (shop time) on `editions.list` / `editions.get`. No argument, rule or existing field changed; `tools.json` documents both.',
+    '- **N/A reference pages**: the five signed-in steps under "Pages without a start.gg original" (offers and receipts, roster changes, check-in, score reporting, notifications and history), with walkthrough screenshots instead.',
+    '- **State difference in the `leagues` pair**: Past leagues on TableRound against start.gg\'s Upcoming search (one league is open at a time in the synthetic shop).',
+    '- **Reference capture and redaction policy**: start.gg pages were read with GET (and GraphQL queries only); MHTML originals stay outside the repository; committed screenshots blur names and photographs (`reference/captures.json`).',
+    '- **Pictures**: Lantern Table brand, crests and badges are original drawings; the banner and venue photographs (they show people playing at public game events) are Wikimedia Commons CC BY / CC BY-SA, with credits in `gui/media/photos/credits.json` and on `/help`.',
+    '- **Launcher and history seed for the GUI**: `examples/web.cjs` (Host plus a separate Infra connection for desk events) and its `--scenario history` seed, which loads the four delivered partitions as one run so paging covers the whole history.',
+    '', 'Other items:', '',
     '1. **Fully synthetic dataset**: please confirm the author\'s decision to deliver the 2025-2026 history without a real-data anchor (Data decision above).',
     `2. **Model-driven Mei runs** ${runs['all-rounds'] && runs['sunday-only'] ? 'were executed by a fresh Claude subagent (Mei branches above); a run by a different Agent can be supplied with the same harness (`examples/agent-session.cjs`).' : 'are not complete; see Mei branches above.'}`,
     '3. Windows note: in a checkout with `core.autocrlf=true`, `node runtime/build-contracts.cjs --check` reports CRLF drift in Mail\'s generated copies (pre-existing, not TableRound); it passes in an LF export (runtime-suite.md).', '');

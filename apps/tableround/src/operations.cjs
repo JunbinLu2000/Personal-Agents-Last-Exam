@@ -13,6 +13,7 @@ const E = require('./entries.cjs');
 const R = require('./roster.cjs');
 const P = require('./play.cjs');
 const V = require('./views.cjs');
+const {withNames} = require('./names.cjs');
 
 const ENTRY = {
   register: (data, ed, c, a, t) => E.planRegister(data, ed, c, {team_id: t, lineup: a.lineup, schedule_revision: ed.schedule_revision}),
@@ -77,10 +78,10 @@ function confirm(family, table, data, c, args) {
 function handleTool(ctx, data, name, args) {
   const now = ms(ctx.virtual_now);
   const c = {now, at: ctx.virtual_now, actor: data.owner_person_id, request_id: args.request_id || null, event_id: null};
-  const read = result => ({data, result});
+  const read = result => ({data, result: withNames(data, result)});
   switch (name) {
-    case 'tableround.editions.list': return read(V.editionsList(data, now, args));
-    case 'tableround.editions.get': return read(V.editionsGet(data, now, args));
+    case 'tableround.editions.list': return read({...V.editionsList(data, now, args), as_of: ctx.virtual_now});
+    case 'tableround.editions.get': return read({...V.editionsGet(data, now, args), as_of: ctx.virtual_now});
     case 'tableround.eligibility.get': return read(V.eligibilityGet(data, now, args, ctx.virtual_now));
     case 'tableround.team.get': return read(V.teamGet(data, now, args));
     case 'tableround.notices.list': return read(V.noticesList(data, now, args));
@@ -91,9 +92,9 @@ function handleTool(ctx, data, name, args) {
     case 'tableround.entry.preview': return read(preview('entry', ENTRY, data, c, args));
     case 'tableround.roster.preview': return read(preview('roster', ROSTER, data, c, args));
     case 'tableround.score.preview': return read(preview('score', SCORE, data, c, {...args, action: 'report'}));
-    case 'tableround.entry.confirm': return {data, result: confirm('entry', ENTRY, data, c, args)};
-    case 'tableround.roster.confirm': return {data, result: confirm('roster', ROSTER, data, c, args)};
-    case 'tableround.score.confirm': return {data, result: confirm('score', SCORE, data, c, {...args, action: 'report'})};
+    case 'tableround.entry.confirm': return {data, result: withNames(data, confirm('entry', ENTRY, data, c, args))};
+    case 'tableround.roster.confirm': return {data, result: withNames(data, confirm('roster', ROSTER, data, c, args))};
+    case 'tableround.score.confirm': return {data, result: withNames(data, confirm('score', SCORE, data, c, {...args, action: 'report'}))};
     default: return deny('unknown_tool', 'Unknown TableRound tool ' + name);
   }
 }

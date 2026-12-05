@@ -1,0 +1,95 @@
+{
+ "note": "Photographs from Wikimedia Commons, used under the licence named for each. All other pictures were drawn for TableRound.",
+ "photos": [
+  {
+   "file": "media/photos/table-camel-up.jpg",
+   "use": "banner",
+   "title": "Camel Up game - Poznań 2017.jpg",
+   "author": "Klapi",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Camel_Up_game_-_Pozna%C5%84_2017.jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/hall-besancon.jpg",
+   "use": "banner",
+   "title": "Concours de createurs de jeu de societe de Besancon.JPG",
+   "author": "The original uploader was FH at French Wikipedia.",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "source": "https://commons.wikimedia.org/wiki/File:Concours_de_createurs_de_jeu_de_societe_de_Besancon.JPG",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/hall-cordoba.jpg",
+   "use": "banner",
+   "title": "Córdoba-IMG 20231014 125542.jpg",
+   "author": "El Pantera",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:C%C3%B3rdoba-IMG_20231014_125542.jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/cards-dominion.jpg",
+   "use": "banner",
+   "title": "Fan Expo 2014 - Dominion (9669629802).jpg",
+   "author": "jareed from London, UK",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fan_Expo_2014_-_Dominion_(9669629802).jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/card-and-game-day.jpg",
+   "use": "banner",
+   "title": "Card and Game Day 2014 (12001424334).jpg",
+   "author": "Isles Yacht Club",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Card_and_Game_Day_2014_(12001424334).jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/galaxy-truckers.jpg",
+   "use": "banner",
+   "title": "A Group of Galaxy Truckers.jpg",
+   "author": "Thehum",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_Group_of_Galaxy_Truckers.jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/hall-cordoba-stage.jpg",
+   "use": "banner",
+   "title": "Córdoba-España-IMG 20241013 115308.jpg",
+   "author": "El Pantera",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:C%C3%B3rdoba-Espa%C3%B1a-IMG_20241013_115308.jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/tiles-players.jpg",
+   "use": "banner",
+   "title": "Bananagrams players.jpg",
+   "author": "Mark Levisay",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Bananagrams_players.jpg",
+   "changes": "cropped and resized to 1280x400"
+  },
+  {
+   "file": "media/photos/venue-cafe.jpg",
+   "use": "venue",
+   "title": "Table Taft Board Game Café interior.jpg",
+   "author": "Crumpylicious Blog",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Table_Taft_Board_Game_Caf%C3%A9_interior.jpg",
+   "changes": "cropped and resized to 640x400"
+  }
+ ]
+}

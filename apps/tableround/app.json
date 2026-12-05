@@ -35,13 +35,13 @@
       "synthetic"
     ],
     "resources": false,
-    "ui": "MCP only (approved scope: no GUI)",
+    "ui": "Business Web Host (pale.web v1: gui/, added after plan approval) and MCP",
     "real_delivery": false
   },
   "limitations": [
     "One shop, one bound captain account per run; doubles editions of up to four teams",
     "Rounds may move only before entry closes; no post-lock roster changes, fees, forfeits or automatic settlement",
-    "No GUI, no external messaging and no cross-App dependencies in v1"
+    "No external messaging and no cross-App dependencies in v1; the GUI is the captain's business view only (no organizer console)"
   ],
   "dataset": "contribution/dataset.json",
   "contribution": "contribution/contribution.json"

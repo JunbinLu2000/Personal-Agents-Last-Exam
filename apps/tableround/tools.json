@@ -36,6 +36,32 @@
         },
         "editions": {
           "type": "array"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
+        },
+        "as_of": {
+          "type": "string",
+          "description": "The shop's current (virtual) time when this was read, with its UTC offset."
         }
       },
       "required": [
@@ -80,6 +106,32 @@
         "edition": {
           "type": "object",
           "description": "Edition detail"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
+        },
+        "as_of": {
+          "type": "string",
+          "description": "The shop's current (virtual) time when this was read, with its UTC offset."
         }
       },
       "required": [
@@ -131,6 +183,28 @@
         "eligibility": {
           "type": "object",
           "description": "Eligibility decision"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -181,6 +255,28 @@
         "team": {
           "type": "object",
           "description": "Your team in the edition"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -252,6 +348,28 @@
               "type": "null"
             }
           ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -309,6 +427,28 @@
         "checkin": {
           "type": "object",
           "description": "Round check-in for your team"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -371,6 +511,28 @@
         "match": {
           "type": "object",
           "description": "Your match"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -415,6 +577,28 @@
         "standings": {
           "type": "object",
           "description": "Standings"
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -499,6 +683,28 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
           ]
         }
       },
@@ -656,6 +862,28 @@
             "reason",
             "message"
           ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -804,6 +1032,28 @@
             "reason",
             "message"
           ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -950,6 +1200,28 @@
             "reason",
             "message"
           ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -1086,6 +1358,28 @@
             "team_id",
             "recorded_at"
           ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -1216,6 +1510,28 @@
             "team_id",
             "recorded_at"
           ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
+          ]
         }
       },
       "required": [
@@ -1343,6 +1659,28 @@
             "kind",
             "team_id",
             "recorded_at"
+          ]
+        },
+        "names": {
+          "type": "object",
+          "description": "Display names of the people and teams this result names by ID (people: person_id to display name, teams: team_id to team name). Only IDs present in the result are listed.",
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "people",
+            "teams"
           ]
         }
       },
