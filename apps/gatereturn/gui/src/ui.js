@@ -93,18 +93,21 @@ const PHOTOS = {
     ['sennheiser|black', 'headphones-sennheiser'], ['apple|space gray', 'headphones-gray'], ['apple|midnight', 'headphones-midnight'],
     ['apple|sky blue', 'headphones-skyblue'], ['apple|silver', 'headphones-silver'], ['apple|green', 'headphones-pastel'],
     ['black', 'headphones-black'], ['midnight', 'headphones-midnight'], ['graphite', 'headphones-gray'], ['gray', 'headphones-gray'],
-    ['silver', 'headphones-silver'], ['white', 'headphones-beige'], ['sandstone', 'headphones-beige'], ['champagne', 'headphones-beige'],
+    ['silver', 'headphones-silver'], ['white', 'headphones-white'], ['sandstone', 'headphones-beige'], ['champagne', 'headphones-beige'],
     ['sky blue', 'headphones-skyblue'], ['blue', 'headphones-blue'], ['navy', 'headphones-blue'], ['pink', 'headphones-pastel'],
     ['green', 'headphones-pastel'], ['brown', 'headphones-brown']],
   umbrella: [['navy', 'umbrella-navy'], ['blue', 'umbrella-navy'], ['teal', 'umbrella-navy'], ['charcoal', 'umbrella-charcoal'],
-    ['black', 'umbrella-black'], ['red', 'umbrella-red'], ['burgundy', 'umbrella-red'], ['purple', 'umbrella-red'], ['polka', 'umbrella-red'],
+    ['black', 'umbrella-black'], ['red', 'umbrella-red'], ['burgundy', 'umbrella-red'], ['purple', 'umbrella-purple'], ['polka', 'umbrella-print'],
     ['clear', 'umbrella-clear'], ['gray', 'umbrella-clear'], ['yellow', 'umbrella-yellow'], ['stripe', 'umbrella-stripe'],
-    ['plaid', 'umbrella-plaid'], ['green', 'umbrella-navy']],
-  backpack: [['olive', 'backpack-olive'], ['green', 'backpack-olive'], ['charcoal', 'backpack-gray'], ['gray', 'backpack-gray'],
+    ['plaid', 'umbrella-plaid'], ['green', 'umbrella-green']],
+  backpack: [['fjällräven|olive', 'backpack-kanken-olive'], ['fjällräven|green', 'backpack-kanken-olive'], ['fjallraven|olive', 'backpack-kanken-olive'],
+    ['fjallraven|green', 'backpack-kanken-olive'], ['fjällräven|red', 'backpack-kanken-red'], ['fjallraven|red', 'backpack-kanken-red'],
+    ['high sierra|black', 'backpack-highsierra'], ['herschel|blue', 'backpack-herschel'], ['herschel|navy', 'backpack-herschel'],
+    ['olive', 'backpack-green'], ['green', 'backpack-green'], ['charcoal', 'backpack-gray'], ['gray', 'backpack-gray'],
     ['grey', 'backpack-gray'], ['ash', 'backpack-gray'], ['static', 'backpack-gray'], ['black', 'backpack-black'], ['navy', 'backpack-navy'],
-    ['blue', 'backpack-blue'], ['red', 'backpack-red'], ['fiesta', 'backpack-red'], ['tapestry', 'backpack-red']]
+    ['blue', 'backpack-navy'], ['fiesta', 'backpack-multicolor'], ['tapestry', 'backpack-multicolor'], ['red', 'backpack-red']]
 };
-const FALLBACK = {headphones: 'headphones-black', umbrella: 'umbrella-navy', backpack: 'backpack-olive'};
+const FALLBACK = {headphones: 'headphones-black', umbrella: 'umbrella-navy', backpack: 'backpack-gray'};
 export function itemPhoto(category, color = '', brand = '') {
   const text = String(color).toLowerCase();
   const maker = String(brand).toLowerCase();

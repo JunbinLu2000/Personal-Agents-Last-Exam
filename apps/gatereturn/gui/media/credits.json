@@ -171,6 +171,15 @@
   "changes": "cropped and resized to 320x320"
  },
  {
+  "file": "media/items/headphones-white.jpg",
+  "title": "Headphones 1.jpg",
+  "author": "PJ and Piko",
+  "license": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Headphones_1.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
   "file": "media/items/umbrella-black.jpg",
   "title": "2022 Knirps20.jpg",
   "author": "Knirpser",
@@ -198,7 +207,7 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/umbrella-red.jpg",
+  "file": "media/items/umbrella-print.jpg",
   "title": "Folding umbrella 01.jpg",
   "author": "Kritzolina",
   "license": "CC BY-SA 4.0",
@@ -243,7 +252,34 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/backpack-olive.jpg",
+  "file": "media/items/umbrella-red.jpg",
+  "title": "Red Umbrella 1.jpg",
+  "author": "DLG Images",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Umbrella_1.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/umbrella-purple.jpg",
+  "title": "Bright umbrella in the snow.jpg",
+  "author": "Paul Wilkinson",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bright_umbrella_in_the_snow.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/umbrella-green.jpg",
+  "title": "Green Umbrella..jpg",
+  "author": "Boogerface",
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Green_Umbrella..jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/backpack-kanken-olive.jpg",
   "title": "A well used Vintage Kånken from early 70ties made in China.jpg",
   "author": "Djupsjo",
   "license": "CC BY-SA 4.0",
@@ -261,7 +297,7 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/backpack-black.jpg",
+  "file": "media/items/backpack-highsierra.jpg",
   "title": "High Sierra backpack.JPG",
   "author": "Bagoto",
   "license": "CC BY-SA 4.0",
@@ -270,7 +306,7 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/backpack-blue.jpg",
+  "file": "media/items/backpack-herschel.jpg",
   "title": "Herschel Supply Co. backpack.jpg",
   "author": "Alberto Ziveri",
   "license": "CC BY 2.0",
@@ -288,12 +324,48 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/backpack-red.jpg",
+  "file": "media/items/backpack-kanken-red.jpg",
   "title": "Fjallraven, OutDoor 2018, Friedrichshafen (1X7A0438).jpg",
   "author": "Matti Blume",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Fjallraven,_OutDoor_2018,_Friedrichshafen_(1X7A0438).jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/backpack-black.jpg",
+  "title": "QWSTION BACKPACK WASHED-BLACK Front.jpg",
+  "author": "QWSTION",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:QWSTION_BACKPACK_WASHED-BLACK_Front.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/backpack-green.jpg",
+  "title": "Backpack (AM 2014.66.1-8).jpg",
+  "author": "Auckland Museum",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Backpack_(AM_2014.66.1-8).jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/backpack-red.jpg",
+  "title": "Wenger backpack.jpg",
+  "author": "Sir Tragedy",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Wenger_backpack.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/backpack-multicolor.jpg",
+  "title": "British Virgin Islands — Jost van Dyke — colorful bags.JPG",
+  "author": "Mattes",
+  "license": "CC BY 2.0 de",
+  "license_url": "https://creativecommons.org/licenses/by/2.0/de/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:British_Virgin_Islands_%E2%80%94_Jost_van_Dyke_%E2%80%94_colorful_bags.JPG",
   "changes": "cropped and resized to 320x320"
  }
 ]
