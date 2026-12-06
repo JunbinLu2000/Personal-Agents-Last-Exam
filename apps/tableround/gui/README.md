@@ -82,8 +82,8 @@ Infra events, not pages. There is no sign-up, payment or organizer console.
 
 ## Evidence
 
-- Browser walkthrough W1-W4 with MCP read-back, control and navigation audit: `../tests/browser.cjs` ->
-  `../evidence/browser/`.
+- Browser walkthrough W1-W4 with MCP read-back, control and navigation audit, and a button ledger (every button
+  shown in a step or on an audited route is clicked at least once): `../tests/browser.cjs` -> `../evidence/browser/`.
 - start.gg reference captures (read-only, redacted): `../tests/reference.cjs` -> `../evidence/reference/`.
 - Layout comparison with the `gui-layout-compare` skill: `../tests/layout.cjs` -> `../evidence/layout/`.
 - Index of all of it: `../evidence/README.md`.

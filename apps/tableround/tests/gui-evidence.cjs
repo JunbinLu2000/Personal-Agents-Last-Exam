@@ -55,4 +55,23 @@ function historySeed() {
     data: {...last.data, editions: parts.flatMap(p => p.data.editions)}, binding: last.binding, virtual_now: last.as_of};
 }
 
-module.exports = {appRoot, repo, runtime, sha, packageDigest, revision, scenarioSeed, historySeed};
+// Pairs the gui-layout-compare skill flags as "more alike the reference page X (S): check that this pair shows the
+// same page", read from its text output (layout-compare.txt), each with the answer recorded for that pair in
+// tests/reference-pages.json (`skill_flag`). A flag without an answer is an error: every flag must be answered.
+function skillFlags(text, pages) {
+  const flags = [];
+  let pair = null;
+  for (const line of String(text).split(/\r?\n/)) {
+    const head = line.match(/^(\S+)\s+[0-9.]+\s+\(/);
+    if (head) pair = head[1];
+    const m = line.match(/more alike the reference page (\S+) \(([0-9.]+)\): (.*)$/);
+    if (m && pair) {
+      const page = pages.find(p => p.name === pair);
+      if (!page || !page.skill_flag) throw new Error('layout pair ' + pair + ' is flagged by the skill (' + m[0].trim() + ') but tests/reference-pages.json records no skill_flag answer');
+      flags.push({pair, other: m[1], score: Number(m[2]), note: m[0].trim(), answer: page.skill_flag});
+    }
+  }
+  return flags;
+}
+
+module.exports = {appRoot, repo, runtime, sha, packageDigest, revision, scenarioSeed, historySeed, skillFlags};

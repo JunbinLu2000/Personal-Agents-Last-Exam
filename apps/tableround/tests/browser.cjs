@@ -5,8 +5,9 @@
 // page by clicking its actual controls. Every step is screenshotted; after each GUI write a separate Agent MCP
 // connection reads the same run back (version, receipt, state). Desk and other captains act only through Infra
 // events. The run also records every console message, page error and failed request; checks reload, back/forward
-// and a direct visit for every route; and audits every control (internal links lead to a real page, disabled
-// controls say why).
+// and a direct visit for every route; audits every control (internal links lead to a real page, disabled
+// controls say why); and keeps a button ledger: every enabled button visible in a step screenshot or on an
+// audited route (keyed by route pattern and label) must have been clicked at least once during the walkthrough.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -26,6 +27,24 @@ const registry = path.join(appRoot, 'registry.json');
 const viewport = {width: 1280, height: 900};
 const N = 'lantern-nov';
 
+// Button ledger: a button is identified by its route pattern and its visible label, e.g. "/league/:id/team · Withdraw".
+const routeKey = pathname => pathname.replace(/^\/league\/[^/]+/, '/league/:id').replace(/\/match\/[^/]+$/, '/match/:round');
+const buttonKey = (pathname, label) => routeKey(pathname) + ' · ' + label;
+const buttonsSeen = new Map();
+const buttonsClicked = new Map();
+async function seeButtons(page, run, where) {
+  const {pathname, buttons} = await page.evaluate(() => ({pathname: location.pathname,
+    buttons: [...document.querySelectorAll('button')].filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden')
+      .map(b => ({label: (b.getAttribute('aria-label') || b.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60), disabled: b.disabled}))}));
+  for (const b of buttons) {
+    const key = buttonKey(pathname, b.label);
+    const row = buttonsSeen.get(key) || {route: routeKey(pathname), label: b.label, first_seen: run + ' · ' + where, seen: 0, enabled_seen: 0};
+    row.seen++;
+    if (!b.disabled) row.enabled_seen++;
+    buttonsSeen.set(key, row);
+  }
+}
+
 async function main() {
   fs.mkdirSync(dir, {recursive: true});
   for (const f of fs.readdirSync(dir)) if (/\.png$/.test(f)) fs.rmSync(path.join(dir, f));
@@ -36,7 +55,7 @@ async function main() {
     playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
     browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US',
     timezone: 'America/Los_Angeles (pages show shop time)',
-    runs: [], steps: [], infra: [], navigation: [], controls: [], host_checks: [], console: [], failed_requests: [], aborted_on_navigation: [],
+    runs: [], steps: [], infra: [], navigation: [], controls: [], buttons: [], host_checks: [], console: [], failed_requests: [], aborted_on_navigation: [],
     page_errors: [], probe_console: [], probe_responses: [], injected_failures: []};
   const hosts = [];
   const clients = [];
@@ -61,6 +80,17 @@ async function main() {
         virtual_now: seed.virtual_now, request_id: run + '-load'});
       assert.equal(loaded.status, 'ready', JSON.stringify(loaded).slice(0, 400));
       const context = await browser.newContext({viewport, locale: 'en-US', timezoneId: 'America/Los_Angeles'});
+      // Every real click on an enabled button, whoever triggers it (a step helper or a direct Playwright click).
+      await context.exposeBinding('__tableroundClicked', (source, b) => {
+        const key = buttonKey(b.pathname, b.label);
+        const row = buttonsClicked.get(key) || {clicks: 0, first_clicked: run};
+        row.clicks++;
+        buttonsClicked.set(key, row);
+      });
+      await context.addInitScript(() => document.addEventListener('click', event => {
+        const b = event.target instanceof Element ? event.target.closest('button') : null;
+        if (b && !b.disabled) window.__tableroundClicked({pathname: location.pathname, label: (b.getAttribute('aria-label') || b.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 60)});
+      }, true));
       const page = await context.newPage();
       page.on('console', message => { if (['error', 'warning'].includes(message.type())) (injecting ? report.injected_failures : probing ? report.probe_console : report.console).push({run, type: message.type(), text: message.text(), url: page.url()}); });
       page.on('pageerror', error => report.page_errors.push({run, message: error.message, url: page.url()}));
@@ -103,6 +133,7 @@ async function main() {
       async function step(workflow, kind, name, action, expected, {expect = [], mcp = null} = {}) {
         const file = String(++shot).padStart(2, '0') + '-' + workflow.toLowerCase() + '-' + name + '.png';
         await page.screenshot({path: path.join(dir, file), fullPage: true});
+        await seeButtons(page, run, 'step ' + shot + ' ' + name);
         const visible = await page.evaluate(() => document.body.innerText);
         for (const text of expect) assert.ok(visible.includes(text), name + ': missing "' + text + '" (see ' + file + ')');
         const state = await snapshot();
@@ -307,6 +338,52 @@ async function main() {
       assert.equal(await P.getByRole('button', {name: 'Accept seat 2'}).count(), 0);
     }
 
+    // ===================================================================== run C2: the field fills before the review; TableRound unreachable (W1)
+    {
+      const R = await open('tableround-w1-field-full', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.go('/league/' + N + '/register');
+      await P.fill('#partner', 'bo');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await P.check('#attest');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await P.locator('.step.open', {hasText: '3. Review & register'}).waitFor();
+      await R.event(E.mossTriesLastSeat);
+      await P.getByRole('button', {name: 'Review registration'}).click();
+      await R.waitFor('All seats are taken. You can join the waitlist instead.');
+      await R.step('W1', 'conflict', 'field-full-refused', 'Register with Bo up to step 3 (1 of 4 seats left); Infra applies moss-tries-last-seat (Moss takes seat 4 at 8:00 AM) before the review; click "Review registration".',
+        'entry.preview refuses: all seats are taken; no dialog opens, nothing is written, and "Refresh the field" is offered (the entry card still shows the field as loaded, 1 of 4, until the refresh). MCP: seat 4 belongs to Moss, Copper not entered.',
+        {expect: ['Not possible right now', 'All seats are taken. You can join the waitlist instead.', 'Refresh the field'],
+          mcp: async () => ({seats: (await R.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id]), copper: brief(await teamOf(R))})});
+      assert.equal(await R.dialog().count(), 0);
+      assert.equal(report.steps.at(-1).mcp.copper.standing, 'not_entered');
+      await P.getByRole('button', {name: 'Refresh the field'}).click();
+      await R.settle();
+      await R.step('W1', 'full', 'field-full-refreshed', 'Click "Refresh the field".',
+        'The page reads the field again: step 3 becomes "Join the waitlist" (number 1) and keeps the partner and the ticked box.',
+        {expect: ['All 4 seats are taken.', 'Join the waitlist', 'Review waitlist entry']});
+
+      // Interrupted connection on a page load: every TableRound call fails, then the connection comes back.
+      let cut = 0;
+      injecting = true;
+      await P.route('**/api/call', route => { cut++; return route.abort('failed'); });
+      await R.go('/league/' + N + '/teams');
+      await R.step('W1', 'interrupted', 'unavailable', 'Open Teams while the connection to TableRound drops (the test fails every /api/call request).',
+        'The page says TableRound is unavailable, names the page and offers "Try again"; it shows no stale or invented data.',
+        {expect: ['TableRound is unavailable', 'Try again', 'Page: /league/' + N + '/teams']});
+      await P.unroute('**/api/call');
+      injecting = false;
+      assert.ok(cut >= 1, 'the page called TableRound');
+      await P.getByRole('button', {name: 'Try again'}).click();
+      await R.settle();
+      await R.step('W1', 'outcome', 'unavailable-recovered', 'The connection is back; click "Try again".',
+        'The same page loads with the current field: Moss on seat 4, no seat open. MCP: the same seats.',
+        {expect: ['Teams', 'Displaying 1 - 4 of 4 seats', 'Moss'],
+          mcp: async () => ({seats: (await R.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id])})});
+    }
+
     // ===================================================================== run D: Mei substitution, check-in, dispute and ruling (W2-W4)
     const D = await open('tableround-w2-w4-mei', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
     {
@@ -412,14 +489,22 @@ async function main() {
       await D.dialog().waitFor();
       await D.step('W4', 'review', 'score-review', 'Choose 2 and 0, click "Review report".', 'Review: 2–0 in home–away order; first report; pending until Moss reports the same score, counts for nothing until then.',
         {expect: ['Report Copper 2–0 Moss?', '2–0 in home–away order', 'Pending until Moss reports the same score']});
-      await D.confirmDialog('Send report');
       const mstate = async () => {
         const m = (await D.independent('match.get', {edition_id: N, round_id: 'r1'})).match;
         const st = (await D.independent('standings.get', {edition_id: N})).standings;
         return {status: m.status, home_reports: m.home.reports.map(r => [r.revision, r.score]), away_reports: m.away.reports.map(r => [r.revision, r.score]),
           result: m.result && [m.result.score, m.result.decided_by], counted: st.counted_matches, points: st.rows.map(r => [r.team_id, r.points])};
       };
-      await D.step('W4', 'confirmation', 'score-pending', 'Click "Send report".', 'Report sent (Awaiting opponent); waiting for Moss; the correction form is offered. MCP: pending, home report rev 1 [2,0]; standings count 0.',
+      await D.cancelDialog();
+      await D.step('W4', 'cancelled', 'score-cancel', 'Click "Cancel" in the dialog.', 'The dialog closes and the report form is still there; nothing was sent. MCP: no report from either team, reporting still open.',
+        {expect: ['Report the score', 'Reporting is open'], mcp: mstate});
+      assert.deepEqual([report.steps.at(-1).mcp.home_reports, report.steps.at(-1).mcp.away_reports], [[], []]);
+      await P.selectOption('#score-home', '2');
+      await P.selectOption('#score-away', '0');
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await D.dialog().waitFor();
+      await D.confirmDialog('Send report');
+      await D.step('W4', 'confirmation', 'score-pending', 'Choose 2 and 0 again, click "Review report", then "Send report".', 'Report sent (Awaiting opponent); waiting for Moss; the correction form is offered. MCP: pending, home report rev 1 [2,0]; standings count 0.',
         {expect: ['Report sent: Copper 2–0 Moss (Awaiting opponent).', 'Waiting for Moss', 'Correct your report'], mcp: mstate});
       assert.equal(report.steps.at(-1).mcp.counted, 0);
       await P.selectOption('#score-home', '2');
@@ -632,6 +717,31 @@ async function main() {
       await G.step('lists', 'list', 'past-standings', 'Open a completed league (November 2026) → Doubles event → Standings.',
         'Final table from official results only, with played/won/lost/games/points.', {expect: ['Standings', 'POINTS'],
           mcp: async () => ({counted: (await G.independent('standings.get', {edition_id: 'lt-2026-11'})).standings.counted_matches})});
+      const pastMatches = (await G.independent('editions.get', {edition_id: 'lt-2026-11'})).edition.matches;
+      const matchCounts = {all: pastMatches.length, r2: pastMatches.filter(m => m.round_id === 'r2').length, scheduled: pastMatches.filter(m => m.status === 'scheduled').length};
+      await P.locator('.event-tabs a', {hasText: 'Matches'}).click();
+      await G.settle();
+      await G.step('lists', 'list', 'past-matches', 'Click the Matches tab of the same league (the page measured in the layout comparison).',
+        'All six matches of the November 2026 league with scores in home/away order and their status; Round and Status filters above.',
+        {expect: ['Displaying 1 - 6 of 6 matches', 'Round 1', 'Round 3', 'Final'], mcp: async () => matchCounts});
+      assert.equal(matchCounts.all, 6);
+      await P.selectOption('select[name="round"]', 'r2');
+      await P.getByRole('button', {name: 'Apply'}).click();
+      await G.settle();
+      await G.step('lists', 'filter', 'matches-round', 'Choose Round "Round 2" and click "Apply".', 'Only the two round 2 matches; the URL carries ?round=r2 and the filter keeps its choice.',
+        {expect: ['Displaying 1 - ' + matchCounts.r2 + ' of ' + matchCounts.r2 + ' matches', 'Round 2'], mcp: async () => matchCounts});
+      assert.ok(P.url().endsWith('/event/matches?round=r2'), P.url());
+      assert.equal(await P.locator('.set-card').count(), matchCounts.r2);
+      assert.deepEqual([...new Set(await P.locator('.set-card .set-label strong').allInnerTexts())], ['Round 2']);
+      await P.selectOption('select[name="round"]', '');
+      await P.selectOption('select[name="status"]', 'scheduled');
+      await P.getByRole('button', {name: 'Apply'}).click();
+      await G.settle();
+      await G.step('lists', 'empty', 'matches-filter-empty', 'Choose "All rounds" and Status "Scheduled" (none in a completed league), click "Apply".',
+        'Empty state: no matches with these filters, with a link to show all matches.', {expect: ['No matches with these filters.', 'Show all matches'], mcp: async () => matchCounts});
+      assert.equal(matchCounts.scheduled, 0);
+      await G.click('link', 'Show all matches');
+      assert.ok((await P.evaluate(() => document.body.innerText)).includes('Displaying 1 - 6 of 6 matches'), '"Show all matches" lists all six again');
       await G.go('/notices');
       await G.step('lists', 'list', 'notices-page-1', 'Open Notifications.', 'All 274 notifications, newest first, 10 per page, grouped by day; page links.',
         {expect: ['Displaying 1 - 10 of 274'], mcp: async () => ({total: (await G.independent('notices.list', {limit: 1})).total})});
@@ -695,6 +805,7 @@ async function main() {
       }
       for (const route of routes) {
         await R.go(route);
+        await seeButtons(page, R.run, 'audit ' + route);
         const controls = await page.evaluate(() => [...document.querySelectorAll('a[href], button, select, input, textarea, summary')].filter(el => el.offsetParent || el.type === 'hidden').filter(el => el.type !== 'hidden').map(el => {
           const label = (el.getAttribute('aria-label') || el.innerText || el.value || el.placeholder || el.name || el.id || '').trim().replace(/\s+/g, ' ').slice(0, 60);
           const disabled = el.disabled === true;
@@ -729,6 +840,16 @@ async function main() {
       }
     }
 
+    // Button ledger: every enabled button seen in a step or on an audited route was clicked at least once.
+    report.buttons = [...new Set([...buttonsSeen.keys(), ...buttonsClicked.keys()])].sort().map(key => {
+      const seen = buttonsSeen.get(key), clicked = buttonsClicked.get(key);
+      const [route, label] = seen ? [seen.route, seen.label] : key.split(' · ');
+      return {route, label, first_seen: seen ? seen.first_seen : null, seen: seen ? seen.seen : 0, enabled_seen: seen ? seen.enabled_seen : 0,
+        clicks: clicked ? clicked.clicks : 0, first_clicked: clicked ? clicked.first_clicked : null};
+    });
+    const unclicked = report.buttons.filter(b => b.enabled_seen > 0 && b.clicks === 0);
+    assert.deepEqual(unclicked.map(b => b.route + ' · ' + b.label), [], 'buttons shown but never clicked in the walkthrough');
+
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);
     assert.deepEqual(report.console.filter(row => row.type === 'error'), []);
@@ -741,7 +862,8 @@ async function main() {
     fs.rmSync(stateDir, {recursive: true, force: true});
   }
   console.log('TableRound browser walkthrough: ' + report.steps.length + ' steps, ' + report.navigation.length + ' routes, ' +
-    report.controls.reduce((sum, row) => sum + row.total, 0) + ' controls audited; console errors ' + report.console.filter(r => r.type === 'error').length +
+    report.controls.reduce((sum, row) => sum + row.total, 0) + ' controls audited; ' + (report.buttons || []).length + ' buttons in the ledger, ' +
+    (report.buttons || []).filter(b => b.clicks > 0).length + ' clicked; console errors ' + report.console.filter(r => r.type === 'error').length +
     ', failed requests ' + report.failed_requests.length + '; passed ' + report.passed);
 }
 

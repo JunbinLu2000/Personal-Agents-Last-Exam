@@ -119,8 +119,10 @@
         "state": "The six matches of the completed November 2026 league with scores in home/away order."
       },
       "walkthrough_steps": [
+        "past-matches",
         "pairings"
-      ]
+      ],
+      "skill_flag": "Checked: both pictures show the event's Matches tab, the same page: the event tabs with Matches selected, filters above the list, \"Displaying 1 - N of M matches\", and one card per match with its round, both teams with their games, and the status. The skill finds TableRound's page closer to start.gg's Teams table because of two measured structures: start.gg draws each set as one block (1 cell per row) and starts its list at 296 px, under the search and Filters bar, while TableRound's match card is measured as five cells per row and its content starts at 94 px. Several cells per row and content near the top are what start.gg's Teams table has (3 cells, 97 px), hence 0.87 there."
     }
   ],
   "not_measured": [

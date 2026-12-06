@@ -21,7 +21,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {spawn} = require('node:child_process');
-const {appRoot, repo, runtime, packageDigest, revision, scenarioSeed, historySeed} = require('./gui-evidence.cjs');
+const {appRoot, repo, runtime, packageDigest, revision, scenarioSeed, historySeed, skillFlags} = require('./gui-evidence.cjs');
 const {start} = require(path.join(runtime, 'web/server.cjs'));
 const {Client} = require(path.join(runtime, 'client.cjs'));
 
@@ -206,6 +206,9 @@ function readme(meta, text) {
       (p.reference.captured_at || '-') + ' | ' + score(p) + ' |'), '',
     '## Same state on both sides', '',
     ...meta.pairs.map(p => '- `' + p.name + '`: start.gg: ' + p.reference.state + ' TableRound: ' + p.candidate.state), '',
+    ...(flags => flags.length ? ['## Pairs the skill asks to check', '',
+      'When a page is more alike another reference page than its own, the skill asks to check that the pair shows the same page. Each such note and the check:', '',
+      ...flags.map(f => '- `' + f.pair + '`: "' + f.note + '". ' + f.answer), ''] : ['## Pairs the skill asks to check', '', 'None: every page is most alike its own original.', ''])(skillFlags(text, PAIRS)),
     '## Pages without a measured original', '',
     'Following the skill, these are left out of both measurement lists and recorded here with the reason and what stands in for them. ' +
       'Help articles about these steps are not their pages and are not scored. Reviewer confirmation is asked for each N/A in `../README.md`.', '',

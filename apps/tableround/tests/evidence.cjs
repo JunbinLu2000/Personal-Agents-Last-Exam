@@ -13,6 +13,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 const {digestTree} = require('../examples/replay.cjs');
+const {skillFlags} = require('./gui-evidence.cjs');
 
 const APP = path.join(__dirname, '..');
 const ROOT = path.join(APP, '..', '..');
@@ -174,16 +175,20 @@ function browserReadme(w) {
     ...w.infra.map(e => `| \`${e.run}\` | \`${e.event_id || e.operation}\` | ${e.at || ''} | ${e.operation} | ${e.status}${e.reason ? ' (' + esc(e.reason) + ')' : ''} | ${e.version ? e.version.epoch + '.' + e.version.revision : ''} |`), '',
     '## Reload, back/forward and direct visit', '', '| Run | Route | Heading | Reload | Back | Forward | Direct visit |', '| --- | --- | --- | --- | --- | --- | --- |',
     ...w.navigation.map(n => `| \`${n.run}\` | \`${n.route}\` | ${esc(n.heading)} | ${n.reload} | ${n.back_to_previous ?? 'n/a (first)'} | ${n.forward} | ${n.direct} |`), '',
-    '## Controls', '', 'Every link on each route is opened (internal links lead to a real page; file links download); every disabled control must say why.', '',
+    '## Controls', '', 'Every link on each route is opened (internal links lead to a real page; file links download); every disabled control must say why. Buttons are clicked in the steps; the button ledger below checks that none is left out.', '',
     '| Run | Route | Controls | Links | Buttons | Fields | Disabled (reason) |', '| --- | --- | ---: | ---: | ---: | ---: | --- |',
     ...w.controls.map(c => `| \`${c.run}\` | \`${c.route}\` | ${c.total} | ${c.links} | ${c.buttons} | ${c.fields} | ${(c.disabled || []).map(d => esc(typeof d === 'string' ? d : (d.label || '') + (d.reason ? ' (' + d.reason + ')' : ''))).join('; ') || '-'} |`), '',
+    '## Button ledger', '',
+    `Every button shown in a step screenshot or on an audited route, by route pattern and label, with the number of real clicks on it during the walkthrough (recorded in the page by a capture-phase click listener, whichever step made the click). The walkthrough fails if an enabled button was shown but never clicked. ${(w.buttons || []).length} buttons, ${(w.buttons || []).filter(b => b.clicks > 0).length} clicked at least once; ${(w.buttons || []).filter(b => b.enabled_seen > 0 && !b.clicks).length} shown and never clicked.`, '',
+    '| Route | Button | First shown | Times shown (enabled) | Clicks |', '| --- | --- | --- | ---: | ---: |',
+    ...(w.buttons || []).map(b => `| \`${b.route}\` | ${esc(b.label)} | ${b.first_seen ? esc(b.first_seen) : 'not in a screenshot (clicked on the way to a step)'} | ${b.seen} (${b.enabled_seen}) | ${b.clicks} |`), '',
     '## Host boundary checks', '', '| Check | HTTP status | Result |', '| --- | ---: | --- |',
     ...w.host_checks.map(c => `| ${esc(c.check)} | ${c.status} | ${c.error ? esc(c.error) : c.leaked === false ? (c.app_page ? 'served the App page (SPA fallback), no file content' : 'not served') : ''} |`), '',
     '## Console and network', '',
     `Console errors or warnings: ${w.console.length}. Page errors: ${w.page_errors.length}. Failed requests or HTTP errors: ${w.failed_requests.length}. ` +
       `Requests aborted by a navigation (the page left before a read finished; not failures): ${w.aborted_on_navigation.length}. ` +
       `Expected errors from the deliberate Host boundary probes: ${w.probe_console.length} console, ${w.probe_responses.length} responses. ` +
-      `Deliberately injected failures (the cut replies of step "reply-lost"): ${w.injected_failures.length}.`, ''];
+      `Deliberately injected failures (the cut connections of steps ${w.steps.filter(s => s.kind === 'interrupted').map(s => '"' + s.name + '"').join(' and ')}): ${w.injected_failures.length}.`, ''];
   fs.writeFileSync(path.join(EV, 'browser/README.md'), md.join('\n'));
   void runs;
 }
@@ -197,12 +202,13 @@ function guiSection(L) {
   const pairsFile = require('./reference-pages.json');
   if (w) browserReadme(w);
   const steps = w ? w.steps : [];
+  const flags = skillFlags(layText, pairsFile.pages);
   const commit = r => !r ? 'n/a' : r.state === 'committed' ? '`' + r.commit + '`' : r.state === 'uncommitted' ? 'uncommitted working tree on `' + r.parent + '`' : 'no git';
   L.push('## GUI (added after plan approval)', '',
     'The approved scope is MCP-only. After approval a business Web GUI was added on the public PALE Web Host ([gui/README.md](../gui/README.md)); it is a post-approval addition for the reviewer to confirm (Reviewer confirmation below). ' +
       'This section follows [docs/submission-evidence.md §1](../../../docs/submission-evidence.md) and [docs/gui-standard.md](../../../docs/gui-standard.md). GUI, MCP and business-test outcomes are reported separately.', '',
     '| Kind | Command (repository root) | Result | Evidence |', '| --- | --- | --- | --- |',
-    `| GUI walkthrough (real browser) | \`node apps/tableround/tests/browser.cjs\` | ${w ? `**${w.passed ? 'passed' : 'FAILED'}**: ${w.steps.length} ordered steps in ${w.runs.length} runs, ${w.infra.length} Infra events, ${w.navigation.length} routes checked for reload/back/forward/direct visit, ${w.controls.reduce((a, c) => a + c.total, 0)} controls audited; console errors ${w.console.length}, page errors ${w.page_errors.length}, failed requests ${w.failed_requests.length}` : 'not run'} | [browser/README.md](browser/README.md), [walkthrough.json](browser/walkthrough.json) |`,
+    `| GUI walkthrough (real browser) | \`node apps/tableround/tests/browser.cjs\` | ${w ? `**${w.passed ? 'passed' : 'FAILED'}**: ${w.steps.length} ordered steps in ${w.runs.length} runs, ${w.infra.length} Infra events, ${w.navigation.length} routes checked for reload/back/forward/direct visit, ${w.controls.reduce((a, c) => a + c.total, 0)} controls audited, ${(w.buttons || []).length} buttons shown and ${(w.buttons || []).filter(b => b.enabled_seen > 0 && !b.clicks).length} of them never clicked (button ledger); console errors ${w.console.length}, page errors ${w.page_errors.length}, failed requests ${w.failed_requests.length}` : 'not run'} | [browser/README.md](browser/README.md), [walkthrough.json](browser/walkthrough.json) |`,
     `| GUI layout comparison | \`LAYOUT_PYTHON=python3 node apps/tableround/tests/layout.cjs\` | ${lay ? `**${lay.summary.status}**: average ${Number(lay.summary.average).toFixed(2)} over ${lay.pairs.filter(p => p.score != null).length} of ${lay.pairs.length} expected pairs scored, pass mark ${lay.pass_mark}` : 'not run'} | [layout/report/index.html](layout/report/index.html), [layout/README.md](layout/README.md) |`,
     `| start.gg reference captures | \`node apps/tableround/tests/reference.cjs\` | ${caps ? `${caps.pages.filter(p => !p.error).length} of ${caps.pages.length} pages captured read-only (${caps.pages.reduce((a, p) => a + p.requests.blocked, 0)} non-read requests blocked), ${caps.browser}` : 'not run'} | [reference/captures.json](reference/captures.json) |`,
     '| MCP | `node apps/tableround/examples/replay.cjs --suite workflows` / `--suite history` | see Required commands 3 and 4 | replay/ |',
@@ -219,9 +225,9 @@ function guiSection(L) {
       const lp = lay && lay.pairs.find(x => x.name === p.name);
       const shot = cand[p.name] && cand[p.name].shot;
       const worst = worstRows(layText, p.name).map(r => `${r.fact} ${r.candidate} vs ${r.reference} (${r.agree}%)`).join('; ');
-      return `| ${i + 1} | ${p.workflow} | [${p.name}.png](reference/${p.name}.png): ${p.what}, ${p.url}${cap ? ', captured ' + cap.captured_at : ''}. ${esc(p.state)} | ${shot ? `[picture](layout/${shot})` : 'no picture'}: \`${p.candidate.route}\` (run ${p.candidate.run === 'history' ? '`tableround-layout-history`, two-year history' : '`tableround-layout-last-seat`, last-seat fixture'}). ${esc(p.candidate.state)} | ${stepLinks(steps, p.walkthrough_steps)} | ${lp && lp.score != null ? lp.score.toFixed(2) : 'unscored'} | ${PAIR_NOTES[p.name]}${worst ? ' Worst rows: ' + worst + '.' : ''} |`;
+      return `| ${i + 1} | ${p.workflow} | [${p.name}.png](reference/${p.name}.png): ${p.what}, ${p.url}${cap ? ', captured ' + cap.captured_at : ''}. ${esc(p.state)} | ${shot ? `[picture](layout/${shot})` : 'no picture'}: \`${p.candidate.route}\` (run ${p.candidate.run === 'history' ? '`tableround-layout-history`, two-year history' : '`tableround-layout-last-seat`, last-seat fixture'}). ${esc(p.candidate.state)} | ${stepLinks(steps, p.walkthrough_steps)} | ${lp && lp.score != null ? lp.score.toFixed(2) : 'unscored'} | ${PAIR_NOTES[p.name]}${worst ? ' Worst rows: ' + worst + '.' : ''}${flags.filter(f => f.pair === p.name).map(f => ' The skill notes "' + esc(f.note) + '". ' + esc(f.answer)).join('')} |`;
     }), '',
-    '### Pages without a start.gg original (N/A)', '',
+    '### ' + NA_HEADING, '',
     'These steps exist on start.gg only for a signed-in account that registered for a real event, so they are N/A rather than substituted; help articles about them are not their pages and are not scored. Each is left out of both layout lists, as the skill asks. The walkthrough screenshots stand in for them; please confirm each N/A.', '',
     '| Workflow | TableRound page | Why there is no original | Instead (walkthrough screenshots) |', '| --- | --- | --- | --- |',
     ...pairsFile.not_measured.map(r => `| ${r.workflow} | \`${r.page}\` | ${r.reason} | ${r.alternative} Steps ${stepLinks(steps, r.walkthrough_steps)}. |`), '');
@@ -234,8 +240,59 @@ function guiSection(L) {
       '| Workflow | Steps | Kinds of steps covered | Screenshots |', '| --- | ---: | --- | --- |',
       ...Object.entries(byWf).map(([wf, list]) => `| ${label[wf] || wf} | ${list.length} | ${[...new Set(list.map(s => s.kind))].join(', ')} | ${list.map(s => `[${s.n}](browser/${s.screenshot})`).join(' ')} |`), '',
       'Independent updates: the desk and other captains act through Infra events while the page is open (for example steps ' + stepLinks(steps, ['offer-arrives', 'checkin-inez', 'changed-bar', 'standings-ruled']) + '); the page shows them without a reload, or with a "TableRound changed" bar when it holds unsent input. ' +
-        'Stale and conflicting writes: ' + stepLinks(steps, ['register-stale', 'expiry-refused']) + '; lost reply and safe retry: ' + stepLinks(steps, ['reply-lost', 'reply-recovered']) + '; cancel: ' + stepLinks(steps, ['register-cancel', 'sunday-reconfirm-review']) + '; refused or invalid: ' + stepLinks(steps, ['register-not-member', 'register-committed', 'register-no-consent', 'score-illegal', 'score-no-change', 'no-double-count']) + '; empty states: ' + stepLinks(steps, ['no-current', 'past-search-empty', 'register-empty', 'score-empty']) + '.', '');
+        'Stale and conflicting writes: ' + stepLinks(steps, ['register-stale', 'field-full-refused', 'field-full-refreshed', 'expiry-refused']) + '; lost reply and safe retry: ' + stepLinks(steps, ['reply-lost', 'reply-recovered']) + '; TableRound unreachable, then "Try again": ' + stepLinks(steps, ['unavailable', 'unavailable-recovered']) + '; cancel: ' + stepLinks(steps, ['register-cancel', 'sunday-reconfirm-review', 'score-cancel']) + '; refused or invalid: ' + stepLinks(steps, ['register-not-member', 'register-committed', 'register-no-consent', 'score-illegal', 'score-no-change', 'no-double-count']) + '; filters: ' + stepLinks(steps, ['past-search', 'matches-round', 'notices-filter', 'history-filter']) + '; empty states: ' + stepLinks(steps, ['no-current', 'past-search-empty', 'matches-filter-empty', 'register-empty', 'score-empty']) + '.', '',
+        `Button ledger: ${(w.buttons || []).length} buttons (route pattern and label) were shown in a step or on an audited route; ${(n => n === 0 ? 'every enabled one was clicked at least once' : '**' + n + ' enabled button(s) were never clicked**')((w.buttons || []).filter(b => b.enabled_seen > 0 && !b.clicks).length)}. Table: [browser/README.md](browser/README.md#button-ledger).`, '');
   }
+}
+
+// GitHub's heading anchor: lower case, punctuation other than "-" and "_" dropped, spaces to "-".
+const anchor = heading => '#' + heading.toLowerCase().replace(/[^\w\- ]/g, '').replace(/ /g, '-');
+const MATRIX_HEADING = 'Acceptance matrix (proposal "Workflow acceptance on the public runtime")';
+const DATA_HEADING = 'Environment data (2025-01-01 to 2026-12-31, America/Los_Angeles)';
+const NA_HEADING = 'Pages without a start.gg original (N/A)';
+
+// One row per GUI workflow in the format of docs/submission-evidence.md "Delivery evidence index", with the layout
+// result linked as the gui-layout-compare skill asks ("Where the results go in the PR", item 3).
+const DELIVERY = [
+  {id: 'W1', title: 'W1 Enter a league: register, withdraw, waitlist and a timed seat offer', na: 'W1'},
+  {id: 'W2', title: 'W2 Schedule change: reconfirm the pair or confirm a substitute', na: 'W2'},
+  {id: 'W3', title: 'W3 Field lock, draw and check-in', na: 'W3'},
+  {id: 'W4', title: 'W4 Report, correct and dispute a score; ruling and standings', na: 'W4'},
+  {id: 'lists', title: 'League lists, notifications and history over 2025-2026 (all workflows)', na: 'Account', pairs: ['leagues']}
+];
+
+function deliveryIndex(L, {byId, hist, cov}) {
+  const w = read(path.join(EV, 'browser/walkthrough.json'));
+  const lay = read(path.join(EV, 'layout/run.json'));
+  const pairsFile = require('./reference-pages.json');
+  if (!w || !lay) { L.push('## Delivery evidence index', '', 'Not built: the GUI walkthrough or layout report is missing.', ''); return; }
+  const layoutLink = `[layout ${Number(lay.summary.average).toFixed(2)} -> ${lay.summary.status}](layout/report/index.html)`;
+  const neverClicked = (w.buttons || []).filter(b => b.enabled_seen > 0 && !b.clicks).length;
+  const scope = `MCP: required (approved plan \`ed84337\`). GUI: delivered with this submission, added after approval (Reviewer confirmation below). App ${w.app_version}, runtime ${w.runtime_version}, ${w.browser}`;
+  const row = d => {
+    const pairs = pairsFile.pages.filter(p => d.pairs ? d.pairs.includes(p.name) : (p.workflow.match(/W\d/g) || []).includes(d.id));
+    const na = pairsFile.not_measured.find(r => r.workflow.startsWith(d.na));
+    const score = p => { const x = lay.pairs.find(q => q.name === p.name); return x && x.score != null ? x.score.toFixed(2) : 'unscored'; };
+    const refs = [...pairs.map(p => `[${p.name}.png](reference/${p.name}.png) (${score(p)})`),
+      ...(na ? [`N/A for \`${na.page}\`: signed-in page, walkthrough screenshots instead ([${NA_HEADING}](${anchor(NA_HEADING)}))`] : []), layoutLink].join('; ');
+    const steps = w.steps.filter(s => s.workflow === d.id);
+    const seq = `Steps ${steps.map(s => `[${s.n}](browser/${s.screenshot})`).join(', ')} (${[...new Set(steps.map(s => s.kind))].join(', ')})`;
+    const ids = d.id === 'lists' ? [] : MATRIX.filter(([r]) => r.startsWith(d.id + ' ')).flatMap(([, , x]) => x);
+    const passed = ids.filter(id => byId.get(id) && byId.get(id).status === 'passed').length;
+    const tests = d.id === 'lists'
+      ? `MCP: history suite ${hist ? hist.checks_passed + '/' + hist.checks_total : 'not run'} checks (Required command 4); business: Required command 1`
+      : `MCP: ${passed}/${ids.length} acceptance checks pass ([${MATRIX_HEADING.split(' (')[0]}](${anchor(MATRIX_HEADING)}), rows ${d.id}); business: Required command 1`;
+    const ok = w.passed && lay.summary.status === 'pass' && neverClicked === 0 && (d.id === 'lists' ? hist && hist.checks_passed === hist.checks_total : passed === ids.length);
+    const verdict = (ok ? 'Passed locally (GUI, layout, MCP and business tests reported separately)' : '**Not passed**: see the reports') +
+      (na ? '; reference page N/A pending reviewer agreement' : '') + '; GUI addition pending reviewer confirmation';
+    return `| ${d.title} | ${scope} | ${refs} | ${seq} | ${tests} | No App dependencies declared (\`app.json\` \`dependencies: []\`); receipts and records in the MCP read-back column of [browser/README.md](browser/README.md) | ${d.id === 'lists' ? `[history/coverage.md](history/coverage.md)` : `N/A for the workflow; dataset in [${DATA_HEADING.split(' (')[0]}](${anchor(DATA_HEADING)})`} | ${verdict} |`;
+  };
+  L.push('## Delivery evidence index', '',
+    `In the format of [\`docs/submission-evidence.md\`](../../../docs/submission-evidence.md#delivery-evidence-index), generated from the same reports as the sections above. The layout link gives the result of the whole layout run (${lay.pairs.filter(p => p.score != null).length} of ${lay.pairs.length} pairs scored); each reference screenshot shows its own pair score.`, '',
+    '| Workflow / requirement | Scope and pinned versions | Reference screenshots | Implemented sequence / actions | Business and MCP tests | Dependency result / files / receipts | Date report / source mapping | Verdict and remaining gap |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...DELIVERY.map(row),
+    `| Environment dataset 2025-01-01 to 2026-12-31 (§3) | Required; generator \`fixtures/history/build.cjs\` | N/A: fully synthetic, no real source page | GUI: steps ${w.steps.filter(s => s.workflow === 'lists').map(s => `[${s.n}](browser/${s.screenshot})`).join(', ')} | MCP: history suite ${hist ? hist.checks_passed + '/' + hist.checks_total : 'not run'} checks (Required command 4) | - | ${cov ? `[history/coverage.md](history/coverage.md): ${cov.distinct_dates_global} distinct dates, ${24 - cov.uncovered_months.length}/24 months` : 'not run'} | ${cov && cov.passed ? 'Passed locally' : '**Not passed**'}; fully synthetic (reviewer to confirm) |`, '');
 }
 
 function index(commands) {
@@ -272,7 +329,7 @@ function index(commands) {
     'Supporting commands, same run:', '', '| Command | What it shows | Result |', '| --- | --- | --- |',
     ...(commands || []).filter(c => !['test', 'verify', 'replay-workflows', 'replay-history'].includes(c.id)).map(c => `| \`${c.command}\` | ${c.what} | ${c.exit_code === 0 ? 'passed' : 'FAILED'}: ${esc(c.last_line)} |`), '',
     'Each workflow check runs in its own run with a separate Infra process (started first) and Agent process over stdio MCP against the pinned public runtime; the history suite does the same per partition. Reports list every call with its status, version and request or event ID.', '');
-  L.push('## Acceptance matrix (proposal "Workflow acceptance on the public runtime")', '', '| Proposal row | What is checked | Check IDs (MCP result; App-only harness runs the same code) | Fixtures (sha256 prefix) |', '| --- | --- | --- | --- |');
+  L.push('## ' + MATRIX_HEADING, '', '| Proposal row | What is checked | Check IDs (MCP result; App-only harness runs the same code) | Fixtures (sha256 prefix) |', '| --- | --- | --- | --- |');
   for (const [row, what, ids] of MATRIX) {
     const cells = ids.map(id => { const r = byId.get(id); return r ? `\`${id}\` ${r.status === 'passed' ? 'pass' : 'FAIL'} ${r.assertions_passed}/${r.assertions_total}` : `\`${id}\` not run`; });
     const fx = [...new Set(ids.flatMap(id => ((byId.get(id) || {}).fixtures || []).map(f => `${f.fixture_id} ${f.sha256.slice(0, 12)}`)))];
@@ -291,7 +348,7 @@ function index(commands) {
     'The scripted driver proves App behaviour and the Agent-call/audit join. The model-driven runs show an Agent following Inez\'s instructions (proposal lines 33-34 and 190): a fresh Claude subagent, started without this development conversation, received only the task card and one prompt per session, and acted only through `examples/agent-session.cjs call` (a real Agent stdio MCP connection). The operator applied the authored Infra events between sessions. The all-rounds run follows proposal line 33 to the end: invitation (Nov 3), Mei\'s recorded acceptance and the substitution (Nov 4), then on Nov 7 the door arrivals, Inez\'s separately supplied 2-1, Moss\'s conflicting report, the desk ruling and the revised standings. The subagent is the same model family as the authoring session and was instructed, not technically prevented, not to read repository files; its prompts are stored beside each run.', '');
   if (cov && hist) {
     const task = hist.results.find(r => r.id === 'history-task-selection');
-    L.push('## Environment data (2025-01-01 to 2026-12-31, America/Los_Angeles)', '',
+    L.push('## ' + DATA_HEADING, '',
       `Coverage report: [history/coverage.md](history/coverage.md) ([json](history/coverage.json)). **${cov.passed ? 'Passed' : 'FAILED'}**: ${cov.counted_records} records, ${24 - cov.uncovered_months.length}/24 months with records and a played round, ${cov.distinct_dates_global} distinct dates (deduplicated), earliest ${cov.earliest}, latest ${cov.latest}; ${cov.by_status.synthetic} synthetic, ${cov.by_status.real || 0} real, ${cov.by_status.mixed || 0} mixed; ${cov.duplicate_ids.length} duplicate IDs; ${cov.exclusions.length} exclusions.`, '',
       '| Partition | Window | sha256 (prefix) | Load request | Served to Inez / manifest rows | Hidden private rows found in Infra snapshot | MCP result |', '| --- | --- | --- | ---: | --- | ---: | --- |',
       ...manifest.partitions.map(p => { const r = hist.results.find(x => x.id === 'history-' + p.partition_id) || {}; return `| ${p.partition_id} | ${p.window.from} to ${p.window.to} | \`${p.sha256.slice(0, 16)}\` | ${(p.load_request_bytes / 1048576).toFixed(2)} MiB | ${r.served}/${r.manifest_rows} | ${r.hidden_private_rows} | ${r.status} ${r.assertions_passed}/${r.assertions_total} |`; }),
@@ -314,6 +371,7 @@ function index(commands) {
     '| 9 | D1.3 optional: Tallyhorn #255 not listed among related proposals | Optional note | **Not adopted in code** (no functional effect); noted here: Tallyhorn is a spectator fantasy league, TableRound handles in-person doubles entry and results | n/a |',
     '| 10 | D7.3: effort tight for the test matrix but plausible | Observation | Every matrix row has executable checks (above) | Acceptance matrix |', '');
   guiSection(L);
+  deliveryIndex(L, {byId, hist, cov});
   L.push('## Other runs', '',
     '- Full public runtime suite (`npm test`) in clean LF exports of the checkout with and without TableRound: see [runtime-suite.md](runtime-suite.md).',
     '- GUI runs (browser walkthrough, start.gg references, layout comparison) are run separately from `evidence.cjs` because they need Playwright with Chromium and, for the layout, Python; their reports are read into the GUI section above.', '');
