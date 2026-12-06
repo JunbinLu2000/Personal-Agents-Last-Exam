@@ -85,23 +85,26 @@ export function placeText(location) {
   return location.kind === 'onboard' ? 'On board the aircraft' + (location.details ? ' · ' + location.details : '') : location.area + (location.details ? ' · ' + location.details : '');
 }
 
-// Item pictures: a photograph of the same kind of item in the same colour family (by brand where one fits better).
+// Item pictures: a photograph of the same kind of item in the same colour family. A photo that shows a maker's name or
+// logo is keyed to that maker only ('maker|colour'); any other record gets a photo with no visible brand.
 // Every image file is listed with its source, author and licence in /media/credits.json and on the Help page.
 const PHOTOS = {
-  headphones: [['sony|black', 'headphones-sony'], ['apple|space gray', 'headphones-gray'], ['apple|midnight', 'headphones-midnight'],
+  headphones: [['sony|black', 'headphones-sony'], ['bose|black', 'headphones-bose'], ['beats|black', 'headphones-beats'],
+    ['sennheiser|black', 'headphones-sennheiser'], ['apple|space gray', 'headphones-gray'], ['apple|midnight', 'headphones-midnight'],
     ['apple|sky blue', 'headphones-skyblue'], ['apple|silver', 'headphones-silver'], ['apple|green', 'headphones-pastel'],
     ['black', 'headphones-black'], ['midnight', 'headphones-midnight'], ['graphite', 'headphones-gray'], ['gray', 'headphones-gray'],
-    ['silver', 'headphones-silver'], ['white', 'headphones-white'], ['sandstone', 'headphones-white'], ['champagne', 'headphones-white'],
+    ['silver', 'headphones-silver'], ['white', 'headphones-beige'], ['sandstone', 'headphones-beige'], ['champagne', 'headphones-beige'],
     ['sky blue', 'headphones-skyblue'], ['blue', 'headphones-blue'], ['navy', 'headphones-blue'], ['pink', 'headphones-pastel'],
     ['green', 'headphones-pastel'], ['brown', 'headphones-brown']],
   umbrella: [['navy', 'umbrella-navy'], ['blue', 'umbrella-navy'], ['teal', 'umbrella-navy'], ['charcoal', 'umbrella-charcoal'],
     ['black', 'umbrella-black'], ['red', 'umbrella-red'], ['burgundy', 'umbrella-red'], ['purple', 'umbrella-red'], ['polka', 'umbrella-red'],
-    ['clear', 'umbrella-clear'], ['gray', 'umbrella-clear'], ['yellow', 'umbrella-stripe'], ['stripe', 'umbrella-stripe'],
-    ['plaid', 'umbrella-stripe'], ['green', 'umbrella-navy']],
+    ['clear', 'umbrella-clear'], ['gray', 'umbrella-clear'], ['yellow', 'umbrella-yellow'], ['stripe', 'umbrella-stripe'],
+    ['plaid', 'umbrella-plaid'], ['green', 'umbrella-navy']],
   backpack: [['olive', 'backpack-olive'], ['green', 'backpack-olive'], ['charcoal', 'backpack-gray'], ['gray', 'backpack-gray'],
     ['grey', 'backpack-gray'], ['ash', 'backpack-gray'], ['static', 'backpack-gray'], ['black', 'backpack-black'], ['navy', 'backpack-navy'],
     ['blue', 'backpack-blue'], ['red', 'backpack-red'], ['fiesta', 'backpack-red'], ['tapestry', 'backpack-red']]
 };
+const FALLBACK = {headphones: 'headphones-black', umbrella: 'umbrella-navy', backpack: 'backpack-olive'};
 export function itemPhoto(category, color = '', brand = '') {
   const text = String(color).toLowerCase();
   const maker = String(brand).toLowerCase();
@@ -109,7 +112,7 @@ export function itemPhoto(category, color = '', brand = '') {
     const [want, shade] = key.includes('|') ? key.split('|') : [null, key];
     return (!want || maker.includes(want)) && text.includes(shade);
   });
-  return '/media/items/' + (match ? match[1] : PHOTOS[category][0][1]) + '.jpg';
+  return '/media/items/' + (match ? match[1] : FALLBACK[category]) + '.jpg';
 }
 export const reportPhoto = report => itemPhoto(report.category, report.item?.color || report.description, report.item?.brand || report.description);
 

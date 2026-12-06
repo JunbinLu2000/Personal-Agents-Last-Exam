@@ -10,20 +10,20 @@
  },
  {
   "file": "media/photos/terminal-desk.jpg",
-  "title": "Bundesarchiv Bild 183-M0125-421, Fundbüro in Berlin.jpg",
-  "author": "Klaus Franke",
-  "license": "CC BY-SA 3.0 de",
-  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
-  "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-M0125-421,_Fundb%C3%BCro_in_Berlin.jpg",
+  "title": "(20260318) BER Airport Terminal 1, empty due to strike 32.jpg",
+  "author": "Roy Zuo",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:(20260318)_BER_Airport_Terminal_1,_empty_due_to_strike_32.jpg",
   "changes": "cropped and resized to 369x200"
  },
  {
   "file": "media/photos/airline-desk.jpg",
-  "title": "20171007-03937-tarom-boeing-737-800.jpg",
-  "author": "Rakoon",
-  "license": "CC0",
-  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-  "page": "https://commons.wikimedia.org/wiki/File:20171007-03937-tarom-boeing-737-800.jpg",
+  "title": "Hong Kong International Airport Level 7 customer service counter 18-09-2025.jpg",
+  "author": "LN9267",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_International_Airport_Level_7_customer_service_counter_18-09-2025.jpg",
   "changes": "cropped and resized to 369x200"
  },
  {
@@ -55,11 +55,11 @@
  },
  {
   "file": "media/items/headphones-black.jpg",
-  "title": "B&W P7 Wireless.jpg",
-  "author": "Kansai explorer",
-  "license": "CC BY-SA 4.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:B%26W_P7_Wireless.jpg",
+  "title": "Headphones on wood in black and white (Unsplash).jpg",
+  "author": "Corey Blaz blazphoto",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Headphones_on_wood_in_black_and_white_(Unsplash).jpg",
   "changes": "cropped and resized to 320x320"
  },
  {
@@ -69,6 +69,33 @@
   "license": "CC BY-SA 2.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Sony_MDR-DS7000_20090913.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/headphones-bose.jpg",
+  "title": "Bose QuietComfort 35 II Wireless Headphones.jpg",
+  "author": "Carsonjp21",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/headphones-beats.jpg",
+  "title": "Beats Studio by Dr. Dre (6240025176).jpg",
+  "author": "bfishadow from Beijing, China",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Beats_Studio_by_Dr._Dre_(6240025176).jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/headphones-sennheiser.jpg",
+  "title": "Momentum1 0.jpg",
+  "author": "Joppewillems",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Momentum1_0.jpg",
   "changes": "cropped and resized to 320x320"
  },
  {
@@ -99,21 +126,21 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/headphones-white.jpg",
-  "title": "TDK ST-200.jpg",
-  "author": "Gamer112 at en.wikipedia)",
-  "license": "CC BY 3.0",
-  "license_url": "https://creativecommons.org/licenses/by/3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:TDK_ST-200.jpg",
+  "file": "media/items/headphones-beige.jpg",
+  "title": "Beige Earphones.jpg",
+  "author": "MichalPL",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Beige_Earphones.jpg",
   "changes": "cropped and resized to 320x320"
  },
  {
   "file": "media/items/headphones-blue.jpg",
-  "title": "Harman Kardon Headphones - 1288.png",
-  "author": "Amada44",
-  "license": "CC BY-SA 3.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Harman_Kardon_Headphones_-_1288.png",
+  "title": "Passenger Experience Week 2018, Hamburg (1X7A3681).jpg",
+  "author": "Matti Blume",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Passenger_Experience_Week_2018,_Hamburg_(1X7A3681).jpg",
   "changes": "cropped and resized to 320x320"
  },
  {
@@ -190,11 +217,29 @@
  },
  {
   "file": "media/items/umbrella-stripe.jpg",
-  "title": "2026-02-24 Gedenktag zum 4. Jahrestag des großflächigen Krieges gegen die Ukraine HOF7404 RAW-Export.jpg",
-  "author": "PantheraLeo1359531",
+  "title": "Cerchio cromatico9 .jpg",
+  "author": "Latimeria2004",
   "license": "CC BY-SA 4.0",
   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2026-02-24_Gedenktag_zum_4._Jahrestag_des_gro%C3%9Ffl%C3%A4chigen_Krieges_gegen_die_Ukraine_HOF7404_RAW-Export.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cerchio_cromatico9_.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/umbrella-plaid.jpg",
+  "title": "Umbrella (AM 2015.34.61-2).jpg",
+  "author": "Auckland Museum",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Umbrella_(AM_2015.34.61-2).jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/umbrella-yellow.jpg",
+  "title": "Schirm griff stock gestaenge (fcm).jpg",
+  "author": "Frank C. Müller, Baden-Baden",
+  "license": "CC BY-SA 2.5",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Schirm_griff_stock_gestaenge_(fcm).jpg",
   "changes": "cropped and resized to 320x320"
  },
  {
