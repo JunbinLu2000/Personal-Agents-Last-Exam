@@ -4,11 +4,11 @@
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "49105b56cce91d6fbae6b68ed261b9ee93efd41f"
+    "commit": "007d64f6c77395c2bdbc5bc4e0eb3db433bbddcf"
   },
   "package": {
     "files": 129,
-    "sha256": "5fcc14d74e4545dcc97243915966ae713e11ae10d15fa49451f67625ca402c75"
+    "sha256": "d949e44d2d137d85f4ff7fd4c0c385012bb65efab9c61eb23cef052eb0c209eb"
   },
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nleagues: top bar 151  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 8%  title \"Start Your Search | start.gg\"\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 40px/1 cells  pictures 43%  title \"cardd's basemen... | Details\"\nregister: top bar 73  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"cardd's basemen... | Register\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 194px/5 cells  pictures 0%  title \"cardd's basemen... | Overview\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Curtin Esports ... | Teams\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Curtin Esports PRIME Doubles\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/6 cells  pictures 0%  title \"Curtin Esports ... | Standings\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 141px/1 cells  pictures 0%  title \"Curtin Esports ... | Matches\"\n8 of 8 pages measured -> <repo>\\apps\\tableround\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 8",
@@ -26,7 +26,7 @@
     "reference": 8,
     "candidate": 0
   },
-  "measured_at": "2026-12-06T00:04:04.944Z",
+  "measured_at": "2026-12-06T08:51:05.273Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -230,6 +230,7 @@
         "route": "/league/lt-2026-11/event/matches",
         "state": "The six matches of the completed November 2026 league with scores in home/away order.",
         "walkthrough_steps": [
+          "past-matches",
           "pairings"
         ]
       },
