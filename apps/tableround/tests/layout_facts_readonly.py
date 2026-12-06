@@ -4,8 +4,8 @@
   original page is only loaded, never written to (no form posts, no analytics beacons). Requests to the local Web Host
   (127.0.0.1, localhost) and file:// pages are untouched: the TableRound pages call the Host with POST.
 - Redacted pictures of originals: a picture of a page that is not on the local Host (a start.gg MHTML) is taken with
-  entrant and player names and every photograph, avatar and background picture blurred, the same rule as
-  tests/reference.cjs. The style applies to the picture only (Playwright's screenshot `style`); the layout facts are
+  entrant and player names, event names in event lists, the venue address, every link that leaves start.gg and every
+  photograph, avatar and background picture blurred, the same rule as tests/reference.cjs. The style applies to the picture only (Playwright's screenshot `style`); the layout facts are
   measured before it, without it. TableRound pages (synthetic data) are pictured as they are.
 - The browser build that measured the pages, and the number of blocked requests, are printed for the evidence.
 
@@ -21,6 +21,7 @@ REDACT = "\n".join([
     '[class*="-name"], [class*="gamerTag"], [class*="-prefix"], [class*="memberDisplay"], [class*="-body2"], .rr-player-name,',
     '[class*="standingCells"] a, p.text-slate-600 span, a[href*="/user/"], [class*="admin"] { filter: blur(6px) !important; }',
     'img, picture, video, canvas, [style*="background-image"], [class*="avatar"], [class*="Avatar"] { filter: blur(14px) !important; }',
+    'a[href^="http"]:not([href*="start.gg"]):not([href*="intercom.help/startgg"]), a[href^="mailto:"], a[href^="tel:"], [class*="AdditionalInfo"], [class*="detail-"], [class*="EventItem"] [class*="name"], a.font-bold[href*="/event/"] { filter: blur(6px) !important; }',
 ])
 blocked = []
 redacted = []

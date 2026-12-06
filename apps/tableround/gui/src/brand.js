@@ -13,7 +13,7 @@ export const GAME = 'Lantern Table house rules · best of three games';
 
 // Photographs (Wikimedia Commons, credits in /media/photos/credits.json) rotate by month, so neighbouring editions
 // show different rooms and tables.
-const BANNERS = ['table-camel-up', 'hall-besancon', 'cards-dominion', 'card-and-game-day', 'galaxy-truckers', 'hall-cordoba', 'tiles-players', 'hall-cordoba-stage'];
+const BANNERS = ['table-camel-up', 'hall-besancon', 'cards-dominion', 'card-and-game-day', 'table-carcassonne', 'hall-cordoba', 'tiles-players', 'hall-catan-giant'];
 
 function monthOf(iso) {
   return new Date(new Date(iso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles'})).getMonth() + 1;
@@ -26,5 +26,5 @@ export function bannerFor(editionId, firstRoundIso) {
   const d = new Date(new Date(firstRoundIso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles'}));
   return '/media/photos/' + BANNERS[(d.getFullYear() * 12 + d.getMonth()) % BANNERS.length] + '.jpg';
 }
-export const VENUE_PHOTO = '/media/photos/venue-cafe.jpg';
+export const VENUE_PHOTO = '/media/photos/venue-club.jpg';
 export const EVENT_ART = '/media/brand/doubles.svg';

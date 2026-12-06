@@ -52,23 +52,23 @@
    "changes": "cropped and resized to 1280x400"
   },
   {
-   "file": "media/photos/galaxy-truckers.jpg",
+   "file": "media/photos/table-carcassonne.jpg",
    "use": "banner",
-   "title": "A Group of Galaxy Truckers.jpg",
-   "author": "Thehum",
+   "title": "Deskohraní 08-10-05 006.jpg",
+   "author": "Matěj Baťha",
    "license": "CC BY-SA 3.0",
    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:A_Group_of_Galaxy_Truckers.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Deskohran%C3%AD_08-10-05_006.jpg",
    "changes": "cropped and resized to 1280x400"
   },
   {
-   "file": "media/photos/hall-cordoba-stage.jpg",
+   "file": "media/photos/hall-catan-giant.jpg",
    "use": "banner",
-   "title": "Córdoba-España-IMG 20241013 115308.jpg",
-   "author": "El Pantera",
-   "license": "CC BY-SA 4.0",
-   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "source": "https://commons.wikimedia.org/wiki/File:C%C3%B3rdoba-Espa%C3%B1a-IMG_20241013_115308.jpg",
+   "title": "Gen Con - 20030724 - Giant Settlers of Catan Game.jpg",
+   "author": "Alan De Smet",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gen_Con_-_20030724_-_Giant_Settlers_of_Catan_Game.jpg",
    "changes": "cropped and resized to 1280x400"
   },
   {
@@ -82,13 +82,13 @@
    "changes": "cropped and resized to 1280x400"
   },
   {
-   "file": "media/photos/venue-cafe.jpg",
+   "file": "media/photos/venue-club.jpg",
    "use": "venue",
-   "title": "Table Taft Board Game Café interior.jpg",
-   "author": "Crumpylicious Blog",
-   "license": "CC BY 2.0",
-   "license_url": "https://creativecommons.org/licenses/by/2.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Table_Taft_Board_Game_Caf%C3%A9_interior.jpg",
+   "title": "Клуб настільних ігор 01.jpg",
+   "author": "Ата",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BB%D1%83%D0%B1_%D0%BD%D0%B0%D1%81%D1%82%D1%96%D0%BB%D1%8C%D0%BD%D0%B8%D1%85_%D1%96%D0%B3%D0%BE%D1%80_01.jpg",
    "changes": "cropped and resized to 640x400"
   }
  ]

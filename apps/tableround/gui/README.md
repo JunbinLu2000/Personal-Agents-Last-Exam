@@ -71,7 +71,7 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 ## Brand and pictures
 
 Lantern Table and its marks, crests and league badges are original drawings made for TableRound (`media/brand`,
-`media/crests`, `media/badges`). Banner and venue photographs are from Wikimedia Commons under CC BY or CC BY-SA, cropped;
+`media/crests`, `media/badges`). Banner and venue photographs are from Wikimedia Commons under CC BY, CC BY-SA or CC0, cropped;
 title, author, licence and source are in `media/photos/credits.json` and on the `/help` page. No start.gg asset,
 logo or text is used.
 

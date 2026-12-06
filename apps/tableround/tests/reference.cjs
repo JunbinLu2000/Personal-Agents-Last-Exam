@@ -10,11 +10,15 @@
 // any mutation) is aborted and counted. Nothing is clicked, typed, submitted or signed in. The cookie notice is not
 // answered: its elements are removed from the local copy before the snapshot.
 //
-// Redaction (screenshots only; the MHTML stays local and is never committed): entrant and player names and every
+// Redaction (screenshots only; the MHTML stays local and is never committed): entrant and player names, event names in
+// event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every
 // photograph, avatar and background picture are blurred. Layout is unchanged by the blur.
 //
+// --from-originals: no network at all. Re-render the redacted screenshots from the MHTML files already saved (their
+// SHA-256 must match captures.json), keeping each capture's date and request tally; used when the redaction changes.
+//
 //   TABLEROUND_ORIGINALS  where the MHTML files go (default .artifacts/tableround-originals, git-ignored)
-// Usage: node apps/tableround/tests/reference.cjs [evidence-dir]
+// Usage: node apps/tableround/tests/reference.cjs [--from-originals] [evidence-dir]
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,7 +27,8 @@ const crypto = require('node:crypto');
 const appRoot = path.resolve(__dirname, '..');
 const repo = path.resolve(appRoot, '../..');
 const {chromium} = require(require.resolve('playwright', {paths: [repo, process.cwd()]}));
-const out = path.resolve(process.argv[2] || path.join(appRoot, 'evidence/reference'));
+const fromOriginals = process.argv.includes('--from-originals');
+const out = path.resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || path.join(appRoot, 'evidence/reference'));
 const originals = path.resolve(process.env.TABLEROUND_ORIGINALS || path.join(repo, '.artifacts/tableround-originals'));
 const viewport = {width: 1280, height: 900};
 const SETTLE = 3000;
@@ -34,7 +39,8 @@ const CONSENT = '.cky-consent-container, .cky-overlay, .cky-btn-revisit-wrapper,
 const REDACT = [
   '[class*="-name"], [class*="gamerTag"], [class*="-prefix"], [class*="memberDisplay"], [class*="-body2"], .rr-player-name,',
   '[class*="standingCells"] a, p.text-slate-600 span, a[href*="/user/"], [class*="admin"] { filter: blur(6px) !important; }',
-  'img, picture, video, canvas, [style*="background-image"], [class*="avatar"], [class*="Avatar"] { filter: blur(14px) !important; }'
+  'img, picture, video, canvas, [style*="background-image"], [class*="avatar"], [class*="Avatar"] { filter: blur(14px) !important; }',
+  'a[href^="http"]:not([href*="start.gg"]):not([href*="intercom.help/startgg"]), a[href^="mailto:"], a[href^="tel:"], [class*="AdditionalInfo"], [class*="detail-"], [class*="EventItem"] [class*="name"], a.font-bold[href*="/event/"] { filter: blur(6px) !important; }'
 ].join('\n');
 
 function readOnlyQuery(request) {
@@ -47,7 +53,39 @@ function readOnlyQuery(request) {
 
 const sha = buffer => crypto.createHash('sha256').update(buffer).digest('hex');
 
+const REDACTION = 'Screenshots blur entrant and player names (name, gamer tag, prefix, team member and table name cells, round-robin labels, the sidebar winner line, user links), event names in event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every photograph, avatar and background picture. MHTML files are kept outside the repository and never committed.';
+
+// Offline: re-render each redacted first-screen screenshot from its saved MHTML; nothing leaves the machine.
+async function rerender() {
+  const record = JSON.parse(fs.readFileSync(path.join(out, 'captures.json'), 'utf8'));
+  const browser = await chromium.launch();
+  record.redaction = REDACTION;
+  record.screenshots_rendered = {at: new Date().toISOString(), browser: 'Chromium ' + browser.version(), from: 'the saved MHTML of each capture, offline (every non-file request aborted)', note: 'Icon fonts that start.gg loads at run time are not stored in the MHTML, so icons show as empty boxes, as in the layout report pictures.'};
+  try {
+    for (const row of record.pages) {
+      const file = path.join(originals, row.mhtml);
+      if (sha(fs.readFileSync(file)) !== row.mhtml_sha256) throw new Error(row.name + ': ' + row.mhtml + ' differs from the capture recorded in captures.json');
+      const context = await browser.newContext({viewport, locale: 'en-US', timezoneId: 'America/Los_Angeles'});
+      let blocked = 0;
+      await context.route('**/*', route => (route.request().url().startsWith('file:') ? route.continue() : (blocked++, route.abort())));
+      const page = await context.newPage();
+      await page.goto('file:///' + file.split(path.sep).join('/'));
+      await page.waitForTimeout(SETTLE);
+      const shot = await page.screenshot({style: REDACT});
+      fs.writeFileSync(path.join(out, row.name + '.png'), shot);
+      row.screenshot_sha256 = sha(shot);
+      console.log('rendered ' + row.name + ' from ' + row.mhtml + ' (network requests blocked: ' + blocked + ')');
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  fs.writeFileSync(path.join(out, 'captures.json'), JSON.stringify(record, null, 2) + '\n');
+  fs.writeFileSync(path.join(originals, 'index.json'), JSON.stringify(record, null, 2) + '\n');
+}
+
 async function main() {
+  if (fromOriginals) return rerender();
   fs.mkdirSync(out, {recursive: true});
   fs.mkdirSync(originals, {recursive: true});
   const browser = await chromium.launch();
@@ -55,7 +93,7 @@ async function main() {
     playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version, viewport,
     locale: 'en-US', timezone: 'America/Los_Angeles', settle_ms: SETTLE,
     policy: 'GET/HEAD only, plus start.gg GraphQL POSTs whose every operation is a query; everything else aborted. No clicks, typing, sign-in or form submission. Cookie notice not answered (removed from the local copy).',
-    redaction: 'Screenshots blur entrant and player names (name, gamer tag, prefix, team member and table name cells, round-robin labels, the sidebar winner line, user links) and every photograph, avatar and background picture. MHTML files are kept outside the repository and never committed.',
+    redaction: REDACTION,
     originals_dir: '<repo>/' + path.relative(repo, originals).split(path.sep).join('/'), pages: []};
   try {
     for (const p of PAGES) {

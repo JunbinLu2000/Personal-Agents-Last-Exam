@@ -218,7 +218,7 @@ function guiSection(L) {
       `Synthetic runs and accounts: ${w.runs.map(r => '`' + r.run + '` (' + r.seed + ', ' + r.account + ')').join('; ')}.`, '');
   }
   L.push('### Reference and implementation pairs', '',
-    `Each pair shows the same step in the same state at 1280x900. start.gg screenshots are first screens of public pages captured read-only (no sign-in, typing or submission) with names and photographs blurred; the full-page pictures of both sides and the per-structure table are in [layout/report/index.html](layout/report/index.html). ${caps ? 'Captured ' + caps.captured_at.slice(0, 10) + ' with ' + caps.browser + '.' : ''}`, '',
+    `Each pair shows the same step in the same state at 1280x900. start.gg screenshots are first screens of public pages captured read-only (no sign-in, typing or submission) with names, event names, the venue address, links that leave start.gg and photographs blurred (offline re-render from the saved MHTML when the redaction changed); the full-page pictures of both sides and the per-structure table are in [layout/report/index.html](layout/report/index.html). ${caps ? 'Captured ' + caps.captured_at.slice(0, 10) + ' with ' + caps.browser + '.' : ''}`, '',
     '| # | Workflow | start.gg page (reference) | TableRound page (implementation) | Same page in the walkthrough | Layout | Intentional differences (worst structure rows) |', '| ---: | --- | --- | --- | --- | --- | --- |',
     ...pairsFile.pages.map((p, i) => {
       const cap = caps && caps.pages.find(c => c.name === p.name);
@@ -383,8 +383,8 @@ function index(commands) {
     '- **Additive tool output fields** made for the GUI: `names` (display names for the person and team IDs already in a result) on read results, and `as_of` (shop time) on `editions.list` / `editions.get`. No argument, rule or existing field changed; `tools.json` documents both.',
     '- **N/A reference pages**: the five signed-in steps under "Pages without a start.gg original" (offers and receipts, roster changes, check-in, score reporting, notifications and history), with walkthrough screenshots instead.',
     '- **State difference in the `leagues` pair**: Past leagues on TableRound against start.gg\'s Upcoming search (one league is open at a time in the synthetic shop).',
-    '- **Reference capture and redaction policy**: start.gg pages were read with GET (and GraphQL queries only); MHTML originals stay outside the repository; committed screenshots blur names and photographs (`reference/captures.json`).',
-    '- **Pictures**: Lantern Table brand, crests and badges are original drawings; the banner and venue photographs (they show people playing at public game events) are Wikimedia Commons CC BY / CC BY-SA, with credits in `gui/media/photos/credits.json` and on `/help`.',
+    '- **Reference capture and redaction policy**: start.gg pages were read with GET (and GraphQL queries only); MHTML originals stay outside the repository; committed screenshots blur names, event names in event lists, the venue address, links that leave start.gg and photographs (`reference/captures.json`).',
+    '- **Pictures**: Lantern Table brand, crests and badges are original drawings; the banner and venue photographs (they show people playing at public game events and a board game club room, chosen without political, religious or military context, alcohol or shop branding) are Wikimedia Commons CC BY, CC BY-SA or CC0, with credits in `gui/media/photos/credits.json` and on `/help`.',
     '- **Launcher and history seed for the GUI**: `examples/web.cjs` (Host plus a separate Infra connection for desk events) and its `--scenario history` seed, which loads the four delivered partitions as one run so paging covers the whole history.',
     '', 'Other items:', '',
     '1. **Fully synthetic dataset**: please confirm the author\'s decision to deliver the 2025-2026 history without a real-data anchor (Data decision above).',
