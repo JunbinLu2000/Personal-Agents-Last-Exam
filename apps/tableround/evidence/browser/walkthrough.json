@@ -1,15 +1,15 @@
 {
   "schema": "tableround.browser-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-06T08:42:04.036Z",
+  "captured_at": "2026-12-06T09:28:16.415Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "007d64f6c77395c2bdbc5bc4e0eb3db433bbddcf"
+    "commit": "dcf2cfe8af52758e6c4b9fc1623506d3c0c5a856"
   },
   "package": {
     "files": 129,
-    "sha256": "d949e44d2d137d85f4ff7fd4c0c385012bb65efab9c61eb23cef052eb0c209eb"
+    "sha256": "63f2e599b0e4282698056ac9a731037ce021183b13b46c0952fb3c60d10d3f1a"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,7 +26,7 @@
   "runs": [
     {
       "run": "tableround-w1-last-seat",
-      "origin": "http://127.0.0.1:54817",
+      "origin": "http://127.0.0.1:52490",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "dd24a39cc224fd09b4b71c0564972fbc0d0490811612535a7173f9189f7f618d",
@@ -36,7 +36,7 @@
     },
     {
       "run": "tableround-w1-offer",
-      "origin": "http://127.0.0.1:53270",
+      "origin": "http://127.0.0.1:55648",
       "account": "tr-wren (Wren, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "419bbc8cdffaefeff72a15c02bfb02908a9d76162bdbe28b6a14fd291aafc3e5",
@@ -46,7 +46,7 @@
     },
     {
       "run": "tableround-w1-offer-expiry",
-      "origin": "http://127.0.0.1:53567",
+      "origin": "http://127.0.0.1:51954",
       "account": "tr-wren (Wren, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "419bbc8cdffaefeff72a15c02bfb02908a9d76162bdbe28b6a14fd291aafc3e5",
@@ -56,7 +56,7 @@
     },
     {
       "run": "tableround-w1-field-full",
-      "origin": "http://127.0.0.1:52784",
+      "origin": "http://127.0.0.1:59478",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "dd24a39cc224fd09b4b71c0564972fbc0d0490811612535a7173f9189f7f618d",
@@ -66,7 +66,7 @@
     },
     {
       "run": "tableround-w2-w4-mei",
-      "origin": "http://127.0.0.1:64976",
+      "origin": "http://127.0.0.1:56615",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "cdf08363002b60ec141cc6cce9ccf266a22dcf3a8263377610374e680332ebaa",
@@ -76,7 +76,7 @@
     },
     {
       "run": "tableround-w2-sunday-only",
-      "origin": "http://127.0.0.1:58120",
+      "origin": "http://127.0.0.1:65002",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "cdf08363002b60ec141cc6cce9ccf266a22dcf3a8263377610374e680332ebaa",
@@ -86,7 +86,7 @@
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "origin": "http://127.0.0.1:55820",
+      "origin": "http://127.0.0.1:64623",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "cdf08363002b60ec141cc6cce9ccf266a22dcf3a8263377610374e680332ebaa",
@@ -96,7 +96,7 @@
     },
     {
       "run": "tableround-history",
-      "origin": "http://127.0.0.1:56969",
+      "origin": "http://127.0.0.1:55549",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions concatenated)",
       "seed_sha256": "e337178635df8e66906b5d9409385e541c570bd6df4bf564bb87e2f804bcedce,96d0a7369ca6af1ec27274c92d98fd42db29e10b24357b89b33968875f76eaac,9f66816590820519a073587e7790e27ad3e1ad779551706ce9f605fe8ac9e1d8,9fdcbd394ae1bb2f279ba7ca109441e76e7842b60fd00ad4028f66b8cae5ed6c",
@@ -145,7 +145,7 @@
         "Rules"
       ],
       "screenshot": "02-w1-league-home.png",
-      "sha256": "c87a458979d77c0b4aa066c3006a1843ea14990d466877a622c26d68aa45711d",
+      "sha256": "1f1d741020c4eff39d3c025c37e978164b753d59b2a3883ebdf3930f03569f5e",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -648,7 +648,7 @@
         "Number 1 of 2"
       ],
       "screenshot": "21-w1-waitlisted.png",
-      "sha256": "46034814ae457afcf74a4ac6317b5adef303faf8d570a254e480d3115c41097b",
+      "sha256": "ab5e577ec011105333b9cdc4a0468a19da34d0524ca746277412a47329855dbf",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -770,7 +770,7 @@
         "1 team on the waitlist"
       ],
       "screenshot": "25-w1-offer-teams.png",
-      "sha256": "6d0ff0ee0ea125b018be1a51abd0d9f3ec84dab5f8511112c3816bd8c206b1e6",
+      "sha256": "56ee89cfe0fd8c5dcd856ab66b18f9caf8e520317b3f2d2f5f6b66a923da3ba8",
       "version": {
         "epoch": 2,
         "revision": 3
@@ -790,7 +790,7 @@
         "Accept seat 2?"
       ],
       "screenshot": "26-w1-expiry-review.png",
-      "sha256": "97cc425c8d809c1d42d9b2684fb0e5d033a68bc2b3e71bd5dfccb847e5be495f",
+      "sha256": "00e006e3f94fbe3f68ee04c9cf52247eb10502379aaf972b7ff5fec15fd96462",
       "version": {
         "epoch": 2,
         "revision": 3
@@ -810,7 +810,7 @@
         "Nothing was saved"
       ],
       "screenshot": "27-w1-expiry-refused.png",
-      "sha256": "256bced3a6e69758488560bffb353a2a4e47cf915023a0d0058cd6957ae4b403",
+      "sha256": "55086c7e225a1b1b68e331c7850893de33ee8efd63b33865571195f575f8748d",
       "version": {
         "epoch": 2,
         "revision": 4
@@ -839,7 +839,7 @@
         "Expired"
       ],
       "screenshot": "28-w1-expiry-after.png",
-      "sha256": "73baadee9afe79527b4df9249edad9a0aaaa00c6c9bf975e19d8d3dbb78c3c69",
+      "sha256": "eeed691a37c522cdd3c6a38223ebd217532648c9a98f1383b9c3908c1bb9cec1",
       "version": {
         "epoch": 2,
         "revision": 4
@@ -967,7 +967,7 @@
         "Moss"
       ],
       "screenshot": "32-w1-unavailable-recovered.png",
-      "sha256": "bcf22567159d39057d12cd767e3f9b5278667fc36c62dee63babc1377b667a03",
+      "sha256": "d9a2a28d8bbad5d3118150aac4589a058394f0052441e8abacbebf8ca85aa356",
       "version": {
         "epoch": 2,
         "revision": 1
@@ -1012,7 +1012,7 @@
         "Sun, Nov 22, 2026 at 2:00 PM"
       ],
       "screenshot": "33-w2-reschedule-notice.png",
-      "sha256": "ea3e72a90ff993868046197f318ada0bd66141ab2310bf303356268a98d6d261",
+      "sha256": "71412716c08b35d2bc739105f0b33a17179d70d387b98ce7d79fdc415837b0e6",
       "version": {
         "epoch": 2,
         "revision": 2
@@ -1348,7 +1348,7 @@
         "Moss: 2 of 2 checked in, ready"
       ],
       "screenshot": "44-w3-checkin-ready.png",
-      "sha256": "0eca8297e70eda01782143ae4e26ddb3df2c2d1b23aff53d230092d425aca754",
+      "sha256": "617dac74424977c4fb7626980c1bed62b635c79a16facb86999accf28a79f91e",
       "version": {
         "epoch": 2,
         "revision": 14
@@ -1406,7 +1406,7 @@
         "Moss (away)"
       ],
       "screenshot": "46-w4-match-open.png",
-      "sha256": "bb839a50485932ee73a2b1cfa239279193b41da538296c51637489267472fc75",
+      "sha256": "031f1bc2f7fe5f21571d5e233863fa64f48793d08e498874bc67385394e3b965",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -1426,7 +1426,7 @@
         "Choose the games won by both teams."
       ],
       "screenshot": "47-w4-score-empty.png",
-      "sha256": "8952d516546d085f44e50f2cdf646937ced102c9f66e8af531a2596b317af3ab",
+      "sha256": "d941cf266821236d546e625db04943c2f553786418034b9a665edb4ee3919a24",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -1447,7 +1447,7 @@
         "A best-of-three result is 2–0, 2–1, 1–2 or 0–2."
       ],
       "screenshot": "48-w4-score-illegal.png",
-      "sha256": "061b90589d90e56f10361505460b89fdbdc0ba4398e46bd4aacdb70f33c046da",
+      "sha256": "78ae607ad01799c729a17d78f131d13fe4a59861dccfe0a706d9ca235a7357dd",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -1469,7 +1469,7 @@
         "Pending until Moss reports the same score"
       ],
       "screenshot": "49-w4-score-review.png",
-      "sha256": "67daec26904349e35dfc5258d86f44d33b4bbdb0dd62d441fce84fe3bf030a04",
+      "sha256": "d1a31e029902919f78aecdcaad6bbfcdb5ff533a6288c94ac12695cafa1ac59f",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -1490,7 +1490,7 @@
         "Reporting is open"
       ],
       "screenshot": "50-w4-score-cancel.png",
-      "sha256": "7d5c38e5595dc39238ac98e39a6fafd9389df8b279f50d1df29648c43a633ebd",
+      "sha256": "e5a4085115556987149338ee044519e0fcc06c106a6c9ff56f190c079b8c568d",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -2385,7 +2385,7 @@
         "Round 3"
       ],
       "screenshot": "69-w3-draw-byes.png",
-      "sha256": "29677268cc40bf62ca78d34f63f8ed6095494ed967b3cd41205a0435856b6122",
+      "sha256": "31bce12eaabb84ae138d7088c7f4beb5b61a14dfd740de24e9089e89473ba9b9",
       "version": {
         "epoch": 2,
         "revision": 9
@@ -2618,7 +2618,7 @@
         "1 official result counted"
       ],
       "screenshot": "75-w4-agreement-standings.png",
-      "sha256": "587936473eb49df38f1b74854bd575dd17892f489c1cd1bfc24c0851094187f0",
+      "sha256": "fbdd157c0fc9ca815a427f053473b68862ddf5228c41c70f5a4d667541e8639b",
       "version": {
         "epoch": 2,
         "revision": 16
@@ -2751,7 +2751,7 @@
         "“March”"
       ],
       "screenshot": "79-lists-past-search.png",
-      "sha256": "e0adfa0845a5157f25fa6089aed3bba69fd491540a140425ac57caab28216e49",
+      "sha256": "ab2bb6130c3bb3e0aecff41249a214e180c479c6fcd256d86c94d465f79c51ce",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -2771,7 +2771,7 @@
         "No past leagues match “Halloween”."
       ],
       "screenshot": "80-lists-past-search-empty.png",
-      "sha256": "21b61d1112affbaf1659d184160630079820d7b49cad9abd27130f2aa72bfebe",
+      "sha256": "9c7c3759b88a885e747c5ef768fd26ba132c65634bfab0abf6fafa46fbeea257",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -3936,13 +3936,13 @@
         "https://creativecommons.org/licenses/by/2.0",
         "https://commons.wikimedia.org/wiki/File:Card_and_Game_Day_2014_(12001424334).jpg",
         "https://creativecommons.org/licenses/by-sa/3.0",
-        "https://commons.wikimedia.org/wiki/File:A_Group_of_Galaxy_Truckers.jpg",
-        "https://creativecommons.org/licenses/by-sa/4.0",
-        "https://commons.wikimedia.org/wiki/File:C%C3%B3rdoba-Espa%C3%B1a-IMG_20241013_115308.jpg",
+        "https://commons.wikimedia.org/wiki/File:Deskohran%C3%AD_08-10-05_006.jpg",
+        "https://creativecommons.org/licenses/by/3.0",
+        "https://commons.wikimedia.org/wiki/File:Gen_Con_-_20030724_-_Giant_Settlers_of_Catan_Game.jpg",
         "https://creativecommons.org/licenses/by/2.0",
         "https://commons.wikimedia.org/wiki/File:Bananagrams_players.jpg",
-        "https://creativecommons.org/licenses/by/2.0",
-        "https://commons.wikimedia.org/wiki/File:Table_Taft_Board_Game_Caf%C3%A9_interior.jpg"
+        "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BB%D1%83%D0%B1_%D0%BD%D0%B0%D1%81%D1%82%D1%96%D0%BB%D1%8C%D0%BD%D0%B8%D1%85_%D1%96%D0%B3%D0%BE%D1%80_01.jpg"
       ]
     },
     {
@@ -4449,37 +4449,37 @@
   "aborted_on_navigation": [
     {
       "run": "tableround-w1-offer",
-      "url": "http://127.0.0.1:53270/api/call",
+      "url": "http://127.0.0.1:55648/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w1-offer-expiry",
+      "url": "http://127.0.0.1:51954/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:52784/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w2-w4-mei",
-      "url": "http://127.0.0.1:64976/api/call",
+      "url": "http://127.0.0.1:59478/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-sunday-only",
-      "url": "http://127.0.0.1:58120/api/call",
+      "url": "http://127.0.0.1:65002/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:55820/api/call",
+      "url": "http://127.0.0.1:64623/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:56969/api/call",
+      "url": "http://127.0.0.1:55549/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:56969/api/call",
+      "url": "http://127.0.0.1:55549/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -4489,137 +4489,137 @@
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:54817/"
+      "url": "http://127.0.0.1:52490/"
     }
   ],
   "probe_responses": [
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/api/call",
+      "url": "http://127.0.0.1:52490/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/api/call",
+      "url": "http://127.0.0.1:52490/api/call",
       "status": 400
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/api/call",
+      "url": "http://127.0.0.1:52490/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/fixtures/minimal.json",
+      "url": "http://127.0.0.1:52490/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/registry.json",
+      "url": "http://127.0.0.1:52490/registry.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/tools.json",
+      "url": "http://127.0.0.1:52490/tools.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/contribution/gui.json",
+      "url": "http://127.0.0.1:52490/contribution/gui.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:54817/fixtures/minimal.json",
+      "url": "http://127.0.0.1:52490/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:52784/api/call",
+      "url": "http://127.0.0.1:59478/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:52784/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:59478/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:52784/api/call",
+      "url": "http://127.0.0.1:59478/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:52784/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:59478/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:55820/api/call",
+      "url": "http://127.0.0.1:64623/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:55820/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:64623/league/lantern-nov/match/r1"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:55820/api/call",
+      "url": "http://127.0.0.1:64623/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:55820/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:64623/league/lantern-nov/match/r1"
     }
   ]
 }

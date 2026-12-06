@@ -11,7 +11,7 @@
   "timezone": "America/Los_Angeles",
   "settle_ms": 3000,
   "policy": "GET/HEAD only, plus start.gg GraphQL POSTs whose every operation is a query; everything else aborted. No clicks, typing, sign-in or form submission. Cookie notice not answered (removed from the local copy).",
-  "redaction": "Screenshots blur entrant and player names (name, gamer tag, prefix, team member and table name cells, round-robin labels, the sidebar winner line, user links) and every photograph, avatar and background picture. MHTML files are kept outside the repository and never committed.",
+  "redaction": "Screenshots blur entrant and player names (name, gamer tag, prefix, team member and table name cells, round-robin labels, the sidebar winner line, user links), event names in event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every photograph, avatar and background picture. MHTML files are kept outside the repository and never committed.",
   "originals_dir": "<repo>/.artifacts/tableround-originals",
   "pages": [
     {
@@ -28,7 +28,7 @@
       "mhtml_sha256": "cc8616c910154f8f879154401bb474b6fa16215d138c760076f105844d95fadc",
       "mhtml_bytes": 2241347,
       "screenshot": "leagues.png",
-      "screenshot_sha256": "b2d507c44b32137d860d917a477855b819f5d4d3f5c738adf35eee638134c761",
+      "screenshot_sha256": "75098a711868b45c859cce0c9a7d9ae697f0d12660389868aad8e0d45279aea4",
       "requests": {
         "get": 107,
         "graphql_queries": 0,
@@ -58,7 +58,7 @@
       "mhtml_sha256": "f80af9575b75d8f74867d906da82adc6d5237fce1aea6325e8c7386a6ad9a19a",
       "mhtml_bytes": 5702667,
       "screenshot": "league-home.png",
-      "screenshot_sha256": "0bc677c8324743b7e45dd241ae3878a2df1d98ced43372459cda16b03863e173",
+      "screenshot_sha256": "3f132696304e0f7ccb58c641e628ce35a96d3b58b289c19eb72626d402a1d2a3",
       "requests": {
         "get": 187,
         "graphql_queries": 14,
@@ -86,7 +86,7 @@
       "mhtml_sha256": "04acb8f8a710c2ba84ac780bb0228355a540f03bb7f271a8f21f8a4c887bbedf",
       "mhtml_bytes": 2830827,
       "screenshot": "register.png",
-      "screenshot_sha256": "34aac1c7c8eb3fe8c6c51692e2644d1b09b6a539aa962104833cd3aa4a8dd0aa",
+      "screenshot_sha256": "b244fdc3aca2b71006d3b512ed9bc3a0e56f54dcfec71c45bf6f074dc7d1ad7c",
       "requests": {
         "get": 99,
         "graphql_queries": 5,
@@ -114,7 +114,7 @@
       "mhtml_sha256": "ffa1e54e637465d3cc9178ec092b8056a0bf64e93c631ede629e674551c781e3",
       "mhtml_bytes": 2928534,
       "screenshot": "event-overview.png",
-      "screenshot_sha256": "b550f05b864e3324bf741aa3bbacd36ffb9fda243e3f00e68fbb49936a19f35a",
+      "screenshot_sha256": "420d61f45f5be602b19ae73e8b05999b2e51f6fd29a021f95c206041f7b089c6",
       "requests": {
         "get": 176,
         "graphql_queries": 10,
@@ -142,7 +142,7 @@
       "mhtml_sha256": "2c78ea87b7e01f125a8297e3d7e84bf2805c38858d00f788e546172adbc9916e",
       "mhtml_bytes": 2074483,
       "screenshot": "teams.png",
-      "screenshot_sha256": "08c93c666b1c75262c6da776aa3105425a49a250c3e8cd612b03fdbc641439b1",
+      "screenshot_sha256": "7f1bcd1f59754dab851a25646c68bac9d17318021f256e1c59165ed1470fb9df",
       "requests": {
         "get": 137,
         "graphql_queries": 4,
@@ -168,7 +168,7 @@
       "mhtml_sha256": "361c990336c03c20e5cff79983765c8c4c415d3f5fa524bc9602c87bd1126df1",
       "mhtml_bytes": 2082420,
       "screenshot": "bracket.png",
-      "screenshot_sha256": "fd902815caa1c8582a4e5c1cd992ad9ee31551edbd4be4f51105a78e72b70136",
+      "screenshot_sha256": "bb50ac8b234235245319e287a8ee56af31f2a43bb5767a35736bfc5ccce6a560",
       "requests": {
         "get": 150,
         "graphql_queries": 8,
@@ -194,7 +194,7 @@
       "mhtml_sha256": "3e3f8f0c6ed52580055c4a99d4c5538a7639f2f69ab6cfb9fbc02718c9038370",
       "mhtml_bytes": 2120963,
       "screenshot": "standings.png",
-      "screenshot_sha256": "a17ce998508b972e6c6a5b7cff4c194e9b5d3ee11635ef2fe13dbd1043240020",
+      "screenshot_sha256": "c101f5ba1ce4fc57c4b875f902eab9aa65255bc10b703f7d36113bbc536fdbed",
       "requests": {
         "get": 153,
         "graphql_queries": 6,
@@ -220,7 +220,7 @@
       "mhtml_sha256": "7c07119a855cd5a6914e200fcd83134e90e7e736c37f7775146618461ede50c1",
       "mhtml_bytes": 2275359,
       "screenshot": "matches.png",
-      "screenshot_sha256": "cee7e6c1b0264bb9c0a34d3bf07336d96794f62a4ebbd056b68b5b43d6ab5367",
+      "screenshot_sha256": "7c5497bd5e510e3e5cc1fdfb79bc66d86e905a50c2f8ae2ee3ab0a30d30ff230",
       "requests": {
         "get": 158,
         "graphql_queries": 8,
@@ -232,5 +232,11 @@
         }
       }
     }
-  ]
+  ],
+  "screenshots_rendered": {
+    "at": "2026-12-06T09:27:49.540Z",
+    "browser": "Chromium 141.0.7390.37",
+    "from": "the saved MHTML of each capture, offline (every non-file request aborted)",
+    "note": "Icon fonts that start.gg loads at run time are not stored in the MHTML, so icons show as empty boxes, as in the layout report pictures."
+  }
 }
