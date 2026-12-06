@@ -1,10 +1,10 @@
 {
   "schema": "tableround.runtime-suite.v1",
-  "git_head": "3a99cad029558af5d10c2811aacc67082f860f31",
-  "package_sha256": "ced4f11437dc31ef414cacf382a6cc41a74812027e608f021e71533964845286",
+  "git_head": "49105b56cce91d6fbae6b68ed261b9ee93efd41f",
+  "package_sha256": "5fcc14d74e4545dcc97243915966ae713e11ae10d15fa49451f67625ca402c75",
   "node": "v20.17.0",
   "platform": "win32",
-  "ran_at": "2026-12-05T08:09:49.397Z",
+  "ran_at": "2026-12-06T00:09:51.262Z",
   "with_app": {
     "label": "HEAD + apps/tableround",
     "contracts_check": {
@@ -12,8 +12,8 @@
       "output": "CloudEvents + receiver-owned payload copies match."
     },
     "exit_code": 1,
-    "duration_ms": 151096,
-    "passed": 21,
+    "duration_ms": 166739,
+    "passed": 20,
     "total": 22,
     "stages": [
       {
@@ -103,7 +103,8 @@
       },
       {
         "name": "business-web-host",
-        "status": "passed"
+        "status": "failed",
+        "detail": "not ok 5 - declared static root, public files and SPA fallback stay inside those trees /   error: \"EPERM: operation not permitted, symlink '<tmp>\\\\pale-web-static-AIFlNH\\\\notes\\\\secret.html' -> '<tmp>\\\\pale-web-static-AIFlNH\\\\notes\\\\dist\\\\leak.html'\" /   code: 'EPERM'"
       }
     ]
   },
@@ -114,8 +115,8 @@
       "output": "CloudEvents + receiver-owned payload copies match."
     },
     "exit_code": 1,
-    "duration_ms": 146980,
-    "passed": 21,
+    "duration_ms": 173621,
+    "passed": 20,
     "total": 22,
     "stages": [
       {
@@ -205,7 +206,8 @@
       },
       {
         "name": "business-web-host",
-        "status": "passed"
+        "status": "failed",
+        "detail": "not ok 5 - declared static root, public files and SPA fallback stay inside those trees /   error: \"EPERM: operation not permitted, symlink '<tmp>\\\\pale-web-static-9BY7Je\\\\notes\\\\secret.html' -> '<tmp>\\\\pale-web-static-9BY7Je\\\\notes\\\\dist\\\\leak.html'\" /   code: 'EPERM'"
       }
     ]
   },

@@ -3,22 +3,22 @@
   "suite": "history",
   "app": "tableround",
   "app_version": "1.0.0",
-  "package_sha256": "ced4f11437dc31ef414cacf382a6cc41a74812027e608f021e71533964845286",
-  "package_files": 70,
+  "package_sha256": "5fcc14d74e4545dcc97243915966ae713e11ae10d15fa49451f67625ca402c75",
+  "package_files": 129,
   "package_digest_scope": "every file under apps/tableround except evidence/",
   "runtime_version": "1.6.0",
   "core_api": "1.2.0",
   "contribution_revision": "0.4.0",
   "node": "v20.17.0",
   "platform": "win32",
-  "git_head": "3a99cad029558af5d10c2811aacc67082f860f31",
+  "git_head": "49105b56cce91d6fbae6b68ed261b9ee93efd41f",
   "git_branch": "proposal/tableround",
   "app_files_match_head": true,
   "worktree_note": "Every App file outside evidence/ equals git_head.",
   "history_seed": "tableround-history-v1",
   "policy": "fixtures/policies.json (scenario profile, all 15 tools)",
-  "started_at": "2026-12-05T08:10:51.991Z",
-  "finished_at": "2026-12-05T08:11:12.592Z",
+  "started_at": "2026-12-06T00:10:57.955Z",
+  "finished_at": "2026-12-06T00:11:19.702Z",
   "transport": "stdio MCP, separate Infra and Agent processes per run",
   "passed": true,
   "checks_passed": 6,
@@ -52,7 +52,7 @@
         "records": 683,
         "app_records": 784
       },
-      "duration_ms": 3451,
+      "duration_ms": 3542,
       "served": 198,
       "manifest_rows": 683,
       "hidden_private_rows": 485,
@@ -1000,6 +1000,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -1679,6 +1691,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "fay": "Fay",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "moss": "Moss",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -2433,6 +2457,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "fern": "Fern",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -3187,6 +3223,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "fern": "Fern",
+                "lark": "Lark",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -3518,6 +3566,16 @@
             ],
             "total": 15,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "moss": "Moss",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -4290,6 +4348,18 @@
             ],
             "total": 39,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "fern": "Fern",
+                "heron": "Heron"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -5310,7 +5380,7 @@
         "records": 663,
         "app_records": 764
       },
-      "duration_ms": 3375,
+      "duration_ms": 3408,
       "served": 187,
       "manifest_rows": 663,
       "hidden_private_rows": 476,
@@ -6258,6 +6328,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "fern": "Fern",
+                "oak": "Oak",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -7012,6 +7094,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "moss": "Moss",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -7271,6 +7365,15 @@
             ],
             "total": 11,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "birch": "Birch",
+                "fern": "Fern",
+                "moss": "Moss",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -7950,6 +8053,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "ember": "Ember",
+                "fern": "Fern"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -8647,6 +8762,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "oak": "Oak",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -9344,6 +9471,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "eli": "Eli",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "fern": "Fern",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -10342,7 +10481,7 @@
         "records": 667,
         "app_records": 772
       },
-      "duration_ms": 3348,
+      "duration_ms": 3617,
       "served": 164,
       "manifest_rows": 667,
       "hidden_private_rows": 503,
@@ -11309,6 +11448,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "heron": "Heron",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -11988,6 +12139,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "heron": "Heron",
+                "lark": "Lark",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -12319,6 +12482,16 @@
             ],
             "total": 15,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "ember": "Ember",
+                "heron": "Heron",
+                "lark": "Lark"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -12998,6 +13171,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "fern": "Fern",
+                "lark": "Lark"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -13677,6 +13862,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -13957,6 +14154,15 @@
             ],
             "total": 12,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "heron": "Heron",
+                "moss": "Moss",
+                "oak": "Oak",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -14909,7 +15115,7 @@
         "records": 673,
         "app_records": 769
       },
-      "duration_ms": 3285,
+      "duration_ms": 3659,
       "served": 198,
       "manifest_rows": 673,
       "hidden_private_rows": 475,
@@ -15876,6 +16082,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "heron": "Heron",
+                "lark": "Lark"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -16591,6 +16809,18 @@
             ],
             "total": 36,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "fern": "Fern",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -17345,6 +17575,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -17604,6 +17846,15 @@
             ],
             "total": 11,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "birch": "Birch",
+                "heron": "Heron",
+                "lark": "Lark",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -18358,6 +18609,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "heron": "Heron",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -19148,6 +19411,18 @@
             ],
             "total": 40,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "fern": "Fern",
+                "heron": "Heron",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -20145,7 +20420,7 @@
       "status": "passed",
       "error": null,
       "run_id": "hist-task-mei",
-      "duration_ms": 7070,
+      "duration_ms": 7392,
       "first_session": "2026-11-01T12:00:00-08:00",
       "included_editions": 22,
       "excluded_editions": [
@@ -21033,6 +21308,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -21712,6 +21999,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "fay": "Fay",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "moss": "Moss",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -22466,6 +22765,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "fern": "Fern",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -23220,6 +23531,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "fern": "Fern",
+                "lark": "Lark",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -23551,6 +23874,16 @@
             ],
             "total": 15,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "moss": "Moss",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -24323,6 +24656,18 @@
             ],
             "total": 39,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "fern": "Fern",
+                "heron": "Heron"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -25002,6 +25347,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "fern": "Fern",
+                "oak": "Oak",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -25756,6 +26113,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "moss": "Moss",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -26015,6 +26384,15 @@
             ],
             "total": 11,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "birch": "Birch",
+                "fern": "Fern",
+                "moss": "Moss",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -26694,6 +27072,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "ember": "Ember",
+                "fern": "Fern"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -27391,6 +27781,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "oak": "Oak",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -28088,6 +28490,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "eli": "Eli",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "fern": "Fern",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -28785,6 +29199,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "heron": "Heron",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -29464,6 +29890,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "heron": "Heron",
+                "lark": "Lark",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -29795,6 +30233,16 @@
             ],
             "total": 15,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "ember": "Ember",
+                "heron": "Heron",
+                "lark": "Lark"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -30474,6 +30922,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "fern": "Fern",
+                "lark": "Lark"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -31153,6 +31613,18 @@
             ],
             "total": 34,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "moss": "Moss"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -31433,6 +31905,15 @@
             ],
             "total": 12,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "heron": "Heron",
+                "moss": "Moss",
+                "oak": "Oak",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -32130,6 +32611,18 @@
             ],
             "total": 35,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "heron": "Heron",
+                "lark": "Lark"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -32845,6 +33338,18 @@
             ],
             "total": 36,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "fern": "Fern",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -33599,6 +34104,18 @@
             ],
             "total": 38,
             "next_cursor": null,
+            "names": {
+              "people": {
+                "bo": "Bo",
+                "inez": "Inez"
+              },
+              "teams": {
+                "copper": "Copper",
+                "ember": "Ember",
+                "lark": "Lark",
+                "oak": "Oak"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -33912,6 +34429,16 @@
             ],
             "total": 14,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {
+                "birch": "Birch",
+                "copper": "Copper",
+                "heron": "Heron",
+                "lark": "Lark",
+                "slate": "Slate"
+              }
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -33928,6 +34455,10 @@
             "records": [],
             "total": 0,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {}
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
@@ -33944,6 +34475,10 @@
             "records": [],
             "total": 0,
             "next_cursor": null,
+            "names": {
+              "people": {},
+              "teams": {}
+            },
             "status": "ok",
             "app_id": "tableround",
             "version": {
