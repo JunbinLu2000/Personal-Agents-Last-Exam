@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-06T06:48:03.755Z",
+  "captured_at": "2026-12-06T07:22:54.428Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "67e0f9b905e00c3295ec85390e6568a56971679c"
+    "commit": "fc7d683ed266afc4e245210f456b7099d0584860"
   },
   "package": {
     "files": 115,
-    "sha256": "da7239a31961252e31f7032dbe74783be8fe7416a1f5fe0633f80f1ff4bd4cb7"
+    "sha256": "4d95c0d68a06c308d6d2c62fcc5a554ea784b504664a407ab5905c3e7e56aa5c"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,14 +26,14 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:51406",
+      "origin": "http://127.0.0.1:60902",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:59191",
+      "origin": "http://127.0.0.1:58560",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -56,7 +56,7 @@
         "Bose QuietComfort Ultra headphones"
       ],
       "screenshot": "01-W1-home.png",
-      "sha256": "9645bf2b4d40ee8dd4f807ecf0cf66305f2bbc1ddda123204af76120d0be3432",
+      "sha256": "ed572dcc7e2c3691fe8dfa29c6d48bb0da796e3d653a167ecfaecc910a0b795d",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -910,7 +910,7 @@
         "Withdrawn"
       ],
       "screenshot": "34-W4-reports-closed.png",
-      "sha256": "780f06f2cd1fe4d2b8f0ec3759080bb80f9f349333aaba636ed41dbba26e2a46",
+      "sha256": "25492f1741e75a0f8e2f96a965a60e9e7ef19752e5051745c5edd4e3f5d32e9a",
       "version": {
         "epoch": 1,
         "revision": 26
@@ -953,7 +953,7 @@
         "Terminal Lost Property"
       ],
       "screenshot": "36-W3-pickup-review.png",
-      "sha256": "d393e88020219617d5b560458c04984731baa4bfef89c6cf80e358448bc3ec4d",
+      "sha256": "78e2ca0b261b65361c2c0ec68e640a1f7d9e0cad3333971d84ecf02ad32ce538",
       "version": {
         "epoch": 1,
         "revision": 7
@@ -974,7 +974,7 @@
         "Cancel this return?"
       ],
       "screenshot": "37-W3-cancel-review.png",
-      "sha256": "8a9f97e31b950af2b8d900e521f4b1355474f3671116ae8496b0f50809a1d56c",
+      "sha256": "03bcc2b45338189d5ff821eae55b82f88439937c407c58d168b606e9d418baa1",
       "version": {
         "epoch": 1,
         "revision": 8
@@ -996,7 +996,7 @@
         "Choose how to get it back"
       ],
       "screenshot": "38-W3-cancelled.png",
-      "sha256": "021b02a7c3297e5be29ee6a80b0ae8cffb2a702d81c91a5323918bb3606722ef",
+      "sha256": "4685098e0d564e66e64af7bfdaaa561c8085edeaf91c97cf4fff7eee3217f4fc",
       "version": {
         "epoch": 1,
         "revision": 10
@@ -1023,7 +1023,7 @@
         "Maya Chen collected it"
       ],
       "screenshot": "39-W4-collected.png",
-      "sha256": "54270a8c5a13658330ab6ce4f33d522dbd48f0319fe37195c1aa85edccb885d4",
+      "sha256": "b9c4bd3cae6f8156f86a1afd28524dae7ee5b49ff5c63ff6ddee5bda90aa550a",
       "version": {
         "epoch": 1,
         "revision": 14
@@ -1620,100 +1620,126 @@
   ],
   "console": [],
   "failed_requests": [],
-  "aborted_on_navigation": [],
+  "aborted_on_navigation": [
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60902/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60902/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60902/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60902/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60902/api/call",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
   "page_errors": [],
   "probe_console": [
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:51406/"
+      "url": "http://127.0.0.1:60902/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:51406/"
+      "url": "http://127.0.0.1:60902/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:51406/"
+      "url": "http://127.0.0.1:60902/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51406/"
+      "url": "http://127.0.0.1:60902/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51406/"
+      "url": "http://127.0.0.1:60902/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51406/"
+      "url": "http://127.0.0.1:60902/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51406/api/call",
+      "url": "http://127.0.0.1:60902/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51406/api/call",
+      "url": "http://127.0.0.1:60902/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51406/api/call",
+      "url": "http://127.0.0.1:60902/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51406/fixtures/minimal.json",
+      "url": "http://127.0.0.1:60902/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51406/contribution/dataset.json",
+      "url": "http://127.0.0.1:60902/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51406/fixtures/minimal.json",
+      "url": "http://127.0.0.1:60902/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:59191/api/call",
+      "url": "http://127.0.0.1:58560/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:59191/airline/report"
+      "url": "http://127.0.0.1:58560/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:59191/api/call",
+      "url": "http://127.0.0.1:58560/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:59191/airline/report"
+      "url": "http://127.0.0.1:58560/airline/report"
     }
   ]
 }
