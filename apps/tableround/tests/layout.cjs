@@ -195,28 +195,50 @@ function pairFacts(text, name) {
     .map(m => ({fact: m[1].trim(), candidate: m[2], reference: m[3], agree: Number(m[4])}));
 }
 
-// Why the matches pair scores low, from this run's measured facts. The reference picture of that page is almost
-// entirely blurred, so a reader cannot see in it what the facts measured.
-function matchesNote(meta, text) {
-  const pair = meta.pairs.find(p => p.name === 'matches');
-  if (!pair || pair.score == null || pair.score >= 0.8) return [];
-  const facts = pairFacts(text, 'matches');
-  const why = {
-    'content starts at': 'start.gg starts its match list under the search box and the Filters button; TableRound\'s page content starts near the top of the page.',
-    'cells per row': 'start.gg draws each set as one block; TableRound\'s match card is measured as separate cells (round, the two teams with their games, status).',
-    'content width': 'start.gg\'s set list is a narrower column than TableRound\'s match cards.',
-    'list row height': 'start.gg\'s set block (two entrants stacked, with their game counts) is taller than TableRound\'s match row.'
-  };
-  return ['## Why the `matches` pair scores ' + pair.score.toFixed(2), '',
-    'The score comes from layout facts measured on the pages, not from the pictures. The original is measured from its saved MHTML with nothing blurred; ' +
+// Pairs scoring under 0.80, explained from this run's measured facts. The skill's facts (layout_facts.py): "content
+// starts at" is the 5th-percentile left edge of all visible text, measured from the main area's left edge (0 here: no
+// side rail is detected on either side), "content width" runs to the 95th-percentile right edge, "cells per row" counts
+// the columns of text in one row of a list, "picture share" the page area covered by pictures.
+const LOW_PAIRS = {
+  matches: {
+    intro: ['The score comes from layout facts measured on the pages, not from the pictures. The original is measured from its saved MHTML with nothing blurred; ' +
       'the blur described under "Redaction" below is applied afterwards, to the screenshot only. The blur therefore does not lower the score.', '',
     'What the blur changes is the picture a reader compares. On start.gg\'s Matches page the redaction rule (entrant and player names, avatars) covers almost every element of each set: ' +
       'the round label, both entrants, their game counts and the status. [`../reference/matches.png`](../reference/matches.png) and the report therefore show the event tabs, the search and Filters bar and ' +
-      '"Displaying 1 - 15 of 65 matches", but the list itself only as grey blocks, so the side-by-side view cannot show how the two lists are built. The facts below are what the score measured under that blur:', '',
-    '| Fact | TableRound | start.gg | Agree | What differs |', '| --- | ---: | ---: | ---: | --- |',
-    ...facts.map(f => '| ' + f.fact + ' | ' + f.candidate + ' | ' + f.reference + ' | ' + f.agree + '% | ' + (f.agree < 80 ? (why[f.fact] || 'see the report') : 'close') + ' |'), '',
-    'The low agreements are in where the list starts and how one match row is divided, which is a difference in how each site builds a match row, not a different page: both show the event\'s Matches tab with filters above one card per match (checked under "Pairs the skill asks to check"). ' +
-      'A less blurred capture would make the picture easier to compare but would not change the score, and it would put entrant names into the repository, which the redaction policy avoids; the capture is kept as it is.', ''];
+      '"Displaying 1 - 15 of 65 matches", but the list itself only as grey blocks, so the side-by-side view cannot show how the two lists are built. The facts below are what the score measured, under that blur:'],
+    why: {
+      'content starts at': 'Where the page\'s text begins from the left. start.gg\'s 65 sets put most of its text in the list, right of its left sidebar. TableRound\'s six match cards hold less text, so the text of its left rail and league sidebar (shop name, league title, page links) makes up more of the page and pulls the 5th percentile to the left.',
+      'content width': 'Mostly follows from the left edge above: TableRound\'s text begins further left, so it spans a wider run.',
+      'cells per row': 'start.gg draws each set as one block, measured as one column of text; a TableRound match card is measured as several columns (round label, team letter avatars, team names with their games, status).',
+      'list row height': 'start.gg\'s set block is taller than TableRound\'s match card.'
+    },
+    outro: 'The low agreements are in where the page\'s text begins and how a match row is divided, a difference in how each site builds the page, not a different page: both show the event\'s Matches tab with filters above one card per match (checked under "Pairs the skill asks to check"). ' +
+      'A less blurred capture would make the picture easier to compare but would not change the score, and it would put entrant names into the repository, which the redaction policy avoids; the capture is kept as it is.'
+  },
+  leagues: {
+    intro: ['Each start.gg result card shows the tournament\'s picture at its left. A Lantern Table league has no uploaded picture, so TableRound shows a letter tile with the league\'s month ("Nov") there, in the letter-avatar style start.gg uses for an entrant without a picture (implementation re-review, Must fix 2; the slot held a drawn badge before). The tile is text, not a picture, and that moves three facts:'],
+    why: {
+      'picture share': 'start.gg\'s cards show pictures; TableRound\'s tiles are text, so no picture is measured.',
+      'content starts at': 'The month in each tile is now the leftmost text of every card, so the page\'s text begins at the tiles instead of at the card titles (with the drawn badge it began at the titles, level with start.gg).',
+      'cells per row': 'The tile\'s month is one more column of text in each card.',
+      'content width': 'Follows from the left edge above.'
+    },
+    outro: 'The page, its search band, filter chips and result cards are otherwise as before.'
+  }
+};
+
+function lowScoreNotes(meta, text) {
+  const out = [];
+  for (const [name, note] of Object.entries(LOW_PAIRS)) {
+    const pair = meta.pairs.find(p => p.name === name);
+    if (!pair || pair.score == null || pair.score >= 0.8) continue;
+    const facts = pairFacts(text, name);
+    out.push('## Why the `' + name + '` pair scores ' + pair.score.toFixed(2), '', ...note.intro, '',
+      '| Fact | TableRound | start.gg | Agree | What differs |', '| --- | ---: | ---: | ---: | --- |',
+      ...facts.map(f => '| ' + f.fact + ' | ' + f.candidate + ' | ' + f.reference + ' | ' + f.agree + '% | ' + (f.agree < 80 ? (note.why[f.fact] || 'see the report') : 'close') + ' |'), '',
+      note.outro, '');
+  }
+  return out;
 }
 
 function readme(meta, text) {
@@ -240,7 +262,7 @@ function readme(meta, text) {
     ...(flags => flags.length ? ['## Pairs the skill asks to check', '',
       'When a page is more alike another reference page than its own, the skill asks to check that the pair shows the same page. Each such note and the check:', '',
       ...flags.map(f => '- `' + f.pair + '`: "' + f.note + '". ' + f.answer), ''] : ['## Pairs the skill asks to check', '', 'None: every page is most alike its own original.', ''])(skillFlags(text, PAIRS)),
-    ...matchesNote(meta, text),
+    ...lowScoreNotes(meta, text),
     '## Pages without a measured original', '',
     'Following the skill, these are left out of both measurement lists and recorded here with the reason and what stands in for them. ' +
       'Help articles about these steps are not their pages and are not scored. Reviewer confirmation is asked for each N/A in `../README.md`.', '',
