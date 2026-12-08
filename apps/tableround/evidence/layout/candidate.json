@@ -13,19 +13,19 @@
   },
   "columns": {
    "n": 1,
-   "w": 750
+   "w": 864
   },
   "content": {
-   "x": 314,
-   "w": 750
+   "x": 200,
+   "w": 864
   },
   "cards": null,
   "rows": {
    "w": 942,
    "h": 168,
-   "cells": 2
+   "cells": 3
   },
-  "pictures": 0.074,
+  "pictures": 0,
   "type": {
    "body_px": 14,
    "heading_px": 18
@@ -53,8 +53,8 @@
    "w": 952
   },
   "content": {
-   "x": 94,
-   "w": 1116
+   "x": 72,
+   "w": 1138
   },
   "cards": null,
   "rows": {
@@ -62,7 +62,7 @@
    "h": 25,
    "cells": 1
   },
-  "pictures": 0.188,
+  "pictures": 0.179,
   "type": {
    "body_px": 14,
    "heading_px": 32
@@ -114,7 +114,7 @@
   "facts_version": 9,
   "url": "http://127.0.0.1:<port>/league/lantern-nov/event",
   "viewport": 1280,
-  "scroll_h": 999,
+  "scroll_h": 983,
   "top": {
    "h": 0,
    "bg": null
@@ -124,17 +124,17 @@
   },
   "columns": {
    "n": 1,
-   "w": 1119
+   "w": 1131
   },
   "content": {
-   "x": 84,
-   "w": 1119
+   "x": 72,
+   "w": 1131
   },
   "cards": null,
   "rows": {
    "w": 872,
    "h": 275,
-   "cells": 5
+   "cells": 6
   },
   "pictures": 0,
   "type": {
@@ -170,7 +170,7 @@
   "cards": null,
   "rows": {
    "w": 870,
-   "h": 78,
+   "h": 73,
    "cells": 3
   },
   "pictures": 0,
@@ -198,11 +198,11 @@
   },
   "columns": {
    "n": 1,
-   "w": 1001
+   "w": 1016
   },
   "content": {
-   "x": 94,
-   "w": 1001
+   "x": 79,
+   "w": 1016
   },
   "cards": null,
   "rows": {
@@ -235,16 +235,16 @@
   },
   "columns": {
    "n": 1,
-   "w": 1066
+   "w": 1078
   },
   "content": {
-   "x": 84,
-   "w": 1066
+   "x": 72,
+   "w": 1078
   },
   "cards": null,
   "rows": {
    "w": 870,
-   "h": 78,
+   "h": 73,
    "cells": 8
   },
   "pictures": 0,
@@ -272,17 +272,17 @@
   },
   "columns": {
    "n": 1,
-   "w": 937
+   "w": 951
   },
   "content": {
-   "x": 94,
-   "w": 937
+   "x": 79,
+   "w": 951
   },
   "cards": null,
   "rows": {
    "w": 870,
    "h": 107,
-   "cells": 5
+   "cells": 6
   },
   "pictures": 0,
   "type": {

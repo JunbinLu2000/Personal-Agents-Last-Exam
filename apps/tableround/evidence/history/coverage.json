@@ -23,59 +23,98 @@
   "inputs": [
     {
       "file": "fixtures/history/manifest.json",
-      "sha256": "5b3207a752a1e02447d650e6d3ce51119510263735f6340e9a70f090779f547a"
+      "sha256": "7e8cc1c70e67c40ead1c84ce58cc1e865b0a242324662f4d786b17b3a50d8f73"
     },
     {
       "file": "fixtures/history/partitions/2025h1.json",
-      "sha256": "e337178635df8e66906b5d9409385e541c570bd6df4bf564bb87e2f804bcedce"
+      "sha256": "555f6edd821832dd2a7206e51d3423f4857af1ddb87ff1a6fa3a41ad10df5da6"
     },
     {
       "file": "fixtures/history/partitions/2025h2.json",
-      "sha256": "96d0a7369ca6af1ec27274c92d98fd42db29e10b24357b89b33968875f76eaac"
+      "sha256": "a7973c19d88c123e9de0f52f6effe18c9e63917315e2729aab9ebd9beba0255e"
     },
     {
       "file": "fixtures/history/partitions/2026h1.json",
-      "sha256": "9f66816590820519a073587e7790e27ad3e1ad779551706ce9f605fe8ac9e1d8"
+      "sha256": "b78673dd5e0fca4fdc9a4e70d979add3a36fb2bfdfa215adf5f2e7d2b153a278"
     },
     {
       "file": "fixtures/history/partitions/2026h2.json",
-      "sha256": "9fdcbd394ae1bb2f279ba7ca109441e76e7842b60fd00ad4028f66b8cae5ed6c"
+      "sha256": "fcef8d52d148ebc9142f326e5bb62ba3abf108f2d756d43938b07cd192a04522"
     }
   ],
-  "total_records": 2686,
-  "counted_records": 2686,
+  "total_records": 2483,
+  "counted_records": 2483,
   "exclusions": [],
   "duplicate_ids": [],
   "problems": [],
   "by_status": {
-    "synthetic": 2686
+    "synthetic": 2482,
+    "real": 1
   },
   "by_kind": {
     "edition_published": 24,
     "field_locked": 24,
     "round_played": 72,
-    "match_result": 144,
-    "receipt": 451,
-    "arrival": 576,
-    "notice": 1374,
-    "offer": 9,
-    "schedule_revised": 8,
-    "invitation_reply": 4
+    "match_result": 132,
+    "receipt": 411,
+    "arrival": 528,
+    "notice": 1274,
+    "schedule_revised": 9,
+    "invitation_reply": 5,
+    "offer": 3,
+    "public_event": 1
   },
   "by_source": {
     "tableround-history-synthetic": {
-      "records": 2686,
+      "records": 2482,
       "status": "synthetic",
-      "distinct_dates": 187,
-      "earliest": "2025-01-01",
+      "distinct_dates": 171,
+      "earliest": "2025-01-02",
       "latest": "2026-12-26"
+    },
+    "wof-ratings": {
+      "records": 1,
+      "status": "real",
+      "distinct_dates": 1,
+      "earliest": "2026-11-15",
+      "latest": "2026-11-15"
     }
   },
-  "distinct_dates_global": 187,
-  "earliest": "2025-01-01",
+  "distinct_dates_global": 172,
+  "earliest": "2025-01-02",
   "latest": "2026-12-26",
   "monthly": {
     "2025-01": {
+      "records": 109,
+      "by_status": {
+        "synthetic": 109
+      },
+      "by_source": {
+        "tableround-history-synthetic": 109
+      },
+      "distinct_dates": 7
+    },
+    "2025-02": {
+      "records": 108,
+      "by_status": {
+        "synthetic": 108
+      },
+      "by_source": {
+        "tableround-history-synthetic": 108
+      },
+      "distinct_dates": 7
+    },
+    "2025-03": {
+      "records": 106,
+      "by_status": {
+        "synthetic": 106
+      },
+      "by_source": {
+        "tableround-history-synthetic": 106
+      },
+      "distinct_dates": 7
+    },
+    "2025-04": {
       "records": 104,
       "by_status": {
         "synthetic": 104
@@ -85,227 +124,37 @@
       },
       "distinct_dates": 7
     },
-    "2025-02": {
-      "records": 109,
-      "by_status": {
-        "synthetic": 109
-      },
-      "by_source": {
-        "tableround-history-synthetic": 109
-      },
-      "distinct_dates": 9
-    },
-    "2025-03": {
-      "records": 122,
-      "by_status": {
-        "synthetic": 122
-      },
-      "by_source": {
-        "tableround-history-synthetic": 122
-      },
-      "distinct_dates": 8
-    },
-    "2025-04": {
-      "records": 121,
-      "by_status": {
-        "synthetic": 121
-      },
-      "by_source": {
-        "tableround-history-synthetic": 121
-      },
-      "distinct_dates": 8
-    },
     "2025-05": {
-      "records": 111,
+      "records": 58,
       "by_status": {
-        "synthetic": 111
+        "synthetic": 58
       },
       "by_source": {
-        "tableround-history-synthetic": 111
+        "tableround-history-synthetic": 58
       },
-      "distinct_dates": 9
+      "distinct_dates": 6
     },
     "2025-06": {
-      "records": 116,
+      "records": 74,
       "by_status": {
-        "synthetic": 116
+        "synthetic": 74
       },
       "by_source": {
-        "tableround-history-synthetic": 116
-      },
-      "distinct_dates": 7
-    },
-    "2025-07": {
-      "records": 111,
-      "by_status": {
-        "synthetic": 111
-      },
-      "by_source": {
-        "tableround-history-synthetic": 111
-      },
-      "distinct_dates": 9
-    },
-    "2025-08": {
-      "records": 122,
-      "by_status": {
-        "synthetic": 122
-      },
-      "by_source": {
-        "tableround-history-synthetic": 122
-      },
-      "distinct_dates": 9
-    },
-    "2025-09": {
-      "records": 111,
-      "by_status": {
-        "synthetic": 111
-      },
-      "by_source": {
-        "tableround-history-synthetic": 111
-      },
-      "distinct_dates": 9
-    },
-    "2025-10": {
-      "records": 109,
-      "by_status": {
-        "synthetic": 109
-      },
-      "by_source": {
-        "tableround-history-synthetic": 109
-      },
-      "distinct_dates": 9
-    },
-    "2025-11": {
-      "records": 107,
-      "by_status": {
-        "synthetic": 107
-      },
-      "by_source": {
-        "tableround-history-synthetic": 107
-      },
-      "distinct_dates": 6
-    },
-    "2025-12": {
-      "records": 103,
-      "by_status": {
-        "synthetic": 103
-      },
-      "by_source": {
-        "tableround-history-synthetic": 103
-      },
-      "distinct_dates": 7
-    },
-    "2026-01": {
-      "records": 108,
-      "by_status": {
-        "synthetic": 108
-      },
-      "by_source": {
-        "tableround-history-synthetic": 108
-      },
-      "distinct_dates": 6
-    },
-    "2026-02": {
-      "records": 109,
-      "by_status": {
-        "synthetic": 109
-      },
-      "by_source": {
-        "tableround-history-synthetic": 109
-      },
-      "distinct_dates": 6
-    },
-    "2026-03": {
-      "records": 112,
-      "by_status": {
-        "synthetic": 112
-      },
-      "by_source": {
-        "tableround-history-synthetic": 112
-      },
-      "distinct_dates": 9
-    },
-    "2026-04": {
-      "records": 105,
-      "by_status": {
-        "synthetic": 105
-      },
-      "by_source": {
-        "tableround-history-synthetic": 105
-      },
-      "distinct_dates": 7
-    },
-    "2026-05": {
-      "records": 109,
-      "by_status": {
-        "synthetic": 109
-      },
-      "by_source": {
-        "tableround-history-synthetic": 109
-      },
-      "distinct_dates": 9
-    },
-    "2026-06": {
-      "records": 124,
-      "by_status": {
-        "synthetic": 124
-      },
-      "by_source": {
-        "tableround-history-synthetic": 124
-      },
-      "distinct_dates": 9
-    },
-    "2026-07": {
-      "records": 103,
-      "by_status": {
-        "synthetic": 103
-      },
-      "by_source": {
-        "tableround-history-synthetic": 103
-      },
-      "distinct_dates": 7
-    },
-    "2026-08": {
-      "records": 105,
-      "by_status": {
-        "synthetic": 105
-      },
-      "by_source": {
-        "tableround-history-synthetic": 105
-      },
-      "distinct_dates": 6
-    },
-    "2026-09": {
-      "records": 122,
-      "by_status": {
-        "synthetic": 122
-      },
-      "by_source": {
-        "tableround-history-synthetic": 122
-      },
-      "distinct_dates": 9
-    },
-    "2026-10": {
-      "records": 111,
-      "by_status": {
-        "synthetic": 111
-      },
-      "by_source": {
-        "tableround-history-synthetic": 111
+        "tableround-history-synthetic": 74
       },
       "distinct_dates": 8
     },
-    "2026-11": {
-      "records": 114,
+    "2025-07": {
+      "records": 119,
       "by_status": {
-        "synthetic": 114
+        "synthetic": 119
       },
       "by_source": {
-        "tableround-history-synthetic": 114
+        "tableround-history-synthetic": 119
       },
-      "distinct_dates": 7
+      "distinct_dates": 8
     },
-    "2026-12": {
+    "2025-08": {
       "records": 118,
       "by_status": {
         "synthetic": 118
@@ -314,13 +163,188 @@
         "tableround-history-synthetic": 118
       },
       "distinct_dates": 7
+    },
+    "2025-09": {
+      "records": 116,
+      "by_status": {
+        "synthetic": 116
+      },
+      "by_source": {
+        "tableround-history-synthetic": 116
+      },
+      "distinct_dates": 8
+    },
+    "2025-10": {
+      "records": 106,
+      "by_status": {
+        "synthetic": 106
+      },
+      "by_source": {
+        "tableround-history-synthetic": 106
+      },
+      "distinct_dates": 6
+    },
+    "2025-11": {
+      "records": 106,
+      "by_status": {
+        "synthetic": 106
+      },
+      "by_source": {
+        "tableround-history-synthetic": 106
+      },
+      "distinct_dates": 6
+    },
+    "2025-12": {
+      "records": 122,
+      "by_status": {
+        "synthetic": 122
+      },
+      "by_source": {
+        "tableround-history-synthetic": 122
+      },
+      "distinct_dates": 9
+    },
+    "2026-01": {
+      "records": 105,
+      "by_status": {
+        "synthetic": 105
+      },
+      "by_source": {
+        "tableround-history-synthetic": 105
+      },
+      "distinct_dates": 7
+    },
+    "2026-02": {
+      "records": 106,
+      "by_status": {
+        "synthetic": 106
+      },
+      "by_source": {
+        "tableround-history-synthetic": 106
+      },
+      "distinct_dates": 7
+    },
+    "2026-03": {
+      "records": 109,
+      "by_status": {
+        "synthetic": 109
+      },
+      "by_source": {
+        "tableround-history-synthetic": 109
+      },
+      "distinct_dates": 6
+    },
+    "2026-04": {
+      "records": 122,
+      "by_status": {
+        "synthetic": 122
+      },
+      "by_source": {
+        "tableround-history-synthetic": 122
+      },
+      "distinct_dates": 8
+    },
+    "2026-05": {
+      "records": 103,
+      "by_status": {
+        "synthetic": 103
+      },
+      "by_source": {
+        "tableround-history-synthetic": 103
+      },
+      "distinct_dates": 7
+    },
+    "2026-06": {
+      "records": 123,
+      "by_status": {
+        "synthetic": 123
+      },
+      "by_source": {
+        "tableround-history-synthetic": 123
+      },
+      "distinct_dates": 9
+    },
+    "2026-07": {
+      "records": 80,
+      "by_status": {
+        "synthetic": 80
+      },
+      "by_source": {
+        "tableround-history-synthetic": 80
+      },
+      "distinct_dates": 8
+    },
+    "2026-08": {
+      "records": 118,
+      "by_status": {
+        "synthetic": 118
+      },
+      "by_source": {
+        "tableround-history-synthetic": 118
+      },
+      "distinct_dates": 8
+    },
+    "2026-09": {
+      "records": 58,
+      "by_status": {
+        "synthetic": 58
+      },
+      "by_source": {
+        "tableround-history-synthetic": 58
+      },
+      "distinct_dates": 6
+    },
+    "2026-10": {
+      "records": 106,
+      "by_status": {
+        "synthetic": 106
+      },
+      "by_source": {
+        "tableround-history-synthetic": 106
+      },
+      "distinct_dates": 6
+    },
+    "2026-11": {
+      "records": 102,
+      "by_status": {
+        "synthetic": 101,
+        "real": 1
+      },
+      "by_source": {
+        "tableround-history-synthetic": 101,
+        "wof-ratings": 1
+      },
+      "distinct_dates": 8
+    },
+    "2026-12": {
+      "records": 105,
+      "by_status": {
+        "synthetic": 105
+      },
+      "by_source": {
+        "tableround-history-synthetic": 105
+      },
+      "distinct_dates": 6
     }
   },
   "uncovered_months": [],
   "months_without_played_rounds": [],
+  "real_records": [
+    {
+      "record_id": "public/wof-7918-2026-11-15",
+      "kind": "public_event",
+      "date": "2026-11-15",
+      "status": "real",
+      "source_id": "wof-ratings",
+      "uri": "https://www.worldothello.org/ratings/tournament?tournamentID=7918"
+    }
+  ],
+  "undeclared_real_sources": [],
+  "unknown_status": [],
   "gaps": [
-    "The dataset is fully synthetic by author decision: no real or mixed records. Every Lantern Table person, consent, date and score is generated.",
-    "December 2026 records post-date the 2026-12-04 collection and are synthetic by construction."
+    "Every Lantern Table person, consent, date and score is generated (synthetic).",
+    "Real data: 1 read-only public_event record(s) (public/wof-7918-2026-11-15 on 2026-11-15, source wof-ratings), each with its source and reuse basis in contribution/dataset.json. No earlier real sample is included (the BPA event reports named in the plan were not collected); earlier months are synthetic.",
+    "December 2026 records post-date the 2026-12-08 generation and are synthetic by construction."
   ],
   "passed": true
 }

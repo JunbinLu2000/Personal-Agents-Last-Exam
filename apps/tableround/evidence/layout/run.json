@@ -4,17 +4,17 @@
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "dcf2cfe8af52758e6c4b9fc1623506d3c0c5a856"
+    "commit": "121af8499c128e49f2ea6c3209b195f99fa594c3"
   },
   "package": {
-    "files": 129,
-    "sha256": "63f2e599b0e4282698056ac9a731037ce021183b13b46c0952fb3c60d10d3f1a"
+    "files": 106,
+    "sha256": "8e847a7eb2db9842059796afebbac9bdcf751de0e914344be50c0e7bc61d2c24"
   },
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nleagues: top bar 151  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 8%  title \"Start Your Search | start.gg\"\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 40px/1 cells  pictures 43%  title \"cardd's basemen... | Details\"\nregister: top bar 73  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"cardd's basemen... | Register\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 194px/5 cells  pictures 0%  title \"cardd's basemen... | Overview\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Curtin Esports ... | Teams\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Curtin Esports PRIME Doubles\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/6 cells  pictures 0%  title \"Curtin Esports ... | Standings\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 141px/1 cells  pictures 0%  title \"Curtin Esports ... | Matches\"\n8 of 8 pages measured -> <repo>\\apps\\tableround\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 8",
     "candidate": {
-      "last-seat": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 25px/1 cells  pictures 19%  title \"Lantern Table Doubles League, November 2026 · TableRound\"\nregister: top bar 77  side rail -  columns 2  cards -x-  rows 53px/2 cells  pictures 4%  title \"Register · Lantern Table Doubles League, November 2026 · Tab\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 275px/5 cells  pictures 0%  title \"Doubles · Lantern Table Doubles League, November 2026 · Tabl\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 78px/3 cells  pictures 0%  title \"Teams · Lantern Table Doubles League, November 2026 · TableR\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-last-seat.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0",
-      "history": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleagues: top bar 143  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 7%  title \"Past leagues · TableRound\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Bracket · Lantern Table Doubles League, November 2026 · Tabl\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 78px/8 cells  pictures 0%  title \"Standings · Lantern Table Doubles League, November 2026 · Ta\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 107px/5 cells  pictures 0%  title \"Matches · Lantern Table Doubles League, November 2026 · Tabl\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-history.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0"
+      "last-seat": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 25px/1 cells  pictures 18%  title \"Lantern Table Doubles League, November 2026 · TableRound\"\nregister: top bar 77  side rail -  columns 2  cards -x-  rows 53px/2 cells  pictures 4%  title \"Register · Lantern Table Doubles League, November 2026 · Tab\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 275px/6 cells  pictures 0%  title \"Doubles · Lantern Table Doubles League, November 2026 · Tabl\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Teams · Lantern Table Doubles League, November 2026 · TableR\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-last-seat.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0",
+      "history": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleagues: top bar 143  side rail -  columns 1  cards -x-  rows 168px/3 cells  pictures 0%  title \"Past leagues · TableRound\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Bracket · Lantern Table Doubles League, November 2026 · Tabl\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/8 cells  pictures 0%  title \"Standings · Lantern Table Doubles League, November 2026 · Ta\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 107px/6 cells  pictures 0%  title \"Matches · Lantern Table Doubles League, November 2026 · Tabl\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-history.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0"
     }
   },
   "browser": "chromium 141.0.7390.37",
@@ -26,7 +26,7 @@
     "reference": 8,
     "candidate": 0
   },
-  "measured_at": "2026-12-06T09:35:35.093Z",
+  "measured_at": "2026-12-08T06:28:22.945Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -41,7 +41,7 @@
       "run": "tableround-layout-last-seat",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
-      "seed_sha256": "dd24a39cc224fd09b4b71c0564972fbc0d0490811612535a7173f9189f7f618d",
+      "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
       "virtual_now": "2026-11-04T07:30:00-08:00",
       "profile": "sandbox",
       "state_dir": "temporary"
@@ -50,8 +50,8 @@
       "key": "history",
       "run": "tableround-layout-history",
       "account": "tr-inez (Inez, captain of Copper)",
-      "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions concatenated)",
-      "seed_sha256": "e337178635df8e66906b5d9409385e541c570bd6df4bf564bb87e2f804bcedce,96d0a7369ca6af1ec27274c92d98fd42db29e10b24357b89b33968875f76eaac,9f66816590820519a073587e7790e27ad3e1ad779551706ce9f605fe8ac9e1d8,9fdcbd394ae1bb2f279ba7ca109441e76e7842b60fd00ad4028f66b8cae5ed6c",
+      "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)",
+      "seed_sha256": "555f6edd821832dd2a7206e51d3423f4857af1ddb87ff1a6fa3a41ad10df5da6,a7973c19d88c123e9de0f52f6effe18c9e63917315e2729aab9ebd9beba0255e,b78673dd5e0fca4fdc9a4e70d979add3a36fb2bfdfa215adf5f2e7d2b153a278,fcef8d52d148ebc9142f326e5bb62ba3abf108f2d756d43938b07cd192a04522",
       "virtual_now": "2026-12-31T23:59:59-08:00",
       "profile": "sandbox",
       "state_dir": "temporary"
@@ -61,7 +61,7 @@
     {
       "name": "leagues",
       "workflow": "W1 entry (find a league)",
-      "score": 0.9919,
+      "score": 0.7565,
       "status": null,
       "candidate": {
         "run": "tableround-layout-history",
@@ -84,7 +84,7 @@
     {
       "name": "league-home",
       "workflow": "W1 main (league page, schedule)",
-      "score": 0.8791,
+      "score": 0.9056,
       "status": null,
       "candidate": {
         "run": "tableround-layout-last-seat",
@@ -130,7 +130,7 @@
     {
       "name": "event-overview",
       "workflow": "W1/W2 (event, schedule, registration close)",
-      "score": 0.931,
+      "score": 0.9193,
       "status": null,
       "candidate": {
         "run": "tableround-layout-last-seat",
@@ -153,7 +153,7 @@
     {
       "name": "teams",
       "workflow": "W1/W3 (who is in the field)",
-      "score": 0.9632,
+      "score": 0.9764,
       "status": null,
       "candidate": {
         "run": "tableround-layout-last-seat",
@@ -176,7 +176,7 @@
     {
       "name": "bracket",
       "workflow": "W4 (round robin)",
-      "score": 0.9352,
+      "score": 0.9072,
       "status": null,
       "candidate": {
         "run": "tableround-layout-history",
@@ -199,7 +199,7 @@
     {
       "name": "standings",
       "workflow": "W4 main (standings)",
-      "score": 0.8986,
+      "score": 0.8889,
       "status": null,
       "candidate": {
         "run": "tableround-layout-history",
@@ -223,7 +223,7 @@
     {
       "name": "matches",
       "workflow": "W4 (results)",
-      "score": 0.6113,
+      "score": 0.5919,
       "status": null,
       "candidate": {
         "run": "tableround-layout-history",
@@ -335,7 +335,8 @@
         "notices-page-2",
         "notices-filter",
         "history-latest",
-        "history-filter"
+        "history-filter",
+        "history-public-event"
       ]
     }
   ],
@@ -343,7 +344,7 @@
     "pass_mark": 0.5,
     "ceiling": 0.97,
     "scored_pages": 8,
-    "average": 0.8931,
+    "average": 0.86,
     "expected_pairs": 8,
     "unscored_pages": [],
     "complete": true,
