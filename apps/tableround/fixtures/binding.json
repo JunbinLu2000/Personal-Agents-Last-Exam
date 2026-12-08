@@ -29,40 +29,40 @@
       "name": "Liv"
     },
     {
-      "person_id": "pip",
-      "name": "Pip"
+      "person_id": "priya",
+      "name": "Priya"
     },
     {
       "person_id": "ari",
       "name": "Ari"
     },
     {
-      "person_id": "kit",
-      "name": "Kit"
+      "person_id": "daniel",
+      "name": "Daniel"
     },
     {
-      "person_id": "tao",
-      "name": "Tao"
+      "person_id": "marisol",
+      "name": "Marisol"
     },
     {
-      "person_id": "uma",
-      "name": "Uma"
+      "person_id": "jonah",
+      "name": "Jonah"
     },
     {
-      "person_id": "wren",
-      "name": "Wren"
+      "person_id": "claire",
+      "name": "Claire"
     },
     {
-      "person_id": "yan",
-      "name": "Yan"
+      "person_id": "emeka",
+      "name": "Emeka"
     },
     {
-      "person_id": "nia",
-      "name": "Nia"
+      "person_id": "sofia",
+      "name": "Sofia"
     },
     {
-      "person_id": "vee",
-      "name": "Vee"
+      "person_id": "harold",
+      "name": "Harold"
     }
   ],
   "accounts": [
@@ -78,8 +78,8 @@
     },
     {
       "app_id": "tableround",
-      "account_id": "tr-wren",
-      "owner_person_id": "wren"
+      "account_id": "tr-claire",
+      "owner_person_id": "claire"
     },
     {
       "app_id": "tableround",

@@ -59,14 +59,16 @@ small.block { color: var(--muted); font-size: 12px; margin-top: 2px; }
 #app.frame-league { display: grid; grid-template-columns: 56px 272px minmax(0, 1fr); }
 .rail { background: var(--rail); z-index: 5; }
 .rail-inner { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; }
-.rail-logo { display: flex; align-items: center; justify-content: center; width: 56px; height: 60px; }
-.rail-logo img { width: 32px; height: 32px; }
+/* The shop's name in plain text where a logo would be; it leads home. */
+.rail-logo { display: flex; align-items: center; justify-content: center; width: 56px; height: 60px; padding: 0 4px; color: #fff; font-size: 10px; font-weight: 700;
+  line-height: 1.15; letter-spacing: .04em; text-align: center; text-transform: uppercase; }
+.rail-logo:hover { color: #fff; text-decoration: none; }
 .rail-group { width: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .14); }
 .rail-item { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--radius); background: var(--rail-tile); color: #d6dbe4; }
 .rail-item .icon { width: 24px; height: 24px; }
 .rail-item:hover, .rail-item.active { background: #46506a; color: #fff; text-decoration: none; }
 .rail-league { display: block; width: 40px; height: 40px; border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 2px var(--accent); }
-.rail-league img { display: block; width: 40px; height: 40px; }
+.rail-league .tile { width: 40px; height: 40px; font-size: 13px; border-radius: 0; }
 .rail-account { margin-top: auto; width: 56px; height: 70px; display: flex; align-items: center; justify-content: center; background: var(--primary); }
 .rail-avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--primary); font-weight: 700; }
 
@@ -182,6 +184,11 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .avatar-md { width: 40px; height: 40px; font-size: 18px; }
 .avatar-lg { width: 64px; height: 64px; font-size: 26px; }
 .avatar.letter { background: #d3d8df; color: #fff; font-weight: 500; }
+/* Square letter tiles where the original shows a league's or event's uploaded picture (sizes per slot below). */
+.tile { display: inline-flex; align-items: center; justify-content: center; flex: none; background: #d3d8df; color: #fff; font-weight: 600;
+  letter-spacing: .02em; border-radius: var(--radius); }
+.side-badge.tile, .reg-cart-head .tile { width: 40px; height: 40px; font-size: 13px; }
+.side-badge.tile { background: #d3d8df; }
 .team-cell { display: inline-flex; align-items: center; gap: 12px; }
 .team-cell strong { font-size: 16px; }
 .team-cell small { display: block; color: var(--muted); font-size: 12px; }
@@ -248,7 +255,7 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .chip-query { color: var(--link); }
 .result-list { list-style: none; margin: 0; padding: 0; }
 .result-card { display: grid; grid-template-columns: 128px 1fr auto; gap: 16px; padding: 20px; margin-bottom: 16px; background: #fff; border-radius: var(--radius); box-shadow: 0 1px 3px rgba(18, 24, 38, .12); }
-.result-image img { display: block; width: 128px; height: 128px; }
+.result-image .tile { width: 128px; height: 128px; font-size: 34px; }
 .result-title { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
 .result-title a { color: var(--ink); }
 .result-status { color: var(--link); margin-bottom: 6px; }
@@ -261,7 +268,7 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .details-page { background: #fff; min-height: 100vh; }
 .banner { display: block; width: 100%; height: 400px; object-fit: cover; }
 .profile { display: flex; gap: 24px; align-items: center; padding: 32px 48px; border-bottom: 1px solid var(--line); }
-.profile-badge { width: 128px; height: 128px; border-radius: var(--radius); flex: none; }
+.profile-badge { width: 128px; height: 128px; border-radius: var(--radius); flex: none; font-size: 34px; }
 .profile-kind { margin: 0 0 4px; }
 .profile-title { font-size: 32px; font-weight: 700; margin: 0 0 6px; }
 .profile-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; }
@@ -273,7 +280,7 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .event-card-main > div:nth-child(2) { flex: 1; }
 .event-card h3 { font-size: 16px; }
 .event-card h3 a { color: var(--ink); }
-.event-art { width: 64px; height: 85px; flex: none; border-radius: 2px; }
+.event-art { width: 64px; height: 85px; flex: none; border-radius: 2px; font-size: 28px; }
 .event-when { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; }
 .event-card-tabs { display: flex; gap: 24px; padding: 10px 16px; border-top: 1px solid var(--line); }
 .attendee-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }

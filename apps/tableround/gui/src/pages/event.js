@@ -2,9 +2,9 @@
 // event pages. Results and the table come from official results only (standings.get).
 
 import {read} from '../bridge.js';
-import {h, icon, avatar, badge, section, empty, alertBox, pager} from '../ui.js';
+import {h, icon, avatar, tile, badge, section, empty, alertBox, pager} from '../ui.js';
 import {dayLong, when, time, date, roundLabel, plural, score, MATCH, PHASE} from '../format.js';
-import {GAME, EVENT_ART} from '../brand.js';
+import {GAME, EVENT_MARK} from '../brand.js';
 import {actionBanner} from './league.js';
 
 const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmation';
@@ -53,7 +53,7 @@ export async function overview(ctx, id) {
       section('Summary', null,
         h('div.card.summary-card',
           h('div.summary-main',
-            h('img.event-art', {src: EVENT_ART, alt: '', width: 64, height: 85}),
+            tile(EVENT_MARK, '.event-art'),
             h('div', h('h3', 'Doubles'), h('p.muted', 'Teams · ' + GAME), h('p.event-when', icon('dot', 'icon icon-dot'), dayLong(first.start)))),
           h('div.summary-side',
             canRegister ? h('a.btn.btn-outline.btn-wide', {href: base + '/register'}, 'Register Now') :

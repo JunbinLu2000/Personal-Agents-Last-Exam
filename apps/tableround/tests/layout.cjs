@@ -188,6 +188,37 @@ async function main() {
   }
 }
 
+// The measured facts of one pair, as layout_compare.py prints them ("fact  candidate  reference  agree%").
+function pairFacts(text, name) {
+  const block = (text.split(/\n(?=\S)/).find(b => b.startsWith(name + ' ')) || '').split('\n');
+  return block.map(line => line.match(/^\s{3}(\S.*?)\s{2,}(\S+)\s+(\S+)\s+(\d+)%/)).filter(Boolean)
+    .map(m => ({fact: m[1].trim(), candidate: m[2], reference: m[3], agree: Number(m[4])}));
+}
+
+// Why the matches pair scores low, from this run's measured facts. The reference picture of that page is almost
+// entirely blurred, so a reader cannot see in it what the facts measured.
+function matchesNote(meta, text) {
+  const pair = meta.pairs.find(p => p.name === 'matches');
+  if (!pair || pair.score == null || pair.score >= 0.8) return [];
+  const facts = pairFacts(text, 'matches');
+  const why = {
+    'content starts at': 'start.gg starts its match list under the search box and the Filters button; TableRound\'s page content starts near the top of the page.',
+    'cells per row': 'start.gg draws each set as one block; TableRound\'s match card is measured as separate cells (round, the two teams with their games, status).',
+    'content width': 'start.gg\'s set list is a narrower column than TableRound\'s match cards.',
+    'list row height': 'start.gg\'s set block (two entrants stacked, with their game counts) is taller than TableRound\'s match row.'
+  };
+  return ['## Why the `matches` pair scores ' + pair.score.toFixed(2), '',
+    'The score comes from layout facts measured on the pages, not from the pictures. The original is measured from its saved MHTML with nothing blurred; ' +
+      'the blur described under "Redaction" below is applied afterwards, to the screenshot only. The blur therefore does not lower the score.', '',
+    'What the blur changes is the picture a reader compares. On start.gg\'s Matches page the redaction rule (entrant and player names, avatars) covers almost every element of each set: ' +
+      'the round label, both entrants, their game counts and the status. [`../reference/matches.png`](../reference/matches.png) and the report therefore show the event tabs, the search and Filters bar and ' +
+      '"Displaying 1 - 15 of 65 matches", but the list itself only as grey blocks, so the side-by-side view cannot show how the two lists are built. The facts below are what the score measured under that blur:', '',
+    '| Fact | TableRound | start.gg | Agree | What differs |', '| --- | ---: | ---: | ---: | --- |',
+    ...facts.map(f => '| ' + f.fact + ' | ' + f.candidate + ' | ' + f.reference + ' | ' + f.agree + '% | ' + (f.agree < 80 ? (why[f.fact] || 'see the report') : 'close') + ' |'), '',
+    'The low agreements are in where the list starts and how one match row is divided, which is a difference in how each site builds a match row, not a different page: both show the event\'s Matches tab with filters above one card per match (checked under "Pairs the skill asks to check"). ' +
+      'A less blurred capture would make the picture easier to compare but would not change the score, and it would put entrant names into the repository, which the redaction policy avoids; the capture is kept as it is.', ''];
+}
+
 function readme(meta, text) {
   const score = p => p.score == null ? 'unscored' : p.score.toFixed(2);
   const verdict = (text.trim().split('\n').at(-1) || '').trim();
@@ -209,6 +240,7 @@ function readme(meta, text) {
     ...(flags => flags.length ? ['## Pairs the skill asks to check', '',
       'When a page is more alike another reference page than its own, the skill asks to check that the pair shows the same page. Each such note and the check:', '',
       ...flags.map(f => '- `' + f.pair + '`: "' + f.note + '". ' + f.answer), ''] : ['## Pairs the skill asks to check', '', 'None: every page is most alike its own original.', ''])(skillFlags(text, PAIRS)),
+    ...matchesNote(meta, text),
     '## Pages without a measured original', '',
     'Following the skill, these are left out of both measurement lists and recorded here with the reason and what stands in for them. ' +
       'Help articles about these steps are not their pages and are not scored. Reviewer confirmation is asked for each N/A in `../README.md`.', '',

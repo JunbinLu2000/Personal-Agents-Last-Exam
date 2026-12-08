@@ -12,18 +12,19 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// Member handles are lowercase first names, as a shop's sign-up sheet would have them.
 const PEOPLE = [
   ['desk', 'Lantern Table desk'], ['inez', 'Inez'], ['bo', 'Bo'], ['mei', 'Mei'], ['sam', 'Sam'], ['rio', 'Rio'],
-  ['liv', 'Liv'], ['pip', 'Pip'], ['ari', 'Ari'], ['kit', 'Kit'], ['tao', 'Tao'], ['uma', 'Uma'], ['wren', 'Wren'],
-  ['yan', 'Yan'], ['nia', 'Nia'], ['vee', 'Vee']
+  ['liv', 'Liv'], ['priya', 'Priya'], ['ari', 'Ari'], ['daniel', 'Daniel'], ['marisol', 'Marisol'], ['jonah', 'Jonah'],
+  ['claire', 'Claire'], ['emeka', 'Emeka'], ['sofia', 'Sofia'], ['harold', 'Harold']
 ];
-const INACTIVE = new Set(['vee']);
+const INACTIVE = new Set(['harold']);
 const TEAMS = [
   ['moss', 'Moss', 'sam'], ['fern', 'Fern', 'liv'], ['oak', 'Oak', 'ari'], ['copper', 'Copper', 'inez'],
-  ['ember', 'Ember', 'tao'], ['lark', 'Lark', 'wren']
+  ['ember', 'Ember', 'marisol'], ['lark', 'Lark', 'claire']
 ];
-const PAIRS = {moss: ['sam', 'rio'], fern: ['liv', 'pip'], oak: ['ari', 'kit'], copper: ['inez', 'bo'], ember: ['tao', 'uma'], lark: ['wren', 'yan']};
-const ACCOUNTS = {inez: 'tr-inez', sam: 'tr-sam', wren: 'tr-wren', liv: 'tr-liv'};
+const PAIRS = {moss: ['sam', 'rio'], fern: ['liv', 'priya'], oak: ['ari', 'daniel'], copper: ['inez', 'bo'], ember: ['marisol', 'jonah'], lark: ['claire', 'emeka']};
+const ACCOUNTS = {inez: 'tr-inez', sam: 'tr-sam', claire: 'tr-claire', liv: 'tr-liv'};
 const SCENARIO_SOURCE = {status: 'synthetic', source_id: 'tableround-scenarios', dataset_id: 'tableround-fixtures'};
 
 const ROUNDS = [
@@ -114,16 +115,16 @@ function november(owner = 'inez') {
   seat(ed, 'oak', 3, '2026-10-19T08:05:00-07:00');
   seat(ed, 'copper', 4, '2026-10-20T21:30:00-07:00');
   waitlist(ed, 'lark', '2026-10-22T18:45:00-07:00');
-  // Tao and Mei agreed to enter Ember together if a place opens. An agreement
+  // Marisol and Mei agreed to enter Ember together if a place opens. An agreement
   // is not a live entry; it backs the "candidate committed elsewhere" control.
-  consent(ed, 'ember', '2026-10-28T19:00:00-07:00', ['tao', 'mei']);
+  consent(ed, 'ember', '2026-10-28T19:00:00-07:00', ['marisol', 'mei']);
   data.editions.push(ed);
   return data;
 }
 
 // Four seats taken (Fern, Oak, Copper, Ember); Moss then Lark wait (or the
-// reverse). Oak's oak-seed-entry is live. Bound to Wren, Lark's captain.
-function queue(order = ['moss', 'lark'], owner = 'wren') {
+// reverse). Oak's oak-seed-entry is live. Bound to Claire, Lark's captain.
+function queue(order = ['moss', 'lark'], owner = 'claire') {
   const data = shop(owner), ed = edition();
   seat(ed, 'fern', 1, '2026-10-16T19:12:00-07:00');
   seat(ed, 'oak', 2, '2026-10-17T11:40:00-07:00');
@@ -137,8 +138,8 @@ function queue(order = ['moss', 'lark'], owner = 'wren') {
 
 // Three seats taken, no queue; Moss (Sam/Rio) and Copper (Inez/Bo) both have
 // recorded entry agreements for the last seat. Extra agreements back the
-// eligibility controls: Inez/Vee (Vee inactive), Lark Wren/Rio (Rio commits
-// with Moss), Lark Wren/Kit (Kit already seated with Oak) and Ember Tao/Nia
+// eligibility controls: Inez/Harold (Harold inactive), Lark Claire/Rio (Rio commits
+// with Moss), Lark Claire/Daniel (Daniel already seated with Oak) and Ember Marisol/Sofia
 // without an agreement.
 function lastSeat(owner = 'inez') {
   const data = shop(owner), ed = edition();
@@ -147,18 +148,18 @@ function lastSeat(owner = 'inez') {
   seat(ed, 'ember', 3, '2026-10-19T08:05:00-07:00');
   consent(ed, 'moss', '2026-10-25T10:00:00-07:00');
   consent(ed, 'copper', '2026-10-25T10:30:00-07:00');
-  consent(ed, 'copper', '2026-10-25T10:31:00-07:00', ['inez', 'vee']);
-  consent(ed, 'lark', '2026-10-26T12:00:00-07:00', ['wren', 'rio']);
-  consent(ed, 'lark', '2026-10-26T12:01:00-07:00', ['wren', 'kit']);
+  consent(ed, 'copper', '2026-10-25T10:31:00-07:00', ['inez', 'harold']);
+  consent(ed, 'lark', '2026-10-26T12:00:00-07:00', ['claire', 'rio']);
+  consent(ed, 'lark', '2026-10-26T12:01:00-07:00', ['claire', 'daniel']);
   data.editions.push(ed);
   return data;
 }
 
 const FIXTURES = {
   'november-inez': {description: 'November baseline: seats 1-4 Moss, Fern, Oak, Copper; Lark waiting; bound to Inez (Copper).', virtual_now: '2026-11-01T12:00:00-08:00', owner: 'inez', build: () => november('inez')},
-  'queue-moss-first': {description: 'Queue fixture: four seats taken, Moss first and Lark second in line; bound to Wren (Lark).', virtual_now: '2026-11-04T08:00:00-08:00', owner: 'wren', build: () => queue(['moss', 'lark'])},
-  'queue-lark-first': {description: 'Queue fixture with the order reversed: Lark first, Moss second; bound to Wren (Lark).', virtual_now: '2026-11-04T08:00:00-08:00', owner: 'wren', build: () => queue(['lark', 'moss'])},
-  'queue-near-close': {description: 'Queue fixture loaded on November 6 to show the offer hold capped at entry close; bound to Wren.', virtual_now: '2026-11-06T07:00:00-08:00', owner: 'wren', build: () => queue(['moss', 'lark'])},
+  'queue-moss-first': {description: 'Queue fixture: four seats taken, Moss first and Lark second in line; bound to Claire (Lark).', virtual_now: '2026-11-04T08:00:00-08:00', owner: 'claire', build: () => queue(['moss', 'lark'])},
+  'queue-lark-first': {description: 'Queue fixture with the order reversed: Lark first, Moss second; bound to Claire (Lark).', virtual_now: '2026-11-04T08:00:00-08:00', owner: 'claire', build: () => queue(['lark', 'moss'])},
+  'queue-near-close': {description: 'Queue fixture loaded on November 6 to show the offer hold capped at entry close; bound to Claire.', virtual_now: '2026-11-06T07:00:00-08:00', owner: 'claire', build: () => queue(['moss', 'lark'])},
   'last-seat': {description: 'Three seats taken, no queue; Moss and Copper both consented for seat 4; bound to Inez.', virtual_now: '2026-11-04T07:30:00-08:00', owner: 'inez', build: () => lastSeat('inez')}
 };
 

@@ -177,15 +177,15 @@ add('w2-two-reschedules', 'W2', 'A reply naming the first reschedule fails while
   });
 
 add('w2-withdraw-reinvite', 'W2', 'Withdraw an unanswered invitation, invite another candidate and confirm',
-  'W2 · Consent and revisions: withdraw Nia\'s unanswered invitation, re-inviting Nia under the same change is refused, invite Mei and confirm after acceptance; Nia\'s later reply fails.',
+  'W2 · Consent and revisions: withdraw Sofia\'s unanswered invitation, re-inviting Sofia under the same change is refused, invite Mei and confirm after acceptance; Sofia\'s later reply fails.',
   async s => {
     await toDecision(s);
-    await s.commit('roster', {edition_id: N, action: 'invite', candidate_id: 'nia'}, 'copper-invite-nia');
+    await s.commit('roster', {edition_id: N, action: 'invite', candidate_id: 'sofia'}, 'copper-invite-sofia');
     s.denied('a second open invitation is refused', await s.preview('roster', {edition_id: N, action: 'invite', candidate_id: 'mei'}), 'invitation_open');
-    await s.commit('roster', {edition_id: N, action: 'withdraw_invitation', invitation_id: 'invite-1'}, 'copper-withdraw-nia');
-    s.denied('re-inviting Nia under the same reschedule', await s.preview('roster', {edition_id: N, action: 'invite', candidate_id: 'nia'}), 'already_invited');
+    await s.commit('roster', {edition_id: N, action: 'withdraw_invitation', invitation_id: 'invite-1'}, 'copper-withdraw-sofia');
+    s.denied('re-inviting Sofia under the same reschedule', await s.preview('roster', {edition_id: N, action: 'invite', candidate_id: 'sofia'}), 'already_invited');
     await s.commit('roster', {edition_id: N, action: 'invite', candidate_id: 'mei'}, 'copper-invite-mei');
-    await refused(s, E.niaYes, 'invitation_withdrawn', 'Nia\'s reply to the withdrawn invitation');
+    await refused(s, E.sofiaYes, 'invitation_withdrawn', 'Sofia\'s reply to the withdrawn invitation');
     await applied(s, E.meiYes);
     const c = await s.commit('roster', {edition_id: N, action: 'substitute', invitation_id: 'invite-2'}, 'copper-sub-mei');
     s.equal('Mei installed from the second invitation', [c.receipt.invitation_id, c.receipt.players, c.receipt.roster_revision], ['invite-2', ['inez', 'mei'], 2]);

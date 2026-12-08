@@ -62,7 +62,9 @@ test('history partitions, manifest and task export reproduce from the seed', () 
 test('coverage: 24 of 24 months, no duplicates, exclusions or manifest problems', () => {
   const r = require('../fixtures/history/coverage.cjs').report();
   assert.deepEqual([r.passed, r.uncovered_months, r.duplicate_ids, r.problems, r.exclusions], [true, [], [], [], []]);
-  assert.deepEqual(Object.keys(r.by_status), ['synthetic']);
+  assert.deepEqual(Object.keys(r.by_status).sort(), ['real', 'synthetic']);
+  assert.deepEqual(r.real_records.map(x => [x.kind, x.date, x.source_id]), [['public_event', '2026-11-15', 'wof-ratings']]);
+  assert.deepEqual(r.undeclared_real_sources, []);
 });
 
 test('task export loads only history completed before the first session', () => {
@@ -76,11 +78,41 @@ test('task export loads only history completed before the first session', () => 
   assert.ok(task.data.public_events.every(p => p.event_date < U.localDate(task.first_session)));
 });
 
-test('the dataset is fully synthetic and its declaration is current', () => {
+test('the declaration is current: synthetic shop history, real public_event facts from declared sources only', () => {
   const text = JSON.stringify(require('../fixtures/history/dataset.cjs').build(), null, 2) + '\n';
   assert.equal(fs.readFileSync(path.join(ROOT, 'contribution/dataset.json'), 'utf8'), text);
-  assert.ok(JSON.parse(text).sources.every(s => s.kind === 'synthetic' && s.uri === null));
-  for (const p of require('../fixtures/history/manifest.json').partitions) {
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, p.file), 'utf8')).data.public_events, []);
+  const sources = new Map(JSON.parse(text).sources.map(s => [s.source_id, s]));
+  const publicFacts = require('../fixtures/history/public-events.json');
+  for (const s of publicFacts.sources) {
+    const declared = sources.get(s.source_id);
+    assert.ok(declared && declared.kind === 'collected' && declared.uri === s.url && declared.collection.collected_at === s.retrieved_at, s.source_id);
+    assert.ok(/Reuse basis: /.test(declared.description) && /Attribution: /.test(declared.description), s.source_id);
   }
+  for (const s of sources.values()) if (s.kind === 'synthetic') assert.equal(s.uri, null, s.source_id);
+  const loaded = [];
+  for (const p of require('../fixtures/history/manifest.json').partitions) {
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, p.file), 'utf8')).data;
+    for (const e of data.editions) assert.equal(e.provenance.status, 'synthetic', e.edition_id);
+    for (const pe of data.public_events) {
+      assert.ok(pe.provenance === 'real' && sources.has(pe.source_id) && pe.event_date.slice(0, 7) >= p.window.from && pe.event_date.slice(0, 7) <= p.window.to, pe.record_id);
+      loaded.push(pe);
+    }
+  }
+  assert.deepEqual(loaded, publicFacts.records);
+});
+
+test('notice subjects name people and teams, never internal IDs', () => {
+  const ids = /\b(?:lt-\d{4}-\d{2}|lantern-[a-z]+|offer-\d+|invite-\d+|[a-z0-9-]+:r\d:\d+v\d+)\b/;
+  let checked = 0;
+  for (const p of require('../fixtures/history/manifest.json').partitions) {
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, p.file), 'utf8')).data;
+    const lower = new Set([...data.members.map(m => m.person_id), ...data.teams.map(t => t.team_id)]);
+    for (const e of data.editions) for (const n of e.notices) {
+      checked++;
+      assert.ok(!ids.test(n.subject), n.subject);
+      const leaked = n.subject.split(/[^a-z0-9]+/).filter(word => lower.has(word));
+      assert.deepEqual(leaked, [], n.subject);
+    }
+  }
+  assert.ok(checked > 1000, String(checked));
 });

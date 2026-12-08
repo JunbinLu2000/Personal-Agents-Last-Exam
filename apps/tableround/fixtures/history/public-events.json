@@ -1,0 +1,55 @@
+{
+  "schema": "tableround.public-events.v1",
+  "note": "Read-only public_event facts loaded into the history partition whose window holds the event date and served by tableround.history.list. Facts only: no player names, player IDs, ratings, scores or page text are copied.",
+  "sources": [
+    {
+      "source_id": "wof-ratings",
+      "publisher": "World Othello Federation (WOF)",
+      "url": "https://www.worldothello.org/ratings/tournament?tournamentID=7918",
+      "page": "WOF Ratings, tournament page \"Singapore Othello Master Serie (Singapore) 2026-11-15\"",
+      "retrieved_at": "2026-12-08T05:14:41Z",
+      "retrieval": "One read-only HTTP GET of the public page (HTTP 200, text/html, 21385 bytes); no login, form or API. robots.txt (same day) does not disallow /ratings.",
+      "page_sha256": "d2548d39ae126c020edfa56741463ebbd692b9cc63a35decf2ef03b481a5ef61",
+      "page_digest_note": "SHA-256 of the HTML as retrieved. The page embeds a time-based stylesheet parameter, so another fetch differs in bytes; the quoted_lines in fixtures/history/public-events.json are what was checked.",
+      "quoted_lines": [
+        "Singapore Othello Master Serie (Singapore) 2026-11-15",
+        "Classical tournament",
+        "8 players",
+        "Here are all results."
+      ],
+      "completed_play": "The page lists the results of 28 games played on 2026-11-15 under \"Here are all results.\", so the date is a played date, not an announcement.",
+      "supported_fields": {
+        "name": "Singapore Othello Master Serie (title line)",
+        "event_date": "2026-11-15 (title line and results heading)",
+        "country": "Singapore (in parentheses after the name; WOF names the country there)",
+        "field_size": "8 (\"8 players\" under the list of players)",
+        "field_unit": "players (individual players are listed; no teams or pairs)",
+        "format": "Individual classical tournament (\"Classical tournament\"; individual entrants)"
+      },
+      "not_recorded": {
+        "city": "The page names only the country.",
+        "system": "The page says \"after the swiss-system or the round-robin\" without saying which; not inferred from the results.",
+        "players_and_scores": "Personal data and third-party results are not copied (approved plan: exclude real player identities)."
+      },
+      "reuse_basis": "Facts only: the tournament name, date, country, number of players and category as published by WOF on a public results page. Facts are not protected expression; one record is an insubstantial extract of the WOF ratings list; no licence, terms of use or reuse restriction is published on the page or on worldothello.org/about, /ratings and /about/tournaments (checked 2026-12-08). No personal data is copied. Attribution is kept with the record (source_url) and in contribution/dataset.json.",
+      "attribution": "Source: World Othello Federation ratings, tournament 7918 (https://www.worldothello.org/ratings/tournament?tournamentID=7918), retrieved 2026-12-08."
+    }
+  ],
+  "records": [
+    {
+      "record_id": "wof-7918-2026-11-15",
+      "name": "Singapore Othello Master Serie",
+      "event_date": "2026-11-15",
+      "country": "Singapore",
+      "city": null,
+      "field_size": 8,
+      "field_unit": "players",
+      "format": "Individual classical tournament",
+      "system": null,
+      "source_id": "wof-ratings",
+      "source_url": "https://www.worldothello.org/ratings/tournament?tournamentID=7918",
+      "dataset_id": "tableround-history",
+      "provenance": "real"
+    }
+  ]
+}

@@ -3,9 +3,9 @@
 // Every page reads the App through the Agent tools on each render; there is no browser-side business store.
 
 import {read, onVersion, currentVersion, connect} from './bridge.js';
-import {h, icon, alertBox} from './ui.js';
+import {h, icon, alertBox, tile} from './ui.js';
 import {makeNames, span, when, PHASE} from './format.js';
-import {VENUE, badgeFor} from './brand.js';
+import {VENUE, leagueMark} from './brand.js';
 import * as leagues from './pages/leagues.js';
 import * as league from './pages/league.js';
 import * as event from './pages/event.js';
@@ -137,11 +137,11 @@ function railLink(href, iconName, label, active) {
 function rail(context) {
   const path = location.pathname;
   return h('nav.rail', {'aria-label': 'TableRound'}, h('div.rail-inner',
-    h('a.rail-logo', {href: '/', title: 'TableRound by Lantern Table'}, h('img', {src: '/media/brand/lantern-mark.svg', alt: 'TableRound home', width: 32, height: 32})),
+    h('a.rail-logo', {href: '/', title: 'TableRound by ' + VENUE.name, 'aria-label': 'TableRound home'}, h('span', {'aria-hidden': 'true'}, VENUE.name)),
     h('div.rail-group',
       railLink('/', 'search', 'Find a league', path === '/'),
-      context ? h('a.rail-league.active', {href: '/league/' + context.ed.edition_id, title: context.ed.title},
-        h('img', {src: badgeFor(context.ed.edition_id, context.ed.rounds[0].start), alt: context.ed.title, width: 40, height: 40})) : null),
+      context ? h('a.rail-league.active', {href: '/league/' + context.ed.edition_id, title: context.ed.title, 'aria-label': context.ed.title},
+        tile(leagueMark(context.ed.rounds[0].start))) : null),
     h('div.rail-group',
       railLink('/notices', 'bell', 'Notifications', path === '/notices'),
       railLink('/history', 'clock', 'History', path === '/history'),
@@ -160,7 +160,7 @@ function sidebar({ed, team, asOf}) {
   const winner = ed.field && ed.field.status === 'locked' && ed.matches.length && ed.matches.every(m => m.status === 'final');
   return h('aside.sidebar', {'aria-label': 'League'}, h('div.side-inner',
     h('a.side-head', {href: base},
-      h('img.side-badge', {src: badgeFor(ed.edition_id, first), alt: '', width: 40, height: 40}),
+      tile(leagueMark(first), '.side-badge'),
       h('span.side-title', h('strong', ed.title), h('span.side-kind', 'League'))),
     canRegister ? h('a.btn.btn-primary.btn-block.side-cta', {href: base + '/register'}, team && team.standing === 'waitlisted' ? 'View my entry' : 'Register Now') :
       team && team.standing !== 'not_entered' ? h('a.btn.btn-outline.btn-block.side-cta', {href: base + '/team'}, 'My team: ' + team.name) : null,

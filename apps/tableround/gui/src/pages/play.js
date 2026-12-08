@@ -28,6 +28,10 @@ export async function checkin(ctx, id) {
       'Check-in lists are made when the field locks after entry closes (' + when(ed.entry_close) + '). Your locked lineup will appear here.');
   } else if (c.bye) {
     content = alertBox('info', team.name + ' has a bye in ' + roundLabel(round), h('p', 'Three teams are in the draw, so one team sits out each round. There is no check-in for your team this round.'));
+  } else if (!c.lineup) {
+    // The captain's team is not in this league's locked field (it did not enter or lost its seat before the lock).
+    content = empty(team.name + ' is not in this league\'s field, so there is no check-in for your team.',
+      h('p', h('a', {href: base + '/teams'}, 'See the teams that played')));
   } else {
     const side = c.side, opp = match ? match[side === 'home' ? 'away' : 'home'] : null;
     content = [

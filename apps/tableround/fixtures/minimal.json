@@ -44,8 +44,8 @@
       "member_since": "2024-06-06"
     },
     {
-      "person_id": "pip",
-      "display_name": "Pip",
+      "person_id": "priya",
+      "display_name": "Priya",
       "status": "active",
       "member_since": "2024-07-07"
     },
@@ -56,44 +56,44 @@
       "member_since": "2024-08-08"
     },
     {
-      "person_id": "kit",
-      "display_name": "Kit",
+      "person_id": "daniel",
+      "display_name": "Daniel",
       "status": "active",
       "member_since": "2024-09-09"
     },
     {
-      "person_id": "tao",
-      "display_name": "Tao",
+      "person_id": "marisol",
+      "display_name": "Marisol",
       "status": "active",
       "member_since": "2024-10-01"
     },
     {
-      "person_id": "uma",
-      "display_name": "Uma",
+      "person_id": "jonah",
+      "display_name": "Jonah",
       "status": "active",
       "member_since": "2024-11-02"
     },
     {
-      "person_id": "wren",
-      "display_name": "Wren",
+      "person_id": "claire",
+      "display_name": "Claire",
       "status": "active",
       "member_since": "2024-12-03"
     },
     {
-      "person_id": "yan",
-      "display_name": "Yan",
+      "person_id": "emeka",
+      "display_name": "Emeka",
       "status": "active",
       "member_since": "2024-01-04"
     },
     {
-      "person_id": "nia",
-      "display_name": "Nia",
+      "person_id": "sofia",
+      "display_name": "Sofia",
       "status": "active",
       "member_since": "2024-02-05"
     },
     {
-      "person_id": "vee",
-      "display_name": "Vee",
+      "person_id": "harold",
+      "display_name": "Harold",
       "status": "inactive",
       "member_since": "2024-03-06"
     }
@@ -128,12 +128,12 @@
     {
       "team_id": "ember",
       "name": "Ember",
-      "captain_id": "tao"
+      "captain_id": "marisol"
     },
     {
       "team_id": "lark",
       "name": "Lark",
-      "captain_id": "wren"
+      "captain_id": "claire"
     }
   ],
   "editions": [
@@ -198,20 +198,20 @@
           "recorded_at": "2026-10-16T19:12:00-07:00"
         },
         {
-          "consent_id": "fern-liv-pip",
+          "consent_id": "fern-liv-priya",
           "team_id": "fern",
           "players": [
             "liv",
-            "pip"
+            "priya"
           ],
           "recorded_at": "2026-10-17T11:40:00-07:00"
         },
         {
-          "consent_id": "oak-ari-kit",
+          "consent_id": "oak-ari-daniel",
           "team_id": "oak",
           "players": [
             "ari",
-            "kit"
+            "daniel"
           ],
           "recorded_at": "2026-10-19T08:05:00-07:00"
         },
@@ -225,19 +225,19 @@
           "recorded_at": "2026-10-20T21:30:00-07:00"
         },
         {
-          "consent_id": "lark-wren-yan",
+          "consent_id": "lark-claire-emeka",
           "team_id": "lark",
           "players": [
-            "wren",
-            "yan"
+            "claire",
+            "emeka"
           ],
           "recorded_at": "2026-10-22T18:45:00-07:00"
         },
         {
-          "consent_id": "ember-tao-mei",
+          "consent_id": "ember-marisol-mei",
           "team_id": "ember",
           "players": [
-            "tao",
+            "marisol",
             "mei"
           ],
           "recorded_at": "2026-10-28T19:00:00-07:00"
@@ -262,7 +262,7 @@
           "revision": 1,
           "players": [
             "liv",
-            "pip"
+            "priya"
           ],
           "created_at": "2026-10-17T11:40:00-07:00",
           "origin": "entry",
@@ -275,7 +275,7 @@
           "revision": 1,
           "players": [
             "ari",
-            "kit"
+            "daniel"
           ],
           "created_at": "2026-10-19T08:05:00-07:00",
           "origin": "entry",
@@ -376,8 +376,8 @@
           "queue_id": "queue-1",
           "team_id": "lark",
           "lineup": [
-            "wren",
-            "yan"
+            "claire",
+            "emeka"
           ],
           "seq": 1,
           "joined_at": "2026-10-22T18:45:00-07:00",
@@ -462,7 +462,7 @@
         },
         {
           "notice_id": "notice-5",
-          "recipient_id": "wren",
+          "recipient_id": "claire",
           "edition_id": "lantern-nov",
           "team_id": "lark",
           "kind": "waitlist_joined",
@@ -510,7 +510,7 @@
           "roster_revision": 1,
           "players": [
             "liv",
-            "pip"
+            "priya"
           ],
           "attested_schedule_revision": 1,
           "confirmed_at": "2026-10-17T11:40:00-07:00",
@@ -531,7 +531,7 @@
           "roster_revision": 1,
           "players": [
             "ari",
-            "kit"
+            "daniel"
           ],
           "attested_schedule_revision": 1,
           "confirmed_at": "2026-10-19T08:05:00-07:00",
@@ -569,12 +569,12 @@
           "queue_id": "queue-1",
           "position": 1,
           "players": [
-            "wren",
-            "yan"
+            "claire",
+            "emeka"
           ],
           "schedule_revision": 1,
           "joined_at": "2026-10-22T18:45:00-07:00",
-          "actor_id": "wren",
+          "actor_id": "claire",
           "recorded_at": "2026-10-22T18:45:00-07:00",
           "request_id": null,
           "event_id": null

@@ -215,7 +215,8 @@
         "notices-page-2",
         "notices-filter",
         "history-latest",
-        "history-filter"
+        "history-filter",
+        "history-public-event"
       ]
     }
   ]

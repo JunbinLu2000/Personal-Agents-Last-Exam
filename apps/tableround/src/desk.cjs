@@ -54,7 +54,7 @@ function review(data, ed, c) {
     ed.offers.push(offer);
     const notice = addNotice(ed, c, {
       recipient_id: captainOf(data, next.team_id), team_id: next.team_id, kind: 'seat_offer',
-      subject: `Seat ${seat.seat} in ${ed.title} is held for ${S.team(data, next.team_id).name} until ${human(offer.expires_at)}. Accept offer ${offer.offer_id} before then.`,
+      subject: `Seat ${seat.seat} in ${ed.title} is held for ${S.team(data, next.team_id).name} until ${human(offer.expires_at)}. Accept the seat offer before then.`,
       action_deadline: offer.expires_at,
       refs: {offer_id: offer.offer_id, review_event_id: c.event_id, queue_id: next.queue_id, seat: String(seat.seat)}
     });
@@ -104,10 +104,10 @@ function reschedule(data, ed, c, payload) {
     const players = S.roster(ed, entry.team_id, entry.roster_revision).players;
     addNotice(ed, c, {
       recipient_id: captainOf(data, entry.team_id), team_id: entry.team_id, kind: 'reconfirmation_required',
-      subject: `Round ${round.round_id.slice(1)} of ${ed.title} moved from ${human(old)} to ${human(payload.new_start)}. ` +
-        `Seat ${entry.seat} is held for ${players.join(' and ')} (roster ${entry.roster_revision}) until ${human(payload.confirm_by)}; reconfirm or confirm a replacement before then.`,
+      subject: `Round ${S.roundNumber(round.round_id)} of ${ed.title} moved from ${human(old)} to ${human(payload.new_start)}. ` +
+        `Seat ${entry.seat} is held for ${S.pairNames(data, players)} until ${human(payload.confirm_by)}; reconfirm or confirm a replacement before then.`,
       action_deadline: payload.confirm_by,
-      refs: {change_event_id: c.event_id, entry_id: entry.entry_id, seat: String(entry.seat),
+      refs: {change_event_id: c.event_id, entry_id: entry.entry_id, seat: String(entry.seat), roster_revision: String(entry.roster_revision),
         schedule_revision: String(revision), base_schedule_revision: String(revision - 1), round_id: round.round_id}
     });
   }
@@ -115,7 +115,7 @@ function reschedule(data, ed, c, payload) {
     Object.assign(offer, {status: 'lapsed', ended_at: c.at, end_reason: 'rescheduled'});
     addNotice(ed, c, {
       recipient_id: captainOf(data, offer.team_id), team_id: offer.team_id, kind: 'offer_lapsed',
-      subject: `Offer ${offer.offer_id} lapsed because the ${ed.title} schedule changed. Your waitlist place is kept for the next review.`,
+      subject: `Your seat offer lapsed because the ${ed.title} schedule changed. ${S.team(data, offer.team_id).name} keeps its waitlist place for the next review.`,
       refs: {offer_id: offer.offer_id, change_event_id: c.event_id}
     });
   }
@@ -182,8 +182,8 @@ function lock(data, ed, c) {
       recipient_id: captainOf(data, p.team_id), team_id: p.team_id, kind: 'pairings_published',
       subject: `${ed.title} field locked with ${positions.length} teams. ` + mine.map(m => {
         const round = ed.rounds.find(r => r.round_id === m.round_id);
-        return `${m.round_id.toUpperCase()} ${human(round.start)}: ${m.home.team_id} (home) v ${m.away.team_id} (away)`;
-      }).join('; ') + (byes.some(b => b.team_id === p.team_id) ? `; bye in ${byes.filter(b => b.team_id === p.team_id).map(b => b.round_id.toUpperCase()).join(', ')}` : '') + '.',
+        return `Round ${S.roundNumber(m.round_id)}, ${human(round.start)}: ${S.team(data, m.home.team_id).name} (home) v ${S.team(data, m.away.team_id).name} (away)`;
+      }).join('; ') + (byes.some(b => b.team_id === p.team_id) ? `; bye in round ${byes.filter(b => b.team_id === p.team_id).map(b => S.roundNumber(b.round_id)).join(', ')}` : '') + '.',
       refs: {lock_event_id: c.event_id, position: String(p.position), roster_revision: String(p.roster_revision)}
     });
   }

@@ -50,9 +50,9 @@ function historySeed() {
   const ids = ['2025h1', '2025h2', '2026h1', '2026h2'];
   const parts = ids.map(id => JSON.parse(fs.readFileSync(path.join(appRoot, 'fixtures/history/partitions', id + '.json'), 'utf8')));
   const last = parts[parts.length - 1];
-  return {label: 'fixtures/history/partitions/{' + ids.join(',') + '}.json (editions concatenated)',
+  return {label: 'fixtures/history/partitions/{' + ids.join(',') + '}.json (editions and public events concatenated)',
     sha256: ids.map(id => sha(path.join(appRoot, 'fixtures/history/partitions', id + '.json'))).join(','),
-    data: {...last.data, editions: parts.flatMap(p => p.data.editions)}, binding: last.binding, virtual_now: last.as_of};
+    data: {...last.data, editions: parts.flatMap(p => p.data.editions), public_events: parts.flatMap(p => p.data.public_events)}, binding: last.binding, virtual_now: last.as_of};
 }
 
 // Pairs the gui-layout-compare skill flags as "more alike the reference page X (S): check that this pair shows the

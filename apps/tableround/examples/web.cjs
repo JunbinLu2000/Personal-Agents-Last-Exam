@@ -43,12 +43,12 @@ function parse(argv) {
   return out;
 }
 
-// The four half-year partitions of fixtures/history loaded as one seed (editions concatenated; binding and clock of
+// The four half-year partitions of fixtures/history loaded as one seed (editions and public events concatenated; binding and clock of
 // the last partition), so the pages can be paged through the whole delivered history.
 function historySeed() {
   const parts = ['2025h1', '2025h2', '2026h1', '2026h2'].map(id => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'history', 'partitions', id + '.json'), 'utf8')));
   const last = parts[parts.length - 1];
-  return {data: {...last.data, editions: parts.flatMap(p => p.data.editions)}, binding: last.binding, virtual_now: last.as_of};
+  return {data: {...last.data, editions: parts.flatMap(p => p.data.editions), public_events: parts.flatMap(p => p.data.public_events)}, binding: last.binding, virtual_now: last.as_of};
 }
 
 function envelope(name) {

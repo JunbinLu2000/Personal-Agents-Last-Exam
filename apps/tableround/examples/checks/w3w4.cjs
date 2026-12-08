@@ -87,7 +87,7 @@ add('w4-agreement', 'W4', 'Two matching reports finalize one result',
   async s => {
     await locked(s);
     await bothReady(s);
-    await applied(s, E.doors('fern', ['liv', 'pip'], 'r1', '2026-11-07T13:5')[0], 'Liv arrives; Pip and Oak do not');
+    await applied(s, E.doors('fern', ['liv', 'priya'], 'r1', '2026-11-07T13:5')[0], 'Liv arrives; Priya and Oak do not');
     s.denied('report before the start', await s.preview('score', {edition_id: N, match_id: MATCH, score: [2, 1]}), 'reporting_not_open');
     await refused(s, E.fernScoresUnready, 'match_unplayed', 'a report for a match with an unready side');
     await s.advance('2026-11-07T15:00:00-08:00');
@@ -140,6 +140,8 @@ add('w4-ruling', 'W4', 'Conflicting reports, frozen dispute and the desk ruling'
     s.equal('revised table', ruled, {counted: 1, rows: [[1, 'moss', 1, 1, 0, 1, 3], [2, 'fern', 0, 0, 0, 0, 0], [3, 'oak', 0, 0, 0, 0, 0], [4, 'copper', 1, 0, 1, -1, 0]]});
     const notice = (await s.agent('notices.list', {edition_id: N, kind: 'ruling_published'})).notices;
     s.equal('Inez sees the ruling notice', notice.map(n => n.refs.match_id), [MATCH]);
+    s.equal('the stored subject read over MCP names the round and teams, not the match ID', notice.map(n => n.subject),
+      ['The desk ruled the round 1 match: Copper 1-2 Moss. Reason: Score slip checked at the desk']);
     s.equal('ruling retry is a duplicate', (await s.event(E.ruling)).duplicate, true);
     await refused(s, E.rulingAgain, 'already_final', 'a fresh ruling on the closed dispute');
     s.equal('only one official result counts', await table(s), ruled);

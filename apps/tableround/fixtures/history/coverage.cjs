@@ -81,6 +81,11 @@ function report() {
     global.add(r.date);
   }
   const dates = [...global].sort();
+  // Real or mixed rows must come from a source declared (with its reuse basis) in contribution/dataset.json.
+  const declared = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'contribution', 'dataset.json'), 'utf8')).sources.map(s => [s.source_id, s]));
+  const undeclared = rows.filter(r => r.status !== 'synthetic' && !(declared.has(r.source_id) && declared.get(r.source_id).kind !== 'synthetic')).map(r => r.record_id);
+  const unknownStatus = rows.filter(r => !['synthetic', 'real', 'mixed'].includes(r.status)).map(r => r.record_id);
+  const realRows = counted.filter(r => r.status !== 'synthetic');
   const uncovered = MONTHS.filter(m => monthly[m].records === 0);
   const meaningful = MONTHS.filter(m => !rows.some(r => r.date && r.date.startsWith(m) && ['match_result', 'round_played'].includes(r.kind)));
   return {
@@ -97,11 +102,16 @@ function report() {
     distinct_dates_global: dates.length, earliest: dates[0], latest: dates[dates.length - 1],
     monthly: Object.fromEntries(Object.entries(monthly).map(([k, v]) => [k, {records: v.records, by_status: v.by_status, by_source: v.by_source, distinct_dates: v.distinct_dates.size}])),
     uncovered_months: uncovered, months_without_played_rounds: meaningful,
+    real_records: realRows.map(r => ({record_id: r.record_id, kind: r.kind, date: r.date, status: r.status, source_id: r.source_id,
+      uri: declared.has(r.source_id) ? declared.get(r.source_id).uri : null})),
+    undeclared_real_sources: undeclared, unknown_status: unknownStatus,
     gaps: [
-      'The dataset is fully synthetic by author decision: no real or mixed records. Every Lantern Table person, consent, date and score is generated.',
-      'December 2026 records post-date the 2026-12-04 collection and are synthetic by construction.'
+      'Every Lantern Table person, consent, date and score is generated (synthetic).',
+      `Real data: ${realRows.length} read-only public_event record(s) (${realRows.map(r => r.record_id + ' on ' + r.date + ', source ' + r.source_id).join('; ') || 'none'}), ` +
+        'each with its source and reuse basis in contribution/dataset.json. No earlier real sample is included (the BPA event reports named in the plan were not collected); earlier months are synthetic.',
+      'December 2026 records post-date the 2026-12-08 generation and are synthetic by construction.'
     ],
-    passed: !Object.keys(byStatus).some(s => s !== 'synthetic') && !problems.length && !duplicates.length && !exclusions.length && !uncovered.length && !meaningful.length
+    passed: !unknownStatus.length && !undeclared.length && !problems.length && !duplicates.length && !exclusions.length && !uncovered.length && !meaningful.length
   };
 }
 
@@ -116,6 +126,9 @@ function markdown(r) {
     `By status: ${Object.entries(r.by_status).map(([k, v]) => `${k} ${v}`).join(', ')}. By kind: ${Object.entries(r.by_kind).map(([k, v]) => `${k} ${v}`).join(', ')}.`, '',
     '## Monthly coverage', '', '| Month | Records | Synthetic | Real | Mixed | Distinct dates |', '| --- | ---: | ---: | ---: | ---: | ---: |',
     ...Object.entries(r.monthly).map(([k, v]) => `| ${k} | ${v.records} | ${v.by_status.synthetic || 0} | ${v.by_status.real || 0} | ${v.by_status.mixed || 0} | ${v.distinct_dates} |`), '',
+    '## Real records', '',
+    ...(r.real_records.length ? ['| Record | Kind | Date | Status | Source | Source page |', '| --- | --- | --- | --- | --- | --- |',
+      ...r.real_records.map(x => `| \`${x.record_id}\` | ${x.kind} | ${x.date} | ${x.status} | ${x.source_id} | ${x.uri || '-'} |`)] : ['None.']), '',
     '## Gaps and exclusions', '', ...r.gaps.map(g => '- ' + g),
     `- Excluded records: ${r.exclusions.length ? r.exclusions.map(e => e.record_id + ' (' + e.reason + ')').join('; ') : 'none'}.`,
     `- Months without loaded records: ${r.uncovered_months.length ? r.uncovered_months.join(', ') : 'none'}; months without a played round: ${r.months_without_played_rounds.length ? r.months_without_played_rounds.join(', ') : 'none'}.`, ''];

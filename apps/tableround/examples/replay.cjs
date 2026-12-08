@@ -116,12 +116,15 @@ async function workflows(mcp, only) {
   return results;
 }
 
+// Internal identifiers that must not appear in a stored notice subject (structured IDs stay in the notice refs).
+const NOTICE_ID = /\b(?:lt-\d{4}-\d{2}|lantern-[a-z]+|offer-\d+|invite-\d+|notice-\d+|[a-z0-9-]+:r\d:\d+v\d+)\b/;
+
 function bundleFor(data, partitionId) {
   const declared = require('../contribution/dataset.json');
   const used = new Set(['tableround-history-synthetic', ...data.public_events.map(p => p.source_id)]);
   return {
     dataset: {schema_version: 'pale.dataset.v1', dataset_id: 'tableround-history', version: '1.0.0',
-      description: `Lantern Table history partition ${partitionId} (fully synthetic editions).`,
+      description: `Lantern Table history partition ${partitionId} (synthetic editions${data.public_events.length ? ' and read-only public_event facts' : ''}).`,
       record_source_ids: [...used], sources: declared.sources.filter(s => used.has(s.source_id)), transformations: declared.transformations,
       expected_counts: {records: plugin.records(data).length, assets: 0}, quality_policy: declared.quality_policy, review: declared.review},
     catalog: {schema_version: 'pale.asset-catalog.v1', catalog_id: 'tableround-history-assets', app_id: 'tableround', dataset_ref: 'dataset.json', assets: [], extensions: []},
@@ -198,25 +201,45 @@ async function history(mcp) {
         return false;
       });
       s.equal('every hidden private row is present in the Infra snapshot', [hidden.length, present.length], [hidden.length, hidden.length]);
-      // One edition per month: pairings, six official results and the replayed standings.
+      // One edition per month: pairings, every official result (six with four teams, three with three) and the replayed standings.
       const inspected = [];
       for (const e of manifest.editions.filter(x => part.window.from <= x.month && x.month <= part.window.to)) {
         const ed = (await s.agent('editions.get', {edition_id: e.edition_id})).edition;
         const st = (await s.agent('standings.get', {edition_id: e.edition_id})).standings;
         const rows = st.rows.map(t => [t.rank, t.team_id, t.played, t.won, t.lost, t.game_diff, t.points]);
-        s.equal(`${e.edition_id}: locked field, six final matches and standings`, [ed.field.status, ed.matches.filter(m => m.status === 'final').length, rows], ['locked', 6, e.standings]);
+        s.equal(`${e.edition_id}: locked field of ${e.teams.length} teams, ${e.matches_final} final matches and standings`,
+          [ed.field.status, ed.field.positions.length, ed.matches.filter(m => m.status === 'final').length, rows], ['locked', e.teams.length, e.matches_final, e.standings]);
         inspected.push({edition_id: e.edition_id, teams: e.teams, scenario: e.scenario, standings_top: rows[0]});
       }
-      // Fully synthetic by author decision: every served row is synthetic, none is a public_event.
+      // Lantern Table rows are synthetic; the only real rows are the partition's read-only public_event facts, each from a declared source.
       const pub = served.filter(r => r.kind === 'public_event');
-      s.equal('all served records are synthetic and none is a public_event', [pub.length, served.filter(r => r.provenance.status !== 'synthetic').length], [0, 0]);
+      const declaredSources = new Map(require('../contribution/dataset.json').sources.map(x => [x.source_id, x]));
+      s.equal('public_event rows served are the partition\'s real facts', pub.map(r => r.record_id).sort(), (part.public_events || []).map(id => 'public/' + id).sort());
+      // Stored notice subjects as the bound captain reads them over MCP: names and round numbers, no internal IDs.
+      const notices = [];
+      let cursor = null;
+      do {
+        const page = await s.agent('notices.list', {limit: 200, ...(cursor ? {cursor} : {})});
+        notices.push(...page.notices);
+        cursor = page.next_cursor;
+      } while (cursor);
+      const idWords = new Set([...doc.data.members.map(m => m.person_id), ...doc.data.teams.map(t => t.team_id)]);
+      const leaky = notices.filter(n => NOTICE_ID.test(n.subject) || n.subject.split(/[^a-z0-9]+/).some(w => idWords.has(w)));
+      s.equal(`no notice subject read over MCP carries a person, team, league, match, offer or invitation ID (${notices.length} notices)`,
+        leaky.map(n => n.subject), []);
+      s.ok('notices read over MCP equal the manifest notice rows for the bound captain', notices.length === visible.filter(r => r.kind === 'notice').length,
+        {mcp: notices.length, manifest: visible.filter(r => r.kind === 'notice').length});
+      s.equal('every public_event is real, from a declared collected source, and every other row is synthetic',
+        [pub.filter(r => r.provenance.status !== 'real' || !declaredSources.has(r.provenance.source_id) || declaredSources.get(r.provenance.source_id).kind !== 'collected').length,
+          served.filter(r => r.kind !== 'public_event' && r.provenance.status !== 'synthetic').length], [0, 0]);
       for (const r of served) {
         if (seenIds.has(r.record_id)) duplicateIds.push(r.record_id);
         seenIds.add(r.record_id); datesSeen.add(r.occurred_on);
       }
       detail = {served: served.length, manifest_rows: expected.length, hidden_private_rows: hidden.length, request_bytes: requestBytes,
         quality: {automated_pass: loaded.quality && loaded.quality.automated_pass, counts: loaded.quality && loaded.quality.counts, warnings: loaded.quality && loaded.quality.warnings},
-        monthly_served: monthCounts(served), editions_inspected: inspected, public_events: pub.length};
+        monthly_served: monthCounts(served), editions_inspected: inspected, public_events: pub.length,
+        public_event_rows: pub.map(r => ({record_id: r.record_id, occurred_on: r.occurred_on, provenance: r.provenance, summary: r.summary}))};
     } catch (e) { status = 'failed'; error = e.message; } finally { await mcp.closePair(conn); }
     results.push({id: 'history-' + part.partition_id, status, error, run_id: `hist-${part.partition_id}`, partition: part, duration_ms: Date.now() - started,
       ...detail, assertions_passed: s.assertions.filter(a => a.passed).length, assertions_total: s.assertions.length, assertions: s.assertions});
@@ -242,9 +265,11 @@ async function history(mcp) {
       for (const month of [...new Set(manifest.rows.map(r => r.occurred_on.slice(0, 7)))].sort()) all.push(...await pageAll(s, {month}));
       const late = all.filter(r => r.occurred_at ? Date.parse(r.occurred_at) >= Date.parse(task.first_session) : r.occurred_on >= task.first_session.slice(0, 10));
       s.equal('no history record at or after the first session', late.map(r => r.record_id), []);
+      s.equal('public_event facts dated on or after the first-session date are not loaded', all.filter(r => r.kind === 'public_event').map(r => r.record_id).sort(),
+        (task.selection.included_public_events || []).map(id => 'public/' + id).sort());
       const owner = task.data.owner_person_id, captains = new Set(task.data.teams.filter(t => t.captain_id === owner).map(t => t.team_id));
       const expectedHistory = manifest.rows.filter(r => task.selection.included_history_editions.includes(r.edition_id) && visibleToOwner(r, owner, captains)).map(r => r.record_id).sort();
-      s.equal('history rows equal the manifest rows of the included editions', all.filter(r => r.edition_id !== 'lantern-nov').map(r => r.record_id).sort(), expectedHistory);
+      s.equal('history rows equal the manifest rows of the included editions', all.filter(r => r.edition_id !== 'lantern-nov' && r.kind !== 'public_event').map(r => r.record_id).sort(), expectedHistory);
       const dates = new Set(all.map(r => r.occurred_on));
       detail = {first_session: task.first_session, included_editions: task.selection.included_history_editions.length, excluded_editions: task.selection.excluded_editions,
         records_served: all.length, lantern_nov_records: all.filter(r => r.edition_id === 'lantern-nov').length, distinct_dates: dates.size,

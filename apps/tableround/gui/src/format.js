@@ -144,7 +144,8 @@ export function reasonText(reason, message, names) {
   return humanize(message || 'This action is not available right now.', names);
 }
 
-// App sentences mention people, teams and records by ID; show names and plain references instead.
+// Refusal messages (and notices in seeds written before subjects used names) mention people, teams and records by ID;
+// show names and plain references instead. Text that already uses names passes through unchanged.
 export function humanize(text, names) {
   if (!text) return '';
   return String(text)
@@ -157,28 +158,19 @@ export function humanize(text, names) {
     .replace(/^([a-z])/, c => c.toUpperCase());
 }
 
-// One sentence per notice, built from its kind and references (the stored subject is the fallback).
+// One sentence per notice. Stored subjects are written with names and round numbers, so most kinds show them as
+// they are; a few kinds get a shorter sentence built from their references.
 export function noticeText(n, names) {
   const t = names.team(n.team_id);
   switch (n.kind) {
-    case 'entry_confirmed': case 'waitlist_joined': case 'waitlist_left': case 'entry_withdrawn': case 'waitlist_closed':
-    case 'edition_cancelled': case 'released_from_lineup':
-      return humanize(n.subject, names);
     case 'seat_offer':
       return `Seat ${n.refs.seat} is held for ${t}. Accept it before the deadline or it goes to the next team.`;
     case 'offer_lapsed':
       return `Your seat offer lapsed because the schedule changed. ${t} keeps its waitlist place for the next desk review.`;
     case 'reconfirmation_required':
       return humanize(n.subject.split('. Seat')[0], names) + `. Reconfirm your pair or confirm a substitute before the deadline, or seat ${n.refs.seat} is released.`;
-    case 'seat_confirmed': return humanize(n.subject.replace(/ for schedule revision \d+/, ' for the new schedule'), names);
-    case 'invitation_received': return humanize(n.subject.replace(/ \(schedule revision \d+\)/, ''), names);
-    case 'invitation_reply': return humanize(n.subject.replace(/ invitation invite-\d+/, ' your invitation'), names);
     case 'invitation_withdrawn': return `${t} withdrew its invitation.`;
-    case 'lineup_confirmed': return humanize(n.subject.replace(/ \(roster \d+\)/, '').replace(/ for schedule revision \d+/, ''), names);
     case 'pairings_published': return humanize(n.subject.split('. ')[0], names) + '. Pairings and home/away order are published.';
-    case 'arrival_recorded': return humanize(n.subject, names);
-    case 'opponent_reported': case 'result_final': case 'dispute_opened': case 'ruling_published':
-      return humanize(n.subject.replace(/ \(revision \d+\)/, ''), names);
     default: return humanize(n.subject, names);
   }
 }

@@ -2,9 +2,9 @@
 // and attendee list.
 
 import {read, confirm} from '../bridge.js';
-import {h, icon, avatar, badge, section, empty, alertBox, openDialog, facts} from '../ui.js';
+import {h, icon, avatar, tile, badge, section, empty, alertBox, openDialog, facts} from '../ui.js';
 import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, makeNames, SEAT, STANDING, PHASE, zone} from '../format.js';
-import {VENUE, DESK, GAME, badgeFor, bannerFor, VENUE_PHOTO, EVENT_ART} from '../brand.js';
+import {VENUE, DESK, GAME, leagueMark, bannerFor, VENUE_PHOTO, EVENT_MARK} from '../brand.js';
 import {markDirty} from '../app.js';
 
 const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmation';
@@ -14,7 +14,7 @@ export function profileHeader(ed, {banner = true} = {}) {
   return [
     banner ? h('img.banner', {src: bannerFor(ed.edition_id, first), alt: '', width: 1280, height: 400}) : null,
     h('header.profile',
-      h('img.profile-badge', {src: badgeFor(ed.edition_id, first), alt: ed.title + ' badge', width: 128, height: 128}),
+      tile(leagueMark(first), '.profile-badge'),
       h('div.profile-text',
         h('p.caps.profile-kind', 'League'),
         h('h1.profile-title', ed.title),
@@ -72,7 +72,7 @@ export async function home(ctx, id) {
       h('h2.section-title', 'Events'),
       h('article.event-card',
         h('div.event-card-main',
-          h('img.event-art', {src: EVENT_ART, alt: '', width: 64, height: 85}),
+          tile(EVENT_MARK, '.event-art'),
           h('div',
             h('h3', h('a', {href: base + '/event'}, 'Doubles')),
             h('p.muted', 'Teams · ' + GAME),
@@ -89,7 +89,7 @@ export async function home(ctx, id) {
         h('img', {src: VENUE_PHOTO, alt: 'Tables in the back room', width: 320, height: 200}),
         h('div', h('strong', VENUE.name), h('p', VENUE.street), h('p', VENUE.city), h('p.muted', VENUE.room + '. ' + VENUE.hours + '.'))),
       h('h2.section-title', 'Admins'),
-      h('ul.admins', h('li', h('img.avatar.avatar-md', {src: '/media/brand/lantern-mark.svg', alt: '', width: 40, height: 40}), h('span', h('strong', DESK), h('small', 'Organizer: publishes the schedule, reviews the waitlist, checks players in and rules on disputes')))),
+      h('ul.admins', h('li', avatar('desk', VENUE.name), h('span', h('strong', DESK), h('small', 'Organizer: publishes the schedule, reviews the waitlist, checks players in and rules on disputes')))),
       h('h2.section-title', 'Rules'),
       h('dl.rules', rulesText(ed).map(([k, v]) => [h('dt', k), h('dd', v)]))));
   return {title: ed.title, sidebar: L, banner: true, body};
@@ -149,7 +149,7 @@ export async function register(ctx, id) {
   const header = h('header.reg-head', h('a.reg-back', {href: base}, icon('back'), 'Back to ' + ed.title), h('h1', 'Register for ' + ed.title));
   const cart = h('aside.reg-cart', {'aria-label': 'Your entry'},
     h('img.reg-cart-banner', {src: bannerFor(id, ed.rounds[0].start), alt: '', width: 360, height: 112}),
-    h('div.reg-cart-head', h('img', {src: badgeFor(id, ed.rounds[0].start), alt: '', width: 40, height: 40}),
+    h('div.reg-cart-head', tile(leagueMark(ed.rounds[0].start)),
       h('div', h('strong', ed.title), h('small', span(ed.rounds[0].start, ed.rounds[ed.rounds.length - 1].start)))),
     h('p.reg-cart-place', icon('pin', 'icon icon-accent'), VENUE.name + ', ' + VENUE.city),
     h('h2.reg-cart-title', 'Your entry'),

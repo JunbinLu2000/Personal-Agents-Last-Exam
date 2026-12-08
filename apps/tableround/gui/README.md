@@ -11,7 +11,7 @@ From the repository root, with Node 18+ and no installs:
 
 ```sh
 node apps/tableround/examples/web.cjs --scenario last-seat         # W1: one seat left (Inez, captain of Copper)
-node apps/tableround/examples/web.cjs --scenario queue-lark-first  # W1 offer: Wren, captain of Lark, first on the waitlist
+node apps/tableround/examples/web.cjs --scenario queue-lark-first  # W1 offer: Claire, captain of Lark, first on the waitlist
 node apps/tableround/examples/web.cjs --scenario november-inez     # W2-W4: Copper seated with Inez & Bo, Lark waiting
 node apps/tableround/examples/web.cjs --scenario history           # the whole 2025-2026 history: 24 past leagues
 ```
@@ -70,10 +70,12 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 
 ## Brand and pictures
 
-Lantern Table and its marks, crests and league badges are original drawings made for TableRound (`media/brand`,
-`media/crests`, `media/badges`). Banner and venue photographs are from Wikimedia Commons under CC BY, CC BY-SA or CC0, cropped;
-title, author, licence and source are in `media/photos/credits.json` and on the `/help` page. No start.gg asset,
-logo or text is used.
+The only pictures are photographs: banner and venue photographs from Wikimedia Commons under CC BY, CC BY-SA or
+CC0, cropped; title, author, licence and source are in `media/photos/credits.json` and on the `/help` page.
+Where start.gg shows an uploaded picture that a shop league would not have, the pages use the letter avatar start.gg
+shows for an entrant without a picture: each team shows its first letter, a league its month ("Nov"), the Doubles
+event "D" and the organizer "L". The shop's name stands in plain text where a logo would be (top of the left rail,
+linking home). No start.gg asset, logo or text is used.
 
 ## Out of scope in the GUI
 

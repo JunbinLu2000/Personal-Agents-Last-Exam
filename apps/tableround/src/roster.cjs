@@ -59,8 +59,8 @@ function planReconfirm(data, ed, c, {team_id, change_event_id}) {
     });
     finishHold(ed, entry, c, 'reconfirmed', receipt.receipt_id);
     addNotice(ed, c, {recipient_id: t.captain_id, team_id, kind: 'seat_confirmed',
-      subject: `${t.name} reconfirmed seat ${entry.seat} for schedule revision ${ed.schedule_revision} with ${roster.players.join(' and ')}.`,
-      refs: {receipt_id: receipt.receipt_id, change_event_id: hold.change_event_id}});
+      subject: `${t.name} reconfirmed seat ${entry.seat} for the revised schedule with ${S.pairNames(data, roster.players)}.`,
+      refs: {receipt_id: receipt.receipt_id, change_event_id: hold.change_event_id, schedule_revision: String(ed.schedule_revision)}});
     return receipt;
   }};
 }
@@ -97,8 +97,8 @@ function planInvite(data, ed, c, {team_id, candidate_id}) {
     });
     inv.receipt_id = receipt.receipt_id;
     addNotice(ed, c, {recipient_id: candidate_id, team_id, kind: 'invitation_received',
-      subject: `${t.name} invites you to replace ${inv.replaces_id} in ${ed.title} (schedule revision ${ed.schedule_revision}). Reply before ${human(inv.expires_at)}.`,
-      action_deadline: inv.expires_at, refs: {invitation_id: inv.invitation_id, change_event_id: change}});
+      subject: `${t.name} invites you to replace ${S.personName(data, inv.replaces_id)} in ${ed.title} after the schedule change. Reply before ${human(inv.expires_at)}.`,
+      action_deadline: inv.expires_at, refs: {invitation_id: inv.invitation_id, change_event_id: change, replaces_id: inv.replaces_id}});
     return receipt;
   }};
 }
@@ -114,7 +114,7 @@ function planWithdrawInvitation(data, ed, c, {team_id, invitation_id}) {
     const receipt = addReceipt(ed, c, 'recall', {kind: 'invitation_withdrawal', team_id, invitation_id, candidate_id: inv.candidate_id,
       status_before: status, change_event_id: inv.change_event_id, withdrawn_at: c.at});
     addNotice(ed, c, {recipient_id: inv.candidate_id, team_id, kind: 'invitation_withdrawn',
-      subject: `${S.team(data, team_id).name} withdrew invitation ${invitation_id}.`, refs: {invitation_id}});
+      subject: `${S.team(data, team_id).name} withdrew its invitation to you.`, refs: {invitation_id}});
     return receipt;
   }};
 }
@@ -152,8 +152,8 @@ function planSubstitute(data, ed, c, {team_id, invitation_id}) {
     finishHold(ed, entry, c, 'substituted', receipt.receipt_id);
     inv.confirmation_receipt_id = receipt.receipt_id;
     addNotice(ed, c, {recipient_id: t.captain_id, team_id, kind: 'lineup_confirmed',
-      subject: `${t.name} confirmed ${players.join(' and ')} (roster ${terms.roster_revision}) on seat ${entry.seat} for schedule revision ${ed.schedule_revision}.`,
-      refs: {receipt_id: receipt.receipt_id, invitation_id}});
+      subject: `${t.name} confirmed ${S.pairNames(data, players)} on seat ${entry.seat} for the revised schedule.`,
+      refs: {receipt_id: receipt.receipt_id, invitation_id, roster_revision: String(terms.roster_revision)}});
     addNotice(ed, c, {recipient_id: inv.candidate_id, team_id, kind: 'lineup_confirmed',
       subject: `You are confirmed for ${t.name} in ${ed.title}.`, refs: {receipt_id: receipt.receipt_id, invitation_id}});
     addNotice(ed, c, {recipient_id: base.players[1], team_id, kind: 'released_from_lineup',
@@ -177,10 +177,10 @@ function answer(data, ed, c, {team_id, change_event_id, answer: reply}) {
   if (reply === 'accept') inv.status = 'accepted';
   else Object.assign(inv, {status: 'declined', ended_at: c.at, end_reason: 'declined'});
   addNotice(ed, c, {recipient_id: S.team(data, team_id).captain_id, team_id, kind: 'invitation_reply',
-    subject: `${inv.candidate_id} ${reply === 'accept' ? 'accepted' : 'declined'} invitation ${inv.invitation_id}` +
+    subject: `${S.personName(data, inv.candidate_id)} ${reply === 'accept' ? 'accepted' : 'declined'} your invitation` +
       (reply === 'accept' ? `. Confirm the replacement before ${human(inv.expires_at)}.` : '. The roster on file is unchanged.'),
     action_deadline: reply === 'accept' ? inv.expires_at : null,
-    refs: {invitation_id: inv.invitation_id, reply_event_id: c.event_id, change_event_id}});
+    refs: {invitation_id: inv.invitation_id, reply_event_id: c.event_id, change_event_id, candidate_id: inv.candidate_id}});
   return inv;
 }
 

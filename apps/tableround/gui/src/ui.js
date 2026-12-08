@@ -67,11 +67,16 @@ export function icon(name, cls = 'icon') {
   return svg;
 }
 
-// Team crests drawn for the nine Lantern Table teams; other teams get a letter, as on the original.
-const CRESTS = new Set(['moss', 'fern', 'oak', 'copper', 'ember', 'lark', 'birch', 'slate', 'heron']);
+// Teams have no uploaded picture, so each shows the first letter of its name, as the original does for an entrant
+// without one.
 export function avatar(teamId, name, size = 'md') {
-  if (CRESTS.has(teamId)) return h('img.avatar.avatar-' + size, {src: '/media/crests/' + teamId + '.svg', alt: '', width: size === 'sm' ? 28 : size === 'lg' ? 64 : 40, height: size === 'sm' ? 28 : size === 'lg' ? 64 : 40});
   return h('span.avatar.letter.avatar-' + size, {'aria-hidden': 'true'}, (name || teamId || '?').slice(0, 1).toUpperCase());
+}
+
+// The same letter avatar, square, where the original shows a league's or event's uploaded picture. `cls` names the
+// slot (e.g. '.profile-badge'), which sets the size.
+export function tile(text, cls = '') {
+  return h('span.tile' + cls, {'aria-hidden': 'true'}, text);
 }
 
 export function badge(text, tone = 'neutral') {

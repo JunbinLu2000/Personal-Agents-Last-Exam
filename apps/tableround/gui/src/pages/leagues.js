@@ -1,9 +1,9 @@
 // "/" Find a league: every edition of the Lantern Table doubles league, laid out like start.gg's tournament search.
 
 import {read} from '../bridge.js';
-import {h, icon, badge, empty, pager} from '../ui.js';
+import {h, icon, tile, badge, empty, pager} from '../ui.js';
 import {day, span, roundLabel, plural, left} from '../format.js';
-import {VENUE, badgeFor} from '../brand.js';
+import {VENUE, leagueMark} from '../brand.js';
 
 const PER = 8;
 
@@ -72,7 +72,7 @@ export async function list(ctx) {
         const first = ed.rounds[0].start;
         const href = '/league/' + ed.edition_id;
         return h('li.result-card',
-          h('a.result-image', {href, tabindex: '-1', 'aria-hidden': 'true'}, h('img', {src: badgeFor(ed.edition_id, first), alt: '', width: 128, height: 128})),
+          h('a.result-image', {href, tabindex: '-1', 'aria-hidden': 'true'}, tile(leagueMark(first))),
           h('div.result-main',
             h('h2.result-title', h('a', {href}, ed.title)),
             h('p.result-status', status(ed, res.as_of)),

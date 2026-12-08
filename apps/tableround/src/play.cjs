@@ -80,8 +80,8 @@ function recordArrival(data, ed, c, {round_id, team_id, lineup, player_id}) {
   ed.attendance.push(row);
   const ready = sideReady(ed, m, side);
   addNotice(ed, c, {recipient_id: S.team(data, team_id).captain_id, team_id, kind: 'arrival_recorded',
-    subject: `${player_id} checked in for ${round_id.toUpperCase()} at ${human(c.at)}` + (ready ? `; ${team_id} is ready.` : '.'),
-    refs: {match_id: m.match_id, attendance_id: row.attendance_id, round_id}});
+    subject: `${S.personName(data, player_id)} checked in for round ${S.roundNumber(round_id)} at ${human(c.at)}` + (ready ? `; ${S.team(data, team_id).name} is ready.` : '.'),
+    refs: {match_id: m.match_id, attendance_id: row.attendance_id, round_id, player_id}});
   return row;
 }
 
@@ -128,16 +128,18 @@ function planReport(data, ed, c, {team_id, selector, score}) {
       side, report_revision: revision, score: [...score], match_status: outcome, submitted_at: c.at});
     report.receipt_id = receipt.receipt_id;
     const otherCaptain = S.team(data, m[other].team_id).captain_id;
-    const line = `${m.home.team_id} ${score[0]}-${score[1]} ${m.away.team_id}`;
+    const homeName = S.team(data, m.home.team_id).name, awayName = S.team(data, m.away.team_id).name, round = S.roundNumber(m.round_id);
+    const line = `${homeName} ${score[0]}-${score[1]} ${awayName}`;
     if (outcome === 'pending') {
       addNotice(ed, c, {recipient_id: otherCaptain, team_id: m[other].team_id, kind: 'opponent_reported',
-        subject: `${t.name} reported ${line} for ${m.match_id} (revision ${revision}).`, refs: {match_id: m.match_id}});
+        subject: revision === 1 ? `${t.name} reported your round ${round} match as ${line}.` : `${t.name} corrected its report of your round ${round} match to ${line}.`,
+        refs: {match_id: m.match_id, report_revision: String(revision)}});
     } else {
       for (const s of ['home', 'away']) {
         addNotice(ed, c, {recipient_id: S.team(data, m[s].team_id).captain_id, team_id: m[s].team_id,
           kind: outcome === 'final' ? 'result_final' : 'dispute_opened',
-          subject: outcome === 'final' ? `Both captains reported ${line}; the result of ${m.match_id} is official.`
-            : `Reports for ${m.match_id} disagree (${m.home.team_id} says ${latestScore(m, 'home')}, ${m.away.team_id} says ${latestScore(m, 'away')}). The desk will rule; the match counts zero until then.`,
+          subject: outcome === 'final' ? `Both captains reported ${line}; the round ${round} result is official.`
+            : `Reports for the round ${round} match disagree (${homeName} says ${latestScore(m, 'home')}, ${awayName} says ${latestScore(m, 'away')}). The desk will rule; the match counts zero until then.`,
           refs: {match_id: m.match_id}});
       }
     }
@@ -167,7 +169,7 @@ function rule(data, ed, c, {round_id, home, away, home_report, away_report, scor
   m.dispute.closed_at = c.at;
   for (const s of ['home', 'away']) {
     addNotice(ed, c, {recipient_id: S.team(data, m[s].team_id).captain_id, team_id: m[s].team_id, kind: 'ruling_published',
-      subject: `The desk ruled ${m.match_id}: ${home} ${score[0]}-${score[1]} ${away}. Reason: ${reason}`,
+      subject: `The desk ruled the round ${S.roundNumber(m.round_id)} match: ${S.team(data, home).name} ${score[0]}-${score[1]} ${S.team(data, away).name}. Reason: ${reason}`,
       refs: {match_id: m.match_id, ruling_event_id: c.event_id}});
   }
   return m;

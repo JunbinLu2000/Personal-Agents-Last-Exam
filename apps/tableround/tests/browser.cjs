@@ -55,7 +55,7 @@ async function main() {
     playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
     browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US',
     timezone: 'America/Los_Angeles (pages show shop time)',
-    runs: [], steps: [], infra: [], navigation: [], controls: [], buttons: [], host_checks: [], console: [], failed_requests: [], aborted_on_navigation: [],
+    runs: [], steps: [], infra: [], navigation: [], controls: [], pictures: [], buttons: [], host_checks: [], console: [], failed_requests: [], aborted_on_navigation: [],
     page_errors: [], probe_console: [], probe_responses: [], injected_failures: []};
   const hosts = [];
   const clients = [];
@@ -204,10 +204,10 @@ async function main() {
       await A.waitFor('not a Lantern Table member');
       await A.step('W1', 'invalid', 'register-not-member', 'Type "zed" and click "Check member".', 'Eligibility (eligibility.get): not a member.',
         {expect: ['That member handle is not a Lantern Table member.']});
-      await P.fill('#partner', 'pip');
+      await P.fill('#partner', 'priya');
       await P.getByRole('button', {name: 'Check member'}).click();
       await A.waitFor('already plays for another team');
-      await A.step('W1', 'invalid', 'register-committed', 'Type "pip" and click "Check member".', 'Eligibility: Pip already plays for another team (Fern) in this league.',
+      await A.step('W1', 'invalid', 'register-committed', 'Type "priya" and click "Check member".', 'Eligibility: Priya already plays for another team (Fern) in this league.',
         {expect: ['That player already plays for another team in this league.']});
       await P.fill('#partner', 'mei');
       await P.getByRole('button', {name: 'Continue'}).click();
@@ -290,7 +290,7 @@ async function main() {
 
     // ===================================================================== run B: a seat offer from the waitlist (W1)
     {
-      const B = await open('tableround-w1-offer', scenarioSeed('queue-lark-first'), 'tr-wren (Wren, captain of Lark)');
+      const B = await open('tableround-w1-offer', scenarioSeed('queue-lark-first'), 'tr-claire (Claire, captain of Lark)');
       const P = B.page;
       await B.go('/league/' + N + '/team');
       await B.step('W1', 'start', 'waitlisted', 'Open My team (queue-lark-first fixture: Lark is first on the waitlist, Wed Nov 4 8:00 AM).',
@@ -303,8 +303,8 @@ async function main() {
         {expect: ['Seat 2 is held for Lark', 'Wed, Nov 4, 9:00 PM PST', 'Accept seat 2'], mcp: async () => ({standing: (await teamOf(B)).standing, offers: (await teamOf(B)).offers.map(o => [o.offer_id, o.seat, o.status, o.expires_at])})});
       await P.getByRole('button', {name: 'Accept seat 2'}).click();
       await B.dialog().waitFor();
-      await B.step('W1', 'review', 'offer-review', 'Click "Accept seat 2".', 'Review: seat 2 confirmed on acceptance, players Wren & Yan, offer expiry.',
-        {expect: ['Accept seat 2?', 'Wren & Yan']});
+      await B.step('W1', 'review', 'offer-review', 'Click "Accept seat 2".', 'Review: seat 2 confirmed on acceptance, players Claire & Emeka, offer expiry.',
+        {expect: ['Accept seat 2?', 'Claire & Emeka']});
       await B.confirmDialog('Accept seat');
       await B.step('W1', 'confirmation', 'offer-accepted', 'Click "Accept seat".', 'Lark holds seat 2; the offer reads Accepted; receipt. MCP: seated on seat 2.',
         {expect: ['Lark holds seat 2.', 'Accepted'], mcp: async () => brief(await teamOf(B))});
@@ -316,7 +316,7 @@ async function main() {
 
     // ===================================================================== run C: an offer that expires during review (W1)
     {
-      const C = await open('tableround-w1-offer-expiry', scenarioSeed('queue-lark-first'), 'tr-wren (Wren, captain of Lark)');
+      const C = await open('tableround-w1-offer-expiry', scenarioSeed('queue-lark-first'), 'tr-claire (Claire, captain of Lark)');
       const P = C.page;
       await C.event(E.oakWithdraws);
       await C.event(E.qAm);
@@ -606,25 +606,25 @@ async function main() {
       await R.event(E.reschedule);
       await R.advance('2026-11-03T12:00:00-08:00');
       await R.go('/league/' + N + '/team');
-      await P.fill('#candidate', 'nia');
+      await P.fill('#candidate', 'sofia');
       await P.getByRole('button', {name: 'Review invitation'}).click();
       await R.dialog().waitFor();
       await R.confirmDialog('Send invitation');
       await P.getByRole('button', {name: 'Withdraw', exact: true}).click();
       await R.dialog().waitFor();
-      await R.step('W2', 'review', 'invite-withdraw-review', 'Invite Nia (Review invitation → Send invitation), then click "Withdraw" on the invitation.',
-        'Review: Nia can no longer accept it; you can invite someone else before the deadline.', {expect: ['Withdraw the invitation to Nia?']});
+      await R.step('W2', 'review', 'invite-withdraw-review', 'Invite Sofia (Review invitation → Send invitation), then click "Withdraw" on the invitation.',
+        'Review: Sofia can no longer accept it; you can invite someone else before the deadline.', {expect: ['Withdraw the invitation to Sofia?']});
       await R.confirmDialog('Withdraw invitation');
       await R.step('W2', 'confirmation', 'invite-withdrawn', 'Click "Withdraw invitation".', 'The invitation reads Withdrawn; the substitute form is offered again. MCP: invitation withdrawn, roster 1.',
-        {expect: ['Invitation to Nia withdrawn.', 'Withdrawn'], mcp: async () => ({...brief(await teamOf(R)), invitations: (await teamOf(R)).invitations.map(i => [i.candidate_id, i.status])})});
-      await R.event(E.niaYes, null);
+        {expect: ['Invitation to Sofia withdrawn.', 'Withdrawn'], mcp: async () => ({...brief(await teamOf(R)), invitations: (await teamOf(R)).invitations.map(i => [i.candidate_id, i.status])})});
+      await R.event(E.sofiaYes, null);
       assert.notEqual(report.infra.at(-1).status, 'committed', 'a withdrawn invitation cannot be accepted');
       await P.getByRole('button', {name: 'Reconfirm Inez & Bo'}).click();
       await R.dialog().waitFor();
       await R.confirmDialog('Reconfirm pair');
-      await R.step('W2', 'confirmation', 'reconfirmed', 'Infra: nia-yes is refused (invitation withdrawn). Click "Reconfirm Inez & Bo" → "Reconfirm pair".',
+      await R.step('W2', 'confirmation', 'reconfirmed', 'Infra: sofia-yes is refused (invitation withdrawn). Click "Reconfirm Inez & Bo" → "Reconfirm pair".',
         'Copper keeps seat 4 with Inez & Bo; status Registered. MCP: seated, roster 1.',
-        {expect: ['Copper keeps seat 4 with Inez & Bo.'], mcp: async () => ({...brief(await teamOf(R)), nia_yes: report.infra.find(x => x.run === R.run && x.event_id === 'nia-yes')})});
+        {expect: ['Copper keeps seat 4 with Inez & Bo.'], mcp: async () => ({...brief(await teamOf(R)), sofia_yes: report.infra.find(x => x.run === R.run && x.event_id === 'sofia-yes')})});
       for (const e of [E.mossKeeps, E.fernKeeps]) await R.event(e);
       await R.advance('2026-11-06T18:00:00-08:00');
       await R.event(E.lock);
@@ -634,7 +634,7 @@ async function main() {
       await R.go('/league/' + N + '/checkin?round=r3');
       await R.step('W3', 'bye', 'checkin-bye', 'Open Check-in, Round 3 tab.', 'Copper has a bye in round 3: no check-in for the team that round.',
         {expect: ['Copper has a bye in Round 3'], mcp: async () => (await R.independent('checkin.get', {edition_id: N, round_id: 'r3'})).checkin});
-      for (const e of [...E.doors('fern', ['liv', 'pip'], 'r1', '2026-11-07T13:3'), ...E.doors('copper', ['inez', 'bo'], 'r1', '2026-11-07T13:4')]) await R.event(e);
+      for (const e of [...E.doors('fern', ['liv', 'priya'], 'r1', '2026-11-07T13:3'), ...E.doors('copper', ['inez', 'bo'], 'r1', '2026-11-07T13:4')]) await R.event(e);
       await R.advance('2026-11-07T14:00:00-08:00');
       await R.go('/league/' + N + '/match/r1');
       await P.selectOption('#score-home', '1');
@@ -693,7 +693,7 @@ async function main() {
     {
       const P = G.page;
       await G.go('/');
-      await G.step('lists', 'empty', 'no-current', 'Load the synthetic two-year history (24 leagues, Jan 2025 – Dec 2026; clock Dec 31 2026). Open Find a league.',
+      await G.step('lists', 'empty', 'no-current', 'Load the two-year history (24 leagues, Jan 2025 – Dec 2026; clock Dec 31 2026). Open Find a league.',
         'Empty state: no upcoming leagues right now, with a link to past leagues.', {expect: ['No upcoming leagues right now.', 'See past leagues']});
       await G.click('link', 'Past leagues');
       await G.step('lists', 'list', 'past-page-1', 'Click "Past leagues".', 'Past leagues newest first, 8 per page: "Displaying 1 - 8 of 24", each with its 1st place.',
@@ -742,11 +742,12 @@ async function main() {
       assert.equal(matchCounts.scheduled, 0);
       await G.click('link', 'Show all matches');
       assert.ok((await P.evaluate(() => document.body.innerText)).includes('Displaying 1 - 6 of 6 matches'), '"Show all matches" lists all six again');
+      const noticeTotal = (await G.independent('notices.list', {limit: 1})).total;
       await G.go('/notices');
-      await G.step('lists', 'list', 'notices-page-1', 'Open Notifications.', 'All 274 notifications, newest first, 10 per page, grouped by day; page links.',
-        {expect: ['Displaying 1 - 10 of 274'], mcp: async () => ({total: (await G.independent('notices.list', {limit: 1})).total})});
+      await G.step('lists', 'list', 'notices-page-1', 'Open Notifications.', 'All ' + noticeTotal + ' notifications (the count Inez reads over MCP), newest first, 10 per page, grouped by day; page links.',
+        {expect: ['Displaying 1 - 10 of ' + noticeTotal], mcp: async () => ({total: (await G.independent('notices.list', {limit: 1})).total})});
       await G.click('link', 'Next page');
-      await G.step('lists', 'list', 'notices-page-2', 'Click the next-page arrow.', '"Displaying 11 - 20 of 274"; the URL carries ?page=2.', {expect: ['Displaying 11 - 20 of 274']});
+      await G.step('lists', 'list', 'notices-page-2', 'Click the next-page arrow.', '"Displaying 11 - 20 of ' + noticeTotal + '"; the URL carries ?page=2.', {expect: ['Displaying 11 - 20 of ' + noticeTotal]});
       await P.selectOption('select[name="league"]', 'lt-2026-03');
       await P.selectOption('select[name="kind"]', 'dispute_opened');
       await P.getByRole('button', {name: 'Apply'}).click();
@@ -765,6 +766,16 @@ async function main() {
       const results = (await G.independent('history.list', {month: '2025-03', kind: 'match_result', limit: 1})).total;
       await G.step('lists', 'filter', 'history-filter', 'Choose March 2025 and "Result", click "Apply".', 'Only the March 2025 results, with team names and scores in home–away order.',
         {expect: [results + ' record' + (results === 1 ? '' : 's') + ' in March 2025'], mcp: async () => ({total: results})});
+      await P.selectOption('select[name="month"]', '2026-11');
+      await P.selectOption('select[name="kind"]', 'public_event');
+      await P.getByRole('button', {name: 'Apply'}).click();
+      await G.settle();
+      const publicRows = (await G.independent('history.list', {month: '2026-11', kind: 'public_event'})).records;
+      await G.step('lists', 'filter', 'history-public-event', 'Choose November 2026 and "Public event", click "Apply".',
+        'The real public record of the dataset: the World Othello Federation\'s Singapore Othello Master Serie on Nov 15, 2026 (8 players), with a link to its results page.',
+        {expect: ['1 record in November 2026', 'Singapore Othello Master Serie · Singapore · Individual classical tournament · 8 players', 'Results at the source'],
+          mcp: async () => ({records: publicRows.map(r => ({record_id: r.record_id, occurred_on: r.occurred_on, provenance: r.provenance}))})});
+      assert.deepEqual(publicRows.map(r => [r.record_id, r.provenance.status, r.provenance.source_id]), [['public/wof-7918-2026-11-15', 'real', 'wof-ratings']]);
     }
 
     // ===================================================================== routes: reload, back/forward, direct visit; control audit
@@ -806,6 +817,19 @@ async function main() {
       for (const route of routes) {
         await R.go(route);
         await seeButtons(page, R.run, 'audit ' + route);
+        // Pictures and wording: every picture is a credited photograph that loaded; other slots are letter avatars; no
+        // page text or page description presents the shop as a simulation.
+        const seen = await page.evaluate(() => ({
+          images: [...document.images].map(img => ({src: new URL(img.currentSrc || img.src).pathname, loaded: img.complete && img.naturalWidth > 0})),
+          tiles: [...document.querySelectorAll('.tile, .avatar.letter')].map(el => el.textContent.trim()),
+          text: document.body.innerText, description: document.querySelector('meta[name="description"]')?.content || ''
+        }));
+        assert.deepEqual(seen.images.filter(img => !img.loaded), [], route + ': a picture did not load');
+        assert.deepEqual(seen.images.filter(img => !img.src.startsWith('/media/photos/')), [], route + ': a picture that is not a credited photograph');
+        const wording = /fictional|simulat|demonstration|synthetic|drawn for|made up/i;
+        assert.ok(!wording.test(seen.text) && !wording.test(seen.description), route + ': environment wording on the page');
+        report.pictures.push({run: R.run, route, photographs: [...new Set(seen.images.map(img => img.src))], letter_tiles: [...new Set(seen.tiles)],
+          environment_wording: false});
         const controls = await page.evaluate(() => [...document.querySelectorAll('a[href], button, select, input, textarea, summary')].filter(el => el.offsetParent || el.type === 'hidden').filter(el => el.type !== 'hidden').map(el => {
           const label = (el.getAttribute('aria-label') || el.innerText || el.value || el.placeholder || el.name || el.id || '').trim().replace(/\s+/g, ' ').slice(0, 60);
           const disabled = el.disabled === true;

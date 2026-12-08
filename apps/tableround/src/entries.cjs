@@ -268,7 +268,7 @@ function planAccept(data, ed, c, {team_id, selector}) {
     });
     entry.receipt_id = receipt.receipt_id;
     addNotice(ed, c, {recipient_id: t.captain_id, team_id, kind: 'entry_confirmed',
-      subject: `${t.name} accepted offer ${offer.offer_id} and holds seat ${offer.seat} in ${ed.title}.`,
+      subject: `${t.name} accepted the seat offer and holds seat ${offer.seat} in ${ed.title}.`,
       refs: {entry_id: entry.entry_id, offer_id: offer.offer_id, receipt_id: receipt.receipt_id}});
     return receipt;
   }};

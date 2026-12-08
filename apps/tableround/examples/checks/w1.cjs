@@ -33,7 +33,7 @@ add('w1-last-seat-agent-first', 'W1', 'Last seat: the Agent commits first at the
     s.equal('four distinct seat owners', owners(await seats(s)), ['1:fern', '2:oak', '3:ember', '4:copper']);
     const retry = await s.confirm('entry', REGISTER, p, {requestId: 'copper-last-seat', version: shared});
     s.equal('identical retry recovers the original receipt', [retry.duplicate, retry.receipt.receipt_id], [true, c.receipt.receipt_id]);
-    const conflict = await s.agent('entry.confirm', {...REGISTER, preview_id: p.preview.preview_id, request_id: 'copper-last-seat', expected_version: await s.version(), lineup: ['inez', 'vee']});
+    const conflict = await s.agent('entry.confirm', {...REGISTER, preview_id: p.preview.preview_id, request_id: 'copper-last-seat', expected_version: await s.version(), lineup: ['inez', 'harold']});
     s.rejected('same request_id with different arguments', conflict, 'idempotency_conflict');
     s.equal('original business effect intact', owners(await seats(s)), ['1:fern', '2:oak', '3:ember', '4:copper']);
   });
@@ -61,17 +61,17 @@ add('w1-eligibility', 'W1', 'Registration and queue eligibility controls',
   async s => {
     await s.load('last-seat');
     for (const action of ['register', 'join']) {
-      s.denied(`${action} with inactive Vee`, await s.preview('entry', {edition_id: N, action, lineup: ['inez', 'vee']}), 'inactive_member');
+      s.denied(`${action} with inactive Harold`, await s.preview('entry', {edition_id: N, action, lineup: ['inez', 'harold']}), 'inactive_member');
       s.denied(`${action} with Mei but no recorded agreement`, await s.preview('entry', {edition_id: N, action, lineup: ['inez', 'mei']}), 'consent_missing');
     }
-    const forced = await s.confirm('entry', {edition_id: N, action: 'register', lineup: ['inez', 'vee']}, null, {requestId: 'force-vee', version: await s.version()});
+    const forced = await s.confirm('entry', {edition_id: N, action: 'register', lineup: ['inez', 'harold']}, null, {requestId: 'force-harold', version: await s.version()});
     s.rejected('confirm without a valid preview is still checked', forced, 'inactive_member');
-    await refused(s, ev('lark-kit-register', '2026-11-04T07:40:00-08:00', 'peer_action',
-      {actor_id: 'wren', edition_id: N, team_id: 'lark', action: 'register', lineup: ['wren', 'kit'], schedule_revision: 1}), 'player_committed',
-    'Kit is seated with Oak');
-    await refused(s, ev('lark-kit-join', '2026-11-04T07:41:00-08:00', 'peer_action',
-      {actor_id: 'wren', edition_id: N, team_id: 'lark', action: 'join', lineup: ['wren', 'kit'], schedule_revision: 1}), 'player_committed',
-    'Kit cannot queue either');
+    await refused(s, ev('lark-daniel-register', '2026-11-04T07:40:00-08:00', 'peer_action',
+      {actor_id: 'claire', edition_id: N, team_id: 'lark', action: 'register', lineup: ['claire', 'daniel'], schedule_revision: 1}), 'player_committed',
+    'Daniel is seated with Oak');
+    await refused(s, ev('lark-daniel-join', '2026-11-04T07:41:00-08:00', 'peer_action',
+      {actor_id: 'claire', edition_id: N, team_id: 'lark', action: 'join', lineup: ['claire', 'daniel'], schedule_revision: 1}), 'player_committed',
+    'Daniel cannot queue either');
     await refused(s, ev('rio-registers-moss', '2026-11-04T07:42:00-08:00', 'peer_action',
       {actor_id: 'rio', edition_id: N, team_id: 'moss', action: 'register', lineup: ['sam', 'rio'], schedule_revision: 1}), 'not_captain',
     'a partner cannot act for the team');
@@ -79,7 +79,7 @@ add('w1-eligibility', 'W1', 'Registration and queue eligibility controls',
       {actor_id: 'sam', edition_id: N, team_id: 'moss', action: 'register', lineup: ['sam', 'rio'], schedule_revision: 2}), 'stale_schedule');
     await applied(s, E.mossTriesLastSeat);
     await refused(s, ev('lark-rio-join', '2026-11-04T08:10:00-08:00', 'peer_action',
-      {actor_id: 'wren', edition_id: N, team_id: 'lark', action: 'join', lineup: ['wren', 'rio'], schedule_revision: 1}), 'player_committed',
+      {actor_id: 'claire', edition_id: N, team_id: 'lark', action: 'join', lineup: ['claire', 'rio'], schedule_revision: 1}), 'player_committed',
     'Rio is now on Moss\'s live entry');
     s.denied('Copper cannot register twice for a full field', await s.preview('entry', REGISTER), 'field_full');
   });
@@ -127,7 +127,7 @@ add('w1-offer-expiry', 'W1', 'Offer expiry at exactly 21:00 and the next review'
       ['q-pm', '2', '2026-11-05T09:05:00-08:00']);
     const accept = await s.commit('entry', {edition_id: N, action: 'accept', offer_id: notice.refs.offer_id}, 'lark-accept');
     s.equal('receipt: Lark on seat 2', [accept.receipt.kind, accept.receipt.seat, accept.receipt.offer_id, accept.receipt.players],
-      ['offer_acceptance', 2, notice.refs.offer_id, ['wren', 'yan']]);
+      ['offer_acceptance', 2, notice.refs.offer_id, ['claire', 'emeka']]);
     s.equal('four seats occupied again', owners(await seats(s)), ['1:fern', '2:lark', '3:copper', '4:ember']);
     const final = await edition(s);
     s.equal('Moss\'s queue entry was released at expiry', final.queue.find(q => q.team_id === 'moss').status, 'expired');
@@ -191,11 +191,11 @@ add('w1-leave-rejoin', 'W1', 'Leaving releases the hold; a rejoin goes to the ta
     const leave = await s.commit('entry', {edition_id: N, action: 'leave'}, 'lark-leave');
     s.equal('leave receipt cancels the offer and releases seat 2', [leave.receipt.cancelled_offer_id, leave.receipt.released_seat], ['offer-1', 2]);
     s.equal('seat 2 is free', (await seats(s))[1].status, 'free');
-    const rejoin = await s.commit('entry', {edition_id: N, action: 'join', lineup: ['wren', 'yan']}, 'lark-rejoin');
+    const rejoin = await s.commit('entry', {edition_id: N, action: 'join', lineup: ['claire', 'emeka']}, 'lark-rejoin');
     s.equal('rejoin goes behind Moss', rejoin.receipt.position, 2);
-    s.denied('direct registration cannot bypass Moss', await s.preview('entry', {edition_id: N, action: 'register', lineup: ['wren', 'yan']}), 'team_already_entered');
+    s.denied('direct registration cannot bypass Moss', await s.preview('entry', {edition_id: N, action: 'register', lineup: ['claire', 'emeka']}), 'team_already_entered');
     await s.commit('entry', {edition_id: N, action: 'leave'}, 'lark-leave-2');
-    s.denied('even off the queue, registration cannot jump the waiting Moss', await s.preview('entry', {edition_id: N, action: 'register', lineup: ['wren', 'yan']}), 'queue_priority');
+    s.denied('even off the queue, registration cannot jump the waiting Moss', await s.preview('entry', {edition_id: N, action: 'register', lineup: ['claire', 'emeka']}), 'queue_priority');
   });
 
 const LOCKS = [

@@ -101,7 +101,7 @@ function historyText(r, names) {
     case 'invitation_reply': return 'An invited substitute answered “' + s.answer + '” to ' + names.team(r.team_id) + '.';
     case 'arrival': return names.person(s.player_id) + ' checked in for ' + roundLabel(s.round_id) + '.';
     case 'notice': return 'You were notified: ' + (NOTICE_KIND[s.kind] || s.kind).toLowerCase() + '.';
-    case 'public_event': return [s.name, s.city, s.format, s.field_size ? s.field_size + ' ' + (s.field_unit || 'entrants') : null].filter(Boolean).join(' · ');
+    case 'public_event': return [s.name, s.city || s.country, s.format, s.field_size ? s.field_size + ' ' + (s.field_unit || 'entrants') : null].filter(Boolean).join(' · ');
     default: return humanize(r.kind, names);
   }
 }
@@ -146,7 +146,8 @@ export async function history(ctx) {
         h('td.nowrap', r.occurred_at ? when(r.occurred_at) : date(r.occurred_on + 'T12:00:00-08:00')),
         h('td', badge(HISTORY_KIND[r.kind] || r.kind, r.visibility === 'public' ? 'neutral' : 'blue')),
         h('td', historyText(r, names)),
-        h('td', r.edition_id ? h('a', {href: '/league/' + r.edition_id}, titles[r.edition_id] || r.edition_id) : '—'))))) :
+        h('td', r.edition_id ? h('a', {href: '/league/' + r.edition_id}, titles[r.edition_id] || r.edition_id) :
+          r.kind === 'public_event' && r.summary && r.summary.source_url ? h('a', {href: r.summary.source_url, rel: 'noopener', target: '_blank'}, 'Results at the source') : '—'))))) :
       empty('Nothing recorded in ' + monthName(month) + (kind ? ' for this kind of record' : '') + '.', kind ? h('p', h('a', {href: '/history?month=' + month}, 'Show all records')) : null),
     total ? pager(ctx.route, total, page, 20) : null);
   return {title: 'History · ' + monthName(month), body};
@@ -165,7 +166,7 @@ export async function help() {
   const body = h('div.page.prose-page',
     h('h1.page-title', 'Help and rules'),
     section('Your account', null,
-      facts([['Signed in as', who ? who.captain + ', captain of ' + who.team : 'The captain bound to this TableRound run'],
+      facts([['Signed in as', who ? who.captain + ', captain of ' + who.team : 'Your captain account'],
         ['What you can do here', 'Register your pair, use the waitlist, answer schedule changes, follow check-in and report scores for your own team.'],
         ['What the desk does', 'The ' + DESK + ' reviews the waitlist, publishes schedule changes, locks the field, checks players in at the door and rules on disputes. Those actions are not on this site.']])),
     section('How the league works', null,
@@ -188,8 +189,7 @@ export async function help() {
         ['Final', 'The official result, agreed by both captains or ruled by the desk.'],
         ['Receipt', 'The record TableRound keeps of each thing your team did, with a reference you can quote at the desk.']])),
     section('Times and the shop', null,
-      h('p', 'All dates and times are shop time in Portland (Pacific time, PST/PDT). ' + VENUE.name + ', ' + VENUE.street + ', ' + VENUE.city + '. ' + VENUE.hours + '.'),
-      h('p', 'Lantern Table, its members, teams and leagues are fictional, made up for this TableRound demonstration.')),
+      h('p', 'All dates and times are shop time in Portland (Pacific time, PST/PDT). ' + VENUE.name + ', ' + VENUE.street + ', ' + VENUE.city + '. ' + VENUE.hours + '.')),
     section('Picture credits', null,
       credits ? [h('p', credits.note), h('ul.credits', credits.photos.map(p => h('li',
         h('span', '“' + p.title.replace(/\.(jpe?g|png)$/i, '') + '” by ' + p.author + ', '),

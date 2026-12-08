@@ -22,6 +22,22 @@ function team(data, teamId) {
   return row;
 }
 
+// Notice subjects are written for people: display names and round numbers, never
+// person, team, match, offer or invitation IDs (those stay in the notice refs).
+function personName(data, personId) {
+  const row = data.members.find(m => m.person_id === personId);
+  if (!row) deny('unknown_member', 'No member ' + personId + ' at this shop.');
+  return row.display_name;
+}
+
+function pairNames(data, players) {
+  return players.map(p => personName(data, p)).join(' and ');
+}
+
+function roundNumber(roundId) {
+  return roundId.slice(1);
+}
+
 function phase(ed, now) {
   if (ed.status === 'locked' || ed.status === 'cancelled') return ed.status;
   return now >= ms(ed.entry_close) ? 'closed' : 'open';
@@ -145,7 +161,7 @@ function settle(ed, now) {
 }
 
 module.exports = {
-  CHECKIN_MINUTES, edition, team, phase, offerStatus, queueStatus, entryStatus, invitationStatus, liveSeatEntries,
+  CHECKIN_MINUTES, edition, team, personName, pairNames, roundNumber, phase, offerStatus, queueStatus, entryStatus, invitationStatus, liveSeatEntries,
   liveQueue, liveOffers, latestOffer, roster, latestRoster, teamSeatEntry, teamQueueEntry, liveOfferFor,
   committedPlayers, seats, queuePosition, checkinWindow, settle
 };
