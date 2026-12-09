@@ -210,15 +210,15 @@ async function main() {
     await page.waitForSelector('[data-group="tops"]');
     assert.equal(await page.locator('[data-add]').count(), 0, 'price cards have no buttons');
     // Comment 7512452304, item 1: an amount never breaks across lines; the label wraps instead. The cards are
-    // narrowed (CSSOM, allowed by the Host's CSP) so that labels must wrap whatever face the browser uses.
-    await page.evaluate(() => { document.querySelector('.bf-prices').style.gridTemplateColumns = 'repeat(3, 190px)';
+    // narrowed to 260 px (CSSOM, allowed by the Host's CSP), so that long labels wrap whatever face the browser uses.
+    await page.evaluate(() => { document.querySelector('.bf-prices').style.gridTemplateColumns = 'repeat(3, 260px)';
       document.querySelector('[data-group="fees"]').scrollIntoView({block: 'center'}); });
     const rowFacts = await page.evaluate(() => {
       const lines = e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || '28'));
       const rows = [...document.querySelectorAll('.bf-prow')].map(r => ({amount_lines: lines(r.querySelector('b')), label_lines: lines(r.querySelector('span'))}));
       return {rows: rows.length, amounts_on_one_line: rows.every(r => r.amount_lines === 1), labels_wrapped: rows.some(r => r.label_lines > 1)};
     });
-    await uiCheck('Dry Cleaning price rows at 190 px cards: every amount stays on one line and long labels wrap', 'ui-5-price-rows-narrow.png', rowFacts,
+    await uiCheck('Dry Cleaning price rows at 260 px cards: every amount stays on one line and long labels wrap', 'ui-5-price-rows-narrow.png', rowFacts,
       {rows: rowFacts.rows, amounts_on_one_line: true, labels_wrapped: true});
     await page.reload();
     await page.waitForSelector('[data-group="tops"]');

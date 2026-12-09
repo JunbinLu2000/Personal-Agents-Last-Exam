@@ -25,8 +25,8 @@ const FIELD_LABEL = {bag: 'Full bag', flex_bag: 'Flex bag', shirt: 'Shirt', trou
 // Source label of each BrightFold item, per kind of source.
 const SOURCE_LABEL = {
   shirt: {page: 'All Shirts', api: 'Shirt', capture: 'All Shirts'}, trousers: {page: 'Pants', api: 'Pants', capture: 'Pants'},
-  jacket: {api: 'Jacket', capture: 'Jacket/Blazer'}, dress: {page: 'Casual Dress', api: 'Dress (Casual)', capture: 'Casual Dress'},
-  skirt: {api: 'Skirt', capture: 'Skirt'}, coat: {api: 'Coat', capture: 'Coat'}
+  jacket: {page: 'Jacket/Blazer', api: 'Jacket', capture: 'Jacket/Blazer'}, dress: {page: 'Casual Dress', api: 'Dress (Casual)', capture: 'Casual Dress'},
+  skirt: {page: 'Skirt', api: 'Skirt', capture: 'Skirt'}, coat: {page: 'Coat', api: 'Coat', capture: 'Coat'}
 };
 
 const firstPerBag = OBSERVATIONS.find(o => o.values.wash_fold_per_bag_cents?.full)?.observed_at;
@@ -36,7 +36,8 @@ function mapped(o) {
   const v = o.values;
   const out = {};
   const kind = o.kind === 'archived_page' ? 'page' : o.kind === 'page_capture' ? 'capture' : 'api';
-  const garments = v.dry_cleaning_from || v.dry_cleaning || {};
+  // A page's full price list (visible or structured data) and its "from" list agree where both exist.
+  const garments = {...(v.dry_cleaning_from || {}), ...(v.dry_cleaning_full || {}), ...(v.dry_cleaning || {})};
   for (const [field, labels] of Object.entries(SOURCE_LABEL)) if (labels[kind] && Number.isSafeInteger(garments[labels[kind]])) out[field] = garments[labels[kind]];
   if (v.wash_fold_per_bag_cents?.full) out.bag = v.wash_fold_per_bag_cents.full;
   if (v.wash_fold_per_bag_cents?.flex) out.flex_bag = v.wash_fold_per_bag_cents.flex;
@@ -59,7 +60,9 @@ function buildPricebooks() {
   }
   const versions = [];
   for (const {o, values} of timeline) {
-    const changed = Object.entries(values).some(([field, value]) => !state[field] || state[field].value !== value || !state[field].real);
+    // A revision starts where a published value differs (or an item first appears); a source that only
+    // confirms a carried-back value makes it real in the revision already in effect.
+    const changed = !versions.length || Object.entries(values).some(([field, value]) => !state[field] || state[field].value !== value);
     if (changed) {
       for (const [field, value] of Object.entries(values)) state[field] = {value, real: true, since: o.id};
       versions.push({start: o.observed_at, opened_by: o.id, state: structuredClone(state), observed: new Map()});

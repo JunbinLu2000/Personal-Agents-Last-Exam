@@ -141,13 +141,23 @@
  },
  {
   "file": "media/photos/wash-fold.jpg",
-  "alt": "Washers and a dryer in a clean laundry room",
-  "title": "Condominium laundry room in Gothenburg Sweden 2025.jpg",
-  "author": "R. Henrik Nilsson",
-  "license": "CC BY 4.0",
-  "license_url": "https://creativecommons.org/licenses/by/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Condominium_laundry_room_in_Gothenburg_Sweden_2025.jpg",
-  "changes": "cropped and resized to 825x548"
+  "alt": "BrightFold's Wash & Fold bags: the Full bag and the smaller Flex bag",
+  "title": "Duffel bag on the floor next to a chair (9XiN0r2NWSM).jpg",
+  "author": "Erol Ahmed erol",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File%3ADuffel_bag_on_the_floor_next_to_a_chair_%289XiN0r2NWSM%29.jpg",
+  "changes": "mirrored, BrightFold label added, cropped and placed beside the Flex bag at 1100x730"
+ },
+ {
+  "file": "media/photos/wash-fold.jpg",
+  "alt": "BrightFold's Wash & Fold bags: the Full bag and the smaller Flex bag",
+  "title": "QWSTION SIMPLE-HOLDALL RAW-BLEND-LEATHER FRONT.jpg",
+  "author": "QWSTION",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File%3AQWSTION_SIMPLE-HOLDALL_RAW-BLEND-LEATHER_FRONT.jpg",
+  "changes": "BrightFold label added, cropped and placed beside the Full bag at 1100x730; this adaptation is shared under CC BY-SA 4.0"
  },
  {
   "file": "media/photos/band-included.jpg",

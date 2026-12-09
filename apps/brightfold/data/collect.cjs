@@ -3,10 +3,13 @@
 // Collects the public price book, fees, turnaround times and service areas that BrightFold's
 // evaluation data is built on, from the public pages of Rinse (rinse.com), the laundry service the
 // App mirrors, for its San Francisco Bay Area market. Sources are Internet Archive captures of the
-// public pages and of the public pricing endpoint those pages call, plus the live endpoint and FAQ.
+// San Francisco market page, of its dry-cleaning and laundry pages and of the public pricing endpoint
+// those pages call, plus the live endpoint and FAQ. Besides the visible text, a page's schema.org
+// structured data ("Dry Cleaning Price List") gives the full garment price list.
 //
-// Usage: node data/collect.cjs --raw <dir> [--fetch]
-//   --fetch  download every source into <dir> first (read-only GET requests)
+// Usage: node data/collect.cjs --raw <dir> [--fetch] [--refresh-live]
+//   --fetch         download every source not yet in <dir> (read-only GET requests)
+//   --refresh-live  also read the live endpoint and FAQ again
 //   Writes data/public-sources.json. Raw pages stay in <dir>, outside the App: after extraction each
 //   HTML page is replaced by an excerpt of the passages the values come from, so customer reviews,
 //   testimonials and customer statistics on those pages are not kept. The sha256 of the bytes as
@@ -20,6 +23,10 @@ const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const OUT = path.join(root, 'data/public-sources.json');
 const CITY_PAGE = 'https://www.rinse.com/dry-cleaning-laundry-service-san-francisco/';
+// The San Francisco service pages the market page links to ("Dry cleaning / Laundry"); until 2025 the
+// dry-cleaning one carries the full San Francisco price list, not only the five "from" prices.
+const SEO_DC_PAGE = 'https://www.rinse.com/dry-cleaning/san-francisco/';
+const SEO_LF_PAGE = 'https://www.rinse.com/laundry/san-francisco/';
 const PRICING_API = zip => 'https://www.rinse.com/api/serviced-zip-codes/' + zip + '/pricing/';
 const FAQ_PAGE = 'https://www.rinse.com/faqs/pick-up-and-delivery/what-if-i-need-to-cancel-my-rinse/';
 const archive = (ts, url) => 'https://web.archive.org/web/' + ts + 'id_/' + url;
@@ -31,12 +38,20 @@ const stampOf = ts => ts.slice(0, 4) + '-' + ts.slice(4, 6) + '-' + ts.slice(6, 
 const CITY_CAPTURES = ['20241208133611', '20250108195025', '20250325030325', '20250403070512', '20250508232020', '20250601032116',
   '20250718235534', '20250720202716', '20251112121419', '20251228023458', '20260129161646', '20260206232226', '20260410100102',
   '20260421231806', '20260527162848', '20260606022236', '20260817144731', '20260902102615', '20261002161819', '20261109002711'];
+const SEO_DC_CAPTURES = ['20241207052002', '20250113032657', '20250212174600', '20250405183027', '20250421174533', '20250601032116', '20250602220823',
+  '20250715035101', '20250720202716', '20251015113812', '20251119103523', '20260214133810', '20260224235307', '20260401174827', '20260521195602',
+  '20260902102615', '20260902102631', '20261109002854'];
+const SEO_LF_CAPTURES = ['20241205184420', '20250119120922', '20250315195301', '20250402223711', '20250421200319', '20250425090227', '20250518160016',
+  '20250601032116', '20250618050046', '20250720202716', '20250809144454', '20251117030441', '20251204141532', '20260117154334', '20260204012207',
+  '20260215072744', '20260326073602', '20260517052755', '20260610180623', '20260812232145', '20260902102612', '20261002161818', '20261109002711'];
 const API_CAPTURES = [['20260401174807', '94102'], ['20260505204935', '94102'], ['20260902102541', '94118'], ['20260902102557', '94103'],
   ['20261002161743', '94102']];
 const LIVE = [{id: 'live-api-94103', kind: 'live_api', url: PRICING_API('94103')}, {id: 'live-faq', kind: 'live_page', url: FAQ_PAGE}];
 
 const SOURCES = [
   ...CITY_CAPTURES.map(ts => ({id: 'city-' + ts.slice(0, 8), kind: 'archived_page', url: CITY_PAGE, archive_url: archive(ts, CITY_PAGE), observed_at: stampOf(ts)})),
+  ...SEO_DC_CAPTURES.map(ts => ({id: 'seo-dc-' + ts, kind: 'archived_page', url: SEO_DC_PAGE, archive_url: archive(ts, SEO_DC_PAGE), observed_at: stampOf(ts)})),
+  ...SEO_LF_CAPTURES.map(ts => ({id: 'seo-lf-' + ts, kind: 'archived_page', url: SEO_LF_PAGE, archive_url: archive(ts, SEO_LF_PAGE), observed_at: stampOf(ts)})),
   ...API_CAPTURES.map(([ts, zip]) => ({id: 'api-' + ts.slice(0, 8) + '-' + zip, kind: 'archived_api', url: PRICING_API(zip),
     archive_url: archive(ts, PRICING_API(zip)), observed_at: stampOf(ts), postal_code: zip})),
   ...LIVE.map(s => ({...s, archive_url: null, observed_at: null}))
@@ -45,6 +60,29 @@ const SOURCES = [
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const cents = text => Math.round(Number(String(text).replace(/[$,\s]/g, '')) * 100);
 const fileOf = (dir, source) => path.join(dir, source.id + (source.kind.endsWith('api') ? '.json' : '.html'));
+
+// The schema.org price list a page publishes as structured data ("Dry Cleaning Price List"), written as
+// one plain line so that the kept excerpt can be read again without the page.
+function structuredPriceList(html) {
+  for (const block of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)) {
+    let doc;
+    try { doc = JSON.parse(block[1]); } catch { continue; }
+    const found = [];
+    (function walk(x) {
+      if (Array.isArray(x)) x.forEach(walk);
+      else if (x && typeof x === 'object') {
+        if (x['@type'] === 'OfferCatalog' && /Dry Cleaning Price List/i.test(x.name || '')) found.push(x);
+        else Object.values(x).forEach(walk);
+      }
+    })(doc);
+    for (const catalog of found) {
+      const offers = (catalog.itemListElement || []).filter(o => o['@type'] === 'Offer' && o.name)
+        .map(o => o.name + ' $' + (typeof o.price === 'object' ? o.price.amount : o.price));
+      if (offers.length) return 'Structured data, OfferCatalog "Dry Cleaning Price List": ' + offers.join('; ') + '.';
+    }
+  }
+  return null;
+}
 
 function pageText(html) {
   return html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
@@ -63,6 +101,17 @@ function cityValues(text) {
     const garments = {};
     for (const g of m[2].matchAll(/([A-Z][A-Za-z /&()-]+?) \$ ?([0-9]+\.[0-9]{2})/g)) garments[g[1].trim()] = cents(g[2]);
     if (Object.keys(garments).length) values.dry_cleaning_from = garments;
+  });
+  // The full list on the San Francisco dry-cleaning page: Tops, Bottoms and Full body (garments only).
+  grab(/Dry Cleaning Pricing Tops (.*?) Household /, m => {
+    const garments = {};
+    for (const g of m[1].replace(/ (?:Bottoms|Full body) /g, ' ').matchAll(/([A-Z][A-Za-z /&()-]+?) \$ ?([0-9]+\.[0-9]{2})/g)) garments[g[1].trim()] = cents(g[2]);
+    if (Object.keys(garments).length) values.dry_cleaning_full = garments;
+  });
+  grab(/Structured data, OfferCatalog "Dry Cleaning Price List": (.*?)\.(?:\n|$)/, m => {
+    const garments = {};
+    for (const g of m[1].split('; ')) { const p = g.match(/^(.*) \$([0-9]+(?:\.[0-9]{1,2})?)$/); if (p) garments[p[1]] = cents(p[2]); }
+    if (Object.keys(garments).length) values.dry_cleaning_full = {...garments, ...(values.dry_cleaning_full || {})};
   });
   grab(/Rush (?:Delivery|Service) for Wash & Fold(?: orders)? for an additional fee of \$([0-9]+\.[0-9]{2})/, m => { values.rush_fee_cents = cents(m[1]); });
   grab(/Standard turnaround is ([0-9]+)[–-]([0-9]+) days/, m => { values.standard_turnaround_days = [Number(m[1]), Number(m[2])]; });
@@ -109,7 +158,9 @@ async function fetchAll(dir) {
   fs.mkdirSync(dir, {recursive: true});
   for (const source of SOURCES) {
     const target = fileOf(dir, source);
-    if (fs.existsSync(target) && fs.statSync(target).size > 0 && !source.kind.startsWith('live')) continue;
+    // Fetched before (the page itself may already be reduced to its excerpt): keep it. Live sources are
+    // read again only with --refresh-live, so a re-run does not move their observation date.
+    if (fs.existsSync(target + '.meta.json') && !(source.kind.startsWith('live') && process.argv.includes('--refresh-live'))) continue;
     let response;
     for (let attempt = 1; ; attempt++) {
       response = await fetch(source.archive_url || source.url, {headers: {'user-agent': 'Mozilla/5.0 (data collection for a fictional demo app)', accept: '*/*'}});
@@ -134,7 +185,8 @@ function extract(dir) {
     else {
       const excerptFile = target.replace(/\.html$/, '.excerpt.txt');
       const html = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
-      const text = html ? pageText(html) : fs.readFileSync(excerptFile, 'utf8');
+      const listed = html ? structuredPriceList(html) : null;
+      const text = html ? pageText(html) + (listed ? '\n' + listed : '') : fs.readFileSync(excerptFile, 'utf8');
       parsed = source.id === 'live-faq' ? faqValues(text) : cityValues(text);
       if (html) {
         // Keep only the passages the values come from; drop the page (it carries customer reviews).

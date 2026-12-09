@@ -27,7 +27,7 @@ The household simulation in `evaluationPlan()` models:
 - Cancellations with probability 0.07, 40% of them late with the $5 fee.
 - Provider delays with probability 0.10, followed by the customer rebooking the return.
 - Nine provider closure dates announced two days ahead, which disrupt held windows and lead to rebookings.
-- Abandoned quotes, and the five price book revisions built from the public observations (`pb-2024-12-08`, `pb-2025-01-08`, `pb-2025-12-27`, `pb-2026-04-01`, `pb-2026-05-05`). Small Dry Cleaning orders get a minimum-order top-up; every order carries the pickup & delivery fee (and the service fee while it existed).
+- Abandoned quotes, and the five price book revisions built from the public observations (`pb-2024-12-05`, `pb-2025-01-08`, `pb-2025-12-27`, `pb-2026-04-01`, `pb-2026-05-05`). Small Dry Cleaning orders get a minimum-order top-up; every order carries the pickup & delivery fee (and the service fee while it existed).
 
 All parameters are listed in `evidence/coverage.json` → `generator`.
 
@@ -39,7 +39,7 @@ The services, price books and service areas are built on real public records; th
 
 | Record kind | Real or synthetic | Source |
 | --- | --- | --- |
-| Price books: Full and Flex bag, six garments, pickup & delivery fee, service fee, next-day rush fee, minimum order | Real where a source published the value while that price book was in effect (42 of 62 price points); the rest synthetic | 29 observations of Rinse's San Francisco Bay Area market, December 2024 to December 2026: 20 Internet Archive captures of the market page, 5 of the public pricing endpoint (ZIP codes 94102, 94103, 94118), the 2026-11-30 page captures R01 and R02, and the live endpoint and FAQ on the collection day (`data/public-sources.json`) |
+| Price books: Full and Flex bag, six garments, pickup & delivery fee, service fee, next-day rush fee, minimum order | Real where a source published the value while that price book was in effect (51 of 62 price points); the rest synthetic | 70 observations of Rinse's San Francisco Bay Area market, December 2024 to December 2026: Internet Archive captures of the market page (20), its San Francisco dry-cleaning page (18) and laundry page (23), and of the public pricing endpoint (5; ZIP codes 94102, 94103, 94118); the 2026-11-30 page captures R01 and R02; and the live endpoint and FAQ on the collection day (`data/public-sources.json`). Garment prices come from the pages' visible price lists and, where the list is not visible, from the same pages' schema.org structured data ("Dry Cleaning Price List"). |
 | Services: standard turnaround (3–4 days, used as 72 hours), next-day rush for Wash & Fold only, bag sizes (about 30 and 15 lb) | Real | The market page ("Standard turnaround is 3–4 days", "Hang Dry and Dry Cleaning cannot be rushed") and the FAQ |
 | Service areas: 66 cities | Real | "Cities we serve in the San Francisco Bay Area", the same 66 cities in all 20 market-page captures |
 | Late cancellation fee ($5 after the pickup cutoff) | Synthetic | BrightFold's own rule from the approved proposal. Rinse's FAQ says it has no cancellation penalties. |
@@ -49,9 +49,9 @@ How the price books follow the sources (`data/catalog.cjs`):
 
 - A new revision starts at the first observation that shows a changed value. The exact change date is not published, so the revision takes effect at that observation; months without an observation carry the last observed values forward.
 - Until Rinse priced Wash & Fold per bag for everyone (first seen in the pricing endpoint on 2026-04-01), its only per-bag price was the Rinse Repeat plan rate ($50, then $59 a bag). BrightFold prices per bag, so its Full bag takes that rate until then; Rinse's pay-as-you-go per-pound rate ($2.99, then $3.49) is kept in the observations as a reference. The Flex bag is offered from 2026-04-01, when it first appears.
-- Before 2026-04 the market page lists only five garments ("from" prices for shirts, blouses, pants, sweaters and casual dresses) and no pickup & delivery or service fee. Jacket, skirt and coat prices and those two fees are therefore synthetic until then: each carries back its first real value.
+- All six garments are real from December 2024: the San Francisco dry-cleaning page lists the full price list (Jacket/Blazer $14.95, Skirt $11.95, Coat $24.95 in 2025), and the market and dry-cleaning pages carry it as structured data until February 2026. The pickup & delivery fee and the service fee appear on no San Francisco page before the pricing endpoint shows them on 2026-04-01, so until then they are synthetic: each carries back its first real value. A revision starts only where a published value changes; a source that confirms a carried-back value makes it real in the revision already in effect.
 - Every observation records its source URL, archive URL (for captures), observation and fetch time and the SHA-256 of the bytes fetched. Only prices, fees, turnaround times, service hours and the list of cities are extracted. Customer reviews, testimonials, review counts and customer statistics on those pages are not collected; the raw pages are kept on the author's machine only as excerpts of the passages used.
-- The real share by record kind and month is in [../evidence/coverage.md](../evidence/coverage.md) ("Real and synthetic records by kind"). Months with no public observation: 2025-02, 2025-06, 2025-08 to 2025-10, 2026-03 and 2026-07.
+- The real share by record kind and month is in [../evidence/coverage.md](../evidence/coverage.md) ("Real and synthetic records by kind"). Months with no public observation: 2025-09 and 2026-07; they carry the last observed values forward.
 
 Records dated after the collection day (2026-12-09) are synthetic and are not presented as observed facts.
 
@@ -82,4 +82,4 @@ Records dated after the collection day (2026-12-09) are synthetic and are not pr
 
 ## Size
 
-The evaluation seed is about 878 KiB. Together with the three fixtures (written as compact JSON, like the evaluation seed) the total is about 1007 KiB (1,030,744 bytes), under the proposal's 1 MiB budget. Exact byte counts and hashes are in `evidence/coverage.json` → `files`.
+The evaluation seed is about 880 KiB. Together with the three fixtures (written as compact JSON, like the evaluation seed) the total is about 1015 KiB (1,039,847 bytes), under the proposal's 1 MiB budget. Exact byte counts and hashes are in `evidence/coverage.json` → `files`.
