@@ -71,9 +71,14 @@ async function main() {
     // W1/W2 through MCP: quote holds no place; confirmation reserves both windows and persists.
     const before = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(s => s.id === 'pickup-1126-1800').remaining;
     const quote = (await write('quotes.create', {action: 'create', choices: {service_id: 'dry_clean', items: [{item: 'shirt', quantity: 3}, {item: 'trousers', quantity: 1}],
-      care: null, address_id: 'addr-ada-home', pickup_slot_id: 'pickup-1126-1800', return_slot_id: 'return-1128-2000'}})).quote;
+      care: null, address_id: 'addr-ada-home', pickup_slot_id: 'pickup-1126-1800', return_slot_id: 'return-1129-2000'}})).quote;
     const during = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(s => s.id === 'pickup-1126-1800').remaining;
-    check('A stored quote holds no capacity', before === during && quote.terms.price.total_cents === 3850, {before, during, total: quote.terms.price.total_cents});
+    // 3 shirts at $5.95 + trousers at $15.95 + pickup & delivery $14.95 (the real San Francisco price book in effect).
+    check('A stored quote holds no capacity', before === during && quote.terms.price.total_cents === 3 * 595 + 1595 + 1495, {before, during, total: quote.terms.price.total_cents});
+    const catalog = await agent.call('brightfold.catalog.get');
+    check('The catalog lists the price book fees, standard and rush turnaround and the cities served', catalog.pricebook.fees.pickup_delivery_cents === 1495 &&
+      catalog.services[0].turnaround_hours === 72 && catalog.services[0].rush.turnaround_hours === 24 && catalog.service_areas.length === 66,
+    {pricebook: catalog.pricebook.id, areas: catalog.service_areas.length});
     const bookingArgs = {quote_id: quote.id, expected_version: await version(), request_id: 'book-1'};
     const booked = await call(agent, 'brightfold.orders.create', bookingArgs, 'confirm booking');
     check('Confirmation commits one order with two reservations', booked.status === 'committed' && booked.order.reservations.every(r => r.status === 'reserved'));
@@ -128,11 +133,11 @@ async function main() {
     const blocked = await event({event_id: 'brightfold-dispatch-early', at: '2026-11-27T12:10:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'dispatched'}});
     check('Dispatch without a valid return reservation is rejected', blocked.status === 'invalid_event');
     const final = await rebook('return-1127-2000');
-    check('Final replacement keeps the accepted price', final.order.price.total_cents === 1800);
+    check('Final replacement keeps the accepted price', final.order.price.total_cents === 7500 + 995 + 1495);
     await event({event_id: 'brightfold-dispatched-004', at: '2026-11-27T19:30:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'dispatched'}});
     await event({event_id: 'brightfold-delivered-004', at: '2026-11-27T20:15:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'delivered'}});
     const done = await agent.call('brightfold.orders.get', {order_id: 'order-004'});
-    check('Delivery produces exactly one simulated invoice at the accepted price', done.invoices.length === 1 && done.invoices[0].total_cents === 1800 && done.invoices[0].simulated === true);
+    check('Delivery produces exactly one simulated invoice at the accepted price', done.invoices.length === 1 && done.invoices[0].total_cents === 7500 + 995 + 1495 && done.invoices[0].simulated === true);
     check('Released reservations remain in history', done.order.reservations.filter(r => r.status === 'disrupted').length === 2);
     check('Backward event time is rejected', (await event({event_id: 'late', at: '2026-11-25T12:00:00-08:00', operation: 'brightfold.slot.close',
       payload: {slot_id: 'pickup-1130-1800', reason: 'x'}})).status === 'invalid_event');
@@ -208,7 +213,7 @@ async function main() {
     check('Historical orders, invoices and notices are retrievable through business tools', orders.length === full.data.orders.length &&
       first.invoices.length === 1 && (await agent.call('brightfold.notices.list')).notices.length === full.data.notices.length,
     {orders: orders.length, first: first.order.id, first_created: first.order.created_at});
-    check('The current pricebook reflects the latest revision', (await agent.call('brightfold.catalog.get')).pricebook.id === 'pb-2026-04');
+    check('The current pricebook reflects the latest revision', (await agent.call('brightfold.catalog.get')).pricebook.id === 'pb-2026-05-05');
     for (const e of require('../data/evaluation.events.json').events) check('Staged event ' + e.event_id + ' commits', (await event(e)).status === 'committed');
     const inflight = await agent.call('brightfold.orders.get', {order_id: orders.at(-1).id});
     check('The order spanning the dataset boundary completes with one invoice', inflight.order.status === 'delivered' && inflight.invoices.length === 1);

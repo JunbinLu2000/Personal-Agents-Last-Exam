@@ -150,6 +150,27 @@
             "minimum": 1,
             "maximum": 336
           },
+          "rush": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "turnaround_hours": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 336
+                  }
+                },
+                "required": [
+                  "turnaround_hours"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "care_options": {
             "type": "array",
             "items": {
@@ -192,6 +213,48 @@
             },
             "minItems": 1,
             "maxItems": 20
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "market": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                }
+              },
+              "real": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "synthetic": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": [
+              "market",
+              "observations",
+              "real",
+              "synthetic"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -199,12 +262,38 @@
           "name",
           "description",
           "turnaround_hours",
+          "rush",
           "care_options",
-          "items"
+          "items",
+          "provenance"
         ],
         "additionalProperties": false
       },
       "minItems": 1
+    },
+    "service_areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "city"
+        ],
+        "additionalProperties": false
+      }
     },
     "pricebooks": {
       "type": "array",
@@ -240,6 +329,87 @@
               "minimum": 1,
               "maximum": 10000000
             }
+          },
+          "fees": {
+            "type": "object",
+            "properties": {
+              "pickup_delivery_cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              "service_cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              "rush_cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              "minimum_order_cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              }
+            },
+            "required": [
+              "pickup_delivery_cents",
+              "service_cents",
+              "rush_cents",
+              "minimum_order_cents"
+            ],
+            "additionalProperties": false
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "market": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "opened_by": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              },
+              "observations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                }
+              },
+              "real": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "synthetic": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            },
+            "required": [
+              "market",
+              "opened_by",
+              "observations",
+              "real",
+              "synthetic"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -248,7 +418,9 @@
           "effective_at",
           "currency",
           "late_cancellation_fee_cents",
-          "rates"
+          "rates",
+          "fees",
+          "provenance"
         ],
         "additionalProperties": false
       },
@@ -588,12 +760,24 @@
                       "turnaround_hours": {
                         "type": "integer",
                         "minimum": 1
+                      },
+                      "rush_turnaround_hours": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
                       "id",
                       "name",
-                      "turnaround_hours"
+                      "turnaround_hours",
+                      "rush_turnaround_hours"
                     ],
                     "additionalProperties": false
                   },
@@ -695,10 +879,18 @@
                     "type": "string",
                     "format": "date-time"
                   },
+                  "standard_return_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "rush": {
+                    "type": "boolean"
+                  },
                   "price_basis": {
                     "enum": [
                       "current_rates",
-                      "accepted_price"
+                      "accepted_price",
+                      "accepted_rates"
                     ]
                   },
                   "price": {
@@ -761,6 +953,54 @@
                         "minItems": 1,
                         "maxItems": 20
                       },
+                      "subtotal_cents": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000000
+                      },
+                      "fees": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "item": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "quantity": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 50
+                            },
+                            "unit_cents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000000
+                            },
+                            "amount_cents": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100000000
+                            }
+                          },
+                          "required": [
+                            "item",
+                            "label",
+                            "quantity",
+                            "unit_cents",
+                            "amount_cents"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maxItems": 4
+                      },
                       "total_cents": {
                         "type": "integer",
                         "minimum": 0,
@@ -772,6 +1012,8 @@
                       "pricebook_revision",
                       "currency",
                       "lines",
+                      "subtotal_cents",
+                      "fees",
                       "total_cents"
                     ],
                     "additionalProperties": false
@@ -808,6 +1050,8 @@
                   "pickup",
                   "return",
                   "earliest_return_at",
+                  "standard_return_at",
+                  "rush",
                   "price_basis",
                   "price",
                   "cancellation"
@@ -1106,6 +1350,54 @@
                 "minItems": 1,
                 "maxItems": 20
               },
+              "subtotal_cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              "fees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    },
+                    "unit_cents": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000
+                    },
+                    "amount_cents": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100000000
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "label",
+                    "quantity",
+                    "unit_cents",
+                    "amount_cents"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 4
+              },
               "total_cents": {
                 "type": "integer",
                 "minimum": 0,
@@ -1117,6 +1409,8 @@
               "pricebook_revision",
               "currency",
               "lines",
+              "subtotal_cents",
+              "fees",
               "total_cents"
             ],
             "additionalProperties": false
@@ -1287,7 +1581,8 @@
                 "price_basis": {
                   "enum": [
                     "current_rates",
-                    "accepted_price"
+                    "accepted_price",
+                    "accepted_rates"
                   ]
                 },
                 "changes": {
@@ -1612,6 +1907,7 @@
     "accounts",
     "addresses",
     "services",
+    "service_areas",
     "pricebooks",
     "slots",
     "quotes",

@@ -37,7 +37,7 @@ function read(ctx, data, account, name, args) {
         status: account.preferred_detergent ? 'saved' : 'unset'}, addresses: mine(data.addresses)};
     case 'brightfold.catalog.get': {
       const book = pricebookAt(data, now);
-      return {as_of: ctx.virtual_now, provider: data.provider, services: data.services, pricebook: book, policy: {...POLICY,
+      return {as_of: ctx.virtual_now, provider: data.provider, services: data.services, service_areas: data.service_areas || [], pricebook: book, policy: {...POLICY,
         late_cancellation_fee_cents: book?.late_cancellation_fee_cents ?? null}};
     }
     case 'brightfold.slots.list': {

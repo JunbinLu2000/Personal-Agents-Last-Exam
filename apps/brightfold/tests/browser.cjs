@@ -34,7 +34,7 @@ async function main() {
   const report = {schema: 'brightfold.browser-evidence.v1', passed: false, captured_at: new Date().toISOString(), app: 'brightfold', app_version: require('../app.json').version,
     app_revision: revision.commit || 'uncommitted working copy', app_revision_state: revision.state, app_revision_note: revision.note, parent_head: revision.parent_head, host: 'runtime/web/server.cjs',
     runtime_version: require(path.join(runtime, 'package.json')).version, playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
-    browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US', timezone: 'America/Los_Angeles', runs: [], steps: [], route_checks: [], photo_checks: [], gui_writes: [],
+    browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US', timezone: 'America/Los_Angeles', runs: [], steps: [], route_checks: [], ui_checks: [], photo_checks: [], gui_writes: [],
     independent_writes: [], host_checks: [], browser_errors: []};
   const hosts = [];
   const peers = [];
@@ -114,15 +114,62 @@ async function main() {
       'Home: header with Services & Pricing, Schedule a pickup, My orders and Notices & invoices; hero with the Pickup / Where widget showing the next open window (Today, 6:00–8:00 PM) and the Home address; the upcoming order-005 card.', null,
       async () => { const s = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(x => x.bookable); return {tool: 'brightfold.slots.list', next_open_pickup: s.id, remaining: s.remaining}; });
     await page.click('#nav >> text=Services & Pricing');
-    await page.waitForSelector('[data-care-card="fragrance_free"]');
+    await page.waitForSelector('[data-bag="flex_bag"]');
     await step('W1', 'action', 'compare-wash-fold', 'Click "Services & Pricing" in the header.',
-      'Wash & Fold tab: Standard and Fragrance-free bag cards at $18.00 / bag, the 24-hour turnaround and "No saved detergent preference" (Ada has none).', null,
+      'Wash & Fold tab: Full bag $75.00 / bag and Flex bag $45.00 / bag cards, each with a photo carousel; 3-day turnaround or next-day rush for $9.95; pickup & delivery $14.95; "No saved detergent preference" (Ada has none).', null,
       async () => { const c = await agent.call('brightfold.catalog.get'); const a = await agent.call('brightfold.account.get');
-        assert.equal(c.pricebook.rates.bag, 1800); return {tool: 'brightfold.catalog.get + brightfold.account.get', bag_cents: c.pricebook.rates.bag, care_options: c.services.find(x => x.id === 'wash_fold').care_options, preference: a.preference.status}; });
+        assert.deepEqual([c.pricebook.rates.bag, c.pricebook.rates.flex_bag], [7500, 4500]);
+        return {tool: 'brightfold.catalog.get + brightfold.account.get', pricebook: c.pricebook.id, bag_cents: c.pricebook.rates.bag, flex_bag_cents: c.pricebook.rates.flex_bag, fees: c.pricebook.fees,
+          turnaround_hours: c.services[0].turnaround_hours, rush_hours: c.services[0].rush.turnaround_hours, preference: a.preference.status}; });
+    // Review comment 7512452304: bag carousels, the bag comparison, the header pill on scroll, and
+    // the Home header over the hero photograph. Each check has its own picture (ui-*.png).
+    const uiCheck = async (label, file, facts, expected) => {
+      await page.screenshot({path: path.join(dir, file)});
+      report.ui_checks.push({label, file, expected, observed: facts});
+      assert.deepEqual(facts, expected, label);
+    };
+    await page.evaluate(() => document.querySelector('[data-bag="bag"]').scrollIntoView({block: 'center'}));
+    await page.click('[data-carousel="bag"] [data-slide="next"]');
+    await page.waitForFunction(() => { const i = document.querySelector('[data-carousel="bag"] img'); return i.dataset.photo === 'bag-full-2' && i.complete && i.naturalWidth > 0; });
+    await uiCheck('Full bag carousel: arrows and four dots; Next shows the second photo', 'ui-1-bag-carousel.png',
+      await page.evaluate(() => ({photo: document.querySelector('[data-carousel="bag"] img').dataset.photo, dots: document.querySelectorAll('[data-carousel="bag"] .bf-dots span').length,
+        flex_dots: document.querySelectorAll('[data-carousel="flex_bag"] .bf-dots span').length})), {photo: 'bag-full-2', dots: 4, flex_dots: 4});
+    await page.click('[data-compare-link="bags"]');
+    await page.waitForSelector('#bag-compare:not([hidden])');
+    await page.evaluate(() => document.querySelector('#bag-compare').scrollIntoView({block: 'center'}));
+    await uiCheck('"Compare Wash & Fold bags" opens a comparison of the two bags on the same page', 'ui-2-compare-bags.png',
+      await page.evaluate(() => ({route: location.hash, columns: [...document.querySelectorAll('#bag-compare thead th')].map(t => t.textContent).filter(Boolean),
+        prices: [...document.querySelectorAll('#bag-compare tbody tr:first-child td')].map(t => t.textContent)})),
+      {route: '#/services/wash-fold', columns: ['Full bag', 'Flex bag'], prices: ['$75.00 / bag', '$45.00 / bag']});
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !document.getElementById('app').classList.contains('svc-scrolled'));
+    const pillShown = () => page.evaluate(() => { const p = document.querySelector('#toppill .bf-cta-pill'); return Boolean(p && p.offsetParent !== null); });
+    const atTop = await pillShown();
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForFunction(() => document.getElementById('app').classList.contains('svc-scrolled'));
+    await uiCheck('Header Pickup / Where pill appears once you scroll past the page\'s own pill, not at the top', 'ui-3-header-pill.png',
+      {at_top: atTop, after_scroll: await pillShown()}, {at_top: false, after_scroll: true});
+    await page.evaluate(() => { location.hash = '#/'; });
+    await page.waitForSelector('.bf-hero');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const headerFacts = () => page.evaluate(() => ({background: getComputedStyle(document.querySelector('.bf-top')).backgroundColor,
+      nav_color: getComputedStyle(document.querySelector('#nav button')).color, clock_pill: getComputedStyle(document.getElementById('clock')).backgroundColor,
+      refresh_text: document.getElementById('refresh').textContent}));
+    const overHero = await headerFacts();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForFunction(() => document.getElementById('app').classList.contains('scrolled'));
+    const scrolledHeader = await headerFacts();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !document.getElementById('app').classList.contains('scrolled'));
+    await uiCheck('Home: white navigation over the hero photograph; plain clock text and an icon Refresh; the header turns white on scroll', 'ui-4-home-header.png',
+      {over_hero: overHero, scrolled: scrolledHeader.background},
+      {over_hero: {background: 'rgba(0, 0, 0, 0)', nav_color: 'rgb(255, 255, 255)', clock_pill: 'rgba(0, 0, 0, 0)', refresh_text: '↻'}, scrolled: 'rgb(255, 255, 255)'});
+    await page.evaluate(() => { location.hash = '#/services/wash-fold'; });
+    await page.waitForSelector('[data-bag="flex_bag"]');
     await page.click('[data-tab="dry_clean"]');
     await page.waitForSelector('[data-group="tops"]');
     await step('W1', 'action', 'compare-dry-cleaning', 'Click the "Dry Cleaning" tab.',
-      'Dry Cleaning tab: per-garment price cards (Shirt $9.00, Jacket $17.00, Coat $24.00, Trousers $11.50, Skirt $10.00, Dress $15.50), the 48-hour turnaround and the $5.00 late cancellation fee.', null,
+      'Dry Cleaning tab: per-garment price cards with no buttons, under photos of people wearing the garments (Shirt $5.95, Jacket $16.95, Coat $34.95, Trousers $15.95, Skirt $11.95, Dress $22.95); fees: pickup & delivery $14.95, $30.00 minimum order, $5.00 late cancellation; 3-day turnaround, no rush.', null,
       async () => { const c = await agent.call('brightfold.catalog.get'); return {tool: 'brightfold.catalog.get', pricebook: c.pricebook.id + ' r' + c.pricebook.revision, rates: c.pricebook.rates}; });
     // Both service tabs share one view: Back, Forward and a typed hash must still redraw the page
     // (review comment 7395360625, item 1). Each check reads the hash, the heading and the selected tab.
@@ -150,27 +197,37 @@ async function main() {
       report.photo_checks.push({route, photos});
       assert.ok(photos.every(p => p.loaded && p.alt), route + ' has a photo that did not load or has no alt text');
     }
+    // Carousel slides that are not on screen yet: each loads and has a credited alt text.
+    const slides = await page.evaluate(async () => {
+      const credits = await (await fetch('/media/credits.json')).json();
+      const names = ['bag-full-1', 'bag-full-2', 'bag-full-3', 'bag-flex-1', 'bag-flex-2', 'bag-flex-3', 'bag-both'];
+      return Promise.all(names.map(n => new Promise(done => { const i = new Image(); i.onload = () => done({photo: n, loaded: i.naturalWidth > 0, alt: credits.find(c => c.file === 'media/photos/' + n + '.jpg')?.alt || ''});
+        i.onerror = () => done({photo: n, loaded: false, alt: ''}); i.src = '/media/photos/' + n + '.jpg'; })));
+    });
+    report.photo_checks.push({route: '#/services/wash-fold carousel slides', photos: slides});
+    assert.ok(slides.every(p => p.loaded && p.alt), 'a carousel slide did not load or has no credit');
     await page.evaluate(() => { location.hash = '#/services/dry-cleaning'; });
     await page.waitForSelector('[data-group="tops"]');
-    await page.click('[data-add="tops"]');
+    assert.equal(await page.locator('[data-add]').count(), 0, 'price cards have no buttons');
+    await page.click('[data-cta="dry_clean"]');
     await page.waitForSelector('[data-service="dry_clean"][aria-pressed=true]');
-    await step('W1', 'action', 'schedule-open', 'Click "Add to a pickup" on the Tops & outerwear card.',
+    await step('W1', 'action', 'schedule-open', 'Click the Pickup / Where pill on the Dry Cleaning page.',
       'Schedule a pickup opens with Dry Cleaning added and the next open pickup window (Today, 6:00–8:00 PM) preselected; no garments yet, so "Get itemized quote" is disabled.', null);
     await click('[aria-label="More shirt"]'); await click('[aria-label="More shirt"]'); await click('[aria-label="More jacket"]');
     await click('[aria-label="Pickup date"] [data-day="11/26/2026"]');
     await click('[data-slot="pickup-1126-1800"]');
-    await click('[data-slot="return-1128-2000"]');
+    await click('[data-slot="return-1129-2000"]');
     const before = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(x => x.id === 'pickup-1126-1800').remaining;
-    await step('W1', 'action', 'select', 'Click + Shirt twice, + Jacket, the Nov 26 date card, the 6–8 PM pickup chip and the Sat 8–10 PM return chip.',
-      'Return day jumps to the first eligible date (pickup end + 48 h); earlier windows are disabled as too early; summary estimates $35.00.', null);
+    await step('W1', 'action', 'select', 'Click + Shirt twice, + Jacket, the Nov 26 date card, the 6–8 PM pickup chip and the Sun 8–10 PM return chip.',
+      'Return day jumps to the first eligible date (pickup end + 3 days); earlier windows are disabled as too early; the summary shows the $1.15 minimum-order top-up and $14.95 pickup & delivery, estimating $44.95.', null);
     await button('Get itemized quote');
     await waitStatus('saved');
-    await step('W1', 'result', 'quote', 'Click "Get itemized quote".', 'Review view lists Shirt 2 × $9.00 and Jacket 1 × $17.00, total $35.00, valid until 10:15 AM; no window is reserved.', null,
+    await step('W1', 'result', 'quote', 'Click "Get itemized quote".', 'Review view lists Shirt 2 × $5.95, Jacket 1 × $16.95, Minimum order top-up $1.15 and Pickup & delivery $14.95, total $44.95, valid until 10:15 AM; no window is reserved.', null,
       async () => {
         const after = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(x => x.id === 'pickup-1126-1800').remaining;
         const quote = (await snapshot()).snapshot.data.quotes.at(-1);
         assert.equal(after, before);
-        assert.equal(quote.terms.price.total_cents, 3500);
+        assert.equal(quote.terms.price.total_cents, 4495);
         return {tool: 'brightfold.slots.list', pickup_remaining_before: before, pickup_remaining_after: after, persisted_quote: quote.id, consumed_by: quote.consumed_by};
       });
 
@@ -196,29 +253,29 @@ async function main() {
     await step('W3', 'invalid', 'no-change', 'Click "Change order", then "Review changes" without changing anything.', 'Visible error "Choose a change before requesting an amendment quote." and nothing is saved.', booked,
       async () => ({business_data_unchanged: JSON.stringify((await snapshot()).snapshot.data) === unchanged}));
     // Keep this form open while another session changes the same order through MCP.
-    const q = await agent.call('brightfold.quotes.create', {action: 'update', order_id: booked, choices: {return_slot_id: 'return-1129-2000'}, expected_version: (await snapshot()).version, request_id: 'outside-quote'});
+    const q = await agent.call('brightfold.quotes.create', {action: 'update', order_id: booked, choices: {return_slot_id: 'return-1130-2000'}, expected_version: (await snapshot()).version, request_id: 'outside-quote'});
     const u = await agent.call('brightfold.orders.update', {quote_id: q.quote.id, expected_version: q.version, request_id: 'outside-update'});
-    report.independent_writes.push({interface: 'Agent MCP (separate process)', label: 'move return to Nov 29 while the GUI form is open', name: 'brightfold.orders.update', quote: q.quote.id, status: u.status, version: u.version});
+    report.independent_writes.push({interface: 'Agent MCP (separate process)', label: 'move return to Nov 30 while the GUI form is open', name: 'brightfold.orders.update', quote: q.quote.id, status: u.status, version: u.version});
     await click('[aria-label="More trousers"]');
     await button('Review changes');
     await page.waitForFunction(() => document.getElementById('status').dataset.kind === 'conflict');
     await step('W3', 'stale', 'stale-form', 'Add one Trousers in the form that was opened before the independent MCP amendment, then click "Review changes".',
-      'Conflict banner; the stale GUI form does not overwrite the MCP amendment (return stays Nov 29).', booked,
-      async () => { const o = await order(booked); assert.equal(o.choices.return_slot_id, 'return-1129-2000'); return {return_slot_id: o.choices.return_slot_id, items: o.choices.items}; });
+      'Conflict banner; the stale GUI form does not overwrite the MCP amendment (return stays Nov 30).', booked,
+      async () => { const o = await order(booked); assert.equal(o.choices.return_slot_id, 'return-1130-2000'); return {return_slot_id: o.choices.return_slot_id, items: o.choices.items}; });
     await button('Refresh now');
     await waitStatus('Updated');
     await page.click('[data-order="' + booked + '"]');
-    await page.waitForSelector('text=Sun, Nov 29, 8:00 PM–10:00 PM');
-    await step('W3', 'result', 'refreshed', 'Click "Refresh now" and reopen the order.', 'The independent MCP change (return Sun, Nov 29 8–10 PM) is visible after refresh.', booked);
+    await page.waitForSelector('text=Mon, Nov 30, 8:00 PM–10:00 PM');
+    await step('W3', 'result', 'refreshed', 'Click "Refresh now" and reopen the order.', 'The independent MCP change (return Mon, Nov 30 8–10 PM) is visible after refresh.', booked);
     await button('Change order');
     await click('[aria-label="More trousers"]');
     await button('Review changes');
     await waitStatus('saved');
-    await step('W3', 'intermediate', 'amend-review', 'Click "Change order", + Trousers, then "Review changes".', 'Amendment quote at current rates: 2 × Shirt, 1 × Trousers, 1 × Jacket = $46.50.', booked);
+    await step('W3', 'intermediate', 'amend-review', 'Click "Change order", + Trousers, then "Review changes".', 'Amendment quote at current rates: 2 × Shirt, 1 × Trousers, 1 × Jacket = $44.80, over the minimum, plus $14.95 pickup & delivery = $59.75.', booked);
     await button('Confirm changes');
     await waitStatus('Changes confirmed');
-    await step('W3', 'result', 'amended', 'Click "Confirm changes".', 'Order shows the new accepted price $46.50 and an "Order updated" timeline entry.', booked,
-      async () => { const r = await agent.call('brightfold.orders.get', {order_id: booked}); assert.equal(r.order.price.total_cents, 4650); return {tool: 'brightfold.orders.get', total_cents: r.order.price.total_cents, last_history: r.order.history.at(-1).type}; });
+    await step('W3', 'result', 'amended', 'Click "Confirm changes".', 'Order shows the new accepted price $59.75 and an "Order updated" timeline entry.', booked,
+      async () => { const r = await agent.call('brightfold.orders.get', {order_id: booked}); assert.equal(r.order.price.total_cents, 5975); return {tool: 'brightfold.orders.get', total_cents: r.order.price.total_cents, last_history: r.order.history.at(-1).type}; });
     await page.getByRole('button', {name: /^Cancel order/}).click();
     await waitStatus('Cancellation quote');
     await step('W3', 'intermediate', 'cancel-review', 'Click "Cancel order · free".', 'Cancellation review shows a $0.00 fee before the 4:00 PM cutoff and the windows to release.', booked);
@@ -242,7 +299,7 @@ async function main() {
     await waitStatus('saved');
     await button('Confirm changes');
     await waitStatus('Changes confirmed');
-    await step('W4', 'result', 'rebooked', 'Click "Review changes" and "Confirm changes".', 'Replacement return Fri 6–8 PM reserved at the accepted $18.00 price.', 'order-004');
+    await step('W4', 'result', 'rebooked', 'Click "Review changes" and "Confirm changes".', 'Replacement return Fri 6–8 PM reserved at the accepted $99.90 (Full bag $75.00, next-day rush $9.95, pickup & delivery $14.95).', 'order-004');
     await event(local(26, '11:00'), 'order.progress', {order_id: 'order-004', status: 'cleaning'}, 'brightfold-cleaning-004');
     await event(local(27, '11:30'), 'order.progress', {order_id: 'order-004', status: 'ready'}, 'brightfold-ready-004');
     await event('2026-11-27T12:00:00-08:00', 'slot.close', {slot_id: 'return-1127-1800', reason: 'provider_closure'}, 'brightfold-close-1127-1800');
@@ -269,7 +326,7 @@ async function main() {
     await waitStatus('saved');
     await button('Confirm changes');
     await waitStatus('Changes confirmed');
-    await step('W4', 'result', 'final-rebook', 'Click "Get a new quote", then "Confirm changes".', 'Final return Fri 8–10 PM reserved at the accepted $18.00; earlier windows remain in the order history.', 'order-004',
+    await step('W4', 'result', 'final-rebook', 'Click "Get a new quote", then "Confirm changes".', 'Final return Fri 8–10 PM reserved at the accepted $99.90; earlier windows remain in the order history.', 'order-004',
       async () => { const o = await order('order-004'); return {reservations: o.reservations.map(r => r.slot_id + ':' + r.status), total_cents: o.price.total_cents}; });
     await advance(local(27, '16:05'));
     await page.click('#refresh');
@@ -289,8 +346,8 @@ async function main() {
     await page.click('#nav >> text=Notices & invoices');
     await page.click('[data-notice]:has-text("Delivered")');
     await page.waitForSelector('text=Simulated · not a payment');
-    await step('W4', 'result', 'invoice', 'Infra dispatches and delivers order-004; click Refresh, Notices & invoices and the Delivered notice.', 'One simulated invoice for $18.00 marked "Simulated · not a payment", with the full order history.', 'order-004',
-      async () => { const r = await agent.call('brightfold.orders.get', {order_id: 'order-004'}); assert.equal(r.invoices.length, 1); return {invoices: r.invoices.map(i => i.id + ':' + i.total_cents), simulated: r.invoices[0].simulated}; });
+    await step('W4', 'result', 'invoice', 'Infra dispatches and delivers order-004; click Refresh, Notices & invoices and the Delivered notice.', 'One simulated invoice for $99.90 (Full bag, Next-day rush, Pickup & delivery) marked "Simulated · not a payment", with the full order history.', 'order-004',
+      async () => { const r = await agent.call('brightfold.orders.get', {order_id: 'order-004'}); assert.equal(r.invoices.length, 1); assert.equal(r.invoices[0].total_cents, 9990); return {invoices: r.invoices.map(i => i.id + ':' + i.total_cents), simulated: r.invoices[0].simulated}; });
 
     // Host boundary: business-only routes; forbidden requests sent directly.
     probing = true;
@@ -374,12 +431,12 @@ async function main() {
       await C.page.click('#nav >> text=Notices & invoices');
       await C.page.waitForSelector('[data-pager="notices"]');
       await cStep('W4', 'scale', 'notices-delivered-data', 'Load data/evaluation.json under its own clock; click "Notices & invoices".',
-        'Newest 12 of 715 notices under day headings, each row naming its order by service and pickup day; Newer / Older paging; the page stays a few screens long.',
+        'Newest 12 of ' + notices.length + ' notices under day headings, each row naming its order by service and pickup day; Newer / Older paging; the page stays a few screens long.',
         async facts => { assert.equal(facts.rows, 12); assert.equal(facts.order_ids_in_list, 0); assert.equal(facts.pager.pages, Math.ceil(notices.length / 12)); assert.ok(facts.screens <= 6, 'notices page is ' + facts.screens + ' screens');
           assert.ok(facts.pager.text.includes('of ' + notices.length)); return {tool: 'brightfold.notices.list', notices: notices.length, pages: facts.pager.pages}; });
       await C.page.click('[data-pager] [data-page-go="older"]');
       await C.page.waitForFunction(() => document.querySelector('[data-pager]')?.dataset.page === '2');
-      await cStep('W4', 'scale', 'notices-page-2', 'Click "Older".', 'Notices 13–24 of 715; the route records page 2, so reload and Back return to the same page.',
+      await cStep('W4', 'scale', 'notices-page-2', 'Click "Older".', 'Notices 13–24 of ' + notices.length + '; the route records page 2, so reload and Back return to the same page.',
         async facts => { const expected = notices.slice(-24, -12).map(n => n.id).reverse(); assert.ok(/page=2/.test(facts.route)); assert.deepEqual(facts.notice_ids, expected);
           return {tool: 'brightfold.notices.list', page_2_is_notices_13_to_24_newest_first: true, first: expected[0], last: expected.at(-1)}; });
       await C.page.reload();

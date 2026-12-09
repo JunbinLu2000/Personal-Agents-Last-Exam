@@ -1,7 +1,7 @@
 'use strict';
 
-// Side-by-side pictures for the visual check the review asked for (comment 7395360625): the home
-// page, the Wash & Fold page and an order, each beside the Rinse capture already in evidence/ at
+// Side-by-side pictures for the visual check the review asked for (comments 7395360625 and 7512452304):
+// the home page, the Wash & Fold and Dry Cleaning pages and an order, each beside the Rinse capture already in evidence/ at
 // the same width. Reference pictures are the pixelated copies in evidence/layout/report/shots/
 // (first 2400 px of the live page) and the App Store images R13 and R12; nothing is fetched.
 // Usage: node tests/side-by-side.cjs        (writes evidence/side-by-side/)
@@ -66,7 +66,8 @@ async function main() {
     for (const f of fs.readdirSync(out)) if (f.endsWith('.jpg')) fs.rmSync(path.join(out, f));
     const desktop = {width: 1280, height: 900};
     const firstScreens = {x: 0, y: 0, width: 1280, height: 2400};
-    for (const [file, name, route, label] of [['home.jpg', 'W1-home', '#/', 'home'], ['wash-fold.jpg', 'W1-wash-fold', '#/services/wash-fold', 'Wash & Fold']]) {
+    for (const [file, name, route, label] of [['home.jpg', 'W1-home', '#/', 'home'], ['wash-fold.jpg', 'W1-wash-fold', '#/services/wash-fold', 'Wash & Fold'],
+      ['dry-cleaning.jpg', 'W1-dry-cleaning', '#/services/dry-cleaning', 'Dry Cleaning']]) {
       const refFile = path.join(evidence, 'layout', reference[name].shot);
       await compose(file, [
         {caption: 'Rinse ' + label + ' (live page measured ' + measured + ', first 2400 px, pixelated)', source: 'evidence/layout/' + reference[name].shot, bytes: fs.readFileSync(refFile), type: 'image/jpeg', width: 1280},

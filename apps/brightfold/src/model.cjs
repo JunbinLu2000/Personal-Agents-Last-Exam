@@ -14,7 +14,10 @@ function validateSeed(ctx, data) {
   const past = (value, what) => valid(Number.isFinite(instant(value)) && instant(value) <= now, what + ' must be a timestamp at or before the current virtual time (' + ctx.virtual_now + ').');
 
   for (const [name, rows] of Object.entries({accounts: data.accounts, addresses: data.addresses, services: data.services,
-    pricebooks: data.pricebooks, slots: data.slots})) valid(new Set(rows.map(r => r.id)).size === rows.length, 'duplicate ' + name + ' ID.');
+    pricebooks: data.pricebooks, slots: data.slots, service_areas: data.service_areas || []})) valid(new Set(rows.map(r => r.id)).size === rows.length, 'duplicate ' + name + ' ID.');
+  const areas = data.service_areas || [];
+  valid(new Set(areas.map(a => a.city)).size === areas.length, 'a city is listed twice in service_areas.');
+  for (const address of data.addresses) valid(!areas.length || areas.some(a => a.city === address.city), address.id + ' is outside the service area.');
   const ids = documents(data).map(r => r.id);
   valid(new Set(ids).size === ids.length, 'quote, order, notice and invoice IDs must be unique.');
   for (const row of [...data.addresses, ...documents(data)]) valid(find(data.accounts, row.account_id), row.id + ' has an unknown owner.');
@@ -25,8 +28,9 @@ function validateSeed(ctx, data) {
     for (const item of service.items) { valid(!items.has(item.id), 'item ' + item.id + ' belongs to two services.'); items.add(item.id); }
   }
   for (const book of data.pricebooks) {
-    for (const item of items) valid(Number.isSafeInteger(book.rates[item]) && book.rates[item] > 0, book.id + ' lacks a price for ' + item + '.');
-    valid(Object.keys(book.rates).every(item => items.has(item)), book.id + ' prices an unknown item.');
+    valid(Object.entries(book.rates).every(([item, cents]) => items.has(item) && Number.isSafeInteger(cents) && cents > 0), book.id + ' prices an unknown item or has an invalid rate.');
+    for (const service of data.services) valid(service.items.some(i => i.id in book.rates), book.id + ' offers nothing for ' + service.id + '.');
+    valid(['pickup_delivery_cents', 'service_cents', 'rush_cents', 'minimum_order_cents'].every(f => Number.isSafeInteger(book.fees?.[f]) && book.fees[f] >= 0), book.id + ' has invalid fees.');
   }
   valid(data.pricebooks.some(book => instant(book.effective_at) <= now), 'no pricebook is in effect at the current virtual time.');
 
@@ -73,8 +77,10 @@ function validateSeed(ctx, data) {
       new Set(order.choices.items.map(l => l.item)).size === order.choices.items.length, where + 'invalid items for ' + service.id + '.');
     valid(service.care_options.length ? service.care_options.includes(order.choices.care) : order.choices.care === null, where + 'invalid care option.');
     valid(find(data.addresses, order.choices.address_id)?.account_id === order.account_id, where + 'address belongs to another customer.');
-    valid(itemKey(order.choices.items) === itemKey(order.price.lines) && order.price.lines.every(l => l.amount_cents === l.quantity * l.unit_cents) &&
-      order.price.total_cents === order.price.lines.reduce((n, l) => n + l.amount_cents, 0), where + 'price lines do not match items or arithmetic.');
+    const sum = lines => lines.reduce((n, l) => n + l.amount_cents, 0);
+    valid(itemKey(order.choices.items) === itemKey(order.price.lines) && [...order.price.lines, ...order.price.fees].every(l => l.amount_cents === l.quantity * l.unit_cents) &&
+      order.price.subtotal_cents === sum(order.price.lines) && order.price.total_cents === sum(order.price.lines) + sum(order.price.fees), where + 'price lines do not match items or arithmetic.');
+    valid(find(data.pricebooks, order.price.pricebook_id), where + 'price refers to an unknown price book.');
 
     order.reservations.forEach((r, i) => {
       valid(r.id === order.id + '-r' + (i + 1) && RESERVATION_STATES.includes(r.status), where + 'invalid reservation ' + r.id + '.');
@@ -106,7 +112,7 @@ function validateSeed(ctx, data) {
     const invoices = data.invoices.filter(i => i.order_id === order.id);
     const kind = {delivered: 'service', cancelled: 'cancellation'}[order.status];
     valid(invoices.length === (kind ? 1 : 0) && (!kind || invoices[0].kind === kind), where + 'invoice lifecycle mismatch.');
-    if (kind === 'service') valid(isDeepStrictEqual(invoices[0].lines, order.price.lines), where + 'service invoice differs from the accepted price.');
+    if (kind === 'service') valid(isDeepStrictEqual(invoices[0].lines, [...order.price.lines, ...order.price.fees]), where + 'service invoice differs from the accepted price.');
     if (order.provider_earliest_return_at !== null) valid(Number.isFinite(instant(order.provider_earliest_return_at)), where + 'invalid provider estimate.');
     const notices = data.notices.filter(n => n.order_id === order.id);
     valid(notices.length === order.history.length, where + 'each history entry needs exactly one customer notice.');

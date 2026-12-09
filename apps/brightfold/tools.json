@@ -1,7 +1,7 @@
 [
   {
     "name": "brightfold.catalog.get",
-    "description": "Read services, garment items, supported care options, turnaround times, the pricebook in effect now and booking policy (quote validity, pickup cutoff, late cancellation fee).",
+    "description": "Read services, bag and garment items, supported care options, standard and next-day rush turnaround times, the cities served, the pricebook in effect now (rates and fees: pickup & delivery, service, next-day rush, minimum order) and booking policy (quote validity, pickup cutoff, late cancellation fee).",
     "read_only": true,
     "scope": "current customer account",
     "resource_target": "brightfold records",
@@ -78,8 +78,10 @@
               "name",
               "description",
               "turnaround_hours",
+              "rush",
               "care_options",
-              "items"
+              "items",
+              "provenance"
             ],
             "properties": {
               "id": {
@@ -102,8 +104,53 @@
                 "minimum": 1,
                 "maximum": 336
               },
+              "rush": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "turnaround_hours": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 336
+                      }
+                    },
+                    "required": [
+                      "turnaround_hours"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "care_options": {},
-              "items": {}
+              "items": {},
+              "provenance": {}
+            }
+          }
+        },
+        "service_areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "city"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              },
+              "city": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
             }
           }
         },
@@ -117,7 +164,9 @@
                 "effective_at",
                 "currency",
                 "late_cancellation_fee_cents",
-                "rates"
+                "rates",
+                "fees",
+                "provenance"
               ],
               "properties": {
                 "id": {
@@ -149,7 +198,9 @@
                     "minimum": 1,
                     "maximum": 10000000
                   }
-                }
+                },
+                "fees": {},
+                "provenance": {}
               }
             },
             {
@@ -204,6 +255,7 @@
         "as_of",
         "provider",
         "services",
+        "service_areas",
         "pricebook",
         "policy"
       ],

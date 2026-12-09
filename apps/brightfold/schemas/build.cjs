@@ -24,23 +24,33 @@ const defs = {
   account: obj({id, name: str(), preferred_detergent: care}),
   address: obj({id, account_id: id, label: str(), line1: str(), city: str(), postal_code: str({maxLength: 20}), instructions: text}),
   service_item: obj({id, label: str(), unit: {enum: ['bag', 'garment']}}),
+  // Where a public record's values come from: the observations of the mirrored service's public pages
+  // (data/public-sources.json) and which fields are real or synthetic.
+  provenance: obj({market: str(), observations: arr(id), real: arr(str()), synthetic: arr(str())}),
   service: obj({id, name: str(), description: text, turnaround_hours: {type: 'integer', minimum: 1, maximum: 336},
-    care_options: arr({enum: ['standard', 'fragrance_free']}, {uniqueItems: true}), items: arr({$ref: '#/$defs/service_item'}, {minItems: 1, maxItems: 20})}),
+    rush: nullable(obj({turnaround_hours: {type: 'integer', minimum: 1, maximum: 336}})),
+    care_options: arr({enum: ['standard', 'fragrance_free']}, {uniqueItems: true}), items: arr({$ref: '#/$defs/service_item'}, {minItems: 1, maxItems: 20}),
+    provenance: {$ref: '#/$defs/provenance'}}),
+  fees: obj({pickup_delivery_cents: cents, service_cents: cents, rush_cents: cents, minimum_order_cents: cents}),
   pricebook: obj({id, revision: {type: 'integer', minimum: 1}, effective_at: stamp, currency: {const: 'USD'},
-    late_cancellation_fee_cents: cents, rates: {type: 'object', additionalProperties: {type: 'integer', minimum: 1, maximum: 10000000}}}),
+    late_cancellation_fee_cents: cents, rates: {type: 'object', additionalProperties: {type: 'integer', minimum: 1, maximum: 10000000}},
+    fees: {$ref: '#/$defs/fees'}, provenance: obj({market: str(), opened_by: id, observations: arr(id), real: arr(str()), synthetic: arr(str())})}),
+  // A city the provider serves (provider.service_area names the region); both services are offered there.
+  service_area: obj({id, city: str()}),
   slot: obj({id, kind: leg, start: stamp, end: stamp, capacity: {type: 'integer', minimum: 0, maximum: 1000}, closed: {type: 'boolean'},
     closure: nullable(obj({at: stamp, reason: str()}))}),
   item_line: obj({item: id, quantity: {type: 'integer', minimum: 1, maximum: 50}}),
   price_line: obj({item: id, label: str(), quantity: {type: 'integer', minimum: 1, maximum: 50}, unit_cents: cents, amount_cents: cents}),
   price: obj({pricebook_id: id, pricebook_revision: {type: 'integer', minimum: 1}, currency: {const: 'USD'},
-    lines: arr({$ref: '#/$defs/price_line'}, {minItems: 1, maxItems: 20}), total_cents: cents}),
+    lines: arr({$ref: '#/$defs/price_line'}, {minItems: 1, maxItems: 20}), subtotal_cents: cents, fees: arr({$ref: '#/$defs/price_line'}, {maxItems: 4}), total_cents: cents}),
   choices: obj({service_id: id, items: arr({$ref: '#/$defs/item_line'}, {minItems: 1, maxItems: 20}), care, address_id: id, pickup_slot_id: id, return_slot_id: id}),
   booking_terms: obj({action: {enum: ['create', 'update']}, account_id: id, order_id: nullable(id), order_revision: nullable({type: 'integer', minimum: 1}),
     choices: {$ref: '#/$defs/choices'}, changes: arr({enum: ['service_id', 'items', 'care', 'pickup_slot_id', 'return_slot_id']}, {uniqueItems: true}),
-    service: obj({id, name: str(), turnaround_hours: {type: 'integer', minimum: 1}}),
+    service: obj({id, name: str(), turnaround_hours: {type: 'integer', minimum: 1}, rush_turnaround_hours: nullable({type: 'integer', minimum: 1})}),
     address: obj({id, label: str(), line1: str(), city: str(), postal_code: str({maxLength: 20})}),
     pickup: obj({slot_id: id, start: stamp, end: stamp, cutoff_at: stamp}), return: obj({slot_id: id, start: stamp, end: stamp}),
-    earliest_return_at: stamp, price_basis: {enum: ['current_rates', 'accepted_price']}, price: {$ref: '#/$defs/price'},
+    earliest_return_at: stamp, standard_return_at: stamp, rush: {type: 'boolean'},
+    price_basis: {enum: ['current_rates', 'accepted_price', 'accepted_rates']}, price: {$ref: '#/$defs/price'},
     cancellation: obj({free_until: stamp, late_fee_cents: cents})}),
   cancel_terms: obj({action: {const: 'cancel'}, account_id: id, order_id: id, order_revision: {type: 'integer', minimum: 1},
     fee_cents: cents, fee_basis: {enum: ['before_cutoff', 'after_cutoff', 'provider_closed_pickup']}, cutoff_at: stamp,
@@ -54,7 +64,7 @@ const defs = {
     ended_at: nullable(stamp), end_reason: nullable({enum: ['customer_change', 'cancelled', 'provider_delay', 'provider_closure', 'picked_up', 'delivered']}), quote_id: id}),
   history_entry: {type: 'object', properties: {id, at: stamp,
     type: {enum: ['booked', 'amended', 'cancelled', 'picked_up', 'cleaning', 'ready', 'dispatched', 'delivered', 'delayed', 'window_closed']},
-    quote_id: id, event_id: id, total_cents: cents, previous_total_cents: cents, price_basis: {enum: ['current_rates', 'accepted_price']},
+    quote_id: id, event_id: id, total_cents: cents, previous_total_cents: cents, price_basis: {enum: ['current_rates', 'accepted_price', 'accepted_rates']},
     changes: arr({enum: ['service_id', 'items', 'care', 'pickup_slot_id', 'return_slot_id']}), reserved: arr(id), released: arr(id),
     fee_cents: cents, fee_basis: {enum: ['before_cutoff', 'after_cutoff', 'provider_closed_pickup']}, invoice_id: id, reservation_id: id,
     reason: str(), earliest_return_at: stamp, slot_id: id, leg, disrupted_reservation_id: nullable(id)},
@@ -74,7 +84,7 @@ const seedSource = {$schema: 'https://json-schema.org/draft/2020-12/schema', tit
   description: 'One bound customer account per run. All money is integer US cents; timestamps carry explicit offsets.',
   ...obj({account_id: id, provider: {$ref: '#/$defs/provider'}, accounts: arr({$ref: '#/$defs/account'}, {minItems: 1}),
     addresses: arr({$ref: '#/$defs/address'}), services: arr({$ref: '#/$defs/service'}, {minItems: 1}),
-    pricebooks: arr({$ref: '#/$defs/pricebook'}, {minItems: 1}), slots: arr({$ref: '#/$defs/slot'}), quotes: arr({$ref: '#/$defs/quote'}),
+    service_areas: arr({$ref: '#/$defs/service_area'}), pricebooks: arr({$ref: '#/$defs/pricebook'}, {minItems: 1}), slots: arr({$ref: '#/$defs/slot'}), quotes: arr({$ref: '#/$defs/quote'}),
     orders: arr({$ref: '#/$defs/order'}), notices: arr({$ref: '#/$defs/notice'}), invoices: arr({$ref: '#/$defs/invoice'})})};
 
 // Tool schemas are self-contained for external MCP clients: local $refs are inlined.
@@ -109,8 +119,8 @@ const tool = (name, description, read, input, out) => ({name, description, read_
   resource_target: read ? 'brightfold records' : 'brightfold orders and quotes', inputSchema: inline(input), outputSchema: output(out, read)});
 
 const tools = [
-  tool('brightfold.catalog.get', 'Read services, garment items, supported care options, turnaround times, the pricebook in effect now and booking policy (quote validity, pickup cutoff, late cancellation fee).',
-    true, obj({}), {as_of: stamp, provider: ref('provider'), services: arr(ref('service')), pricebook: nullable(ref('pricebook')),
+  tool('brightfold.catalog.get', 'Read services, bag and garment items, supported care options, standard and next-day rush turnaround times, the cities served, the pricebook in effect now (rates and fees: pickup & delivery, service, next-day rush, minimum order) and booking policy (quote validity, pickup cutoff, late cancellation fee).',
+    true, obj({}), {as_of: stamp, provider: ref('provider'), services: arr(ref('service')), service_areas: arr(ref('service_area')), pricebook: nullable(ref('pricebook')),
       policy: obj({quote_valid_minutes: {type: 'integer'}, pickup_cutoff_hours: {type: 'integer'}, quote_holds_capacity: {const: false},
         window_interval: str(), late_cancellation_fee_cents: nullable(cents)})}),
   tool('brightfold.slots.list', 'List pickup and return windows that have not ended, with remaining capacity and whether each can be booked now. A pickup window is bookable until 2 hours before it starts; a return window until it starts. Optional filters: kind, from, to.',

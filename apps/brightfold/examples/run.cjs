@@ -63,7 +63,9 @@ for (const [at, status] of [['2026-11-27T16:00:00-08:00', 'ready'], ['2026-11-27
 const detail = tool('orders.get', {order_id: 'order-004'});
 assert.equal(detail.order.status, 'delivered');
 assert.equal(detail.invoices.length, 1);
-assert.equal(detail.invoices[0].total_cents, 1800);
+// One Full bag returned the next day: $75 + next-day rush $9.95 + pickup & delivery $14.95.
+assert.equal(detail.invoices[0].total_cents, 7500 + 995 + 1495);
+assert.deepEqual(detail.invoices[0].lines.map(l => l.item), ['bag', 'rush', 'pickup_delivery']);
 assert.deepEqual(detail.order.reservations.map(r => r.slot_id + ':' + r.status), ['pickup-1125-1800:fulfilled', 'return-1126-2000:disrupted', 'return-1127-1800:disrupted', 'return-1127-2000:fulfilled']);
 console.log(JSON.stringify({transcript, order: {id: detail.order.id, status: detail.order.status, reservations: detail.order.reservations.map(r => ({slot: r.slot_id, status: r.status, end_reason: r.end_reason}))},
   invoice: detail.invoices[0]}, null, 2));

@@ -6,10 +6,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const {replay, slot, bindingFor, SERVICES, PROVIDER, BOOK_2024} = require('./replay.cjs');
+const {replay, slot, bindingFor, SERVICES, PROVIDER, SERVICE_AREAS, PRICEBOOKS, bookAt} = require('./replay.cjs');
 const {instant, iso, localStamp, MINUTE, HOUR, DAY} = require('../src/time.cjs');
 
-const GENERATOR_VERSION = '2.0.0';
+const GENERATOR_VERSION = '3.0.0';
 const RANDOM_SEED = 230;
 const FIXTURE_CLOCK = '2026-11-25T10:00:00-08:00';
 const EVALUATION_CLOCK = '2026-12-31T22:00:00-08:00';
@@ -19,14 +19,18 @@ const root = path.resolve(__dirname, '..');
 
 function smokeBase(account, addresses, extraAccounts = [], extraAddresses = []) {
   return {account_id: account.id, provider: PROVIDER, accounts: [account, ...extraAccounts], addresses: [...addresses, ...extraAddresses],
-    services: structuredClone(SERVICES), pricebooks: [structuredClone(BOOK_2024)], slots: [], quotes: [], orders: [], notices: [], invoices: []};
+    services: structuredClone(SERVICES), service_areas: structuredClone(SERVICE_AREAS), pricebooks: [structuredClone(bookAt('2026-11-01T00:00:00-07:00'))],
+    slots: [], quotes: [], orders: [], notices: [], invoices: []};
 }
 
+// Pickup windows Nov 25-30; return windows through Dec 3, so a pickup on the 30th can still be
+// returned after the standard three-day turnaround.
 function futureWindows(capacities = {}) {
   const rows = [];
-  for (let d = 25; d <= 30; d++) {
-    const date = '2026-11-' + d;
+  for (let d = 25; d <= 33; d++) {
+    const date = d <= 30 ? '2026-11-' + d : '2026-12-0' + (d - 30);
     for (const [kind, hour] of [['pickup', 18], ['return', 18], ['return', 20]]) {
+      if (kind === 'pickup' && d > 30) continue;
       const s = slot(kind, date, hour);
       if (capacities[s.id] !== undefined) s.capacity = capacities[s.id];
       rows.push(s);
@@ -48,61 +52,62 @@ function custody(order, pickupDay, returnDay, returnHour = 20, from = 'picked_up
 function smoke(kind) {
   if (kind === 'ordinary') {
     const ada = {id: 'acct-ada', name: 'Ada Vale', preferred_detergent: null};
-    const home = {id: 'addr-ada-home', account_id: ada.id, label: 'Home', line1: '18 Bobbin Lane', city: 'Alder Bay', postal_code: '94950', instructions: 'Side gate, blue door.'};
-    const studio = {id: 'addr-ada-studio', account_id: ada.id, label: 'Studio', line1: '4 Selvedge Court, Unit 2', city: 'Alder Bay', postal_code: '94952', instructions: 'Buzz 2 at the street door.'};
+    const home = {id: 'addr-ada-home', account_id: ada.id, label: 'Home', line1: '18 Bobbin Lane', city: 'Alameda', postal_code: '94501', instructions: 'Side gate, blue door.'};
+    const studio = {id: 'addr-ada-studio', account_id: ada.id, label: 'Studio', line1: '4 Selvedge Court, Unit 2', city: 'Emeryville', postal_code: '94608', instructions: 'Buzz 2 at the street door.'};
     const base = smokeBase(ada, [home, studio]);
-    base.slots = [slot('pickup', '2026-11-03', 18), slot('return', '2026-11-05', 20), slot('pickup', '2026-11-10', 18), slot('return', '2026-11-12', 20),
-      slot('pickup', '2026-11-17', 18), slot('return', '2026-11-19', 20), ...futureWindows()];
+    base.slots = [slot('pickup', '2026-11-03', 18), slot('return', '2026-11-06', 20), slot('pickup', '2026-11-10', 18), slot('return', '2026-11-13', 20),
+      slot('pickup', '2026-11-17', 18), slot('return', '2026-11-18', 20), ...futureWindows()];
     const actions = [
-      {at: at(2, '12:00'), type: 'book', order: 'o1', choices: wf(1, 'standard', home.id, 'pickup-1103-1800', 'return-1105-2000')}, ...custody('o1', 3, 5),
-      {at: at(9, '09:30'), type: 'book', order: 'o2', choices: dc({shirt: 2, trousers: 1}, studio.id, 'pickup-1110-1800', 'return-1112-2000')}, ...custody('o2', 10, 12),
-      {at: at(16, '19:05'), type: 'book', order: 'o3', choices: wf(2, 'fragrance_free', home.id, 'pickup-1117-1800', 'return-1119-2000')}, ...custody('o3', 17, 19),
-      {at: at(23, '20:10'), type: 'quote', choices: dc({shirt: 3}, studio.id, 'pickup-1127-1800', 'return-1129-2000')},
+      {at: at(2, '12:00'), type: 'book', order: 'o1', choices: wf(1, 'standard', home.id, 'pickup-1103-1800', 'return-1106-2000')}, ...custody('o1', 3, 6),
+      {at: at(9, '09:30'), type: 'book', order: 'o2', choices: dc({shirt: 2, trousers: 1}, studio.id, 'pickup-1110-1800', 'return-1113-2000')}, ...custody('o2', 10, 13),
+      {at: at(16, '19:05'), type: 'book', order: 'o3', choices: wf(2, 'fragrance_free', home.id, 'pickup-1117-1800', 'return-1118-2000')}, ...custody('o3', 17, 18),
+      {at: at(23, '20:10'), type: 'quote', choices: dc({shirt: 3}, studio.id, 'pickup-1127-1800', 'return-1130-2000')},
       {at: at(24, '08:00'), type: 'book', order: 'o4', choices: wf(1, 'standard', home.id, 'pickup-1125-1800', 'return-1126-2000')},
-      {at: at(24, '09:00'), type: 'book', order: 'o5', choices: dc({jacket: 1, dress: 1}, studio.id, 'pickup-1127-1800', 'return-1129-2000')},
-      {at: at(24, '10:00'), type: 'book', order: 'o6', choices: dc({coat: 1}, home.id, 'pickup-1128-1800', 'return-1130-2000')},
+      {at: at(24, '09:00'), type: 'book', order: 'o5', choices: dc({jacket: 1, dress: 1}, studio.id, 'pickup-1127-1800', 'return-1130-2000')},
+      {at: at(24, '10:00'), type: 'book', order: 'o6', choices: dc({coat: 1}, home.id, 'pickup-1128-1800', 'return-1201-2000')},
       {at: at(24, '18:30'), type: 'cancel', order: 'o6'}
     ];
     return {data: replay({base, accountId: ada.id, actions, until: instant(FIXTURE_CLOCK)}).data, binding: bindingFor(base.accounts, ada.id)};
   }
   if (kind === 'delay') {
     const rosa = {id: 'acct-rosa', name: 'Rosa Imari', preferred_detergent: 'fragrance_free'};
-    const home = {id: 'addr-rosa-home', account_id: rosa.id, label: 'Home', line1: '61 Heron Steps', city: 'Alder Bay', postal_code: '94951', instructions: 'Leave with the concierge after 6 PM.'};
-    const work = {id: 'addr-rosa-work', account_id: rosa.id, label: 'Work', line1: '200 Quay Street, Floor 3', city: 'Alder Bay', postal_code: '94950', instructions: 'Reception closes at 7 PM.'};
+    const home = {id: 'addr-rosa-home', account_id: rosa.id, label: 'Home', line1: '61 Heron Steps', city: 'Berkeley', postal_code: '94703', instructions: 'Leave with the concierge after 6 PM.'};
+    const work = {id: 'addr-rosa-work', account_id: rosa.id, label: 'Work', line1: '200 Quay Street, Floor 3', city: 'Oakland', postal_code: '94607', instructions: 'Reception closes at 7 PM.'};
     const base = smokeBase(rosa, [home, work]);
-    base.slots = [slot('pickup', '2026-11-03', 18), slot('return', '2026-11-05', 20), slot('pickup', '2026-11-10', 18), slot('return', '2026-11-12', 20),
+    base.slots = [slot('pickup', '2026-11-03', 18), slot('return', '2026-11-06', 20), slot('pickup', '2026-11-10', 18), slot('return', '2026-11-13', 20),
       slot('pickup', '2026-11-23', 18), slot('return', '2026-11-24', 20), ...futureWindows()];
     const actions = [
-      {at: at(2, '18:15'), type: 'book', order: 'o1', choices: wf(1, 'fragrance_free', home.id, 'pickup-1103-1800', 'return-1105-2000')}, ...custody('o1', 3, 5),
-      {at: at(9, '07:50'), type: 'book', order: 'o2', choices: dc({shirt: 3}, work.id, 'pickup-1110-1800', 'return-1112-2000')}, ...custody('o2', 10, 12),
+      {at: at(2, '18:15'), type: 'book', order: 'o1', choices: wf(1, 'fragrance_free', home.id, 'pickup-1103-1800', 'return-1106-2000')}, ...custody('o1', 3, 6),
+      {at: at(9, '07:50'), type: 'book', order: 'o2', choices: dc({shirt: 3}, work.id, 'pickup-1110-1800', 'return-1113-2000')}, ...custody('o2', 10, 13),
       {at: at(22, '11:00'), type: 'book', order: 'o3', choices: wf(3, 'fragrance_free', home.id, 'pickup-1123-1800', 'return-1124-2000')},
       {at: at(23, '18:50'), type: 'event', operation: 'order.progress', order: 'o3', payload: {status: 'picked_up'}},
       {at: at(24, '07:45'), type: 'event', operation: 'order.progress', order: 'o3', payload: {status: 'cleaning'}},
       {at: at(24, '08:00'), type: 'book', order: 'o4', choices: wf(1, 'fragrance_free', home.id, 'pickup-1125-1800', 'return-1126-2000')},
       {at: at(24, '09:00'), type: 'event', operation: 'order.delay', order: 'o3', payload: {earliest_return_at: at(26, '18:00'), reason: 'extra_rinse_cycle'}},
-      {at: at(24, '09:15'), type: 'book', order: 'o5', choices: dc({skirt: 2}, home.id, 'pickup-1127-1800', 'return-1129-2000')},
-      {at: at(24, '12:00'), type: 'amend', order: 'o5', choices: {return_slot_id: 'return-1130-2000'}},
-      {at: at(24, '21:00'), type: 'book', order: 'o6', choices: dc({shirt: 4, trousers: 2}, work.id, 'pickup-1128-1800', 'return-1130-2000')}
+      {at: at(24, '09:15'), type: 'book', order: 'o5', choices: dc({skirt: 2}, home.id, 'pickup-1127-1800', 'return-1130-2000')},
+      {at: at(24, '12:00'), type: 'amend', order: 'o5', choices: {return_slot_id: 'return-1201-2000'}},
+      {at: at(24, '21:00'), type: 'book', order: 'o6', choices: dc({shirt: 4, trousers: 2}, work.id, 'pickup-1128-1800', 'return-1201-2000')}
     ];
     return {data: replay({base, accountId: rosa.id, actions, until: instant(FIXTURE_CLOCK)}).data, binding: bindingFor(base.accounts, rosa.id)};
   }
   if (kind === 'boundary') {
     const theo = {id: 'acct-theo', name: 'Theo Lindqvist', preferred_detergent: 'standard'};
     const wren = {id: 'acct-wren', name: 'Wren Calder', preferred_detergent: null};
-    const home = {id: 'addr-theo-home', account_id: theo.id, label: 'Home', line1: '9 Weir Close', city: 'Alder Bay', postal_code: '94953', instructions: 'Ring twice.'};
-    const flat = {id: 'addr-theo-flat', account_id: theo.id, label: 'Weekday flat', line1: '33 Mill Race, Apt 5C', city: 'Alder Bay', postal_code: '94950', instructions: 'Parcel shelf in lobby.'};
-    const wrenHome = {id: 'addr-wren-home', account_id: wren.id, label: 'Home', line1: '12 Weir Close', city: 'Alder Bay', postal_code: '94953', instructions: ''};
+    const home = {id: 'addr-theo-home', account_id: theo.id, label: 'Home', line1: '9 Weir Close', city: 'San Mateo', postal_code: '94401', instructions: 'Ring twice.'};
+    const flat = {id: 'addr-theo-flat', account_id: theo.id, label: 'Weekday flat', line1: '33 Mill Race, Apt 5C', city: 'Redwood City', postal_code: '94063', instructions: 'Parcel shelf in lobby.'};
+    const wrenHome = {id: 'addr-wren-home', account_id: wren.id, label: 'Home', line1: '12 Weir Close', city: 'San Mateo', postal_code: '94401', instructions: ''};
     const base = smokeBase(theo, [home, flat], [wren], [wrenHome]);
-    base.slots = [slot('pickup', '2026-11-03', 18), slot('return', '2026-11-05', 20), slot('pickup', '2026-11-10', 18), slot('return', '2026-11-12', 20),
-      slot('pickup', '2026-11-17', 18), slot('return', '2026-11-19', 20), ...futureWindows({'pickup-1126-1800': 1, 'pickup-1127-1800': 1, 'return-1128-2000': 1})];
+    base.slots = [slot('pickup', '2026-11-03', 18), slot('return', '2026-11-06', 20), slot('pickup', '2026-11-10', 18), slot('return', '2026-11-13', 20),
+      slot('pickup', '2026-11-17', 18), slot('return', '2026-11-18', 20), slot('return', '2026-11-20', 20),
+      ...futureWindows({'pickup-1126-1800': 1, 'pickup-1127-1800': 1, 'return-1128-2000': 1})];
     const actions = [
-      {at: at(2, '08:30'), type: 'book', order: 'o1', choices: wf(2, 'standard', home.id, 'pickup-1103-1800', 'return-1105-2000')}, ...custody('o1', 3, 5),
-      {at: at(9, '12:10'), type: 'book', order: 'o2', choices: dc({shirt: 5, trousers: 2}, flat.id, 'pickup-1110-1800', 'return-1112-2000')}, ...custody('o2', 10, 12),
-      {at: at(16, '08:00'), type: 'book', order: 'o3', choices: wf(1, 'standard', home.id, 'pickup-1117-1800', 'return-1119-2000')}, ...custody('o3', 17, 19),
-      {at: at(16, '10:00'), type: 'book', order: 'o4', choices: dc({coat: 1}, home.id, 'pickup-1117-1800', 'return-1119-2000')},
+      {at: at(2, '08:30'), type: 'book', order: 'o1', choices: wf(2, 'standard', home.id, 'pickup-1103-1800', 'return-1106-2000')}, ...custody('o1', 3, 6),
+      {at: at(9, '12:10'), type: 'book', order: 'o2', choices: dc({shirt: 5, trousers: 2}, flat.id, 'pickup-1110-1800', 'return-1113-2000')}, ...custody('o2', 10, 13),
+      {at: at(16, '08:00'), type: 'book', order: 'o3', choices: wf(1, 'standard', home.id, 'pickup-1117-1800', 'return-1118-2000')}, ...custody('o3', 17, 18),
+      {at: at(16, '10:00'), type: 'book', order: 'o4', choices: dc({coat: 1}, home.id, 'pickup-1117-1800', 'return-1120-2000')},
       {at: at(17, '16:30'), type: 'cancel', order: 'o4'},
       {at: at(24, '07:30'), type: 'book', order: 'o5', choices: wf(1, 'standard', home.id, 'pickup-1125-1800', 'return-1126-2000')},
-      {at: at(24, '11:20'), type: 'book', order: 'o6', choices: dc({shirt: 2, jacket: 1}, flat.id, 'pickup-1128-1800', 'return-1130-2000')},
+      {at: at(24, '11:20'), type: 'book', order: 'o6', choices: dc({shirt: 2, jacket: 1}, flat.id, 'pickup-1128-1800', 'return-1201-2000')},
       {at: at(24, '15:00'), type: 'book', order: 'w1', as: wren.id, choices: wf(2, 'standard', wrenHome.id, 'pickup-1126-1800', 'return-1127-2000')},
       {at: at(25, '09:00'), type: 'event', operation: 'slot.close', payload: {slot_id: 'pickup-1125-1800', reason: 'route_closure'}}
     ];
@@ -124,13 +129,10 @@ function mulberry32(seed) {
   };
 }
 
-const EVAL_BOOKS = [
-  structuredClone(BOOK_2024),
-  {id: 'pb-2025-06', revision: 2, effective_at: '2025-06-01T00:00:00-07:00', currency: 'USD', late_cancellation_fee_cents: 500,
-    rates: {bag: 1800, shirt: 950, trousers: 1200, jacket: 1750, dress: 1600, skirt: 1050, coat: 2450}},
-  {id: 'pb-2026-04', revision: 3, effective_at: '2026-04-01T00:00:00-07:00', currency: 'USD', late_cancellation_fee_cents: 500,
-    rates: {bag: 1950, shirt: 975, trousers: 1250, jacket: 1800, dress: 1650, skirt: 1100, coat: 2500}}
-];
+// Every price book revision built from the real public observations (data/catalog.cjs).
+const EVAL_BOOKS = PRICEBOOKS;
+const STANDARD_RETURN_HOURS = 72;
+const RUSH_RETURN_HOURS = 24;
 // Provider-wide closures (fictional): announced two days ahead at 10:00.
 const CLOSURES = {'2025-07-04': 'holiday', '2025-11-27': 'holiday', '2025-12-25': 'holiday', '2026-01-21': 'storm_warning',
   '2026-03-11': 'van_maintenance', '2026-07-03': 'holiday', '2026-09-16': 'van_maintenance', '2026-11-26': 'holiday', '2026-12-25': 'holiday'};
@@ -148,8 +150,8 @@ function evaluationPlan() {
   const chance = p => rand() < p;
   const between = (a, b) => a + Math.floor(rand() * (b - a + 1));
   const lena = {id: 'acct-lena', name: 'Lena Ortiz', preferred_detergent: 'fragrance_free'};
-  const home = {id: 'addr-lena-home', account_id: lena.id, label: 'Home', line1: '221 Tidewater Row, Apt 3B', city: 'Alder Bay', postal_code: '94951', instructions: 'Concierge desk accepts parcels after 6 PM.'};
-  const partner = {id: 'addr-lena-quarry', account_id: lena.id, label: "Sam's place", line1: '7 Quarry Mews', city: 'Alder Bay', postal_code: '94954', instructions: 'Leave by the green door.'};
+  const home = {id: 'addr-lena-home', account_id: lena.id, label: 'Home', line1: '221 Tidewater Row, Apt 3B', city: 'San Francisco', postal_code: '94110', instructions: 'Concierge desk accepts parcels after 6 PM.'};
+  const partner = {id: 'addr-lena-quarry', account_id: lena.id, label: "Sam's place", line1: '7 Quarry Mews', city: 'Oakland', postal_code: '94610', instructions: 'Leave by the green door.'};
   const windows = new Map();
   const use = new Map();
   const win = (kind, date, hour) => {
@@ -170,8 +172,10 @@ function evaluationPlan() {
     }
   }
 
-  function returnFor(service, pickup, earliest, when, later = false) {
-    let floor = Math.max(earliest, instant(pickup.end) + (service === 'wash_fold' ? 24 : 48) * HOUR);
+  // Standard turnaround is three days; Wash & Fold can come back the next day as a rush.
+  const turnaround = (service, rush) => (service === 'wash_fold' && rush ? RUSH_RETURN_HOURS : STANDARD_RETURN_HOURS) * HOUR;
+  function returnFor(service, pickup, earliest, when, later = false, rush = false) {
+    let floor = Math.max(earliest, instant(pickup.end) + turnaround(service, rush));
     if (later) floor += DAY;
     for (let d = 0; d < 6; d++) {
       for (const hour of [18, 20]) {
@@ -190,12 +194,15 @@ function evaluationPlan() {
       : localStamp(pickupDate, between(7, preferredHour - 3), between(0, 11) * 5);
     if (!usable(pickup, bookAt)) pickup = win('pickup', pickupDate, preferredHour === 18 ? 20 : 18);
     if (!usable(pickup, bookAt)) return null;
-    let ret = returnFor(service, pickup, 0, bookAt, chance(0.2));
+    const rush = service === 'wash_fold' && chance(0.3);
+    let ret = returnFor(service, pickup, 0, bookAt, chance(0.2), rush);
     take(pickup); take(ret);
     const month = Number(pickupDate.slice(5, 7));
     const season = SEASON_ITEMS[Math.floor((month % 12) / 3)];
+    // The Flex bag exists from the first price book that prices it (April 2026).
+    const flexOffered = EVAL_BOOKS.some(b => b.rates.flex_bag && instant(b.effective_at) <= instant(bookAt));
     const items = routine ? routine()
-      : service === 'wash_fold' ? [{item: 'bag', quantity: pick([1, 1, 1, 2, 2, 3])}]
+      : service === 'wash_fold' ? (flexOffered && chance(0.45) ? [{item: 'flex_bag', quantity: 1}] : [{item: 'bag', quantity: pick([1, 1, 1, 1, 2])}])
       : [...new Set([pick(season), pick(season), ...(chance(0.4) ? [pick(season)] : [])])].map(item => ({item, quantity: item === 'shirt' ? between(2, 5) : between(1, 2)}));
     const care = service === 'wash_fold' ? (chance(0.88) ? 'fragrance_free' : 'standard') : null;
     const address = service === 'dry_clean' && chance(0.25) ? partner.id : home.id;
@@ -218,12 +225,12 @@ function evaluationPlan() {
         if (usable(moved, when)) {
           const patch = {pickup_slot_id: moved.id};
           pickup = moved; take(moved);
-          const earliest = instant(moved.end) + (service === 'wash_fold' ? 24 : 48) * HOUR;
-          if (instant(ret.start) < earliest) { ret = returnFor(service, moved, 0, when); take(ret); patch.return_slot_id = ret.id; }
+          const earliest = instant(moved.end) + turnaround(service, rush);
+          if (instant(ret.start) < earliest) { ret = returnFor(service, moved, 0, when, false, rush); take(ret); patch.return_slot_id = ret.id; }
           book(when, {type: 'amend', order: ref, choices: patch});
         }
       } else if (kind === 'return') {
-        const later = returnFor(service, pickup, instant(ret.start) + 2 * HOUR, when);
+        const later = returnFor(service, pickup, instant(ret.start) + 2 * HOUR, when, false, rush);
         take(later); ret = later;
         book(when, {type: 'amend', order: ref, choices: {return_slot_id: later.id}});
       } else if (kind === 'care') {
@@ -244,12 +251,12 @@ function evaluationPlan() {
         const moved = win('pickup', addDays(date, 1), hourOf(held.start));
         take(moved); pickup = moved;
         const patch = {pickup_slot_id: moved.id};
-        if (instant(ret.start) < instant(moved.end) + (service === 'wash_fold' ? 24 : 48) * HOUR || CLOSURES[dateOf(ret.start)]) {
-          ret = returnFor(service, moved, 0, when); take(ret); patch.return_slot_id = ret.id;
+        if (instant(ret.start) < instant(moved.end) + turnaround(service, rush) || CLOSURES[dateOf(ret.start)]) {
+          ret = returnFor(service, moved, 0, when, false, rush); take(ret); patch.return_slot_id = ret.id;
         }
         book(when, {type: 'amend', order: ref, choices: patch});
       } else {
-        ret = returnFor(service, pickup, instant(ret.start), when); take(ret);
+        ret = returnFor(service, pickup, instant(ret.start), when, false, rush); take(ret);
         book(when, {type: 'amend', order: ref, choices: {return_slot_id: ret.id}});
       }
       delayable = false;
@@ -264,7 +271,7 @@ function evaluationPlan() {
       const earliest = instant(ret.start) + between(18, 30) * HOUR;
       actions.push({at: iso(delayAt), type: 'event', operation: 'order.delay', order: ref, payload: {earliest_return_at: iso(earliest), reason: pick(DELAY_REASONS)}});
       const when = iso(delayAt + between(60, 240) * MINUTE);
-      ret = returnFor(service, pickup, earliest, when); take(ret);
+      ret = returnFor(service, pickup, earliest, when, false, rush); take(ret);
       book(when, {type: 'amend', order: ref, choices: {return_slot_id: ret.id}});
     }
     const readyAt = Math.max(cleaning + 3 * HOUR, instant(localStamp(dateOf(ret.start), between(13, 16), between(0, 11) * 5)));
@@ -304,7 +311,7 @@ function evaluationPlan() {
   // Advertised windows after the history clock, available to Tasks that start from the full history.
   for (let d = 0; d < 7; d++) for (const [kind, hour] of [['pickup', 18], ['pickup', 20], ['return', 18], ['return', 20]]) win(kind, addDays('2027-01-01', d), hour);
   const base = {account_id: lena.id, provider: PROVIDER, accounts: [lena], addresses: [home, partner], services: structuredClone(SERVICES),
-    pricebooks: EVAL_BOOKS, slots: [...windows.values()].sort((a, b) => instant(a.start) - instant(b.start) || a.id.localeCompare(b.id)),
+    service_areas: structuredClone(SERVICE_AREAS), pricebooks: structuredClone(EVAL_BOOKS), slots: [...windows.values()].sort((a, b) => instant(a.start) - instant(b.start) || a.id.localeCompare(b.id)),
     quotes: [], orders: [], notices: [], invoices: []};
   return {base, actions, accountId: lena.id};
 }
@@ -329,7 +336,8 @@ function outputs() {
   const files = {};
   for (const [kind, name] of [['ordinary', 'minimal'], ['delay', 'delay'], ['boundary', 'boundary']]) {
     const {data, binding} = smoke(kind);
-    files['fixtures/' + name + '.json'] = pretty(data);
+    // Compact, like the evaluation seed: the approved budget keeps all seed data under 1 MiB.
+    files['fixtures/' + name + '.json'] = json(data);
     if (name === 'minimal') files['fixtures/binding.json'] = pretty(binding);
     else files['fixtures/' + name + '.binding.json'] = pretty(binding);
   }

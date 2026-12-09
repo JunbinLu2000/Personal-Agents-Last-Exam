@@ -8,19 +8,8 @@
 
 const {handleTool, applyEvent, validateSeed} = require('../plugin.cjs');
 const {instant, iso, localStamp, MINUTE} = require('../src/time.cjs');
-
-const SERVICES = [
-  {id: 'wash_fold', name: 'Wash & Fold', description: 'Everyday laundry washed, dried and folded. Priced per bag (up to 20 lb).',
-    turnaround_hours: 24, care_options: ['standard', 'fragrance_free'], items: [{id: 'bag', label: 'Laundry bag', unit: 'bag'}]},
-  {id: 'dry_clean', name: 'Dry Cleaning', description: 'Professionally cleaned, pressed and returned on hangers. Priced per garment; no detergent selection.',
-    turnaround_hours: 48, care_options: [], items: [
-      {id: 'shirt', label: 'Shirt', unit: 'garment'}, {id: 'trousers', label: 'Trousers', unit: 'garment'},
-      {id: 'jacket', label: 'Jacket', unit: 'garment'}, {id: 'dress', label: 'Dress', unit: 'garment'},
-      {id: 'skirt', label: 'Skirt', unit: 'garment'}, {id: 'coat', label: 'Coat', unit: 'garment'}]}
-];
-const PROVIDER = {name: 'BrightFold', time_zone: 'America/Los_Angeles', service_area: 'Alder Bay (fictional)', currency: 'USD'};
-const BOOK_2024 = {id: 'pb-2024-12', revision: 1, effective_at: '2024-12-01T00:00:00-08:00', currency: 'USD', late_cancellation_fee_cents: 500,
-  rates: {bag: 1800, shirt: 900, trousers: 1150, jacket: 1700, dress: 1550, skirt: 1000, coat: 2400}};
+// Services, turnaround times, price books and service areas come from real public observations (data/catalog.cjs).
+const {SERVICES, PROVIDER, SERVICE_AREAS, PRICEBOOKS, bookAt} = require('./catalog.cjs');
 
 function bindingFor(accounts, accountId) {
   const account = accounts.find(a => a.id === accountId);
@@ -100,4 +89,4 @@ function replay({base, accountId, actions, until = null, check = true}) {
   return {data, refs, staged, deferred};
 }
 
-module.exports = {replay, slot, bindingFor, SERVICES, PROVIDER, BOOK_2024};
+module.exports = {replay, slot, bindingFor, SERVICES, PROVIDER, SERVICE_AREAS, PRICEBOOKS, bookAt};

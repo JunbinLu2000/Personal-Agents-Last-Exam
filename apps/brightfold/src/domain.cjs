@@ -67,9 +67,16 @@ function pricebookAt(data, ms) {
     .sort((a, b) => instant(b.effective_at) - instant(a.effective_at) || b.revision - a.revision)[0] || null;
 }
 
+// Fastest return the service allows: next-day rush where the service offers it (Wash & Fold),
+// otherwise the standard turnaround. A return earlier than the standard turnaround is a rush.
+const fastestHours = service => service.rush ? service.rush.turnaround_hours : service.turnaround_hours;
+const standardReturn = (service, pickupSlot) => instant(pickupSlot.end) + service.turnaround_hours * HOUR;
+const rushApplies = (service, pickupSlot, returnSlot) => Boolean(service.rush) && instant(returnSlot.start) < standardReturn(service, pickupSlot);
+const servedCity = (data, city) => !(data.service_areas || []).length || data.service_areas.some(area => area.city === city);
+
 function earliestReturn(data, serviceId, pickupSlot, order) {
   const service = find(data.services, serviceId);
-  const byTurnaround = instant(pickupSlot.end) + service.turnaround_hours * HOUR;
+  const byTurnaround = instant(pickupSlot.end) + fastestHours(service) * HOUR;
   const provider = order?.provider_earliest_return_at ? instant(order.provider_earliest_return_at) : 0;
   return Math.max(byTurnaround, provider);
 }
@@ -94,4 +101,4 @@ function needsRebooking(order) {
 
 module.exports = {QUOTE_TTL, PICKUP_CUTOFF, STAGES, HOLDS_CAPACITY, CHOICE_FIELDS, AMENDABLE, fail, rule, find,
   boundAccount, owned, nextId, occupied, remaining, activeReservation, pickupCutoff, pricebookAt, earliestReturn,
-  itemKey, windowStatus, needsRebooking};
+  itemKey, windowStatus, needsRebooking, fastestHours, standardReturn, rushApplies, servedCity};

@@ -79,7 +79,7 @@ function progress(data, at, now, event) {
   order.status = status;
   if (status === 'delivered') {
     const historyId = order.id + '-h' + (order.history.length + 1);
-    details.invoice_id = issueInvoice(data, order, at, 'service', order.price.lines, historyId).id;
+    details.invoice_id = issueInvoice(data, order, at, 'service', [...order.price.lines, ...order.price.fees], historyId).id;
   }
   record(data, order, at, status, details);
 }

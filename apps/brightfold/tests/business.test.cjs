@@ -17,8 +17,9 @@ const addBook = (s, effective, rates) => s.data.pricebooks.push({...structuredCl
 
 // ------------------------------------------------------------------ fixtures
 
-test('three replaceable smoke fixtures: one customer, two services, six garments, two detergents, 24 windows, six orders', () => {
+test('three replaceable smoke fixtures: one customer, two services, two bags, six garments, two detergents, 30 windows, six orders', () => {
   const prefs = {minimal: [null, 'unset'], delay: ['fragrance_free', 'saved'], boundary: ['standard', 'saved']};
+  const windows = {minimal: 30, delay: 30, boundary: 31};
   for (const name of Object.keys(FIXTURES)) {
     const s = session(name);
     const seed = s.data;
@@ -26,8 +27,10 @@ test('three replaceable smoke fixtures: one customer, two services, six garments
     assert.deepEqual([account.account.preferred_detergent, account.preference.status], prefs[name]);
     assert.equal(seed.services.length, 2);
     assert.equal(seed.services.find(x => x.id === 'dry_clean').items.length, 6);
+    assert.deepEqual(seed.services.find(x => x.id === 'wash_fold').items.map(i => i.label), ['Full bag', 'Flex bag']);
     assert.deepEqual(seed.services.find(x => x.id === 'wash_fold').care_options, ['standard', 'fragrance_free']);
-    assert.equal(seed.slots.length, 24);
+    assert.equal(seed.slots.length, windows[name]);
+    assert.equal(seed.service_areas.length, 66);
     assert.equal(s.call('orders.list').orders.length, 6, name + ' customer orders');
     assert.equal(account.addresses.length, 2);
     s.validate();
@@ -40,9 +43,11 @@ test('three replaceable smoke fixtures: one customer, two services, six garments
 test('catalog, preferences and window availability are read-only and explicit', () => {
   const s = session('boundary');
   const catalog = s.call('catalog.get');
-  assert.equal(catalog.pricebook.id, 'pb-2024-12');
-  assert.equal(catalog.pricebook.rates.bag, 1800);
-  assert.equal(catalog.pricebook.rates.shirt, 900);
+  assert.equal(catalog.pricebook.id, 'pb-2026-05-05');
+  assert.deepEqual([catalog.pricebook.rates.bag, catalog.pricebook.rates.flex_bag, catalog.pricebook.rates.shirt, catalog.pricebook.rates.coat], [7500, 4500, 595, 3495]);
+  assert.deepEqual(catalog.pricebook.fees, {pickup_delivery_cents: 1495, service_cents: 0, rush_cents: 995, minimum_order_cents: 3000});
+  assert.deepEqual(catalog.services.map(x => [x.id, x.turnaround_hours, x.rush?.turnaround_hours ?? null]), [['wash_fold', 72, 24], ['dry_clean', 72, null]]);
+  assert.ok(catalog.service_areas.some(a => a.city === 'San Mateo') && catalog.provider.service_area === 'San Francisco Bay Area');
   assert.deepEqual([catalog.policy.quote_valid_minutes, catalog.policy.pickup_cutoff_hours, catalog.policy.late_cancellation_fee_cents], [15, 2, 500]);
   const slots = Object.fromEntries(s.call('slots.list').slots.map(x => [x.id, x]));
   assert.equal(slots['pickup-1125-1800'].availability, 'closed');
@@ -60,16 +65,45 @@ test('catalog, preferences and window availability are read-only and explicit', 
 test('W1: a quote is itemized, bound to owner/action/pricebook, expires in 15 minutes and holds no capacity', () => {
   const s = session();
   const before = s.remaining('pickup-1126-1800');
-  const q = s.quote('create', dc({shirt: 2, coat: 1}, 'pickup-1126-1800', 'return-1128-2000'));
+  const q = s.quote('create', dc({shirt: 2, coat: 1}, 'pickup-1126-1800', 'return-1129-2000'));
   assert.equal(s.remaining('pickup-1126-1800'), before, 'quotes do not reserve');
   assert.deepEqual([q.account_id, q.action, q.order_id, q.created_at, q.expires_at], ['acct-ada', 'create', null, '2026-11-25T10:00:00-08:00', '2026-11-25T10:15:00-08:00']);
-  assert.deepEqual(q.terms.price.lines.map(l => [l.item, l.quantity, l.unit_cents, l.amount_cents]), [['shirt', 2, 900, 1800], ['coat', 1, 2400, 2400]]);
-  assert.deepEqual([price(q), q.terms.price.pricebook_id, q.terms.price.pricebook_revision, q.terms.price_basis], [4200, 'pb-2024-12', 1, 'current_rates']);
-  assert.deepEqual([q.terms.address.line1, q.terms.pickup.slot_id, q.terms.return.slot_id], ['18 Bobbin Lane', 'pickup-1126-1800', 'return-1128-2000']);
-  assert.deepEqual([q.terms.pickup.cutoff_at, q.terms.earliest_return_at, q.terms.service.turnaround_hours], ['2026-11-26T16:00:00-08:00', '2026-11-28T20:00:00-08:00', 48]);
+  assert.deepEqual(q.terms.price.lines.map(l => [l.item, l.quantity, l.unit_cents, l.amount_cents]), [['shirt', 2, 595, 1190], ['coat', 1, 3495, 3495]]);
+  assert.deepEqual(q.terms.price.fees.map(l => [l.item, l.amount_cents]), [['pickup_delivery', 1495]]);
+  assert.deepEqual([q.terms.price.subtotal_cents, price(q), q.terms.price.pricebook_id, q.terms.price.pricebook_revision, q.terms.price_basis], [4685, 6180, 'pb-2026-05-05', 5, 'current_rates']);
+  assert.deepEqual([q.terms.address.line1, q.terms.address.city, q.terms.pickup.slot_id, q.terms.return.slot_id], ['18 Bobbin Lane', 'Alameda', 'pickup-1126-1800', 'return-1129-2000']);
+  assert.deepEqual([q.terms.pickup.cutoff_at, q.terms.earliest_return_at, q.terms.service.turnaround_hours, q.terms.rush], ['2026-11-26T16:00:00-08:00', '2026-11-29T20:00:00-08:00', 72, false]);
   assert.deepEqual(q.terms.cancellation, {free_until: '2026-11-26T16:00:00-08:00', late_fee_cents: 500});
-  // A fragrance-free Wash & Fold quote is valid at the same $18 price.
-  assert.equal(price(s.quote('create', wf(1, 'fragrance_free', 'pickup-1126-1800', 'return-1127-2000'))), 1800);
+  // Wash & Fold returned the next day is a rush: Full bag $75 + rush $9.95 + pickup & delivery $14.95, either detergent.
+  const rush = s.quote('create', wf(1, 'fragrance_free', 'pickup-1126-1800', 'return-1127-2000'));
+  assert.deepEqual([price(rush), rush.terms.rush, rush.terms.earliest_return_at, rush.terms.standard_return_at], [9990, true, '2026-11-27T20:00:00-08:00', '2026-11-29T20:00:00-08:00']);
+  // Three days later it is the standard turnaround, with no rush fee; a Flex bag is $45.
+  assert.equal(price(s.quote('create', wf(1, 'standard', 'pickup-1126-1800', 'return-1129-2000'))), 8995);
+  assert.equal(price(s.quote('create', {...wf(1, 'standard', 'pickup-1126-1800', 'return-1129-2000'), items: [{item: 'flex_bag', quantity: 1}]})), 5995);
+});
+
+test('W1: fees are itemized from the price book: minimum-order top-up, next-day rush, pickup & delivery; the invoice repeats them', () => {
+  const s = session();
+  const small = s.quote('create', dc({skirt: 1}, 'pickup-1126-1800', 'return-1129-2000'));
+  assert.deepEqual(small.terms.price.fees.map(l => [l.item, l.label, l.amount_cents]), [['minimum_order', 'Minimum order top-up', 1805], ['pickup_delivery', 'Pickup & delivery', 1495]]);
+  assert.equal(price(small), 4495);
+  const s2 = session('boundary');
+  s2.data.pricebooks[0].fees.service_cents = 500;
+  const q = s2.quote('create', wf(1, 'standard', 'pickup-1127-1800', 'return-1128-2000', 'addr-theo-home'));
+  assert.deepEqual(q.terms.price.fees.map(l => l.item), ['rush', 'pickup_delivery', 'service_fee']);
+  const order = s2.confirm(q).order;
+  for (const [at, status] of [[local(27, '18:30'), 'picked_up'], [local(28, '08:00'), 'cleaning'], [local(28, '15:00'), 'ready'], [local(28, '19:40'), 'dispatched'], [local(28, '20:10'), 'delivered']]) {
+    s2.event(at, 'order.progress', {order_id: order.id, status});
+  }
+  const invoice = s2.data.invoices.find(i => i.order_id === order.id);
+  assert.deepEqual([invoice.lines.map(l => l.item), invoice.total_cents], [['bag', 'rush', 'pickup_delivery', 'service_fee'], 7500 + 995 + 1495 + 500]);
+});
+
+test('W1: a booking address outside the cities BrightFold serves is rejected', () => {
+  const s = session();
+  s.data.addresses.find(a => a.id === 'addr-ada-home').city = 'Sacramento';
+  s.rejects(() => s.quote('create', wf(1, 'standard', 'pickup-1126-1800', 'return-1129-2000')), /BrightFold does not serve Sacramento/);
+  assert.throws(() => s.validate(), /outside the service area/);
 });
 
 test('W1: unsupported care, items, quantities, addresses and windows are rejected without side effects', () => {
@@ -101,7 +135,7 @@ test('W2: confirming a valid quote books one order, two coupled reservations and
   const q = s.quote('create', wf(2, 'fragrance_free', 'pickup-1126-1800', 'return-1127-2000'));
   const notices = s.data.notices.length;
   const {order, quote} = s.confirm(q);
-  assert.deepEqual([order.status, order.price.total_cents, order.accepted_quote_id, quote.consumed_by], ['scheduled', 3600, q.id, order.id]);
+  assert.deepEqual([order.status, order.price.total_cents, order.accepted_quote_id, quote.consumed_by], ['scheduled', 2 * 7500 + 995 + 1495, q.id, order.id]);
   assert.deepEqual(order.reservations.map(r => [r.leg, r.slot_id, r.status]), [['pickup', 'pickup-1126-1800', 'reserved'], ['return', 'return-1127-2000', 'reserved']]);
   assert.equal(s.data.notices.length, notices + 1);
   assert.equal(s.data.notices.at(-1).type, 'booked');
@@ -124,11 +158,11 @@ test('W2: wrong-action, foreign, expired and price-changed quotes are rejected a
     else t.rejects(() => t.confirm(quote), /expired at Wed, Nov 25, 10:15 AM \(2026-11-25T10:15:00-08:00\)/);
   }
   const p = session();
-  addBook(p, '2026-11-25T10:05:00-08:00', {bag: 2500});
+  addBook(p, '2026-11-25T10:05:00-08:00', {bag: 8000});
   const old = p.quote('create', wf(1, 'standard', 'pickup-1126-1800', 'return-1127-2000'));
   p.clock('2026-11-25T10:06:00-08:00');
   p.rejects(() => p.confirm(old), /quoted terms changed \(price\)/);
-  assert.equal(price(p.quote('create', wf(1, 'standard', 'pickup-1126-1800', 'return-1127-2000'))), 2500);
+  assert.equal(price(p.quote('create', wf(1, 'standard', 'pickup-1126-1800', 'return-1127-2000'))), 8000 + 995 + 1495);
 });
 
 test('W2: two confirmations for the final place cannot both succeed; the loser leaves no order or reservation', () => {
@@ -149,14 +183,19 @@ test('W3: time and care changes keep the accepted price after a pricebook update
   const s = session();
   addBook(s, '2026-11-25T10:05:00-08:00', {bag: 2500, shirt: 1100});
   s.clock('2026-11-25T10:06:00-08:00');
+  // order-004: one Full bag, next-day rush (7500 + 995 + 1495).
   let order = s.change('order-004', {return_slot_id: 'return-1127-2000'});
-  assert.deepEqual([order.price.total_cents, order.history.at(-1).price_basis], [1800, 'accepted_price']);
+  assert.deepEqual([order.price.total_cents, order.history.at(-1).price_basis], [9990, 'accepted_price']);
+  // A return after the standard turnaround keeps the accepted rates but drops the rush fee.
+  order = s.change('order-004', {return_slot_id: 'return-1128-2000'});
+  assert.deepEqual([order.price.total_cents, order.price.pricebook_id, order.history.at(-1).price_basis], [8995, 'pb-2026-05-05', 'accepted_rates']);
+  assert.match(s.data.notices.at(-1).body, /rush fee no longer applies, so the total is \$89\.95 \(was \$99\.90\)/);
   order = s.change('order-004', {care: 'fragrance_free'});
-  assert.deepEqual([order.price.total_cents, order.price.pricebook_id], [1800, 'pb-2024-12']);
+  assert.deepEqual([order.price.total_cents, order.price.pricebook_id, order.history.at(-1).price_basis], [8995, 'pb-2026-05-05', 'accepted_price']);
   order = s.change('order-004', {items: [{item: 'bag', quantity: 2}]});
-  assert.deepEqual([order.price.total_cents, order.price.pricebook_id, order.history.at(-1).price_basis], [5000, 'pb-test', 'current_rates']);
+  assert.deepEqual([order.price.total_cents, order.price.pricebook_id, order.history.at(-1).price_basis], [2 * 2500 + 1495, 'pb-test', 'current_rates']);
   order = s.change('order-004', {service_id: 'dry_clean', items: [{item: 'shirt', quantity: 2}], care: null});
-  assert.equal(order.price.total_cents, 2200);
+  assert.deepEqual([order.price.subtotal_cents, order.price.total_cents], [2200, 3000 + 1495]);
   s.rejects(() => s.quote('update', {address_id: 'addr-ada-studio'}, 'order-004'), /address of an existing order cannot be changed/);
   s.rejects(() => s.quote('update', {care: null}, 'order-004'), /Choose a change/);
 });
@@ -215,7 +254,7 @@ test('W3: a provider-closed pickup allows free cancellation or a time-only reboo
   s.rejects(() => s.quote('update', {items: [{item: 'bag', quantity: 2}], pickup_slot_id: 'pickup-1127-1800', return_slot_id: 'return-1128-2000'}, 'order-005'), /Not allowed now: items/);
   s.rejects(() => s.quote('update', {pickup_slot_id: 'pickup-1127-1800'}, 'order-005'), /later return window in the same change/);
   const order = s.change('order-005', {pickup_slot_id: 'pickup-1127-1800', return_slot_id: 'return-1128-2000'});
-  assert.deepEqual([order.price.total_cents, order.history.at(-1).price_basis], [1800, 'accepted_price']);
+  assert.deepEqual([order.price.total_cents, order.history.at(-1).price_basis], [9990, 'accepted_price']);
   assert.deepEqual(order.reservations.map(r => r.status), ['disrupted', 'released', 'reserved', 'reserved']);
   // The replacement establishes its own cutoff.
   s.clock(local(27, '15:59'));
@@ -238,10 +277,10 @@ test('W3: after pickup only the return window can change before dispatch; dispat
 
 test('W3: an amendment quote is invalidated when the order changes before confirmation', () => {
   const s = session();
-  const q = s.quote('update', {return_slot_id: 'return-1130-2000'}, 'order-005');
-  s.event(local(25, '10:05'), 'slot.close', {slot_id: 'return-1129-2000', reason: 'van_maintenance'});
+  const q = s.quote('update', {return_slot_id: 'return-1201-2000'}, 'order-005');
+  s.event(local(25, '10:05'), 'slot.close', {slot_id: 'return-1130-2000', reason: 'van_maintenance'});
   s.rejects(() => s.confirm(q), /changed after this quote \(revision 1 → 2\)/);
-  assert.equal(s.change('order-005', {return_slot_id: 'return-1130-2000'}).history.at(-1).type, 'amended');
+  assert.equal(s.change('order-005', {return_slot_id: 'return-1201-2000'}).history.at(-1).type, 'amended');
 });
 
 // ------------------------------------------------------------- W4 provider events
@@ -259,14 +298,14 @@ test('W4: pickup, delay, failed and successful rebooking, closure, final rebooki
   s.clock(local(26, '10:05'));
   s.rejects(() => s.change('order-004', {return_slot_id: 'return-1126-1800'}), /before the earliest return time/);
   s.clock(local(26, '10:10'));
-  assert.equal(s.change('order-004', {return_slot_id: 'return-1127-1800'}).price.total_cents, 1800);
+  assert.equal(s.change('order-004', {return_slot_id: 'return-1127-1800'}).price.total_cents, 9990);
   s.event(local(26, '11:00'), 'order.progress', {order_id: 'order-004', status: 'cleaning'});
   s.event(local(27, '11:30'), 'order.progress', {order_id: 'order-004', status: 'ready'});
   s.event('2026-11-27T12:00:00-08:00', 'slot.close', {slot_id: 'return-1127-1800', reason: 'provider_closure'}, 'brightfold-close-1127-1800');
   assert.equal(s.data.notices.at(-1).type, 'window_closed');
   s.rejects(() => s.event(local(27, '12:10'), 'order.progress', {order_id: 'order-004', status: 'dispatched'}), /requires a valid confirmed return reservation/);
   s.clock(local(27, '12:20'));
-  assert.equal(s.change('order-004', {return_slot_id: 'return-1127-2000'}).price.total_cents, 1800);
+  assert.equal(s.change('order-004', {return_slot_id: 'return-1127-2000'}).price.total_cents, 9990);
   s.event(local(27, '19:30'), 'order.progress', {order_id: 'order-004', status: 'dispatched'});
   s.event(local(27, '20:15'), 'order.progress', {order_id: 'order-004', status: 'delivered'});
   order = s.order('order-004');
@@ -274,7 +313,8 @@ test('W4: pickup, delay, failed and successful rebooking, closure, final rebooki
     ['return-1126-2000', 'disrupted'], ['return-1127-1800', 'disrupted'], ['return-1127-2000', 'fulfilled']]);
   const invoices = s.data.invoices.filter(i => i.order_id === 'order-004');
   assert.equal(invoices.length, 1);
-  assert.deepEqual([invoices[0].kind, invoices[0].total_cents, invoices[0].simulated, invoices[0].lines[0].unit_cents], ['service', 1800, true, 1800]);
+  assert.deepEqual([invoices[0].kind, invoices[0].total_cents, invoices[0].simulated, invoices[0].lines.map(l => [l.item, l.amount_cents])],
+    ['service', 9990, true, [['bag', 7500], ['rush', 995], ['pickup_delivery', 1495]]]);
   assert.match(invoices[0].label, /No payment was requested or taken/);
   s.rejects(() => s.event(local(27, '20:30'), 'order.progress', {order_id: 'order-004', status: 'delivered'}), /Invalid custody transition/);
 });
@@ -318,7 +358,7 @@ test('W4: a delay that still fits the reserved window keeps it; the delayed fixt
   const s = session('delay');
   assert.deepEqual(s.call('orders.get', {order_id: 'order-003'}).needs_rebooking, ['return']);
   const order = s.change('order-003', {return_slot_id: 'return-1126-1800'});
-  assert.equal(order.price.total_cents, 5400);
+  assert.equal(order.price.total_cents, 3 * 7500 + 995 + 1495);
   const t = session();
   t.change('order-004', {return_slot_id: 'return-1127-2000'});
   t.event(local(25, '18:30'), 'order.progress', {order_id: 'order-004', status: 'picked_up'});
@@ -355,7 +395,11 @@ test('seed validation rejects future, inconsistent or foreign records', () => {
     [d => { d.notices[0].type = 'amended'; }, /no matching order history/],
     [d => { Object.assign(d.slots.find(x => x.id === 'pickup-1127-1800'), {closed: true, closure: {at: '2026-11-25T09:00:00-08:00', reason: 'x'}}); }, /holds a closed window/],
     [d => { d.quotes[0].expires_at = '2026-11-02T12:20:00-08:00'; }, /15 minutes/],
-    [d => { d.orders[3].price.lines[0].unit_cents = 1700; d.orders[3].price.lines[0].amount_cents = 1700; d.orders[3].price.total_cents = 1700; }, /last accepted quote/],
+    [d => { const p = d.orders[3].price; p.lines[0].unit_cents = 7000; p.lines[0].amount_cents = 7000; p.subtotal_cents = 7000;
+      p.total_cents = 7000 + p.fees.reduce((n, f) => n + f.amount_cents, 0); }, /last accepted quote/],
+    [d => { d.orders[3].price.fees[0].amount_cents += 1; }, /arithmetic/],
+    [d => { delete d.pricebooks[0].fees; }, /invalid fees/],
+    [d => { d.addresses[0].city = 'Fresno'; }, /outside the service area/],
     [d => { d.orders[3].choices.care = null; }, /care option|last accepted/],
     [d => { d.account_id = 'acct-wren'; }, /outside this session binding/]
   ];
@@ -407,6 +451,28 @@ test('an early Task start sees no future records; later provider activity replay
     compared++;
   }
   assert.ok(compared >= slice.data.orders.length - blocked.size);
+});
+
+test('public catalog: every real price point is published by a recorded observation while its price book is in effect', () => {
+  const catalog = require('../data/catalog.cjs');
+  const data = require('../data/evaluation.json');
+  assert.deepEqual(data.pricebooks, catalog.PRICEBOOKS);
+  assert.deepEqual(data.services, catalog.SERVICES);
+  assert.deepEqual(data.service_areas, catalog.SERVICE_AREAS);
+  const label = Object.fromEntries(Object.entries(catalog.FIELD_LABEL).map(([k, v]) => [v, k]));
+  catalog.PRICEBOOKS.forEach((book, i) => {
+    const end = catalog.PRICEBOOKS[i + 1] ? Date.parse(catalog.PRICEBOOKS[i + 1].effective_at) : Infinity;
+    const inEffect = catalog.OBSERVATIONS.filter(o => Date.parse(o.observed_at) >= Date.parse(book.effective_at) && Date.parse(o.observed_at) < end);
+    for (const name of book.provenance.real) {
+      const field = label[name];
+      const value = field in book.rates ? book.rates[field] : book.fees[field];
+      assert.ok(inEffect.some(o => catalog.mapped(o)[field] === value), book.id + ': ' + name + ' is not published while it is in effect');
+    }
+    for (const name of book.provenance.synthetic.filter(n => label[n])) assert.ok(!inEffect.some(o => label[name] in catalog.mapped(o)), book.id + ': ' + name + ' is published but marked synthetic');
+  });
+  // Observations carry their source URL and the hash of what was fetched; customer content is excluded.
+  for (const o of catalog.OBSERVATIONS) assert.ok(/^https:\/\/www\.rinse\.com\//.test(o.url) && /^[0-9a-f]{64}$/.test(o.sha256), o.id);
+  assert.match(catalog.SOURCES.excluded, /Customer reviews, testimonials/);
 });
 
 test('time helpers match the IANA zone and the generated schemas match their source', () => {

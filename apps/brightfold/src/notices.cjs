@@ -24,8 +24,11 @@ function describe(data, order, entry) {
       if (entry.changes.includes('return_slot_id')) parts.push('return moved to ' + slot(order.choices.return_slot_id));
       if (entry.changes.includes('care')) parts.push('care changed to ' + String(order.choices.care).replace('_', '-'));
       if (entry.changes.some(c => c === 'items' || c === 'service_id')) parts.push('items now ' + items(order.price.lines));
+      const rush = order.price.fees.some(f => f.item === 'rush');
       const priceText = entry.price_basis === 'accepted_price' ? 'Price unchanged at ' + money(order.price.total_cents) + '.'
-        : 'New price ' + money(order.price.total_cents) + ' at current rates (was ' + money(entry.previous_total_cents) + ').';
+        : entry.price_basis === 'accepted_rates' ? 'Same rates; ' + (rush ? 'the next-day rush fee now applies' : 'the next-day rush fee no longer applies') +
+          ', so the total is ' + money(order.price.total_cents) + ' (was ' + money(entry.previous_total_cents) + ').'
+          : 'New price ' + money(order.price.total_cents) + ' at current rates (was ' + money(entry.previous_total_cents) + ').';
       return ['Order updated', parts.join('; ').replace(/^./, c => c.toUpperCase()) + '. ' + priceText];
     }
     case 'cancelled':
