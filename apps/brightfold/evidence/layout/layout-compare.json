@@ -142,12 +142,12 @@
    },
    "urls": {
     "reference": "https://www.rinse.com/services-pricing/dry-cleaning/",
-    "candidate": "http://127.0.0.1:55929/#/services/dry-cleaning"
+    "candidate": "http://127.0.0.1:59928/#/services/dry-cleaning"
    }
   },
   "W1-home": {
    "score": 1,
-   "similarity": 0.9818,
+   "similarity": 0.9779,
    "ceiling": 0.97,
    "more_alike": null,
    "unscored_reason": null,
@@ -239,16 +239,16 @@
     {
      "key": "pictures",
      "label": "picture share",
-     "candidate": 0.418,
+     "candidate": 0.429,
      "reference": 0.375,
-     "agree": 0.8971
+     "agree": 0.8741
     }
    ],
    "style": [
     {
      "key": "top_bg",
      "label": "top bar colour",
-     "candidate": "rgb(255, 255, 255)",
+     "candidate": null,
      "reference": null,
      "agree": null
     },
@@ -287,12 +287,12 @@
    },
    "urls": {
     "reference": "https://www.rinse.com/",
-    "candidate": "http://127.0.0.1:55929/#/"
+    "candidate": "http://127.0.0.1:59928/#/"
    }
   },
   "W1-wash-fold": {
-   "score": 0.9647,
-   "similarity": 0.9358,
+   "score": 0.9654,
+   "similarity": 0.9364,
    "ceiling": 0.97,
    "more_alike": null,
    "unscored_reason": null,
@@ -335,9 +335,9 @@
     {
      "key": "content_w",
      "label": "content width",
-     "candidate": 1065,
+     "candidate": 1071,
      "reference": 1073,
-     "agree": 0.9925
+     "agree": 0.9981
     },
     {
      "key": "cards",
@@ -432,14 +432,14 @@
    },
    "urls": {
     "reference": "https://www.rinse.com/services-pricing/wash-and-fold/",
-    "candidate": "http://127.0.0.1:55929/#/services/wash-fold"
+    "candidate": "http://127.0.0.1:59928/#/services/wash-fold"
    }
   }
  },
  "pass_mark": 0.5,
  "ceiling": 0.97,
  "scored_pages": 3,
- "average": 0.9765,
+ "average": 0.9768,
  "expected_pairs": 3,
  "unscored_pages": [],
  "complete": true,

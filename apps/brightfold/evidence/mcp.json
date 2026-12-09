@@ -1,7 +1,7 @@
 {
   "schema": "brightfold.mcp-evidence.v1",
-  "started_at": "2026-12-02T05:41:53.604Z",
-  "node": "v20.17.0",
+  "started_at": "2026-12-09T04:13:26.351Z",
+  "node": "v22.16.0",
   "runtime_version": "1.6.0",
   "checks": [
     {
@@ -89,7 +89,15 @@
       "detail": {
         "before": 2,
         "during": 2,
-        "total": 3850
+        "total": 4875
+      }
+    },
+    {
+      "name": "The catalog lists the price book fees, standard and rush turnaround and the cities served",
+      "status": "passed",
+      "detail": {
+        "pricebook": "pb-2026-05-05",
+        "areas": 66
       }
     },
     {
@@ -269,16 +277,16 @@
       "name": "The full history loads under its own clock",
       "status": "passed",
       "detail": {
-        "ms": 372
+        "ms": 379
       }
     },
     {
       "name": "Historical orders, invoices and notices are retrievable through business tools",
       "status": "passed",
       "detail": {
-        "orders": 118,
+        "orders": 120,
         "first": "order-001",
-        "first_created": "2025-01-05T09:08:00-08:00"
+        "first_created": "2025-01-05T07:53:00-08:00"
       }
     },
     {
@@ -286,19 +294,19 @@
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0596 commits",
+      "name": "Staged event evt-0589 commits",
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0597 commits",
+      "name": "Staged event evt-0590 commits",
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0598 commits",
+      "name": "Staged event evt-0591 commits",
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0599 commits",
+      "name": "Staged event evt-0592 commits",
       "status": "passed"
     },
     {
@@ -309,23 +317,43 @@
       "name": "An early start exposes no later orders",
       "status": "passed",
       "detail": {
-        "orders": 44
+        "orders": 42
       }
     },
     {
-      "name": "Early-start staged event evt-0263 commits",
+      "name": "Early-start staged event evt-0252 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0264 commits",
+      "name": "Early-start staged event evt-0253 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0265 commits",
+      "name": "Early-start staged event evt-0254 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0255 commits",
       "status": "passed"
     },
     {
       "name": "Early-start staged event evt-0266 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0267 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0268 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0269 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0281 commits",
       "status": "passed"
     },
     {
@@ -341,103 +369,83 @@
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0285 commits",
+      "name": "Early-start staged event evt-0342 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0316 commits",
+      "name": "Early-start staged event evt-0343 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0317 commits",
+      "name": "Early-start staged event evt-0344 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0318 commits",
+      "name": "Early-start staged event evt-0345 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0319 commits",
+      "name": "Early-start staged event evt-0431 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0366 commits",
+      "name": "Early-start staged event evt-0432 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0367 commits",
+      "name": "Early-start staged event evt-0433 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0368 commits",
+      "name": "Early-start staged event evt-0434 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0369 commits",
+      "name": "Early-start staged event evt-0481 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0460 commits",
+      "name": "Early-start staged event evt-0482 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0461 commits",
+      "name": "Early-start staged event evt-0483 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0462 commits",
+      "name": "Early-start staged event evt-0484 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0463 commits",
+      "name": "Early-start staged event evt-0550 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0527 commits",
+      "name": "Early-start staged event evt-0551 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0528 commits",
+      "name": "Early-start staged event evt-0552 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0529 commits",
+      "name": "Early-start staged event evt-0553 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0530 commits",
+      "name": "Early-start staged event evt-0579 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0572 commits",
+      "name": "Early-start staged event evt-0580 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0573 commits",
+      "name": "Early-start staged event evt-0581 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0574 commits",
-      "status": "passed"
-    },
-    {
-      "name": "Early-start staged event evt-0575 commits",
-      "status": "passed"
-    },
-    {
-      "name": "Early-start staged event evt-0591 commits",
-      "status": "passed"
-    },
-    {
-      "name": "Early-start staged event evt-0592 commits",
-      "status": "passed"
-    },
-    {
-      "name": "Early-start staged event evt-0593 commits",
-      "status": "passed"
-    },
-    {
-      "name": "Early-start staged event evt-0594 commits",
+      "name": "Early-start staged event evt-0582 commits",
       "status": "passed"
     },
     {
@@ -878,7 +886,7 @@
       },
       "duplicate": false,
       "ids": {},
-      "message": "Return window return-1126-1800 starts before the earliest return time Fri, Nov 27, 6:00 PM (pickup end + 24 h, or the provider estimate). Choose a later return window."
+      "message": "Return window return-1126-1800 starts before the earliest return time Fri, Nov 27, 6:00 PM (pickup end + 24 h with next-day rush, or the provider estimate). Choose a later return window."
     },
     {
       "label": "brightfold.quotes.create",
@@ -1341,7 +1349,7 @@
       "ids": {}
     },
     {
-      "label": "event evt-0596",
+      "label": "event evt-0589",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1356,11 +1364,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0596"
+        "event": "evt-0589"
       }
     },
     {
-      "label": "event evt-0597",
+      "label": "event evt-0590",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1375,11 +1383,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0597"
+        "event": "evt-0590"
       }
     },
     {
-      "label": "event evt-0598",
+      "label": "event evt-0591",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1394,11 +1402,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0598"
+        "event": "evt-0591"
       }
     },
     {
-      "label": "event evt-0599",
+      "label": "event evt-0592",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1413,7 +1421,7 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0599"
+        "event": "evt-0592"
       }
     },
     {
@@ -1434,7 +1442,7 @@
       "ids": {}
     },
     {
-      "label": "event evt-0263",
+      "label": "event evt-0252",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1449,11 +1457,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0263"
+        "event": "evt-0252"
       }
     },
     {
-      "label": "event evt-0264",
+      "label": "event evt-0253",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1468,11 +1476,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0264"
+        "event": "evt-0253"
       }
     },
     {
-      "label": "event evt-0265",
+      "label": "event evt-0254",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1487,11 +1495,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0265"
+        "event": "evt-0254"
       }
     },
     {
-      "label": "event evt-0266",
+      "label": "event evt-0255",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1506,11 +1514,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0266"
+        "event": "evt-0255"
       }
     },
     {
-      "label": "event evt-0282",
+      "label": "event evt-0266",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1525,11 +1533,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0282"
+        "event": "evt-0266"
       }
     },
     {
-      "label": "event evt-0283",
+      "label": "event evt-0267",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1544,11 +1552,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0283"
+        "event": "evt-0267"
       }
     },
     {
-      "label": "event evt-0284",
+      "label": "event evt-0268",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1563,11 +1571,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0284"
+        "event": "evt-0268"
       }
     },
     {
-      "label": "event evt-0285",
+      "label": "event evt-0269",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1582,11 +1590,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0285"
+        "event": "evt-0269"
       }
     },
     {
-      "label": "event evt-0316",
+      "label": "event evt-0281",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1601,11 +1609,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0316"
+        "event": "evt-0281"
       }
     },
     {
-      "label": "event evt-0317",
+      "label": "event evt-0282",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1620,11 +1628,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0317"
+        "event": "evt-0282"
       }
     },
     {
-      "label": "event evt-0318",
+      "label": "event evt-0283",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1639,11 +1647,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0318"
+        "event": "evt-0283"
       }
     },
     {
-      "label": "event evt-0319",
+      "label": "event evt-0284",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1658,11 +1666,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0319"
+        "event": "evt-0284"
       }
     },
     {
-      "label": "event evt-0366",
+      "label": "event evt-0342",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1677,11 +1685,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0366"
+        "event": "evt-0342"
       }
     },
     {
-      "label": "event evt-0367",
+      "label": "event evt-0343",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1696,11 +1704,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0367"
+        "event": "evt-0343"
       }
     },
     {
-      "label": "event evt-0368",
+      "label": "event evt-0344",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1715,11 +1723,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0368"
+        "event": "evt-0344"
       }
     },
     {
-      "label": "event evt-0369",
+      "label": "event evt-0345",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1734,11 +1742,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0369"
+        "event": "evt-0345"
       }
     },
     {
-      "label": "event evt-0460",
+      "label": "event evt-0431",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1753,11 +1761,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0460"
+        "event": "evt-0431"
       }
     },
     {
-      "label": "event evt-0461",
+      "label": "event evt-0432",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1772,11 +1780,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0461"
+        "event": "evt-0432"
       }
     },
     {
-      "label": "event evt-0462",
+      "label": "event evt-0433",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1791,11 +1799,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0462"
+        "event": "evt-0433"
       }
     },
     {
-      "label": "event evt-0463",
+      "label": "event evt-0434",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1810,11 +1818,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0463"
+        "event": "evt-0434"
       }
     },
     {
-      "label": "event evt-0527",
+      "label": "event evt-0481",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1829,11 +1837,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0527"
+        "event": "evt-0481"
       }
     },
     {
-      "label": "event evt-0528",
+      "label": "event evt-0482",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1848,11 +1856,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0528"
+        "event": "evt-0482"
       }
     },
     {
-      "label": "event evt-0529",
+      "label": "event evt-0483",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1867,11 +1875,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0529"
+        "event": "evt-0483"
       }
     },
     {
-      "label": "event evt-0530",
+      "label": "event evt-0484",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1886,11 +1894,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0530"
+        "event": "evt-0484"
       }
     },
     {
-      "label": "event evt-0572",
+      "label": "event evt-0550",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1905,11 +1913,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0572"
+        "event": "evt-0550"
       }
     },
     {
-      "label": "event evt-0573",
+      "label": "event evt-0551",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1924,11 +1932,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0573"
+        "event": "evt-0551"
       }
     },
     {
-      "label": "event evt-0574",
+      "label": "event evt-0552",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1943,11 +1951,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0574"
+        "event": "evt-0552"
       }
     },
     {
-      "label": "event evt-0575",
+      "label": "event evt-0553",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1962,11 +1970,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0575"
+        "event": "evt-0553"
       }
     },
     {
-      "label": "event evt-0591",
+      "label": "event evt-0579",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -1981,11 +1989,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0591"
+        "event": "evt-0579"
       }
     },
     {
-      "label": "event evt-0592",
+      "label": "event evt-0580",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -2000,11 +2008,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0592"
+        "event": "evt-0580"
       }
     },
     {
-      "label": "event evt-0593",
+      "label": "event evt-0581",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -2019,11 +2027,11 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0593"
+        "event": "evt-0581"
       }
     },
     {
-      "label": "event evt-0594",
+      "label": "event evt-0582",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
@@ -2038,7 +2046,7 @@
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0594"
+        "event": "evt-0582"
       }
     },
     {
@@ -2060,5 +2068,5 @@
     }
   ],
   "passed": true,
-  "finished_at": "2026-12-02T05:42:10.916Z"
+  "finished_at": "2026-12-09T04:13:40.324Z"
 }

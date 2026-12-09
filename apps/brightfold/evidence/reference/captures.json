@@ -13,7 +13,7 @@
       "workflow": "W2/W3/W4",
       "what": "Signed-in Rinse scheduling, order detail, reschedule/cancel and receipt screens",
       "reason": "Reaching them requires creating a Rinse account (https://www.rinse.com/customers/start/ redirects to signup); the approved proposal excludes production-account collection.",
-      "alternative": "Vendor-published App Store screenshots (R06, R07, R12, R13) plus public FAQ/service pages. Pending reviewer acceptance as the reference for these states."
+      "alternative": "Vendor-published App Store screenshots (R06, R07, R12, R13) plus public FAQ/service pages. Accepted by the reviewer as the reference for these states on 2026-12-03 (PR #230 comment 7395360625)."
     }
   ],
   "captures": [

@@ -11,7 +11,7 @@ This folder answers the [GUI note on PR #230](https://github.com/MatrAIx-ai/Pers
 | Pair | Workflow state | Reference (live page, measured 2026-12-02) | BrightFold page | Layout |
 | --- | --- | --- | --- | --- |
 | `W1-home` | W1 start: services, prices and the pickup entry point | https://www.rinse.com/ | `#/` (home, signed-in customer) | **1.00** |
-| `W1-wash-fold` | W1 service comparison, Wash & Fold | https://www.rinse.com/services-pricing/wash-and-fold/ | `#/services/wash-fold` | **0.96** |
+| `W1-wash-fold` | W1 service comparison, Wash & Fold | https://www.rinse.com/services-pricing/wash-and-fold/ | `#/services/wash-fold` | **0.97** |
 | `W1-dry-cleaning` | W1 service comparison, Dry Cleaning | https://www.rinse.com/services-pricing/dry-cleaning/ | `#/services/dry-cleaning` | **0.96** |
 | `W1-schedule` | W1 window picker, items, itemized quote | N/A: inside a Rinse account | `#/schedule` | N/A |
 | `W2-review-confirm` | W2 review the stored quote, confirm pickup and return | N/A: inside a Rinse account | `#/review` | N/A |
@@ -59,7 +59,7 @@ Colours and type sizes are listed in the report but not scored. The type sizes n
 
 | | |
 | --- | --- |
-| Measured | BrightFold pages: the time in `run.json` → `measured_at` (2026-12-04). Rinse pages: 2026-12-02T05:43Z (`run.json` → `reference_measured_at`). The 2026-12-04 run used `LAYOUT_REFERENCE=recorded`: it re-measured only the BrightFold pages after the type and list changes, and scored them against the reference facts, pixelated pictures, capture log and probe of the 2026-12-02 live run, which are unchanged byte for byte. rinse.com was not loaded again. |
+| Measured | BrightFold pages: the time in `run.json` → `measured_at` (2026-12-09, App commit `416d503`, review round 3). Rinse pages: 2026-12-02T05:43Z (`run.json` → `reference_measured_at`). The 2026-12-04 and 2026-12-09 runs used `LAYOUT_REFERENCE=recorded`: they re-measured only the BrightFold pages after the type and list changes (round 2) and the photographs, header and controls (round 3), and scored them against the reference facts, pixelated pictures, capture log and probe of the 2026-12-02 live run, which are unchanged byte for byte. rinse.com was not loaded again. |
 | App | BrightFold 1.0.0. `run.json` → `app.revision_state` says whether every App file outside `evidence/` matched a commit (`committed`, with the commit) or was a working copy (`uncommitted`, with its parent). GUI file hashes are in `app.gui_sha256`. |
 | Host | Public Web Host `runtime/web/server.cjs` at public `main` `4d815e7` (merged into this branch; the runtime tree is the same as at `a53babc`), runtime 1.6.0, profile `sandbox`, run `brightfold-layout`, account `acct-ada` (`fixtures/minimal.json`, the default seed), virtual clock 2026-11-25T10:00:00-08:00, Core version epoch 1 revision 0 (nothing written) |
 | Tool | `skills/env/skills/gui-layout-compare/scripts` at public `main` `a53babc328865678d04ca6d971ae7e4e0a3273ca`, exported with `git -c core.autocrlf=false archive`. Script SHA-256 values in `run.json` match the blobs on `main`. |

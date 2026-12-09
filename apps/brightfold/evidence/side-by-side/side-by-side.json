@@ -1,12 +1,12 @@
 {
  "schema": "brightfold.side-by-side.v1",
- "made_at": "2026-12-04T04:40:09.039Z",
+ "made_at": "2026-12-09T04:18:16.371Z",
  "app_revision": {
   "state": "committed",
-  "commit": "29c41936a605e2b9243f5ca4a385355a330097ec",
-  "parent_head": "29c41936a605e2b9243f5ca4a385355a330097ec",
-  "last_app_commit": "29c41936a605e2b9243f5ca4a385355a330097ec",
-  "note": "Every App file outside evidence/ is tracked and identical to 29c41936a605e2b9243f5ca4a385355a330097ec."
+  "commit": "416d50332db25e14457da47342edaca7ebff467f",
+  "parent_head": "416d50332db25e14457da47342edaca7ebff467f",
+  "last_app_commit": "416d50332db25e14457da47342edaca7ebff467f",
+  "note": "Every App file outside evidence/ is tracked and identical to 416d50332db25e14457da47342edaca7ebff467f."
  },
  "browser": "Chromium 141.0.7390.37",
  "seed": "fixtures/minimal.json (default), clock 2026-11-25T10:00:00-08:00",
@@ -22,10 +22,10 @@
     {
      "caption": "BrightFold home (#/, first 2400 px)",
      "source": "Web Host #/ at 1280 x 900",
-     "sha256": "2be0662f465a5264c9002669a97a7caebeb122e9a1c63c62554e8e24d522e41f"
+     "sha256": "a3acf4a62ebe435221599b15a83fbef4666ea3ebdf3bcdbeaf969601be89d1b7"
     }
    ],
-   "sha256": "3fe4b4b07c67bfa2d10575bb7f0e7b04eaaae4823b920469c74471d8054caff3"
+   "sha256": "0fa47b992b25d4a5ec537e0f03b0b056dc8b86d5eb18916097600d2f4540b661"
   },
   {
    "file": "wash-fold.jpg",
@@ -38,10 +38,26 @@
     {
      "caption": "BrightFold Wash & Fold (#/services/wash-fold, first 2400 px)",
      "source": "Web Host #/services/wash-fold at 1280 x 900",
-     "sha256": "4c3ce020242c876e281cab74be660e80f58e1a846075f18d48c71638b0b50e67"
+     "sha256": "96829aed0fdf9b53b660278bccb1e3d93a82004d734b449dbb812f25ef7610d4"
     }
    ],
-   "sha256": "bd82802f79fc9abae00abf8c0d7d4e7c40b96c42c32b9f13650a1740be236d7f"
+   "sha256": "f91380490ae8b8960badaa3fcffafe88422fcc18b2b2115806eb5f5fb96a333a"
+  },
+  {
+   "file": "dry-cleaning.jpg",
+   "panes": [
+    {
+     "caption": "Rinse Dry Cleaning (live page measured 2026-12-02, first 2400 px, pixelated)",
+     "source": "evidence/layout/report/shots/ref-c6e49a2908ceffbe4334c1a7cef8b1daefe33e5d2c4e78c1c083718c5f6152f5.jpg",
+     "sha256": "11fc379d53fb9e092ad56573c3bc82c53aee8d3fea717886d20b4d37bd5e3d77"
+    },
+    {
+     "caption": "BrightFold Dry Cleaning (#/services/dry-cleaning, first 2400 px)",
+     "source": "Web Host #/services/dry-cleaning at 1280 x 900",
+     "sha256": "a975e9cec916854b73e433cab6d79890736372102e60723aea525fcd1c09d820"
+    }
+   ],
+   "sha256": "9550cde4d3b9a811dc39e26f54eeba0262e76da6fae39b4f31b92cc90fcead28"
   },
   {
    "file": "order.jpg",
@@ -59,10 +75,10 @@
     {
      "caption": "BrightFold order (#/orders/order-005, 600 px wide)",
      "source": "Web Host #/orders/order-005 at 600 x 1298",
-     "sha256": "bed2b3b17c13d6ec61c46450e6b5570e34d7625c2c7b83b5ad2281cf324c25c1"
+     "sha256": "31f5e677d5c3134a12977f39a8a9e7c1a02e62a848a544f9dcf6f900961e8fcd"
     }
    ],
-   "sha256": "1a13946780ac3304d6764c4de9ef497ff569fada62360c70916f12dfa5b60bff"
+   "sha256": "4d5ae9acee705760524a495f37cd29f6c30caa3ff6634392e05f53012e56522c"
   }
  ]
 }

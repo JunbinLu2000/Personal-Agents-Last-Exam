@@ -24,6 +24,15 @@ Between the 11-30 run and `a53babc`, the runtime changed only in `runtime/web/se
 
 Environment: Windows 11 with Git Bash. Node v22.16.0 and v18.20.8; in-tree runs used v20.17.0. Playwright 1.56.1 with Chromium 141.0.7390.37. Python 3.12.4 with `playwright==1.56.0` for the layout skill. Final run on 2026-12-02 on App commit `a24c726c4d06b9194c842526663195224b19fa2d`; the reports are in `.artifacts/brightfold-repro-a-reports/`, outside the package.
 
+**Re-run for review round 3 (2026-12-09).** `reproduce.sh` was run with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6` from App commit `1444c42`; reports are in `.artifacts/bf-r3/repro-reports/`, outside the package. The only App change after it, `416d503`, adds two checks to `tests/browser.cjs`; that walkthrough ran in-tree at `416d503` ([browser/sequence.json](browser/sequence.json)). Results:
+
+- App tests 26/26, the example, the generated-data and schema checks and the coverage count pass on Node 22; tests and example also pass on Node 18.
+- `app:verify` passes 44/44 on Node 22 and 18. The verifiers from public `main` and from the PR's original base also pass 44/44, and so does the approved commit with the App.
+- `contracts:check` passes. The real MCP suite passes 99/99 on Node 22 and 18.
+- The browser walkthrough passes in the clean export (30 steps, 4 UI checks in that revision of the test), and the layout skill's unit and browser checks pass.
+- The shared suite is 20/22 on Node 22 and 18, failing the same two platform stages (`app-diagnostics`, `business-web-host`); the control export without BrightFold fails the same two, and `test:web` fails only on the symlink test, as before.
+- `node runtime/ci/verify-submissions.cjs . <out> 4d815e7…` in the author's tree (full history): `brightfold: PASS`.
+
 **Re-run for review round 2 (2026-12-04).** After the merge of public `main` `4d815e7` (`79c65d9`), the script was run again with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6`, from App commit `7b6c15d` and again from `29c4193`, with the same results. `main` `4d815e7` has the same runtime tree as `a53babc`. The results are the same as in the 2026-12-02 run in every row below:
 
 - App tests 23/23, the example, generated-data and schema checks, and the coverage count all pass on Node 22; tests and example also pass on Node 18.
@@ -38,7 +47,7 @@ The reports stay outside the App, in the author's tree.
 
 | Check | Command (equivalent npm script) | Node 22 | Node 18 |
 | --- | --- | --- | --- |
-| App business tests | `npm test` in `apps/brightfold` | passed (23/23) | passed (23/23) |
+| App business tests | `npm test` in `apps/brightfold` | passed (26/26 in round 3; 23/23 before) | passed (26/26; 23/23 before) |
 | App example | `npm run example` | passed | passed |
 | Generated data and schemas up to date | `npm run check:generated` | passed | — |
 | Coverage report regenerates | `npm run coverage:data` | passed (identical counts and hash) | — |
@@ -47,7 +56,7 @@ The reports stay outside the App, in the author's tree.
 | Shared reference suite | `npm test` | 20/22 stages: `app-diagnostics` and `business-web-host` failed (platform, below) | 20/22, same two stages |
 | Web Host tests | `npm run test:web` | 4/5: the symlink test failed (platform, below) | — |
 | Web Host browser acceptance | `npm run test:web:browser` | passed | — |
-| BrightFold real MCP | `npm run test:mcp` | passed (98/98) | passed (98/98) |
+| BrightFold real MCP | `npm run test:mcp` | passed (99/99 in round 3; 98/98 before) | passed (99/99; 98/98 before) |
 | BrightFold browser walkthrough | `npm run test:browser` | passed (27 steps, no browser errors; 30 steps with 12 photographs in the 2026-12-04 re-run) | — |
 | Layout skill unit checks | `python -m unittest discover -s tests -p test_gui_layout_compare.py` | passed (12 tests) | — |
 | Layout skill browser checks | `python tests/gui_layout_compare/browser_checks.py` (Chromium) | passed (3 checks) | — |
