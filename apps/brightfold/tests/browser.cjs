@@ -209,6 +209,19 @@ async function main() {
     await page.evaluate(() => { location.hash = '#/services/dry-cleaning'; });
     await page.waitForSelector('[data-group="tops"]');
     assert.equal(await page.locator('[data-add]').count(), 0, 'price cards have no buttons');
+    // Comment 7512452304, item 1: an amount never breaks across lines; the label wraps instead. The cards are
+    // narrowed (CSSOM, allowed by the Host's CSP) so that labels must wrap whatever face the browser uses.
+    await page.evaluate(() => { document.querySelector('.bf-prices').style.gridTemplateColumns = 'repeat(3, 190px)';
+      document.querySelector('[data-group="fees"]').scrollIntoView({block: 'center'}); });
+    const rowFacts = await page.evaluate(() => {
+      const lines = e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || '28'));
+      const rows = [...document.querySelectorAll('.bf-prow')].map(r => ({amount_lines: lines(r.querySelector('b')), label_lines: lines(r.querySelector('span'))}));
+      return {rows: rows.length, amounts_on_one_line: rows.every(r => r.amount_lines === 1), labels_wrapped: rows.some(r => r.label_lines > 1)};
+    });
+    await uiCheck('Dry Cleaning price rows at 190 px cards: every amount stays on one line and long labels wrap', 'ui-5-price-rows-narrow.png', rowFacts,
+      {rows: rowFacts.rows, amounts_on_one_line: true, labels_wrapped: true});
+    await page.reload();
+    await page.waitForSelector('[data-group="tops"]');
     await page.click('[data-cta="dry_clean"]');
     await page.waitForSelector('[data-service="dry_clean"][aria-pressed=true]');
     await step('W1', 'action', 'schedule-open', 'Click the Pickup / Where pill on the Dry Cleaning page.',
@@ -451,6 +464,22 @@ async function main() {
         'Open orders first, then the newest 8 of ' + past + ' past orders under month headings, each card named by service, items and pickup day; Newer / Older paging.',
         async facts => { assert.equal(facts.order_ids_in_list, 0); assert.ok(facts.screens <= 6, 'orders page is ' + facts.screens + ' screens'); assert.ok(facts.headings.includes('Past orders · ' + past));
           assert.equal(facts.pager.pages, Math.ceil(past / 8)); return {tool: 'brightfold.orders.list', orders: ordersAll.length, past, open: ordersAll.length - past}; });
+      // Comment 7512452304, item 2: dates of an earlier year carry the year everywhere, including when() stamps.
+      const old = ordersAll.find(o => o.status === 'delivered' && o.created_at.startsWith('2025'));
+      const shownBefore = await C.page.evaluate(() => document.querySelector('.bf-orderhead .bf-hint')?.textContent || '');
+      await C.page.evaluate(id => { location.hash = '#/orders/' + id; }, old.id);
+      await C.page.waitForFunction(prev => { const h = document.querySelector('.bf-orderhead .bf-hint'); return h && h.textContent !== prev; }, shownBefore);
+      const orderView = await C.page.evaluate(() => ({booked: document.querySelector('.bf-orderhead .bf-hint').textContent,
+        timeline: [...document.querySelectorAll('.bf-timeline time')].map(t => t.textContent)}));
+      await C.page.evaluate(id => { location.hash = '#/notices/' + id; }, old.id);
+      await C.page.waitForFunction(() => [...document.querySelectorAll('.bf-invoice .bf-hint')].some(h => h.textContent.startsWith('Issued')));
+      const issued = await C.page.evaluate(() => [...document.querySelectorAll('.bf-invoice .bf-hint')].map(h => h.textContent).find(t => t.startsWith('Issued')));
+      await C.page.evaluate(() => window.scrollTo(0, 0));
+      const yearFacts = {booked_has_year: /, 2025/.test(orderView.booked), timeline_all_have_year: orderView.timeline.every(t => /, 2025/.test(t)), issued_has_year: /, 2025/.test(issued || '')};
+      await C.page.screenshot({path: path.join(dir, 'ui-6-year-2025.png')});
+      report.ui_checks.push({label: 'A 2025 order on the delivered data shows the year in "Booked", every timeline stamp and the invoice "Issued" line', file: 'ui-6-year-2025.png',
+        expected: {booked_has_year: true, timeline_all_have_year: true, issued_has_year: true}, observed: {...yearFacts, booked: orderView.booked, timeline_first: orderView.timeline[0], issued}});
+      assert.deepEqual(yearFacts, {booked_has_year: true, timeline_all_have_year: true, issued_has_year: true});
     }
     // The page names orders by service and pickup day and windows by date: no internal order,
     // quote, invoice or window ID and no raw timestamp in any step's visible text or banner.
