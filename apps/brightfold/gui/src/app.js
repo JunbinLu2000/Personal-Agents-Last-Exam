@@ -97,7 +97,7 @@ body{font-size:20px}
 .bf-strip{position:absolute;z-index:1;left:0;right:0;bottom:0;height:78px;background:#0f0b2acc;display:flex;align-items:center}
 .bf-strip .bf-wrap{display:flex;justify-content:space-between;gap:16px;font-size:15px;color:#d9d4ff}
 .bf-strip b{color:#fff;font-size:22px;font-weight:750;margin-right:4px}
-.bf-how{display:grid;grid-template-columns:512px 512px;justify-content:center;padding:120px 0 72px}
+.bf-how{display:grid;grid-template-columns:512px 512px;justify-content:center;padding:260px 0 72px}
 .bf-how aside{position:relative}.bf-how-art{position:sticky;top:110px;display:block;width:512px;height:400px;object-fit:cover;border-radius:24px}
 .bf-how-steps{padding-left:56px}.bf-how-steps h2{margin:0 0 16px}.bf-how-steps>p{font-size:20px;color:#5b5f70;margin:0 0 48px}
 .bf-feature{display:flex;gap:22px;min-height:620px}.bf-feature:last-child{min-height:0}
@@ -663,8 +663,6 @@ function home() {
   const services = el('div', {class: 'bf-mini'}, el('p', {}, el('b', {}, 'Laundry that works for your week: '), 'choose your bag and schedule a pickup.'),
     ...offered(wfSvc).map(i => el('button', {type: 'button', class: 'bf-mini-row', 'data-service-link': 'wash_fold', 'data-bag-link': i.id, onclick: () => { tab = 'wash_fold'; go('services'); }},
       photo(BAGS[i.id].photos[0], 56, 38, 'bf-mini-art'), el('span', {}, el('b', {}, i.label + ': '), BAGS[i.id].about + ' ' + money(rate(i.id)) + ' / bag.'))),
-    el('button', {type: 'button', class: 'bf-mini-row', 'data-service-link': 'dry_clean', onclick: () => { tab = 'dry_clean'; go('services'); }},
-      icon('hanger', 36), el('span', {}, el('b', {}, 'Dry Cleaning: '), 'from ' + money(fromPrice(svcById('dry_clean'))) + ' / garment, ' + turnaroundText(svcById('dry_clean')) + '.')),
     link('See pricing & details', async () => { tab = 'wash_fold'; go('services'); }));
   const features = [
     ['calendar', 'Schedule a pickup', 'Choose a two-hour pickup window and a return window on any day with room. Each window shows how many places are left, and changes are free until two hours before pickup.', null],
@@ -741,10 +739,11 @@ function washFold(s) {
   const toggle = el('button', {type: 'button', class: 'bf-link', 'aria-controls': 'bag-compare', 'aria-expanded': String(comparing), 'data-compare-link': 'bags',
     onclick: () => { comparing = !comparing; compare.hidden = !comparing; toggle.setAttribute('aria-expanded', String(comparing)); }}, 'Compare Wash & Fold bags', el('span', {'aria-hidden': 'true'}, ' →'));
   return [
-    serviceHero(s, ['Wash & Fold is everyday laundry, washed, dried and folded, priced per bag: the Full bag for bigger loads or the Flex bag for lighter ones.',
-      'We pick it up in the window you choose and return it folded ' + days(s.turnaround_hours) + ' after pickup, or the next day with next-day rush for ' + money(fee('rush_cents')) + '.',
-      pref.status === 'saved' ? 'Your saved detergent preference is ' + careLabel(pref.detergent).toLowerCase() + '; you can choose differently for any order.' : 'You have no saved detergent preference, so you choose standard or fragrance-free for each order.',
-      'Prices are the current BrightFold rates, in effect since ' + sinceDate(model.pricebook.effective_at) + '; pickup & delivery is ' + money(fee('pickup_delivery_cents')) + ' per order.'], photo('wash-fold', 550, 365, 'bf-media-art')),
+    // Short paragraphs, as on the reference: two lines each in the 458 px column.
+    serviceHero(s, ['Everyday laundry, washed, dried and folded. Priced per bag: Full or Flex.',
+      'Back folded in ' + days(s.turnaround_hours) + ', or the next day with rush for ' + money(fee('rush_cents')) + '.',
+      pref.status === 'saved' ? 'Saved detergent: ' + careLabel(pref.detergent).toLowerCase() + '. You can change it for any order.' : 'No saved detergent: choose standard or fragrance-free each time.',
+      'Rates since ' + sinceDate(model.pricebook.effective_at) + '; pickup & delivery ' + money(fee('pickup_delivery_cents')) + '.'], photo('wash-fold', 550, 365, 'bf-media-art')),
     el('section', {class: 'bf-week bf-wrap'}, el('div', {class: 'intro'}, el('h2', {}, 'Laundry that works for your week'), el('p', {}, 'Simply choose your bag and schedule a pickup.'),
       toggle, el('p', {class: 'bf-pref'}, icon('drop', 28), pref.status === 'saved' ? 'Saved preference: ' + careLabel(pref.detergent) : 'No saved detergent preference')),
     ...offered(s).map(bagCard), compare),
