@@ -1,15 +1,15 @@
 {
  "schema": "brightfold.layout-run.v1",
- "measured_at": "2026-12-09T04:18:15.255Z",
+ "measured_at": "2026-12-09T07:56:01.592Z",
  "reference_mode": "recorded",
  "reference_measured_at": "2026-12-02T05:43:41.154Z",
  "app": {
   "id": "brightfold",
   "version": "1.0.0",
-  "parent_head": "416d50332db25e14457da47342edaca7ebff467f",
-  "revision": "416d50332db25e14457da47342edaca7ebff467f",
+  "parent_head": "a99f5536507b0003b5e1a9f79d2c65aa4ec519c1",
+  "revision": "a99f5536507b0003b5e1a9f79d2c65aa4ec519c1",
   "revision_state": "committed",
-  "revision_note": "Every App file outside evidence/ is tracked and identical to 416d50332db25e14457da47342edaca7ebff467f.",
+  "revision_note": "Every App file outside evidence/ is tracked and identical to a99f5536507b0003b5e1a9f79d2c65aa4ec519c1.",
   "gui_sha256": {
    "gui/index.html": "07e60b9c246bd33b18162982679f2a66c0d379eba3daef0624c9825c450d2666",
    "gui/src/app.js": "e9db8add42396bd6e3c79d4e241a4c6b9389839fbbe98a31eaa41f3bd073b9e1"

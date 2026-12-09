@@ -102,6 +102,6 @@ Before round 2, the type was two steps smaller (14 px body, 60 px heading) and d
 
 What still reads differently, most visible first:
 
-1. **The photographs are licensed, not commissioned.** The bags are real bags photographed by others with BrightFold's label added, and the Wash & Fold hero beside the text is a laundry room where Rinse shows a video of its process.
+1. **The photographs are licensed, not commissioned.** The bags are real bags photographed by others with BrightFold's label added. Where Rinse plays a video of its bag beside the Wash & Fold text, BrightFold shows a still photograph of its two bags.
 2. **Shorter pages.** Rinse continues with reviews, app promotion, an FAQ and locations, which are outside v1.
 3. **The order.** R13 and R12 are phone screens with a map tile and the Valet's name. At the same 600 px width, BrightFold's order keeps the same order of information: status track, pickup and return cards, and a highlighted driver note. It has no map and no driver, because live driver tracking is outside v1.

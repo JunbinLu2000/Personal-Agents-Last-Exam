@@ -2,6 +2,14 @@
 
 Newest first. Times are UTC. The first submission was App commit `a24c726c4d06b9194c842526663195224b19fa2d` and evidence commit `ca7d0b65f9649e1150d19283f24bd3b2fb2337cf` (2026-12-02).
 
+## 2026-12-09 (pre-submission re-check of round 3)
+
+- Re-read the three comments (unchanged; still the newest, no inline threads) and scanned the four round-3 commits and the whole App for personal or sensitive data: no e-mail address, local path, user name, token, key or phone number in any file; no EXIF, GPS or XMP in the 56 changed images; no face in the photographs.
+- Found a gap against "use real records wherever they can be retrieved": Rinse's San Francisco dry-cleaning page (`/dry-cleaning/san-francisco/`, 33 archive captures) shows the full San Francisco price list, and the market and dry-cleaning pages carry it as schema.org structured data until February 2026. The 2025 jacket, skirt and coat prices had been carried back from 2026 and marked synthetic, so jacket and coat were too high ($16.95 and $34.95 instead of $14.95 and $24.95).
+- `data/collect.cjs` now reads the San Francisco dry-cleaning (18) and laundry (23) page captures and the structured price list (70 observations), and skips sources it already holds instead of downloading the pages again. The 20 market-page captures were downloaded again to read their structured data; every one matched its recorded SHA-256. A price book revision now starts only where a published value changes. Price points real: 51 of 62; months without an observation: 2025-09 and 2026-07.
+- The Wash & Fold hero shows BrightFold's Full and Flex bags (it was a laundry room). The narrow price-row check uses 260 px cards, where labels wrap between words.
+- Checks at `a99f553`: business tests 26/26 and the example; real MCP 99/99; `app:verify` 44/44; `contracts:check`; walkthrough 30 steps and 6 UI checks; layout 1.00 / 0.97 / 0.96; side-by-side pictures. Committed the App as `a99f553`, then the evidence. Nothing was pushed.
+
 ## 2026-12-09 (review round 3)
 
 - Read the three review comments of 2026-12-08 through the API (12 issue comments, no formal reviews, no inline threads): the re-review 7512452304, its correction 7518865045 and the addition 7523819440.
