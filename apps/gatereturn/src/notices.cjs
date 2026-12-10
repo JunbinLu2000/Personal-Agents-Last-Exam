@@ -47,7 +47,7 @@ function noticeText(data, report, type, reason, extra = {}) {
           '. ' + desk + ' compares it with every item turned in and will reply here. Filing a report is free.'};
     case 'report_amend':
       return {title: 'Report ' + ref + ' updated',
-        text: 'Your changes are saved as version ' + revision.revision + ' of the report. ' + desk + ' uses the updated details from now on.' +
+        text: 'Your changes are saved. ' + desk + ' uses the updated details from now on.' +
           (extra.referral_needed ? ' The new location is handled by ' + desks[extra.referral_needed].name + '; ' + desk + ' will refer the report to them.' : '')};
     case 'report_transfer':
       return {title: 'Report ' + ref + ' moved to ' + desk,

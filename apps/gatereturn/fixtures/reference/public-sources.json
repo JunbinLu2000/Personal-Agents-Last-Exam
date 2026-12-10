@@ -1,7 +1,7 @@
 {
   "schema": "gatereturn.public-reference.v1",
   "partition": "real",
-  "description": "Non-personal facts collected from the public reference products named in the approved proposal. GateReturn uses the taxonomy directly and compares its fictional desk parameters with the policy values. No traveler or case data is collected.",
+  "description": "Non-personal facts collected from the public reference products named in the approved proposal. GateReturn uses the taxonomy directly; its terminal desk follows the published policy values, by date, from the page editions in desk-pages.json. No traveler or case data is collected.",
   "collected_by": "Contributor (automated Playwright GET-only capture; nothing typed or submitted)",
   "collected_on": "2026-12-02",
   "sources": [

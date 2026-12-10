@@ -102,5 +102,18 @@ export function write(name, args, observed = version) {
   return task;
 }
 
+// Reads every page of a list tool (reports.list, notices.list): a call without a limit returns one page only.
+export async function readAll(name, args, key) {
+  const rows = [];
+  let cursor;
+  let last;
+  do {
+    last = await read(name, {...args, limit: 100, ...(cursor ? {cursor} : {})});
+    rows.push(...last[key]);
+    cursor = last.next_cursor;
+  } while (cursor);
+  return {...last, [key]: rows, next_cursor: null};
+}
+
 export const currentVersion = () => version;
 export function onVersion(listener) { listeners.add(listener); return () => listeners.delete(listener); }

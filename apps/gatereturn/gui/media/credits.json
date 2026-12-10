@@ -54,6 +54,15 @@
   "changes": "cropped and resized to 330x206"
  },
  {
+  "file": "media/map-sea-terminals.png",
+  "title": "Sea-tac terminal map.png",
+  "author": "PerryPlanet (OpenStreetMap data, Wikivoyage map template)",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Sea-tac_terminal_map.png",
+  "changes": "resized to 658x447 and reduced to 96 colours"
+ },
+ {
   "file": "media/items/headphones-black.jpg",
   "title": "Headphones on wood in black and white (Unsplash).jpg",
   "author": "Corey Blaz blazphoto",
@@ -162,15 +171,6 @@
   "changes": "cropped and resized to 320x320"
  },
  {
-  "file": "media/items/headphones-brown.jpg",
-  "title": "Airpods Max Distressed.png",
-  "author": "Bekeleycarrollphoto",
-  "license": "CC BY-SA 4.0",
-  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Airpods_Max_Distressed.png",
-  "changes": "cropped and resized to 320x320"
- },
- {
   "file": "media/items/headphones-white.jpg",
   "title": "Headphones 1.jpg",
   "author": "PJ and Piko",
@@ -178,6 +178,24 @@
   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Headphones_1.jpg",
   "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/headphones-graphite.jpg",
+  "title": "Headphones on white background.jpg",
+  "author": "Sprinno",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Headphones_on_white_background.jpg",
+  "changes": "cropped and resized to 320x320"
+ },
+ {
+  "file": "media/items/headphones-darkbrown.jpg",
+  "title": "Headphones and smartphone (Unsplash).jpg",
+  "author": "wu yi (takeshi2)",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Headphones_and_smartphone_(Unsplash).jpg",
+  "changes": "cropped to the headphones and resized to 320x320"
  },
  {
   "file": "media/items/umbrella-black.jpg",

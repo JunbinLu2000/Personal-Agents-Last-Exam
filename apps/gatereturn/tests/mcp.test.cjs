@@ -264,7 +264,10 @@ real('unusable quote needs action, replacement dispatch once and delivery after 
 
 real('two-year history loads for many travelers, shows the bound traveler only her own past reports, and resets intact', async (flow, _agent, infra) => {
   const load = buildHistory();
+  // bound_reports, provenance and monthly are the generator's own report, not env.load_seed arguments.
   delete load.bound_reports;
+  delete load.provenance;
+  delete load.monthly;
   const range = coverage(load.data);
   assert.ok(range.first_report >= '2025-01-01' && range.last_report < '2027-01-01T08:00');
   assert.equal(range.months_with_reports, 24);

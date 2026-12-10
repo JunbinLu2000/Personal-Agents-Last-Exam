@@ -1,8 +1,8 @@
 // GateReturn traveler web pages. Controller declared in contribution/gui.json and served by the public Web Host.
 // Routes use the history API; the Host returns this document for every extensionless path (spa: true), so reload,
 // back/forward and direct links open the same page. Business state is always read through the Agent tools.
-import {connect, read, write, currentVersion} from '/src/bridge.js';
-import {h, link, img, notice, hours} from '/src/ui.js';
+import {connect, read, readAll, write, currentVersion} from '/src/bridge.js';
+import {h, link, img, notice, openText} from '/src/ui.js';
 import * as site from '/src/pages/site.js';
 import * as forms from '/src/pages/forms.js';
 import * as mine from '/src/pages/mine.js';
@@ -78,7 +78,7 @@ function header(ctx) {
         event.preventDefault();
         const wanted = search.value.trim().toUpperCase();
         if (!wanted) { search.focus(); return; }
-        const {reports} = await read('reports.list');
+        const {reports} = await readAll('reports.list', {}, 'reports');
         const found = reports.find(row => row.reference === wanted || row.reference?.endsWith(wanted));
         if (found) navigate('/reports/' + found.reference);
         else { search.setCustomValidity('No report with that reference on your account.'); search.reportValidity(); search.addEventListener('input', () => search.setCustomValidity(''), {once: true}); }
@@ -91,10 +91,10 @@ function footer(ctx) {
   const desk = id => ctx.desks.find(row => row.id === id);
   return h('footer', {class: 'site-footer'}, h('div', {class: 'wrap footer-inner'},
     ...['terminal', 'airline'].map(id => h('div', {class: 'footer-col'}, h('h2', {}, desk(id).name), h('p', {}, desk(id).office),
-      h('p', {}, 'Open daily ' + hours(desk(id))), h('p', {}, desk(id).phone))),
+      h('p', {}, openText(desk(id))), h('p', {}, desk(id).phone))),
     h('div', {class: 'footer-col'}, h('h2', {}, 'GateReturn'),
       h('p', {}, link('/help#privacy', {}, 'Privacy policy')), h('p', {}, link('/help#terms', {}, 'Terms of service')),
-      h('p', {}, link('/help#credits', {}, 'Photo credits')), h('p', {class: 'fine'}, 'A simulated service: no real items, shipments or payments. Times are desk time (UTC−08:00).'))));
+      h('p', {}, link('/help#credits', {}, 'Photo credits')), h('p', {class: 'fine'}, 'Times are desk time (UTC−08:00).'))));
 }
 
 function airlineBar() {
@@ -105,7 +105,7 @@ function airlineBar() {
 }
 
 export const app = {
-  read, write, navigate, currentVersion,
+  read, readAll, write, navigate, currentVersion,
   setGuard(fn) { state.guard = fn; },
   refresh: () => render({keepScroll: true})
 };

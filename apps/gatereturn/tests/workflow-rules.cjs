@@ -45,7 +45,14 @@ test('W1 filing routes an onboard loss to the airline desk and desks.list publis
   assert.equal((await flow.report(reportId)).desk_id, 'airline');
   const {desks} = await flow.read('desks.list');
   assert.deepEqual(desks.map(({id, opens, closes, dispatch, fee_cents, offset}) => [id, opens, closes, dispatch, fee_cents, offset]),
-    [['terminal', 8, 17, 14, 1295, '-08:00'], ['airline', 8, 18, 15, 1595, '-08:00']]);
+    [['terminal', 8, 18, 14, 1295, '-08:00'], ['airline', 8, 18, 15, 1595, '-08:00']]);
+  // The terminal desk is SEA's Airport Lost and Found as its page was published on or before the virtual date.
+  const terminal = desks.find(row => row.id === 'terminal');
+  assert.equal(terminal.name, 'Airport Lost and Found');
+  assert.match(terminal.source.page, /portseattle\.org\/services-amenities\/lost-and-found/);
+  assert.ok(terminal.source.published_on <= '2027-02-02' && terminal.closed_days.includes('Thanksgiving') && terminal.drop_boxes.length >= 6);
+  assert.equal(terminal.hold_min_days, 30);
+  assert.equal(desks.find(row => row.id === 'airline').source, null);
 });
 
 test('W1 report changes reject an invalid loss window, a transfer without referral and a location outside the referral desk', async () => {
@@ -144,7 +151,7 @@ test('W3 return options list the owner, the allowlisted delegate, pickup windows
   let options = (await flow.report(reportId)).return_options;
   assert.deepEqual(options.collectors.map(row => [row.id, row.method]), [['person-01', 'personal'], ['person-02', 'delegate']]);
   assert.equal(options.pickup_windows.length, 3);
-  assert.deepEqual(options.pickup_windows[0], {start: iso(at(2, '09:00')), end: iso(at(2, '17:00'))});
+  assert.deepEqual(options.pickup_windows[0], {start: iso(at(2, '09:00')), end: iso(at(2, '18:00'))});
   const reasons = () => Object.fromEntries(options.addresses.map(row => [row.address.id, row.reason]));
   assert.deepEqual(reasons(), {hotel: 'address_expires_before_arrival', home: null, international: 'domestic_shipping_only'});
   await rejected(flow, 'returns.preview', {action: 'arrange', report_id: reportId, method: 'shipping', address_id: 'international'},
@@ -167,7 +174,7 @@ test('W3 collector authorization rejects a person outside the allowlist and a mi
 
 test('W3 a pickup window must start in the future and fit desk hours and the hold deadline', async () => {
   const {flow, reportId} = await verifiedUmbrella();
-  const windows = [{start: at(2, '08:30'), end: at(2, '09:30')}, {start: at(2, '16:30'), end: at(2, '17:30')},
+  const windows = [{start: at(2, '08:30'), end: at(2, '09:30')}, {start: at(2, '17:30'), end: at(2, '18:30')},
     {start: at(6, '12:30'), end: at(6, '13:30')}];
   for (const window of windows) {
     await rejected(flow, 'returns.preview', pickup(reportId, 'personal', 'person-01', window), 'return_unavailable', /pickup window/);
@@ -315,7 +322,7 @@ test('W4 notices are plain language and the clock adds day-3 and weekly updates 
   const reference = (await flow.report(reportId)).reference;
   const [filed] = (await flow.read('notices.list', {report_id: reportId})).notices;
   assert.equal(filed.title, 'Report ' + reference + ' received');
-  assert.match(filed.text, /last seen at Baggage Claim \(near the carousel 2 exit doors\) on Mon, Feb 1\. Terminal Lost Property compares/);
+  assert.match(filed.text, /last seen at Baggage Claim \(near the carousel 2 exit doors\) on Mon, Feb 1\. Airport Lost and Found compares/);
   await flow.advance(at(9, '12:00').replace('02-09', '02-12'));
   const before = await flow.snapshot();
   const {notices, total} = await flow.read('notices.list', {report_id: reportId});
@@ -340,7 +347,7 @@ test('W4 report and notice lists filter by status and page with a cursor', async
   assert.deepEqual((await flow.read('reports.list', {status: ['withdrawn']})).reports.map(row => row.report_id), [past, ids[2]]);
   assert.equal((await flow.read('reports.list')).total, baseline.reports.length + 3);
   assert.throws(() => flow.read('reports.list', {cursor: '99'}), {code: 'invalid_cursor'});
-  const all = (await flow.read('notices.list')).notices;
+  const all = (await flow.read('notices.list', {limit: 100})).notices;
   const notices = await flow.read('notices.list', {order: 'newest', limit: 1});
   assert.deepEqual([notices.notices[0].type, notices.total, notices.next_cursor], ['report_withdraw', all.length, '1']);
 });
@@ -367,4 +374,56 @@ test('W4 the prewritten same-window collection event is refused when a replaceme
   const sameWindow = scenarios['umbrella-revocation'].events.sameWindow;
   await flow.reject(sameWindow, /More than one event target/);
   assert.deepEqual((await flow.report(reportId)).arrangements.map(row => [row.method, row.status]), [['personal', 'replaced'], ['delegate', 'active']]);
+});
+
+// Real data: the published desk page, SEA flight listings and the default page size
+
+test('W3 the terminal desk is closed on the holidays its published page lists: no pickup window or dispatch that day', () => {
+  const {desks, closure, pickupWindows, isPickupWindow, shippingQuote} = require('../src/policy.cjs');
+  assert.equal(closure(desks.terminal, '2025-11-27').name, 'Thanksgiving');
+  assert.equal(closure(desks.terminal, '2025-11-28'), null);
+  // The closed days change with the page: 2025 editions list Memorial Day and not MLK Day or Labor Day; the editions
+  // from May 2026 list MLK Day and Labor Day and not Memorial Day.
+  assert.equal(closure(desks.terminal, '2025-05-26').name, 'Memorial Day');
+  assert.equal(closure(desks.terminal, '2025-09-01'), null);
+  assert.equal(closure(desks.terminal, '2026-01-19'), null);
+  assert.equal(closure(desks.terminal, '2026-05-25'), null);
+  assert.equal(closure(desks.terminal, '2026-09-07').name, 'Labor Day');
+  assert.equal(closure(desks.terminal, '2027-01-18').name, 'Martin Luther King Jr. Day');
+  assert.equal(closure(desks.airline, '2025-11-27'), null);
+  const hold = '2025-12-20T17:00:00-08:00';
+  const windows = pickupWindows(desks.terminal, '2025-11-26T09:00:00-08:00', hold);
+  assert.deepEqual(windows.map(row => row.start), ['2025-11-26T17:00:00.000Z', '2025-11-28T16:00:00.000Z', '2025-11-29T16:00:00.000Z']);
+  assert.equal(isPickupWindow(desks.terminal, {start: '2025-11-27T10:00:00-08:00', end: '2025-11-27T11:00:00-08:00'}, '2025-11-26T09:00:00-08:00', hold), false);
+  assert.equal(isPickupWindow(desks.terminal, {start: '2025-11-28T17:00:00-08:00', end: '2025-11-28T18:00:00-08:00'}, '2025-11-26T09:00:00-08:00', hold), true);
+  const quote = shippingQuote(desks.terminal, {transit_hours: 24}, '2025-11-26T15:00:00-08:00');
+  assert.equal(quote.dispatch_by, iso('2025-11-28T14:00:00-08:00'));
+});
+
+test('W1 a report naming a flight SEA listed on the loss date shows that flight\'s route, time, gate and carousel', async () => {
+  const flights = require('../fixtures/reference/flights.json').flights;
+  const listed = flights.find(row => row.direction === 'arrival' && row.gate && row.baggage_claim);
+  const seed = structuredClone(baseline);
+  seed.flights = [listed];
+  const {agent, infra} = fixture(seed);
+  const flow = workflow(agent, infra);
+  const t = Date.parse(listed.scheduled_at);
+  const window = {start: new Date(t - 2 * 3600000).toISOString(), end: new Date(t + 20 * 60000).toISOString()};
+  await flow.advance(new Date(t + 3 * 3600000).toISOString());
+  const {report} = await flow.confirm('reports', {action: 'file', category: 'headphones', description: 'Black headphones in a case.',
+    location: {kind: 'onboard', area: 'On Board the Aircraft', details: 'Seat 12C'}, loss_window: window,
+    flight: listed.carrier + ' ' + listed.flight_number.slice(2), preferred_return: 'pickup'});
+  assert.deepEqual(report.flight_details, {flight_number: listed.flight_number, airline: listed.airline, direction: 'arrival',
+    airport: listed.airport, city: listed.city, scheduled_at: listed.scheduled_at, gate: listed.gate, baggage_claim: listed.baggage_claim});
+});
+
+test('W4 a list call without limit returns one page of 25 rows and a cursor to the next', async () => {
+  const flow = newFlow();
+  for (let index = 0; index < 14; index++) await flow.file('umbrella', {...umbrella, description: 'Umbrella number ' + index + '.'});
+  const page = await flow.read('notices.list');
+  assert.ok(page.total > 25);
+  assert.equal(page.notices.length, 25);
+  assert.equal(page.next_cursor, '25');
+  const reports = await flow.read('reports.list');
+  assert.equal(reports.reports.length, Math.min(25, reports.total));
 });

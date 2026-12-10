@@ -1,5 +1,6 @@
 // Review dialog shared by every write: shows the terms the server returned with the preview, then confirms with
 // the preview ID and the Core version the preview produced. Nothing is sent until the traveler confirms.
+// Resolves true once confirmed, false after Back or Escape; the caller then keeps preview.version as its observed version.
 import {h, notice, clock} from '/src/ui.js';
 
 export function review(app, {title, rows, confirmLabel, preview, onConfirmed, warning}) {

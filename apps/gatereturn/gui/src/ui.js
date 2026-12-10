@@ -47,7 +47,25 @@ export const localTimeInput = value => shift(value).toISOString().slice(11, 16);
 export const deskInstant = (date, time) => date + 'T' + time + ':00-08:00';
 const fmtHour = value => (value % 12 || 12) + ' ' + (value < 12 ? 'a.m.' : 'p.m.');
 export const hours = desk => fmtHour(desk.opens) + '–' + fmtHour(desk.closes);
+// "Open daily 8 a.m.–6 p.m." plus the holidays the desk's published page lists as closed days.
+export const openText = desk => 'Open daily ' + hours(desk) + (desk.closed_days?.length ? '; closed ' + listText(desk.closed_days) : '');
+export const listText = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1);
+// A real flight a report names, as SEA listed it: "Alaska AS1187 from Newark (EWR), scheduled 9:28 PM PDT (8:28 PM desk
+// time), gate N7, carousel 14". SEA lists local time; the desks keep fixed UTC-08:00, so summer times give both.
+export function flightText(details) {
+  if (!details) return '';
+  return details.airline + ' ' + details.flight_number + (details.direction === 'arrival' ? ' from ' : ' to ') + details.city + ' (' + details.airport + ')' +
+    (details.scheduled_at ? ', scheduled ' + clockLocal(details.scheduled_at) + (details.scheduled_at.endsWith('-07:00') ? ' PDT' : ' PST') +
+      (details.scheduled_at.endsWith('-07:00') ? ' (' + clock(details.scheduled_at) + ' desk time)' : '') : '') + (details.gate ? ', gate ' + details.gate : '') +
+    (details.baggage_claim ? ', carousel ' + details.baggage_claim : '');
+}
+// Wall-clock time as written in an ISO string with its own offset (SEA local time for flights).
+const clockLocal = value => { const [h, m] = value.slice(11, 16).split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
 export const cutoff = desk => fmtHour(desk.dispatch);
+// Ends a sentence once: "before 2 p.m." + "." stays "before 2 p.m.".
+export const sentence = text => /[.!?]$/.test(String(text).trim()) ? String(text).trim() : String(text).trim() + '.';
+// Plural item labels for running text ("headphones", "umbrellas", "backpacks").
+export const PLURAL = {headphones: 'headphones', umbrella: 'umbrellas', backpack: 'backpacks'};
 export const money = cents => '$' + (cents / 100).toFixed(2);
 export const sameYear = (a, b) => shift(a).getUTCFullYear() === shift(b).getUTCFullYear();
 export function relativeDay(value, now) {
@@ -68,6 +86,11 @@ export const STATUS = {
 };
 export function statusOf(report) {
   if (report.status === 'open' && report.referral_needed) return ['Referral pending', 'warn'];
+  // Same stage as the report page's progress bar ("Desk reply", "Proof review").
+  const reply = report.desk_reply || report.latest_response?.outcome;
+  if (report.status === 'open' && (report.proof_pending || report.claims?.some(row => row.status === 'pending'))) return ['Proof under review', 'info'];
+  if (report.status === 'open' && reply === 'candidates') return ['Possible matches', 'ok'];
+  if (report.status === 'open' && reply === 'referral') return ['Transfer needed', 'warn'];
   if (report.needs_action) return ['Action needed', 'warn'];
   if (report.status === 'closed') return [report.resolution === 'delivered' ? 'Delivered' : 'Collected', 'done'];
   return STATUS[report.status] || [report.status, 'info'];
@@ -89,13 +112,17 @@ export function placeText(location) {
 // logo is keyed to that maker only ('maker|colour'); any other record gets a photo with no visible brand.
 // Every image file is listed with its source, author and licence in /media/credits.json and on the Help page.
 const PHOTOS = {
+  // AirPods Max photos (gray, midnight, sky blue, silver, pastel) are Apple's and keyed to Apple only.
   headphones: [['sony|black', 'headphones-sony'], ['bose|black', 'headphones-bose'], ['beats|black', 'headphones-beats'],
     ['sennheiser|black', 'headphones-sennheiser'], ['apple|space gray', 'headphones-gray'], ['apple|midnight', 'headphones-midnight'],
-    ['apple|sky blue', 'headphones-skyblue'], ['apple|silver', 'headphones-silver'], ['apple|green', 'headphones-pastel'],
-    ['black', 'headphones-black'], ['midnight', 'headphones-midnight'], ['graphite', 'headphones-gray'], ['gray', 'headphones-gray'],
-    ['silver', 'headphones-silver'], ['white', 'headphones-white'], ['sandstone', 'headphones-beige'], ['champagne', 'headphones-beige'],
-    ['sky blue', 'headphones-skyblue'], ['blue', 'headphones-blue'], ['navy', 'headphones-blue'], ['pink', 'headphones-pastel'],
-    ['green', 'headphones-pastel'], ['brown', 'headphones-brown']],
+    ['apple|sky blue', 'headphones-skyblue'], ['apple|blue', 'headphones-skyblue'], ['apple|silver', 'headphones-silver'],
+    ['apple|starlight', 'headphones-pastel'], ['apple|purple', 'headphones-pastel'], ['apple|orange', 'headphones-pastel'],
+    ['apple|pink', 'headphones-pastel'], ['apple|green', 'headphones-pastel'],
+    ['graphite', 'headphones-graphite'], ['gray', 'headphones-graphite'], ['grey', 'headphones-graphite'], ['plum', 'headphones-graphite'],
+    ['violet', 'headphones-graphite'], ['green', 'headphones-graphite'], ['brown', 'headphones-darkbrown'], ['copper', 'headphones-darkbrown'],
+    ['black', 'headphones-black'], ['silver', 'headphones-white'], ['white', 'headphones-white'], ['sand', 'headphones-beige'],
+    ['champagne', 'headphones-beige'], ['pink', 'headphones-beige'], ['blue', 'headphones-blue'], ['navy', 'headphones-blue'],
+    ['denim', 'headphones-blue'], ['dusk', 'headphones-blue']],
   umbrella: [['navy', 'umbrella-navy'], ['blue', 'umbrella-navy'], ['teal', 'umbrella-navy'], ['charcoal', 'umbrella-charcoal'],
     ['black', 'umbrella-black'], ['red', 'umbrella-red'], ['burgundy', 'umbrella-red'], ['purple', 'umbrella-purple'], ['polka', 'umbrella-print'],
     ['clear', 'umbrella-clear'], ['gray', 'umbrella-clear'], ['yellow', 'umbrella-yellow'], ['stripe', 'umbrella-stripe'],
@@ -105,7 +132,9 @@ const PHOTOS = {
     ['high sierra|black', 'backpack-highsierra'], ['herschel|blue', 'backpack-herschel'], ['herschel|navy', 'backpack-herschel'],
     ['olive', 'backpack-green'], ['green', 'backpack-green'], ['charcoal', 'backpack-gray'], ['gray', 'backpack-gray'],
     ['grey', 'backpack-gray'], ['ash', 'backpack-gray'], ['static', 'backpack-gray'], ['black', 'backpack-black'], ['navy', 'backpack-navy'],
-    ['blue', 'backpack-navy'], ['fiesta', 'backpack-multicolor'], ['tapestry', 'backpack-multicolor'], ['red', 'backpack-red']]
+    ['blue', 'backpack-navy'], ['midnight', 'backpack-navy'], ['bone', 'backpack-gray'], ['letterman', 'backpack-gray'],
+    ['fiesta', 'backpack-multicolor'], ['tapestry', 'backpack-multicolor'], ['cada', 'backpack-multicolor'], ['ochre', 'backpack-multicolor'],
+    ['red', 'backpack-red'], ['rose', 'backpack-red']]
 };
 const FALLBACK = {headphones: 'headphones-black', umbrella: 'umbrella-navy', backpack: 'backpack-gray'};
 export function itemPhoto(category, color = '', brand = '') {

@@ -1,13 +1,13 @@
 // The traveler's own reports: list (W4), report status and history (W1-W4), possible matches and proof (W2),
 // return choices (W3) and notices (W4). Reads and writes go through the Agent tools.
-import {h, link, img, notice, badge, statusOf, itemTitle, reportPhoto, placeText, when, day, clock, span, money, relativeDay, titleCase, CATEGORY, hours} from '/src/ui.js';
+import {h, link, img, notice, badge, statusOf, itemTitle, reportPhoto, placeText, when, day, clock, span, money, relativeDay, titleCase, CATEGORY, hours, sentence, openText, flightText} from '/src/ui.js';
 import {proofLabel} from '/src/pages/site.js';
 
 const PAGE = 5;
 const NOTICE_PAGE = 10;
 
 async function find(app, reference) {
-  const {reports} = await app.read('reports.list');
+  const {reports} = await app.readAll('reports.list', {}, 'reports');
   const summary = reports.find(row => row.reference === reference);
   if (!summary) throw Object.assign(new Error('Report not found'), {code: 'not_found'});
   return (await app.read('reports.get', {report_id: summary.report_id})).report;
@@ -104,8 +104,8 @@ function stage(report) {
 
 const BANNERS = {
   filed: report => ['ok', 'Report ' + report.reference + ' received.', 'We posted a confirmation to Notices. You will get an update in three days, then weekly for a month while the desk is searching.'],
-  updated: report => ['ok', 'Report ' + report.reference + ' updated.', 'Version ' + report.revision + ' is now with the desk.'],
-  transferred: report => ['ok', 'Report moved.', 'Report ' + report.reference + ' is now with ' + ({terminal: 'Terminal Lost Property', airline: 'Airline Cabin Property'})[report.desk_id] + '.'],
+  updated: report => ['ok', 'Report ' + report.reference + ' updated.', 'The desk now works from your updated details.'],
+  transferred: report => ['ok', 'Report moved.', 'Report ' + report.reference + ' is now with ' + ({terminal: 'Airport Lost and Found', airline: 'Airline Cabin Property'})[report.desk_id] + '.'],
   proof: () => ['ok', 'Proof sent.', 'The desk reviews it against the items it is holding and replies here.'],
   returned: () => ['ok', 'Return booked.', 'You can change or cancel it until the item is collected or ships.'],
   cancelled: () => ['info', 'Return cancelled.', 'Choose a new way to get your item before the hold ends.'],
@@ -115,7 +115,7 @@ const BANNERS = {
 export async function detail(ctx, app, reference) {
   const report = await find(app, reference);
   document.title = reference + ' · ' + itemTitle(report) + ' · GateReturn';
-  const {notices} = await app.read('notices.list', {report_id: report.report_id, order: 'newest'});
+  const {notices} = await app.readAll('notices.list', {report_id: report.report_id, order: 'newest'}, 'notices');
   const desk = deskOf(ctx, report.desk_id);
   const current = stage(report);
   const bannerKey = Object.keys(BANNERS).find(key => ctx.query.has(key));
@@ -129,8 +129,8 @@ export async function detail(ctx, app, reference) {
     ['Item', itemTitle(report)], ['Brand and model', [report.item?.brand, report.item?.model].filter(Boolean).join(' ')], ['Color', titleCase(report.item?.color || '')],
     ['Category', CATEGORY[report.category]], ['Description', report.description], ['Where', placeText(report.location)],
     ['When', day(report.loss_window.start, {year: true}) + ', ' + clock(report.loss_window.start) + '–' + clock(report.loss_window.end)],
-    ['Flight', report.flight], ['If found', report.preferred_return ? (report.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person') : ''],
-    ['Handled by', desk.name + ' · ' + desk.phone], ['Filed', when(report.filed_at, {year: true}) + (report.revision > 1 ? ' · version ' + report.revision : '')]
+    ['Flight', report.flight_details ? flightText(report.flight_details) : report.flight], ['If found', report.preferred_return ? (report.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person') : ''],
+    ['Handled by', desk.name + ' · ' + desk.phone], ['Filed', when(report.filed_at, {year: true})], ['Last updated', report.revision > 1 ? when(report.revisions.at(-1).at, {year: true}) : '']
   ].filter(([, value]) => value);
   return h('div', {class: 'wrap page'},
     crumbs(['My reports', '/reports'], [reference]),
@@ -153,8 +153,8 @@ export async function detail(ctx, app, reference) {
           h('ol', {class: 'timeline'}, ...notices.map(row => h('li', {class: row.derived ? 'derived' : ''},
             h('time', {datetime: row.at}, when(row.at, {year: true})), h('div', {}, h('strong', {}, row.title), h('p', {}, row.text))))))),
       h('aside', {class: 'side-col'},
-        h('div', {class: 'side-card'}, h('h2', {}, desk.name), h('p', {}, desk.office), h('p', {}, 'Open daily ' + hours(desk)), h('p', {}, desk.phone),
-          img('/media/map-terminal.svg', 'Terminal map with ' + desk.name + ' marked', {class: 'map', width: 329, height: 230})),
+        h('div', {class: 'side-card'}, h('h2', {}, desk.name), h('p', {}, desk.office), h('p', {}, openText(desk)), h('p', {}, desk.phone),
+          img('/media/map-sea-terminals.png', 'Map of the Seattle-Tacoma International Airport terminals and concourses', {class: 'map', width: 329, height: 224})),
         h('div', {class: 'side-card'}, h('h2', {}, 'Need help?'), h('p', {}, 'Quote reference ' + reference + ' when you call the desk.'), link('/help#contact', {class: 'more'}, 'Contact GateReturn')))));
 }
 
@@ -269,11 +269,12 @@ export async function matches(ctx, app, reference) {
     try {
       const preview = await app.write('claims.preview', {report_id: report.report_id, proof}, draft.observed);
       const {review} = await import('/src/pages/review.js');
-      await review(app, {title: 'Send proof to ' + desk.name + '?', preview: {...preview, kind: 'claims'}, confirmLabel: 'Send proof',
+      // After Back, keep the version the preview committed (see forms.js).
+      if (!await review(app, {title: 'Send proof to ' + desk.name + '?', preview: {...preview, kind: 'claims'}, confirmLabel: 'Send proof',
         rows: [['Report', reference], ['Desk', desk.name], ['You are sending', Object.keys(proof).map(proofLabel).join(', ')],
           ['Missing', category.proof_fields.filter(f => !proof[f]).map(proofLabel).join(', ') || 'Nothing']],
         warning: category.proof_fields.some(f => !proof[f]) ? 'With a detail missing, the desk may ask for more proof.' : null,
-        onConfirmed: () => { proofDrafts.delete(key); app.setGuard(null); app.navigate(base + '?proof=1'); }});
+        onConfirmed: () => { proofDrafts.delete(key); app.setGuard(null); app.navigate(base + '?proof=1'); }})) draft.observed = preview.version;
       send.disabled = false;
     } catch (error) {
       draft.error = error.message;
@@ -345,7 +346,7 @@ export async function returns(ctx, app, reference) {
       slots.length ? h('select', {id: 'r-slot', onchange: event => { draft.slot = event.target.value; }}, h('option', {value: ''}, 'Choose a time'),
         ...slots.map(slot => h('option', {value: slot.start + '|' + slot.end, selected: draft.slot === slot.start + '|' + slot.end}, span(slot))))
         : h('p', {}, reasonText(options.pickup_unavailable_reason)),
-      h('p', {class: 'hint'}, desk.name + ', ' + desk.office + '. Open daily ' + hours(desk) + '.'))];
+      h('p', {class: 'hint'}, sentence(desk.name + ', ' + desk.office) + ' ' + sentence(openText(desk))))];
   const shippingFields = () => h('fieldset', {class: 'addresses'}, h('legend', {}, 'Ship to'),
     ...options.addresses.map(row => h('label', {class: 'address' + (row.available ? '' : ' is-disabled')},
       h('input', {type: 'radio', name: 'address', value: row.address.id, disabled: !row.available, checked: draft.address === row.address.id, onchange: () => { draft.address = row.address.id; }}),
@@ -371,14 +372,14 @@ export async function returns(ctx, app, reference) {
       const preview = await app.write('returns.preview', args, draft.observed);
       const terms = preview.terms;
       const {review} = await import('/src/pages/review.js');
-      await review(app, {title: active ? 'Change your return?' : 'Confirm your return', preview: {...preview, kind: 'returns'}, confirmLabel: active ? 'Replace return' : 'Book return',
+      if (!await review(app, {title: active ? 'Change your return?' : 'Confirm your return', preview: {...preview, kind: 'returns'}, confirmLabel: active ? 'Replace return' : 'Book return',
         rows: draft.method === 'shipping'
           ? [['Method', 'Ship it to me'], ['Address', terms.address.line1 + ', ' + terms.address.city + ', ' + terms.address.region + ' ' + terms.address.postal_code],
             ['Leaves the desk', when(terms.dispatch_by)], ['Arrives about', when(terms.arrival_at)], ['Fee', money(terms.fee_cents) + ', charged when it ships'], ['Hold ends', when(terms.hold_until)]]
           : [['Method', draft.method === 'personal' ? 'Pick it up in person' : 'Send someone to collect'], ['Collector', collectorName(ctx, terms.collector_id)],
             ['Where', desk.name + ', ' + desk.office], ['When', span(terms.pickup_window)], ['Bring', 'Photo ID'], ['Hold ends', when(terms.hold_until)]],
         warning: active ? 'Your current arrangement stops applying when you confirm.' : null,
-        onConfirmed: () => { returnDrafts.delete(key); app.setGuard(null); app.navigate(base + '?returned=1'); }});
+        onConfirmed: () => { returnDrafts.delete(key); app.setGuard(null); app.navigate(base + '?returned=1'); }})) draft.observed = preview.version;
       submit.disabled = false;
     } catch (error) {
       draft.error = error.message;
@@ -410,8 +411,8 @@ export async function returns(ctx, app, reference) {
             h('button', {type: 'button', class: 'button button-danger-quiet', onclick: cancel}, 'Cancel return'))) : null,
         editing ? form : null),
       h('aside', {class: 'side-col'}, h('div', {class: 'side-card'}, h('h2', {}, 'Where to collect'),
-        img('/media/map-terminal.svg', 'Terminal map with the desks marked', {class: 'map', width: 329, height: 230}),
-        h('p', {}, desk.name), h('p', {}, desk.office), h('p', {}, 'Open daily ' + hours(desk) + ' · ' + desk.phone)))));
+        img('/media/map-sea-terminals.png', 'Map of the Seattle-Tacoma International Airport terminals and concourses', {class: 'map', width: 329, height: 224}),
+        h('p', {}, desk.name), h('p', {}, desk.office), h('p', {}, openText(desk) + ' · ' + desk.phone)))));
 }
 
 function hourSlots(window) {
@@ -429,7 +430,7 @@ function hourSlots(window) {
 
 export async function notices(ctx, app) {
   document.title = 'Notices · GateReturn';
-  const {reports} = await app.read('reports.list', {order: 'newest'});
+  const {reports} = await app.readAll('reports.list', {order: 'newest'}, 'reports');
   const chosen = reports.find(row => row.reference === ctx.query.get('report'));
   const page = Math.max(1, Number.parseInt(ctx.query.get('page') || '1', 10) || 1);
   const args = {order: 'newest', limit: NOTICE_PAGE, ...(chosen ? {report_id: chosen.report_id} : {}), ...(page > 1 ? {cursor: String((page - 1) * NOTICE_PAGE)} : {})};

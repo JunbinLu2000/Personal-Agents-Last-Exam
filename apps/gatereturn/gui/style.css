@@ -348,10 +348,23 @@ dialog.review-dialog::backdrop { background: rgba(10, 25, 20, .45); }
   .two-col, .desk-grid, .grid2, .lf-row, .methods { grid-template-columns: 1fr; }
   .portal-band-inner { grid-template-columns: 1fr; height: auto; padding: 24px; }
   .portal-logo img { width: 140px; height: 140px; }
+  .header-inner { height: auto; min-height: 84px; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; }
+  .utility { flex-wrap: wrap; gap: 6px 16px; }
   .nav-inner { height: auto; flex-wrap: wrap; padding: 6px 0; }
   .nav-links { flex-wrap: wrap; }
   .report-row { grid-template-columns: 72px 1fr; }
   .report-side { grid-column: 1 / -1; align-items: flex-start; }
   .hero img { width: 100%; height: auto; }
+  .related-item { grid-template-columns: 1fr; }
+  .related-item img { width: 100%; height: auto; aspect-ratio: 330 / 206; }
   .footer-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  /* Phones: the brand keeps its own line; the traveler's name collapses to the initials badge. */
+  .brand-text b { font-size: 1.35rem; }
+  .brand-mark { width: 40px; height: 40px; }
+  .who { font-size: 0; gap: 0; }
+  .who .avatar { font-size: .8rem; }
+  .track input { width: 140px; }
+  .facts-wide, .report-head { grid-template-columns: 1fr; }
 }

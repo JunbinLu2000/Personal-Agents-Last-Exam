@@ -67,8 +67,12 @@ function unique(rows, key, label) {
   requireSeed(new Set(rows.map(key)).size === rows.length, 'Duplicate ' + label);
 }
 
+// Real reference tables a seed may carry (fixtures/reference/*.json): SEA flights, editions of the SEA desk page,
+// product pages and monthly SEA traffic. They are records of the dataset like the case records.
+const REFERENCE_TABLES = ['flights', 'desk_editions', 'products', 'traffic_months'];
 function records(data) {
-  return [...data.items, ...data.reports, ...data.claims, ...data.arrangements, ...data.shipments, ...data.notices, ...data.receipts];
+  return [...data.items, ...data.reports, ...data.claims, ...data.arrangements, ...data.shipments, ...data.notices, ...data.receipts,
+    ...REFERENCE_TABLES.flatMap(key => data[key] || [])];
 }
 
 function validateSeed(ctx, data) {
@@ -88,6 +92,20 @@ function validateSeed(ctx, data) {
   }
 
   unique(records(data), row => row.id, 'business record ID');
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  for (const row of data.flights || []) {
+    requireSeed(day.test(row.date) && ['arrival', 'departure'].includes(row.direction) && /^[A-Z0-9]{2}\d{1,4}$/.test(row.flight_number),
+      'Invalid flight row');
+  }
+  const editions = data.desk_editions || [];
+  for (const [index, row] of editions.entries()) {
+    requireSeed(row.desk_id === 'terminal' && day.test(row.effective_from) && (!index || editions[index - 1].effective_from <= row.effective_from) &&
+      Number.isInteger(row.opens) && Number.isInteger(row.closes) && row.opens < row.closes && Array.isArray(row.closed_holidays),
+    'Desk editions must be terminal-desk page editions in date order');
+  }
+  for (const row of data.products || []) {
+    requireSeed(categories[row.category] && row.brand && row.model && Array.isArray(row.colors) && row.colors.length, 'Invalid product row');
+  }
   unique(data.intake_evidence, row => row.id, 'intake evidence');
   // One piece of clerk intake evidence describes one physical item. Sharing it would make two items
   // indistinguishable, so no proof could ever single one out.

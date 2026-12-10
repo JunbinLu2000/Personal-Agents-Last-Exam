@@ -6,7 +6,9 @@ const {
   selector, allocate, notice, supersedeClaim, reportReference
 } = require('./model.cjs');
 const {options, planReturn, returnIssue, addressView, collectorOptions} = require('./returns.cjs');
-const {desks, categories, places, referenceCategories, fail, deskFor, allowedWindow, PREVIEW_TTL, candidateSummary} = require('./policy.cjs');
+const {desks, categories, places, referenceCategories, fail, deskFor, allowedWindow, PREVIEW_TTL, candidateSummary, localDate, editionOn,
+  closuresBetween, HOLIDAY_NAMES, DAY} = require('./policy.cjs');
+const referenceProducts = require('../fixtures/reference/products.json').products;
 const {derivedNotices} = require('./notices.cjs');
 
 const REVISION_FIELDS = ['item', 'flight', 'preferred_return'];
@@ -46,6 +48,33 @@ function lastActivity(data, report) {
   return last;
 }
 
+// The real flight a report names: same flight number on the desk-local date the loss started or ended, from the
+// seed's flights table (SEA flight-status listings). Null when the table has no such row.
+const flightKey = value => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function flightDetails(data, revision) {
+  if (!revision.flight || !data.flights?.length) return null;
+  const key = flightKey(revision.flight);
+  const dates = new Set([localDate(revision.loss_window.start), localDate(revision.loss_window.end)]);
+  const row = data.flights.find(flight => flightKey(flight.flight_number) === key && dates.has(flight.date));
+  if (!row) return null;
+  const {flight_number, airline, direction, airport, city, scheduled_at, gate, baggage_claim} = row;
+  return {flight_number, airline, direction, airport, city, scheduled_at, gate, baggage_claim};
+}
+
+// What a desk publishes, as in force on the virtual date: the SEA page edition for the terminal desk.
+function deskView(desk, now, data) {
+  const base = {...desk, offset: '-08:00', hold_days: Object.fromEntries(Object.entries(categories).map(([key, row]) => [key, row.hold_days]))};
+  if (!desk.published) return {...base, source: null};
+  const today = localDate(now);
+  const edition = editionOn(today, data.desk_editions);
+  const ahead = localDate(new Date(Date.parse(now) + 366 * DAY).toISOString());
+  return {...base, office: edition.office.replace(/^On the /, '').replace(/ Level across/, ' level, across'), phone: edition.phone,
+    hours_text: edition.hours_text, closed_days: edition.closed_holidays.map(id => HOLIDAY_NAMES[id]),
+    next_closures: closuresBetween(desk, today, ahead, data.desk_editions).slice(0, 3).map(({date, name}) => ({date, name})),
+    hold_min_days: edition.hold_min_days, updates: edition.updates, drop_boxes: edition.drop_boxes,
+    source: {page: edition.url, edition: edition.id, published_on: edition.effective_from, archive_url: edition.archive_url}};
+}
+
 function reportSummary(ctx, data, report) {
   const revision = currentRevision(report);
   const item = itemFor(data, report.verified_item_id);
@@ -57,12 +86,16 @@ function reportSummary(ctx, data, report) {
     desk_id: revision.desk_id, revision: revision.revision, category: revision.category, loss_window: revision.loss_window,
     location: revision.location, description: revision.description,
     ...compact(Object.fromEntries(REVISION_FIELDS.map(key => [key, revision[key]]))),
+    ...(flightDetails(data, revision) ? {flight_details: flightDetails(data, revision)} : {}),
     status: expired ? 'expired' : report.status,
     filed_at: report.revisions[0].at, updated_at: lastActivity(data, report),
     ...(report.resolution ? {resolution: report.resolution} : {}),
     ...(item ? {hold_until: item.hold_until} : {}),
     ...(referral ? {referral_needed: referral} : {}),
-    ...(state && !expired ? {needs_action: state.reason} : {})
+    ...(state && !expired ? {needs_action: state.reason} : {}),
+    // Where an open report stands with its desk, so a list shows the same stage as the report page.
+    ...(report.status === 'open' && currentReply(report) ? {desk_reply: currentReply(report).outcome} : {}),
+    ...(report.status === 'open' && pendingClaim(data, report) ? {proof_pending: true} : {})
   };
 }
 
@@ -228,12 +261,14 @@ function confirm(ctx, data, kind, args) {
   return commitReturn(ctx, data, report, preview.input, current);
 }
 
-// Offset paging over a stable order. The cursor is the offset of the next row.
-function page(rows, {order = 'oldest', limit, cursor}) {
+// Offset paging over a stable order. The cursor is the offset of the next row. Without a limit a call returns one
+// page of DEFAULT_PAGE rows, so a long notice history never arrives in a single answer.
+const DEFAULT_PAGE = 25;
+function page(rows, {order = 'oldest', limit = DEFAULT_PAGE, cursor}) {
   const ordered = order === 'newest' ? [...rows].reverse() : rows;
   const offset = cursor === undefined ? 0 : Number(cursor);
   if (offset > ordered.length) fail('invalid_cursor', 'The cursor is past the end of the list. Start again without a cursor.');
-  const end = limit ? Math.min(offset + limit, ordered.length) : ordered.length;
+  const end = Math.min(offset + limit, ordered.length);
   return {rows: ordered.slice(offset, end), total: ordered.length, next_cursor: end < ordered.length ? String(end) : null};
 }
 
@@ -258,9 +293,11 @@ function handleTool(ctx, data, name, args) {
   let result;
   switch (name) {
     case 'gatereturn.desks.list':
-      result = {desks: Object.entries(desks).map(([id, desk]) => ({id, ...desk, offset: '-08:00',
-        hold_days: Object.fromEntries(Object.entries(categories).map(([key, row]) => [key, row.hold_days]))})),
-      places, categories: referenceCategories, as_of: ctx.virtual_now};
+      result = {desks: Object.values(desks).map(desk => deskView(desk, ctx.virtual_now, data)), places,
+        // Supported categories list the makes and models from real product pages (seed products, else the reference list).
+        categories: referenceCategories.map(row => row.supported ? {...row, models: (data.products?.length ? data.products : referenceProducts)
+          .filter(product => product.category === row.id).map(({brand, model, colors}) => ({brand, model, colors}))} : row),
+        as_of: ctx.virtual_now};
       break;
     case 'gatereturn.account.get':
       result = {account: accountView(ctx, data), as_of: ctx.virtual_now};

@@ -16,7 +16,7 @@ for (const name of Object.keys(scenarios)) {
 
 test('category policy requires identification and corroboration, with no private evidence in public summaries', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(categories).map(([key, value]) => [key, value.hold_days])),
-    {headphones: 8, umbrella: 5, backpack: 10});
+    {headphones: 30, umbrella: 30, backpack: 30});
   for (const [category, {proof_fields: [identify, corroborate]}] of Object.entries(categories)) {
     const item = {id: 'known-item'};
     const candidates = [{item, evidence: {[identify]: 'Mark', [corroborate]: 'Record'}}];

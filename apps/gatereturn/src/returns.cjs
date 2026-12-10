@@ -24,7 +24,7 @@ function returnIssue(data, report, arrangement, now) {
   }
   const desk = desks[currentRevision(report).desk_id];
   const address = accountFor(data, report.account_id).addresses.find(row => row.id === arrangement.terms.address.id);
-  const quote = shippingQuote(desk, address, now);
+  const quote = shippingQuote(desk, address, now, data.desk_editions);
   return shippingIssue(address, quote, now, item.hold_until) ||
     (Date.parse(quote.arrival_at) > Date.parse(arrangement.terms.arrival_at) ? 'shipping_quote_changed' : null);
 }
@@ -34,13 +34,13 @@ function options(ctx, data, report) {
   const item = itemFor(data, report.verified_item_id);
   const desk = desks[currentRevision(report).desk_id];
   const account = accountFor(data, report.account_id);
-  const windows = pickupWindows(desk, now, item.hold_until);
+  const windows = pickupWindows(desk, now, item.hold_until, data.desk_editions);
   return {
     collectors: collectorOptions(ctx, account),
     pickup_windows: windows,
     pickup_unavailable_reason: windows.length ? null : 'no_window_before_hold',
     addresses: account.addresses.map(address => {
-      const quote = shippingQuote(desk, address, now);
+      const quote = shippingQuote(desk, address, now, data.desk_editions);
       const reason = shippingIssue(address, quote, now, item.hold_until);
       return {address: addressView(address), quote, available: !reason, reason};
     })
@@ -67,15 +67,15 @@ function planReturn(ctx, data, report, input) {
   if (input.method === 'shipping') {
     const address = account.addresses.find(row => row.id === input.address_id);
     if (!address) fail('return_unavailable', 'Choose a saved address.');
-    const quote = shippingQuote(desk, address, now);
+    const quote = shippingQuote(desk, address, now, data.desk_editions);
     const issue = shippingIssue(address, quote, now, item.hold_until);
     if (issue) fail('return_unavailable', issue);
     terms = {address: addressView(address), ...quote, hold_until: item.hold_until};
   } else {
     const collector = collectorOptions(ctx, account).find(row => row.id === input.collector_id && row.method === input.method);
     if (!collector) fail('return_unavailable', 'Choose an eligible collector for this method.');
-    if (!isPickupWindow(desk, input.pickup_window, now, item.hold_until)) {
-      fail('return_unavailable', 'Choose a future pickup window within desk hours and the hold deadline.');
+    if (!isPickupWindow(desk, input.pickup_window, now, item.hold_until, data.desk_editions)) {
+      fail('return_unavailable', 'Choose a future pickup window on a day the desk is open, within desk hours and the hold deadline.');
     }
     terms = {collector_id: collector.id, pickup_window: input.pickup_window, hold_until: item.hold_until};
   }

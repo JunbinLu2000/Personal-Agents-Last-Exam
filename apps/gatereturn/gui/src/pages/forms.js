@@ -115,6 +115,13 @@ function contactFields(ctx, compact = false) {
   return compact ? rows : rows;
 }
 
+// Suggestions for Brand and Model: the makes and models from real product pages that desks.list returns.
+function modelLists(ctx) {
+  const models = ctx.categories.flatMap(row => row.models || []);
+  return [h('datalist', {id: 'dl-brand'}, ...[...new Set(models.map(row => row.brand))].map(brand => h('option', {value: brand}))),
+    h('datalist', {id: 'dl-model'}, ...models.map(row => h('option', {value: row.model}, row.brand)))];
+}
+
 function placeOptions(ctx) {
   return [['', 'Select place'], ...ctx.places.map(row => [row.value, row.value])];
 }
@@ -153,13 +160,15 @@ export async function reportForm(ctx, app) {
       const args = {action: 'file', ...reportArgs(ctx, draft.values)};
       const preview = await previewReport(app, args, draft.observed);
       const desk = ctx.desks.find(row => row.id === preview.terms.desk_id);
-      await review(ctx, app, {
+      // The preview itself commits (it stores the review) and moves GateReturn to a new version. If the traveler goes
+      // Back, the form adopts that version, so submitting again does not report a change made by someone else.
+      if (!await review(ctx, app, {
         title: 'Review your report', preview, confirmLabel: 'Submit report',
         rows: [['Handled by', desk.name + ', ' + desk.office], ['Item', args.item.name], ['Category', titleCase(args.category)],
           ['Where', placeText(args.location)], ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
           ['Flight', args.flight], ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person'], ['Cost', 'Free']],
         onConfirmed: result => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference + '?filed=1'); }
-      });
+      })) draft.observed = preview.version;
       submit.disabled = false;
     } catch (error) {
       draft.banner = error;
@@ -169,14 +178,15 @@ export async function reportForm(ctx, app) {
   }},
   draft.banner ? conflictBanner(app, draft, draft.banner) : null,
   summary,
+  ...modelLists(ctx),
   h('section', {class: 'form-section'}, h('h2', {class: 'section-label'}, 'Your contact information'),
     h('div', {class: 'grid2'}, ...contactFields(ctx))),
   h('section', {class: 'form-section'}, h('h2', {class: 'section-label'}, 'About the item'),
     h('div', {class: 'grid2'},
       F(draft, 'Item Name', 'item_name', input(draft, 'item_name', {placeholder: 'Black Sony WH-1000XM5 headphones', maxlength: 120}), {required: true, wide: true}),
       F(draft, 'Category', 'category', select(draft, 'category', categoryOptions(ctx)), {required: true}),
-      F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Sony, Bose, Totes, Osprey…', maxlength: 80})),
-      F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'WH-1000XM5, Daylite Plus…', maxlength: 80})),
+      F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Sony, Bose, Totes, Osprey…', maxlength: 80, list: 'dl-brand'})),
+      F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'WH-1000XM5, Daylite Plus…', maxlength: 80, list: 'dl-model'})),
       F(draft, 'Color', 'color', input(draft, 'color', {placeholder: 'Black, navy, olive…', maxlength: 60})),
       F(draft, 'Material', 'material', input(draft, 'material', {placeholder: 'Leather, nylon, plastic…', maxlength: 60})),
       field('Serial Number', h('input', {id: 'f-serial', disabled: true, placeholder: 'Asked privately later'}),
@@ -262,11 +272,11 @@ export async function airlineForm(ctx, app) {
     try {
       const args = {action: 'file', ...reportArgs(ctx, v)};
       const preview = await previewReport(app, args, draft.observed);
-      await review(ctx, app, {title: 'Review your lost report', preview, confirmLabel: 'Submit report',
+      if (!await review(ctx, app, {title: 'Review your lost report', preview, confirmLabel: 'Submit report',
         rows: [['Handled by', 'Airline Cabin Property'], ['Item', args.item.name], ['Flight', args.flight], ['Where on board', args.location.details],
           ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
           ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person']],
-        onConfirmed: result => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference + '?filed=1'); }});
+        onConfirmed: result => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference + '?filed=1'); }})) draft.observed = preview.version;
       submit.disabled = false;
     } catch (error) {
       draft.banner = error;
@@ -280,8 +290,9 @@ export async function airlineForm(ctx, app) {
     F(draft, 'Item Type', 'category', select(draft, 'category', categoryOptions(ctx)), {required: true}),
     F(draft, 'Color/Pattern', 'color', input(draft, 'color', {placeholder: 'Black, navy, striped…', maxlength: 60})),
     F(draft, 'Item name', 'item_name', input(draft, 'item_name', {placeholder: 'Bose QuietComfort Ultra headphones', maxlength: 120}), {required: true}),
-    F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Bose', maxlength: 80})),
-    F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'QuietComfort Ultra', maxlength: 80})),
+    F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Bose', maxlength: 80, list: 'dl-brand'})),
+    F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'QuietComfort Ultra', maxlength: 80, list: 'dl-model'})),
+    ...modelLists(ctx),
     F(draft, 'Anything else we should know?', 'description', textarea(draft, 'description', {placeholder: 'Share what makes your item unique', maxlength: 1500}), {required: true})),
   lfCard('Contact Information', true, ...contactFields(ctx).slice(0, 4).map(row => { row.classList.add('lf-ro'); return row; }),
     h('p', {class: 'hint'}, 'From your GateReturn account. ', link('/help#contact', {}, 'Need to change it?'))),
@@ -307,7 +318,7 @@ export async function airlineForm(ctx, app) {
 // --- Amend (W1) -----------------------------------------------------------------------------------------
 
 async function ownReport(app, reference) {
-  const {reports} = await app.read('reports.list');
+  const {reports} = await app.readAll('reports.list', {}, 'reports');
   const summary = reports.find(row => row.reference === reference);
   if (!summary) throw Object.assign(new Error('Report not found'), {code: 'not_found'});
   return (await app.read('reports.get', {report_id: summary.report_id})).report;
@@ -345,12 +356,12 @@ export async function editForm(ctx, app, reference) {
       const args = {action: 'amend', report_id: report.report_id, ...all};
       const preview = await previewReport(app, args, draft.observed);
       const referral = preview.terms.referral_needed;
-      await review(ctx, app, {title: 'Review your changes', preview, confirmLabel: 'Save changes',
+      if (!await review(ctx, app, {title: 'Review your changes', preview, confirmLabel: 'Save changes',
         warning: referral ? 'The place you chose is handled by ' + ctx.desks.find(row => row.id === referral).name + '. ' + desk.name + ' keeps the report until it refers it; you will then confirm the transfer.' : null,
         rows: [['Report', reference], ['Item', all.item.name], ['Where', placeText(all.location)],
           ['When', day(all.loss_window.start, {year: true}) + ', ' + clock(all.loss_window.start) + '–' + clock(all.loss_window.end)],
           ['Flight', all.flight], ['Description', all.description], ['Handled by', desk.name]],
-        onConfirmed: () => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + reference + '?updated=1'); }});
+        onConfirmed: () => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + reference + '?updated=1'); }})) draft.observed = preview.version;
       save.disabled = false;
     } catch (error) {
       draft.banner = error;
@@ -377,7 +388,7 @@ export async function editForm(ctx, app, reference) {
   return h('div', {class: 'wrap page narrow'},
     h('nav', {class: 'crumbs', 'aria-label': 'Breadcrumb'}, h('ol', {}, h('li', {}, link('/reports', {}, 'My reports')), h('li', {}, link('/reports/' + reference, {}, reference)), h('li', {}, h('span', {'aria-current': 'page'}, 'Update')))),
     h('h1', {class: 'page-title'}, 'Update report ' + reference),
-    h('p', {}, desk.name + ' uses the updated details from the moment you save. Version ' + report.revision + ' was saved ' + when(report.revisions.at(-1).at) + '.'),
+    h('p', {}, desk.name + ' uses the updated details from the moment you save. ' + (report.revision > 1 ? 'Last updated ' : 'Filed ') + when(report.revisions.at(-1).at) + '.'),
     form);
 }
 
@@ -412,9 +423,9 @@ export async function transferForm(ctx, app, reference) {
       const location = {kind: place.kind, area: place.value, ...(draft.values.details.trim() ? {details: draft.values.details.trim()} : {})};
       const args = {action: 'transfer', report_id: report.report_id, location, ...(draft.values.flight.trim() ? {flight: draft.values.flight.trim().toUpperCase()} : {})};
       const preview = await previewReport(app, args, draft.observed);
-      await review(ctx, app, {title: 'Transfer to ' + to.name, preview, confirmLabel: 'Transfer report',
+      if (!await review(ctx, app, {title: 'Transfer to ' + to.name, preview, confirmLabel: 'Transfer report',
         rows: [['Report', reference + ' (the reference stays the same)'], ['From', from.name], ['To', to.name + ', ' + to.office], ['Where', placeText(location)], ['Flight', args.flight]],
-        onConfirmed: () => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + reference + '?transferred=1'); }});
+        onConfirmed: () => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + reference + '?transferred=1'); }})) draft.observed = preview.version;
       go.disabled = false;
     } catch (error) {
       draft.banner = error;

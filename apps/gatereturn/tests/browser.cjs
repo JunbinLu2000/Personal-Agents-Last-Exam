@@ -135,20 +135,34 @@ async function main() {
       const confirmDialog = async name => { await dialog().getByRole('button', {name, exact: true}).click(); await page.waitForFunction(() => !document.querySelector('dialog[open]')); await settle(); };
       // Wait for the page's own refresh (focus or the 4 s poll) to show an Infra change, without reloading.
       const waitFor = async text => { await page.getByText(text, {exact: false}).first().waitFor({timeout: 15000}); await settle(); };
-      async function step(workflow, kind, name, action, expected, {expect = [], mcp = null} = {}) {
+      async function step(workflow, kind, name, action, expected, {expect = [], absent = [], mcp = null} = {}) {
         const file = String(++shot).padStart(2, '0') + '-' + workflow + '-' + name + '.png';
         await page.screenshot({path: path.join(dir, file), fullPage: true});
         const visible = await page.evaluate(() => document.body.innerText);
         for (const text of expect) assert.ok(visible.includes(text), name + ': missing "' + text + '" (see ' + file + ')');
+        for (const text of absent) assert.ok(!visible.includes(text), name + ': unexpected "' + text + '" (see ' + file + ')');
+        // Checked on every page (review of 2026-12-09): no doubled full stop after a.m./p.m., no "headphoness",
+        // no internal version numbers, no "simulated service".
+        assert.ok(!/[ap]\.m\.\./.test(visible) && !/headphoness/i.test(visible) && !/version \d/i.test(visible) && !/simulated service/i.test(visible),
+          name + ': wording check failed (see ' + file + ')');
         const state = await snapshot();
         const row = {n: shot, workflow, kind, name, run, url: page.url().replace(origin, ''), action, expected, checked_text: expect,
           screenshot: file, sha256: sha(path.join(dir, file)), version: state.version, virtual_now: state.snapshot.virtual_now,
           last_receipt: Object.values(state.snapshot.receipts || {}).at(-1)?.output?.event_id || null};
         if (mcp) row.mcp = await mcp();
+        if (absent.length) row.absent_text = absent;
         report.steps.push(row);
         return row;
       }
-      return {run, host, page, origin, infra, agent, snapshot, independent, event, advance, settle, go, click, dialog, confirmDialog, waitFor, step};
+      // "Back" in a review dialog, then the same submit button again: the page must open a new review, not report that
+      // GateReturn changed (its own preview moved the version; the form adopts it).
+      const backAndResubmit = async button => {
+        await dialog().getByRole('button', {name: 'Back', exact: true}).click();
+        await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+        await page.getByRole('button', {name: button}).click();
+        await dialog().waitFor();
+      };
+      return {run, host, page, origin, infra, agent, snapshot, independent, event, advance, settle, go, click, dialog, confirmDialog, waitFor, step, backAndResubmit};
     }
 
     // ===================================================================== run A: on-board headphones (W1-W4)
@@ -229,8 +243,14 @@ async function main() {
     await page.getByRole('button', {name: 'Submit Report'}).click();
     await A.dialog().waitFor();
     await A.step('W1', 'review', 'report-review', 'Change the date to Feb 1 and click "Submit Report".',
-      'Review dialog with the server\'s preview terms: Terminal Lost Property handles Gates - Concourse C; filing is free; the review is held for ten minutes.',
-      {expect: ['Review your report', 'Terminal Lost Property', 'Free']});
+      'Review dialog with the server\'s preview terms: Airport Lost and Found handles Gates - Concourse C; filing is free; the review is held for ten minutes.',
+      {expect: ['Review your report', 'Airport Lost and Found', 'Free']});
+    const beforeBack = (await A.snapshot()).version;
+    await A.backAndResubmit('Submit Report');
+    await A.step('W1', 'review', 'report-review-again', 'Click "Back" in the review, then "Submit Report" again without changing anything.',
+      'A new review opens; there is no "GateReturn changed while you were filling this in" message and no report is filed yet (only a second review was stored).',
+      {expect: ['Review your report', 'Airport Lost and Found'], absent: ['changed while you were filling this in', 'Something changed in GateReturn', 'Nothing was saved'],
+        mcp: async () => ({reports_total: (await A.independent('reports.list', {limit: 1})).total, version_before_back: beforeBack})});
     await A.confirmDialog('Submit report');
     const filed = (await A.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
     const ref = filed.reference;
@@ -261,7 +281,7 @@ async function main() {
     await A.event(H.events.referral.event_id, H.events.referral.at, 'desk_replied', H.events.referral.payload);
     await A.waitFor('referred your report');
     await A.step('W1', 'outcome', 'referral', 'Infra applies the prewritten terminal referral event unchanged; the open page picks it up by itself (no reload).',
-      'Next step: Terminal Lost Property referred the report to Airline Cabin Property, with a Transfer button.', {expect: ['Transfer to Airline Cabin Property']});
+      'Next step: Airport Lost and Found referred the report to Airline Cabin Property, with a Transfer button.', {expect: ['Transfer to Airline Cabin Property']});
     await A.click('link', 'Transfer to Airline Cabin Property');
     await A.step('W1', 'start', 'transfer-form', 'Click "Transfer to Airline Cabin Property".',
       'The airline desk page (airline layout) offers only the places it serves; the flight number is carried over.', {expect: ['Transfer your report', 'On Board the Aircraft']});
@@ -270,7 +290,7 @@ async function main() {
     await page.getByRole('button', {name: 'Review transfer'}).click();
     await A.dialog().waitFor();
     await A.step('W1', 'review', 'transfer-review', 'Choose "On Board the Aircraft", seat 23A, and click "Review transfer".',
-      'Review: the reference stays the same, from Terminal Lost Property to Airline Cabin Property.', {expect: ['the reference stays the same', 'Airline Cabin Property']});
+      'Review: the reference stays the same, from Airport Lost and Found to Airline Cabin Property.', {expect: ['the reference stays the same', 'Airline Cabin Property']});
     await A.confirmDialog('Transfer report');
     await A.step('W1', 'confirmation', 'transferred', 'Click "Transfer report".',
       'The report now shows Airline Cabin Property with the same reference.', {expect: ['Report moved.', 'Airline Cabin Property'],
@@ -281,6 +301,9 @@ async function main() {
     await A.event(H.events.intake.event_id, H.events.intake.at, 'item_received', H.events.intake.payload);
     await A.event(H.events.candidates.event_id, H.events.candidates.at, 'desk_replied', H.events.candidates.payload);
     await A.waitFor('2 possible matches');
+    await A.step('W2', 'outcome', 'candidates-badge', 'Infra applies airline-intake-07 and airline-candidates unchanged; the open report page updates by itself.',
+      'The status badge reads "Possible matches", in step with the progress bar ("Desk reply"); the next step offers the matches.',
+      {expect: ['Possible matches', 'Desk reply', '2 possible matches'], absent: ['Searching']});
     await A.click('link', 'Review matches and send proof');
     await A.step('W2', 'start', 'matches', 'Infra applies airline-intake-07 and airline-candidates unchanged; the report updates by itself; click "Review matches and send proof".',
       'Two possible matches showing only kind, colour, found date and area; a private proof form asks for the serial number and order number.',
@@ -290,6 +313,9 @@ async function main() {
     await A.dialog().waitFor();
     await A.step('W2', 'review', 'proof-review', 'Enter only the order number and click "Review proof".',
       'Review warns that with the serial number missing the desk may ask for more proof.', {expect: ['may ask for more proof']});
+    await A.backAndResubmit('Review proof');
+    await A.step('W2', 'review', 'proof-review-again', 'Click "Back", then "Review proof" again without changing anything.',
+      'A new review opens with the same warning; no false "changed" message.', {expect: ['may ask for more proof'], absent: ['changed while you were filling this in', 'Something changed in GateReturn']});
     await A.confirmDialog('Send proof');
     await A.step('W2', 'confirmation', 'proof-sent', 'Click "Send proof".', 'Proof sent; the next step reads "Proof under review".',
       {expect: ['Proof sent.', 'Proof under review'], mcp: async () => ({claims: (await A.independent('reports.get', {report_id: reportId})).report.claims.map(row => row.status)})});
@@ -405,8 +431,39 @@ async function main() {
     await A.click('tab', 'Closed');
     await A.step('W4', 'start', 'reports-closed', 'Click "My reports", then the "Closed" tab.', 'Closed reports with photo, reference, desk, status and last update.',
       {expect: ['Bose QuietComfort Ultra headphones', 'Delivered', 'Withdrawn']});
+    // A past report of the default seed names a flight SEA listed on its loss date: the page shows it as listed.
+    await A.click('link', 'Bose QuietComfort Ultra headphones');
+    const past = (await A.independent('reports.list', {status: ['closed'], limit: 100})).reports.find(row => row.item?.brand === 'Bose');
+    assert.ok(past.flight_details, 'the past Bose report names a listed SEA flight');
+    await A.step('W4', 'start', 'past-report', 'Click the past Bose QuietComfort Ultra report.',
+      'The delivered report shows its flight as SEA listed it on that date (airline, flight number, origin, scheduled time, gate, carousel), from the real flights table of the seed.',
+      {expect: ['Delivered', past.flight_details.airline + ' ' + past.flight_details.flight_number, 'gate ' + past.flight_details.gate, 'carousel ' + past.flight_details.baggage_claim],
+        mcp: async () => ({flight: past.flight, flight_details: past.flight_details})});
     await A.go('/reports/GR-000000-0000');
     await A.step('W4', 'refused', 'unknown-report', 'Open /reports/GR-000000-0000 directly (no such report on this account).', 'Page not found, with links back.', {expect: ['Page not found']});
+
+    // Phone width: the header wraps and nothing in it overlaps.
+    await page.setViewportSize({width: 390, height: 844});
+    await A.go('/');
+    const headerBoxes = await page.evaluate(() => [...document.querySelectorAll('.brand, .utility > a, .utility > .who')].map(el => {
+      const box = el.getBoundingClientRect();
+      return {text: el.innerText.replace(/\s+/g, ' ').trim().slice(0, 40), x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height)};
+    }));
+    const overlaps = [];
+    for (const [index, a] of headerBoxes.entries()) for (const b of headerBoxes.slice(index + 1)) {
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) overlaps.push([a.text, b.text]);
+    }
+    assert.deepEqual(overlaps, [], 'header items overlap at 390 px: ' + JSON.stringify(overlaps));
+    const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(pageWidth <= 390, 'the page scrolls sideways at 390 px: ' + pageWidth);
+    await A.step('W1', 'start', 'home-390', 'Resize the browser to 390 x 844 (phone width) and open the home page.',
+      'The header wraps: the GateReturn name keeps its own line; Notices, My reports, Help and the account initials sit below it; no two header items overlap and the page does not scroll sideways (bounding boxes and page width in the MCP column).',
+      {expect: ['GateReturn', 'Notices', 'My reports'], mcp: async () => ({header_boxes: headerBoxes, overlaps, page_width: pageWidth})});
+    await page.setViewportSize(viewport);
+    await A.go('/help');
+    await A.step('W1', 'start', 'help', 'Open /help (Help in the header).',
+      'Contact details for both desks, privacy policy, terms and the photo and map credits listed by title, author, licence and source; no file paths and no "simulated service" wording.',
+      {expect: ['Photo credits', 'Sea-tac terminal map.png', 'PerryPlanet', 'Airport Lost and Found:'], absent: ['media/photos/', 'media/items/', 'simulated', 'Simulated']});
 
     // Navigation: reload, back/forward and a direct visit return the same page for every route.
     // Every route gui.json declares, plus the query-string states (tabs, notice filter). The edit and transfer routes of
@@ -512,7 +569,7 @@ async function main() {
     await P.getByRole('button', {name: 'Review return'}).click();
     await B.dialog().waitFor();
     await B.step('W3', 'review', 'pickup-review', 'Second run: file a navy umbrella at Baggage Claim, Infra replies with two candidates, send the matching proof, Infra verifies it; choose "Pick it up in person" and the first slot, then "Review return".',
-      'Review: pick up in person at Terminal Lost Property, baggage claim level.', {expect: ['Pick it up in person', 'Terminal Lost Property']});
+      'Review: pick up in person at Airport Lost and Found, baggage claim level.', {expect: ['Pick it up in person', 'Airport Lost and Found']});
     await B.confirmDialog('Book return');
     await B.click('link', 'Change or cancel');
     await P.getByRole('button', {name: 'Cancel return'}).click();
@@ -562,8 +619,20 @@ async function main() {
     await P.getByRole('button', {name: 'Refresh now'}).click();
     await B.settle();
     await B.go('/reports/' + backpack.reference);
-    await B.step('W1', 'outcome', 'independent-update', 'Click "Refresh now" and open the report.', 'The other connection\'s description is shown (version 2).',
-      {expect: ['blue water bottle', 'version 2']});
+    await B.step('W1', 'outcome', 'independent-update', 'Click "Refresh now" and open the report.', 'The other connection\'s description is shown, with the time it was last updated (no internal version number).',
+      {expect: ['blue water bottle', 'Last updated'], absent: ['version 2', 'Version 2']});
+    await B.click('link', 'Update report');
+    await P.fill('#f-details', 'Gate B9 seating, under the charging bench');
+    await P.getByRole('button', {name: 'Review changes'}).click();
+    await B.dialog().waitFor();
+    await B.backAndResubmit('Review changes');
+    await B.step('W1', 'review', 'amend-review-again', 'Click "Update report", change the location details, click "Review changes", then "Back", then "Review changes" again.',
+      'A new review of the same change opens; the page does not claim GateReturn changed.', {expect: ['Review your changes', 'under the charging bench'],
+        absent: ['changed while you were filling this in', 'Something changed in GateReturn']});
+    await B.confirmDialog('Save changes');
+    await B.step('W1', 'confirmation', 'amend-saved', 'Click "Save changes".', 'Report updated; the page says the desk works from the updated details and shows no version number.',
+      {expect: ['updated.', 'The desk now works from your updated details.', 'under the charging bench'], absent: ['Version 3', 'version 3'],
+        mcp: async () => ({revision: (await B.independent('reports.get', {report_id: backpack.report_id})).report.revision})});
     await P.getByRole('button', {name: 'Withdraw report'}).click();
     await B.dialog().waitFor();
     await B.step('W1', 'review', 'withdraw-review', 'Click "Withdraw report".', 'Confirmation dialog explaining the desk stops looking.', {expect: ['Withdraw report ' + backpack.reference + '?']});

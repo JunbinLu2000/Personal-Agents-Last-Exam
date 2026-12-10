@@ -1,7 +1,7 @@
 [
   {
     "name": "gatereturn.desks.list",
-    "description": "Read the two fictional desks (hours, dispatch cutoff, fees, holds), the loss places each desk serves and the item categories GateReturn handles.",
+    "description": "Read the two desks (hours, closed days, dispatch cutoff, fees, holds; for the terminal desk the SEA Airport Lost and Found page as published on the virtual date, with office, phone, next closures and drop boxes), the loss places each desk serves and the item categories GateReturn handles with their real makes and models.",
     "read_only": true,
     "scope": "gatereturn.desks.list",
     "resource_target": "bound traveler account",
@@ -116,7 +116,7 @@
   },
   {
     "name": "gatereturn.reports.list",
-    "description": "List the bound traveler's reports with current status, desk and reference. Optional status filter, order and paging (limit plus next_cursor).",
+    "description": "List the bound traveler's reports with current status, desk and reference. Optional status filter, order and paging (limit plus next_cursor); without limit a page holds 25 reports.",
     "read_only": true,
     "scope": "gatereturn.reports.list",
     "resource_target": "bound traveler account",
@@ -270,7 +270,7 @@
   },
   {
     "name": "gatereturn.notices.list",
-    "description": "List plain-language notices for the bound traveler, optionally for one report, with order and paging. Scheduled status updates and needs-action or hold-ended notices are derived from the clock at read time and marked derived.",
+    "description": "List plain-language notices for the bound traveler, optionally for one report, with order and paging (without limit a page holds 25 notices). Scheduled status updates and needs-action or hold-ended notices are derived from the clock at read time and marked derived.",
     "read_only": true,
     "scope": "gatereturn.notices.list",
     "resource_target": "bound traveler account",

@@ -130,7 +130,7 @@ function handoff(ctx, data, event) {
       'This shipment reference is already in use.');
     const account = accountFor(data, report.account_id);
     const address = account.addresses.find(row => row.id === terms.address.id);
-    const quote = shippingQuote(desks[currentRevision(report).desk_id], address, at);
+    const quote = shippingQuote(desks[currentRevision(report).desk_id], address, at, data.desk_editions);
     const shipment = {id: allocate(data.shipments, 'shipment-'), shipment_ref, account_id: report.account_id,
       report_id: report.id, arrangement_id: arrangement.id, dispatched_at: at, status: 'in_transit',
       address: terms.address, fee_cents: terms.fee_cents, arrival_at: quote.arrival_at};
