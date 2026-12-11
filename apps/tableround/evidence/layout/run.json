@@ -4,11 +4,11 @@
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "121af8499c128e49f2ea6c3209b195f99fa594c3"
+    "commit": "a54e1023a1809faffa1e1ec636eb2abf5e911f5a"
   },
   "package": {
-    "files": 106,
-    "sha256": "8e847a7eb2db9842059796afebbac9bdcf751de0e914344be50c0e7bc61d2c24"
+    "files": 108,
+    "sha256": "53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104"
   },
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nleagues: top bar 151  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 8%  title \"Start Your Search | start.gg\"\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 40px/1 cells  pictures 43%  title \"cardd's basemen... | Details\"\nregister: top bar 73  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"cardd's basemen... | Register\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 194px/5 cells  pictures 0%  title \"cardd's basemen... | Overview\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Curtin Esports ... | Teams\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Curtin Esports PRIME Doubles\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/6 cells  pictures 0%  title \"Curtin Esports ... | Standings\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 141px/1 cells  pictures 0%  title \"Curtin Esports ... | Matches\"\n8 of 8 pages measured -> <repo>\\apps\\tableround\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 8",
@@ -26,7 +26,7 @@
     "reference": 8,
     "candidate": 0
   },
-  "measured_at": "2026-12-08T06:28:22.945Z",
+  "measured_at": "2026-12-11T05:17:57.221Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -51,7 +51,7 @@
       "run": "tableround-layout-history",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)",
-      "seed_sha256": "555f6edd821832dd2a7206e51d3423f4857af1ddb87ff1a6fa3a41ad10df5da6,a7973c19d88c123e9de0f52f6effe18c9e63917315e2729aab9ebd9beba0255e,b78673dd5e0fca4fdc9a4e70d979add3a36fb2bfdfa215adf5f2e7d2b153a278,fcef8d52d148ebc9142f326e5bb62ba3abf108f2d756d43938b07cd192a04522",
+      "seed_sha256": "8393269a1be44a8f91e78be926cdf93823f2cbbc9a1ef6390e598d122cbdbe9b,81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb,95cb3a5d2050e84096043fa99d4240a930d2b903c7de84de0b2ddbd9e52a253d,033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6",
       "virtual_now": "2026-12-31T23:59:59-08:00",
       "profile": "sandbox",
       "state_dir": "temporary"

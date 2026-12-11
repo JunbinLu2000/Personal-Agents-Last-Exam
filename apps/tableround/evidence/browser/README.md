@@ -1,8 +1,8 @@
 # TableRound browser walkthrough
 
-Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-08T06:21:17.364Z.
+Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-11T05:10:33.272Z.
 
-App 1.0.0, commit `121af8499c128e49f2ea6c3209b195f99fa594c3`; package sha256 `8e847a7eb2db9842059796afebbac9bdcf751de0e914344be50c0e7bc61d2c24` (106 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
+App 1.0.0, commit `a54e1023a1809faffa1e1ec636eb2abf5e911f5a`; package sha256 `53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104` (108 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh run and loads its seed through a separate Infra MCP connection; the desk and other captains act only as Infra events (listed under each step that used them). After each write, a separate Agent MCP connection reads the same run back ("MCP read-back").
 
@@ -17,7 +17,7 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-w2-w4-mei` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-w2-sunday-only` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-w2-w4-agreement` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
-| `tableround-history` | `fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)` (sha256 `555f6edd8218`) | tr-inez (Inez, captain of Copper) | 2026-12-31T23:59:59-08:00 |
+| `tableround-history` | `fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)` (sha256 `8393269a1be4`) | tr-inez (Inez, captain of Copper) | 2026-12-31T23:59:59-08:00 |
 
 ## Ordered steps
 
@@ -112,7 +112,7 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | 87 | lists | filter | `/notices?league=lt-2026-03&kind=dispute_opened` | Choose League "March 2026" and Kind "Dispute opened", click "Apply". | Empty state: no notifications match these filters, with a link to show all. | "No notifications match these filters." | 2.0 | `{"total":0}` | [87-lists-notices-filter.png](87-lists-notices-filter.png) |
 | 88 | lists | list | `/history` | Open History. | History opens on the latest month with records (December 2026), newest first, 20 per page. | "records in December 2026" | 2.0 | `{"total":34}` | [88-lists-history-latest.png](88-lists-history-latest.png) |
 | 89 | lists | filter | `/history?month=2025-03&kind=match_result` | Choose March 2025 and "Result", click "Apply". | Only the March 2025 results, with team names and scores in home–away order. | "6 records in March 2025" | 2.0 | `{"total":6}` | [89-lists-history-filter.png](89-lists-history-filter.png) |
-| 90 | lists | filter | `/history?month=2026-11&kind=public_event` | Choose November 2026 and "Public event", click "Apply". | The real public record of the dataset: the World Othello Federation's Singapore Othello Master Serie on Nov 15, 2026 (8 players), with a link to its results page. | "1 record in November 2026"; "Singapore Othello Master Serie · Singapore · Individual classical tournament · 8 players"; "Results at the source" | 2.0 | `{"records":[{"record_id":"public/wof-7918-2026-11-15","occurred_on":"2026-11-15","provenance":{"status":"real","source_id":"wof-ratings","dataset_id":"tableround-history"}}]}` | [90-lists-history-public-event.png](90-lists-history-public-event.png) |
+| 90 | lists | filter | `/history?month=2026-11&kind=public_event` | Choose November 2026 and "Public event", click "Apply". | Real tournaments of November 2026 from the public sources (19 records, newest first), each with a link to its results page; the month includes the World Othello Federation's Singapore Othello Master Serie on Nov 15, 2026 (8 players). | "19 records in November 2026"; "Melbourne open · Australia · Othello, classical tournament · 8 players"; "Results at the source" | 2.0 | `{"total":19,"newest":"public/wof-7924-2026-11-29","by_source":{"wof-ratings":19}}` | [90-lists-history-public-event.png](90-lists-history-public-event.png) |
 
 ## Infra events applied
 
@@ -225,7 +225,7 @@ Every link on each route is opened (internal links lead to a real page; file lin
 | `tableround-history` | `/?when=past&page=2` | 33 | 15 | 1 | 1 | - |
 | `tableround-history` | `/?when=past&q=March` | 18 | 9 | 1 | 1 | - |
 | `tableround-history` | `/notices?page=3` | 26 | 13 | 1 | 2 | - |
-| `tableround-history` | `/history?month=2025-03` | 20 | 5 | 1 | 2 | - |
+| `tableround-history` | `/history?month=2025-03` | 32 | 7 | 1 | 2 | - |
 | `tableround-history` | `/league/lt-2025-03` | 21 | 12 | 0 | 0 | - |
 | `tableround-history` | `/league/lt-2025-03/event/bracket` | 32 | 16 | 0 | 0 | - |
 
@@ -323,4 +323,4 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 
 ## Console and network
 
-Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 5. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.
+Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 6. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.

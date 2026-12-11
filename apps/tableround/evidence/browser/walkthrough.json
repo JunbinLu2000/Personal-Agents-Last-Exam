@@ -1,15 +1,15 @@
 {
   "schema": "tableround.browser-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-08T06:21:17.364Z",
+  "captured_at": "2026-12-11T05:10:33.272Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "121af8499c128e49f2ea6c3209b195f99fa594c3"
+    "commit": "a54e1023a1809faffa1e1ec636eb2abf5e911f5a"
   },
   "package": {
-    "files": 106,
-    "sha256": "8e847a7eb2db9842059796afebbac9bdcf751de0e914344be50c0e7bc61d2c24"
+    "files": 108,
+    "sha256": "53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,7 +26,7 @@
   "runs": [
     {
       "run": "tableround-w1-last-seat",
-      "origin": "http://127.0.0.1:55278",
+      "origin": "http://127.0.0.1:63164",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -36,7 +36,7 @@
     },
     {
       "run": "tableround-w1-offer",
-      "origin": "http://127.0.0.1:49450",
+      "origin": "http://127.0.0.1:56266",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -46,7 +46,7 @@
     },
     {
       "run": "tableround-w1-offer-expiry",
-      "origin": "http://127.0.0.1:60330",
+      "origin": "http://127.0.0.1:51352",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -56,7 +56,7 @@
     },
     {
       "run": "tableround-w1-field-full",
-      "origin": "http://127.0.0.1:63743",
+      "origin": "http://127.0.0.1:51342",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -66,7 +66,7 @@
     },
     {
       "run": "tableround-w2-w4-mei",
-      "origin": "http://127.0.0.1:61379",
+      "origin": "http://127.0.0.1:51269",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -76,7 +76,7 @@
     },
     {
       "run": "tableround-w2-sunday-only",
-      "origin": "http://127.0.0.1:50278",
+      "origin": "http://127.0.0.1:58891",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -86,7 +86,7 @@
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "origin": "http://127.0.0.1:63222",
+      "origin": "http://127.0.0.1:61768",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -96,10 +96,10 @@
     },
     {
       "run": "tableround-history",
-      "origin": "http://127.0.0.1:50242",
+      "origin": "http://127.0.0.1:51234",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)",
-      "seed_sha256": "555f6edd821832dd2a7206e51d3423f4857af1ddb87ff1a6fa3a41ad10df5da6,a7973c19d88c123e9de0f52f6effe18c9e63917315e2729aab9ebd9beba0255e,b78673dd5e0fca4fdc9a4e70d979add3a36fb2bfdfa215adf5f2e7d2b153a278,fcef8d52d148ebc9142f326e5bb62ba3abf108f2d756d43938b07cd192a04522",
+      "seed_sha256": "8393269a1be44a8f91e78be926cdf93823f2cbbc9a1ef6390e598d122cbdbe9b,81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb,95cb3a5d2050e84096043fa99d4240a930d2b903c7de84de0b2ddbd9e52a253d,033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6",
       "virtual_now": "2026-12-31T23:59:59-08:00",
       "state_dir": "temporary",
       "profile": "sandbox"
@@ -429,7 +429,7 @@
         "Register again"
       ],
       "screenshot": "14-w1-withdrawn.png",
-      "sha256": "92a1a950ce3efed4bb85580b6a0411c86c504bc95efb3c1732f892a5dc084a20",
+      "sha256": "e4511b397fd90a84b0b5fc8e68d7d7acde635e6fe815f3a5229b0f525873dcd1",
       "version": {
         "epoch": 2,
         "revision": 2
@@ -1348,7 +1348,7 @@
         "Moss: 2 of 2 checked in, ready"
       ],
       "screenshot": "44-w3-checkin-ready.png",
-      "sha256": "533113388365532a636048ae9a50275d6da5990fb51c42754034925a4c730132",
+      "sha256": "86d1e1d7a4020ab16aa93f02319a285922da5ee982f14d72be768e88bfc03f1c",
       "version": {
         "epoch": 2,
         "revision": 14
@@ -2961,7 +2961,7 @@
         "records in December 2026"
       ],
       "screenshot": "88-lists-history-latest.png",
-      "sha256": "6f5decf169f08f065710372a0aae57c7c454757703d356242a860838db89867b",
+      "sha256": "179f06875f1e2d02804f39900b848fcadcd2331934b0eaa4c7cce82f1dc1f061",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -2984,7 +2984,7 @@
         "6 records in March 2025"
       ],
       "screenshot": "89-lists-history-filter.png",
-      "sha256": "4c56101c17cf961a760af94a7c23b480a2fec62aa551487f00c58de7b1e86365",
+      "sha256": "5d4c091d8dbf7c2e66ec16c3c01c1dcc33c5918314c91126c233310c66a9b3ad",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -3002,31 +3002,25 @@
       "run": "tableround-history",
       "url": "/history?month=2026-11&kind=public_event",
       "action": "Choose November 2026 and \"Public event\", click \"Apply\".",
-      "expected": "The real public record of the dataset: the World Othello Federation's Singapore Othello Master Serie on Nov 15, 2026 (8 players), with a link to its results page.",
+      "expected": "Real tournaments of November 2026 from the public sources (19 records, newest first), each with a link to its results page; the month includes the World Othello Federation's Singapore Othello Master Serie on Nov 15, 2026 (8 players).",
       "checked_text": [
-        "1 record in November 2026",
-        "Singapore Othello Master Serie · Singapore · Individual classical tournament · 8 players",
+        "19 records in November 2026",
+        "Melbourne open · Australia · Othello, classical tournament · 8 players",
         "Results at the source"
       ],
       "screenshot": "90-lists-history-public-event.png",
-      "sha256": "dfcbbebc0e9b44e24933ac38c58737e7a3e9a151f526ae1ec1966e708f62ee8d",
+      "sha256": "fe3323048a329125d4d8657332bd906cc5df37bdfb0041a1e699bdd750eb27fc",
       "version": {
         "epoch": 2,
         "revision": 0
       },
       "virtual_now": "2026-12-31T23:59:59-08:00",
       "mcp": {
-        "records": [
-          {
-            "record_id": "public/wof-7918-2026-11-15",
-            "occurred_on": "2026-11-15",
-            "provenance": {
-              "status": "real",
-              "source_id": "wof-ratings",
-              "dataset_id": "tableround-history"
-            }
-          }
-        ]
+        "total": 19,
+        "newest": "public/wof-7924-2026-11-29",
+        "by_source": {
+          "wof-ratings": 19
+        }
       }
     }
   ],
@@ -4043,12 +4037,30 @@
     {
       "run": "tableround-history",
       "route": "/history?month=2025-03",
-      "total": 20,
-      "links": 5,
+      "total": 32,
+      "links": 7,
       "buttons": 1,
       "fields": 2,
       "disabled": [],
-      "external_links": []
+      "external_links": [
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7140",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7139",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7138",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7137",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7136",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7195",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7194",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7193",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7135",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7192",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7191",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7134",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7190",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7130",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7129",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7189",
+        "https://www.worldothello.org/ratings/tournament?tournamentID=7128"
+      ]
     },
     {
       "run": "tableround-history",
@@ -4779,27 +4791,32 @@
   "aborted_on_navigation": [
     {
       "run": "tableround-w1-offer",
-      "url": "http://127.0.0.1:49450/api/call",
+      "url": "http://127.0.0.1:56266/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:63743/api/call",
+      "url": "http://127.0.0.1:51342/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
-      "run": "tableround-w2-sunday-only",
-      "url": "http://127.0.0.1:50278/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:63222/api/call",
+      "run": "tableround-w2-w4-mei",
+      "url": "http://127.0.0.1:51269/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:50242/api/call",
+      "url": "http://127.0.0.1:51234/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-history",
+      "url": "http://127.0.0.1:51234/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-history",
+      "url": "http://127.0.0.1:51234/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -4809,137 +4826,137 @@
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:55278/"
+      "url": "http://127.0.0.1:63164/"
     }
   ],
   "probe_responses": [
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/api/call",
+      "url": "http://127.0.0.1:63164/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/api/call",
+      "url": "http://127.0.0.1:63164/api/call",
       "status": 400
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/api/call",
+      "url": "http://127.0.0.1:63164/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/fixtures/minimal.json",
+      "url": "http://127.0.0.1:63164/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/registry.json",
+      "url": "http://127.0.0.1:63164/registry.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/tools.json",
+      "url": "http://127.0.0.1:63164/tools.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/contribution/gui.json",
+      "url": "http://127.0.0.1:63164/contribution/gui.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:55278/fixtures/minimal.json",
+      "url": "http://127.0.0.1:63164/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:63743/api/call",
+      "url": "http://127.0.0.1:51342/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63743/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:51342/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:63743/api/call",
+      "url": "http://127.0.0.1:51342/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63743/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:51342/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:63222/api/call",
+      "url": "http://127.0.0.1:61768/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63222/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:61768/league/lantern-nov/match/r1"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:63222/api/call",
+      "url": "http://127.0.0.1:61768/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63222/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:61768/league/lantern-nov/match/r1"
     }
   ]
 }

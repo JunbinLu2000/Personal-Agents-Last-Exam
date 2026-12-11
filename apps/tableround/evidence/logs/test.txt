@@ -6,234 +6,244 @@ TAP version 13
 # Subtest: w1-last-seat-agent-first: Last seat: the Agent commits first at the shared version
 ok 1 - w1-last-seat-agent-first: Last seat: the Agent commits first at the shared version
   ---
-  duration_ms: 15.7441
+  duration_ms: 15.8337
   ...
 # Subtest: w1-last-seat-peer-first: Last seat: the authored peer registration commits first
 ok 2 - w1-last-seat-peer-first: Last seat: the authored peer registration commits first
   ---
-  duration_ms: 6.5589
+  duration_ms: 6.6731
   ...
 # Subtest: w1-eligibility: Registration and queue eligibility controls
 ok 3 - w1-eligibility: Registration and queue eligibility controls
   ---
-  duration_ms: 11.0428
+  duration_ms: 11.4282
   ...
 # Subtest: w1-offer-accept: Desk review offer, hold and acceptance at 20:59:59
 ok 4 - w1-offer-accept: Desk review offer, hold and acceptance at 20:59:59
   ---
-  duration_ms: 9.0739
+  duration_ms: 9.4786
   ...
 # Subtest: w1-offer-expiry: Offer expiry at exactly 21:00 and the next review
 ok 5 - w1-offer-expiry: Offer expiry at exactly 21:00 and the next review
   ---
-  duration_ms: 12.1092
+  duration_ms: 11.7829
   ...
 # Subtest: w1-offer-cap: Offer hold capped at entry close
 ok 6 - w1-offer-cap: Offer hold capped at entry close
   ---
-  duration_ms: 3.04
+  duration_ms: 3.0865
   ...
 # Subtest: w1-offer-follows-vacancy: The same prewritten review and acceptance follow a different vacancy
 ok 7 - w1-offer-follows-vacancy: The same prewritten review and acceptance follow a different vacancy
   ---
-  duration_ms: 4.4582
+  duration_ms: 5.4012
   ...
 # Subtest: w1-queue-order: Reversed queue order: Moss cannot accept
 ok 8 - w1-queue-order: Reversed queue order: Moss cannot accept
   ---
-  duration_ms: 5.1298
+  duration_ms: 7.1512
   ...
 # Subtest: w1-reschedule-lapses-offer: A reschedule lapses a live offer; only the new origin works
 ok 9 - w1-reschedule-lapses-offer: A reschedule lapses a live offer; only the new origin works
   ---
-  duration_ms: 9.202
+  duration_ms: 10.0017
   ...
 # Subtest: w1-leave-rejoin: Leaving releases the hold; a rejoin goes to the tail; registration cannot jump the queue
 ok 10 - w1-leave-rejoin: Leaving releases the hold; a rejoin goes to the tail; registration cannot jump the queue
   ---
-  duration_ms: 8.7906
+  duration_ms: 8.9755
   ...
 # Subtest: w1-field-lock-four: Field lock with four confirmed team(s)
 ok 11 - w1-field-lock-four: Field lock with four confirmed team(s)
   ---
-  duration_ms: 7.149
+  duration_ms: 7.4032
   ...
 # Subtest: w1-field-lock-three: Field lock with three confirmed team(s)
 ok 12 - w1-field-lock-three: Field lock with three confirmed team(s)
   ---
-  duration_ms: 5.7159
+  duration_ms: 5.247
   ...
 # Subtest: w1-field-lock-two: Field lock with two confirmed team(s)
 ok 13 - w1-field-lock-two: Field lock with two confirmed team(s)
   ---
-  duration_ms: 5.9657
+  duration_ms: 5.9223
   ...
 # Subtest: w1-field-lock-one: Field lock with one confirmed team(s)
 ok 14 - w1-field-lock-one: Field lock with one confirmed team(s)
   ---
-  duration_ms: 5.9997
+  duration_ms: 7.1241
   ...
 # Subtest: w1-field-lock-zero: Field lock with zero confirmed team(s)
 ok 15 - w1-field-lock-zero: Field lock with zero confirmed team(s)
   ---
-  duration_ms: 9.4908
+  duration_ms: 7.3768
   ...
 # Subtest: w2-mei-all-rounds: Mei branch A (all three rounds): invite, read the reply, confirm the substitution
 ok 16 - w2-mei-all-rounds: Mei branch A (all three rounds): invite, read the reply, confirm the substitution
   ---
-  duration_ms: 18.0622
+  duration_ms: 17.5532
   ...
 # Subtest: w2-mei-sunday-only: Mei branch B (Sunday only): read-only decision, then the hold lapses at the deadline
 ok 17 - w2-mei-sunday-only: Mei branch B (Sunday only): read-only decision, then the hold lapses at the deadline
   ---
-  duration_ms: 19.1556
+  duration_ms: 19.3287
   ...
 # Subtest: w2-reconfirm: Reconfirm the original pair
 ok 18 - w2-reconfirm: Reconfirm the original pair
   ---
-  duration_ms: 4.0215
+  duration_ms: 4.0545
   ...
 # Subtest: w2-no-reply: Replacement without a reply fails; the hold lasts until the deadline
 ok 19 - w2-no-reply: Replacement without a reply fails; the hold lasts until the deadline
   ---
-  duration_ms: 8.2591
+  duration_ms: 7.5367
   ...
 # Subtest: w2-decline: A declined invitation cannot replace the partner
 ok 20 - w2-decline: A declined invitation cannot replace the partner
   ---
-  duration_ms: 6.6423
+  duration_ms: 10.2522
   ...
 # Subtest: w2-candidate-committed: A candidate newly committed elsewhere cannot be installed
 ok 21 - w2-candidate-committed: A candidate newly committed elsewhere cannot be installed
   ---
-  duration_ms: 6.9751
+  duration_ms: 6.4596
   ...
 # Subtest: w2-preview-superseded: A preview superseded by another reschedule cannot be confirmed
 ok 22 - w2-preview-superseded: A preview superseded by another reschedule cannot be confirmed
   ---
-  duration_ms: 8.1119
+  duration_ms: 8.4386
   ...
 # Subtest: w2-two-reschedules: A reply naming the first reschedule fails while the second invitation is open
 ok 23 - w2-two-reschedules: A reply naming the first reschedule fails while the second invitation is open
   ---
-  duration_ms: 9.673
+  duration_ms: 12.2086
   ...
 # Subtest: w2-withdraw-reinvite: Withdraw an unanswered invitation, invite another candidate and confirm
 ok 24 - w2-withdraw-reinvite: Withdraw an unanswered invitation, invite another candidate and confirm
   ---
-  duration_ms: 11.2693
+  duration_ms: 11.2208
   ...
 # Subtest: w2-invitation-expiry: An unanswered invitation expires at the exact deadline
 ok 25 - w2-invitation-expiry: An unanswered invitation expires at the exact deadline
   ---
-  duration_ms: 8.8977
+  duration_ms: 8.032
   ...
 # Subtest: w3-door-list: Door list for round one with the substituted lineup
 ok 26 - w3-door-list: Door list for round one with the substituted lineup
   ---
-  duration_ms: 46.6923
+  duration_ms: 53.5145
   ...
 # Subtest: w3-before-lock: No attendance before the field locks
 ok 27 - w3-before-lock: No attendance before the field locks
   ---
-  duration_ms: 2.9785
+  duration_ms: 3.0782
   ...
 # Subtest: w3-bye: No attendance for a team on a bye
 ok 28 - w3-bye: No attendance for a team on a bye
   ---
-  duration_ms: 5.0259
+  duration_ms: 5.2848
   ...
 # Subtest: w4-agreement: Two matching reports finalize one result
 ok 29 - w4-agreement: Two matching reports finalize one result
   ---
-  duration_ms: 25.8377
+  duration_ms: 25.2551
   ...
 # Subtest: w4-ruling: Conflicting reports, frozen dispute and the desk ruling
 ok 30 - w4-ruling: Conflicting reports, frozen dispute and the desk ruling
   ---
-  duration_ms: 25.6673
+  duration_ms: 26.788
   ...
 # Subtest: w4-report-revisions: A corrected report before the opponent reports; the ruling resolves revision 2
 ok 31 - w4-report-revisions: A corrected report before the opponent reports; the ruling resolves revision 2
   ---
-  duration_ms: 13.0689
+  duration_ms: 13.3197
   ...
 # Subtest: w4-ruling-without-dispute: A ruling needs an eligible dispute
 ok 32 - w4-ruling-without-dispute: A ruling needs an eligible dispute
   ---
-  duration_ms: 15.7516
+  duration_ms: 15.359
   ...
 # Subtest: w4-incomplete-unplayed: Missing arrival: unplayed, reporting unavailable
 ok 33 - w4-incomplete-unplayed: Missing arrival: unplayed, reporting unavailable
   ---
-  duration_ms: 7.5709
+  duration_ms: 7.9517
   ...
 # Subtest: w4-incomplete-pending: One report only: pending
 ok 34 - w4-incomplete-pending: One report only: pending
   ---
-  duration_ms: 9.2745
+  duration_ms: 9.7493
   ...
 # Subtest: w4-incomplete-disputed: Conflicting reports without a ruling: disputed
 ok 35 - w4-incomplete-disputed: Conflicting reports without a ruling: disputed
   ---
-  duration_ms: 10.376
+  duration_ms: 10.789
   ...
 # Subtest: iso-agent-denials: Agent connection denials
 ok 36 - iso-agent-denials: Agent connection denials
   ---
-  duration_ms: 3.8116
+  duration_ms: 4.0175
   ...
 # Subtest: iso-runs-history-reset: Separate runs, recipient scoping, seed validation, restart, export and reset
 ok 37 - iso-runs-history-reset: Separate runs, recipient scoping, seed validation, restart, export and reset # SKIP needs separate real runs and process restarts; covered by examples/replay.cjs --suite workflows
   ---
-  duration_ms: 0.0526
+  duration_ms: 0.0565
   ...
 # Subtest: draw table: four positions meet once each, one match per team per round
 ok 38 - draw table: four positions meet once each, one match per team per round
   ---
-  duration_ms: 0.2085
+  duration_ms: 0.2105
   ...
 # Subtest: Los Angeles offsets across both DST changes
 ok 39 - Los Angeles offsets across both DST changes
   ---
-  duration_ms: 0.1647
+  duration_ms: 0.1648
   ...
 # Subtest: scenario fixtures match their builder
 ok 40 - scenario fixtures match their builder
   ---
-  duration_ms: 62.8499
+  duration_ms: 55.8378
   ...
 # Subtest: history partitions, manifest and task export reproduce from the seed
 ok 41 - history partitions, manifest and task export reproduce from the seed
   ---
-  duration_ms: 87.1324
+  duration_ms: 111.1931
   ...
 # Subtest: coverage: 24 of 24 months, no duplicates, exclusions or manifest problems
 ok 42 - coverage: 24 of 24 months, no duplicates, exclusions or manifest problems
   ---
-  duration_ms: 33.1715
+  duration_ms: 41.2548
   ...
 # Subtest: task export loads only history completed before the first session
 ok 43 - task export loads only history completed before the first session
   ---
-  duration_ms: 5.9116
+  duration_ms: 12.4477
   ...
 # Subtest: the declaration is current: synthetic shop history, real public_event facts from declared sources only
 ok 44 - the declaration is current: synthetic shop history, real public_event facts from declared sources only
   ---
-  duration_ms: 15.5664
+  duration_ms: 23.8763
+  ...
+# Subtest: every public_event keeps its source page, retrieval time and page SHA-256, and carries no personal data
+ok 45 - every public_event keeps its source page, retrieval time and page SHA-256, and carries no personal data
+  ---
+  duration_ms: 3.455
   ...
 # Subtest: notice subjects name people and teams, never internal IDs
-ok 45 - notice subjects name people and teams, never internal IDs
+ok 46 - notice subjects name people and teams, never internal IDs
   ---
-  duration_ms: 9.0959
+  duration_ms: 11.235
   ...
-1..45
-# tests 45
+1..46
+# tests 46
 # suites 0
-# pass 44
+# pass 45
 # fail 0
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 709.1355
+# duration_ms 778.1002
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

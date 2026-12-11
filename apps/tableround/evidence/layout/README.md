@@ -78,13 +78,13 @@ Following the skill, these are left out of both measurement lists and recorded h
 
 ## How it was measured
 
-- App 1.0.0, `121af8499c128e49f2ea6c3209b195f99fa594c3`; package digest `8e847a7eb2db9842059796afebbac9bdcf751de0e914344be50c0e7bc61d2c24` over 106 files (everything but `evidence/`).
+- App 1.0.0, `a54e1023a1809faffa1e1ec636eb2abf5e911f5a`; package digest `53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104` over 108 files (everything but `evidence/`).
 - Viewport 1280x900, settle time 3000 ms, pass mark 0.5, facts version 9. Browser on both sides: chromium 141.0.7390.37 (Playwright for Python, `--browser chromium`).
 - Host: runtime/web/server.cjs (public Web Host), runtime 1.6.0, profile sandbox, fresh temporary state. Runs: `tableround-layout-last-seat`: fixtures/scenarios/last-seat.json, clock 2026-11-04T07:30:00-08:00, account tr-inez (Inez, captain of Copper); `tableround-layout-history`: fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated), clock 2026-12-31T23:59:59-08:00, account tr-inez (Inez, captain of Copper). Seeds are loaded through a separate Infra MCP connection before measuring; the pages are measured in the session of each run's access URL (`--first`).
 - Read-only originals: the skill's `layout_facts.py` runs unchanged through `tests/layout_facts_readonly.py`, which aborts any request to another host that is not GET or HEAD. Blocked during this run: 0 on the original side, 0 on the TableRound side.
 - Redaction: the pictures of the start.gg originals (8) blur entrant and player names, event names in event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every photograph, avatar and background picture; the blur is applied to the picture only, after the layout facts are measured. TableRound pictures are synthetic data and not blurred.
 - Originals: MHTML files saved by `tests/reference.cjs` (Chromium, `Page.captureSnapshot`) in a live GET-only session: nothing clicked, typed, submitted or signed in; the cookie notice removed from the local copy, not answered. The MHTML files are kept outside the repository (`.artifacts/tableround-originals/`, not committed); their SHA-256 is in `run.json` and `../reference/captures.json`, with redacted first-screen screenshots in `../reference/`.
-- Measured at 2026-12-08T06:28:22.945Z.
+- Measured at 2026-12-11T05:17:57.221Z.
 
 Commands as run (from the repository root; `node apps/tableround/tests/layout.cjs` runs all of them after starting the two Host runs and loading their seeds). `layout_facts_readonly.py` passes its arguments to the skill's `layout_facts.py` unchanged:
 

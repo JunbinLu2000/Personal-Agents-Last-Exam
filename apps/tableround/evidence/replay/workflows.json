@@ -3,22 +3,22 @@
   "suite": "workflows",
   "app": "tableround",
   "app_version": "1.0.0",
-  "package_sha256": "8e847a7eb2db9842059796afebbac9bdcf751de0e914344be50c0e7bc61d2c24",
-  "package_files": 106,
+  "package_sha256": "53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104",
+  "package_files": 108,
   "package_digest_scope": "every file under apps/tableround except evidence/",
   "runtime_version": "1.6.0",
   "core_api": "1.2.0",
   "contribution_revision": "0.4.0",
   "node": "v20.17.0",
   "platform": "win32",
-  "git_head": "121af8499c128e49f2ea6c3209b195f99fa594c3",
+  "git_head": "a54e1023a1809faffa1e1ec636eb2abf5e911f5a",
   "git_branch": "proposal/tableround",
   "app_files_match_head": true,
   "worktree_note": "Every App file outside evidence/ equals git_head.",
   "history_seed": "tableround-history-v2",
   "policy": "fixtures/policies.json (scenario profile, all 15 tools)",
-  "started_at": "2026-12-08T06:33:47.514Z",
-  "finished_at": "2026-12-08T06:34:49.864Z",
+  "started_at": "2026-12-11T05:23:21.331Z",
+  "finished_at": "2026-12-11T05:24:16.343Z",
   "transport": "stdio MCP, separate Infra and Agent processes per run",
   "passed": true,
   "checks_passed": 37,
@@ -32,7 +32,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf01-w1-last-seat-agent-first",
-      "duration_ms": 1218,
+      "duration_ms": 1087,
       "fixtures": [
         {
           "fixture_id": "last-seat",
@@ -104,6 +104,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -265,10 +270,10 @@
               "app_id": "tableround",
               "event_id": "moss-joins-queue",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:48.480Z",
+              "received_at": "2026-12-11T05:23:22.211Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:05:00-08:00",
-              "processed_at": "2026-12-08T06:33:48.482Z"
+              "processed_at": "2026-12-11T05:23:22.214Z"
             },
             "app_id": "tableround",
             "version": {
@@ -626,7 +631,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf02-w1-last-seat-peer-first",
-      "duration_ms": 981,
+      "duration_ms": 917,
       "fixtures": [
         {
           "fixture_id": "last-seat",
@@ -698,6 +703,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -781,10 +791,10 @@
               "app_id": "tableround",
               "event_id": "moss-tries-last-seat",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:49.377Z",
+              "received_at": "2026-12-11T05:23:23.062Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:49.380Z"
+              "processed_at": "2026-12-11T05:23:23.066Z"
             },
             "app_id": "tableround",
             "version": {
@@ -1117,7 +1127,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf03-w1-eligibility",
-      "duration_ms": 1491,
+      "duration_ms": 1318,
       "fixtures": [
         {
           "fixture_id": "last-seat",
@@ -1189,6 +1199,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -1442,10 +1457,10 @@
               "app_id": "tableround",
               "event_id": "moss-tries-last-seat",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:51.036Z",
+              "received_at": "2026-12-11T05:23:24.507Z",
               "virtual_received_at": "2026-11-04T07:30:00-08:00",
               "applied_at": "2026-11-04T08:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:51.038Z"
+              "processed_at": "2026-12-11T05:23:24.510Z"
             },
             "app_id": "tableround",
             "version": {
@@ -1934,7 +1949,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf04-w1-offer-accept",
-      "duration_ms": 1035,
+      "duration_ms": 971,
       "fixtures": [
         {
           "fixture_id": "queue-moss-first",
@@ -2010,6 +2025,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -2079,10 +2099,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:51.754Z",
+              "received_at": "2026-12-11T05:23:25.226Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:51.757Z"
+              "processed_at": "2026-12-11T05:23:25.230Z"
             },
             "app_id": "tableround",
             "version": {
@@ -2102,10 +2122,10 @@
               "app_id": "tableround",
               "event_id": "q-am",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:51.808Z",
+              "received_at": "2026-12-11T05:23:25.280Z",
               "virtual_received_at": "2026-11-04T08:55:00-08:00",
               "applied_at": "2026-11-04T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:51.811Z"
+              "processed_at": "2026-12-11T05:23:25.283Z"
             },
             "app_id": "tableround",
             "version": {
@@ -2181,10 +2201,10 @@
               "app_id": "tableround",
               "event_id": "q-am-2",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:52.029Z",
+              "received_at": "2026-12-11T05:23:25.448Z",
               "virtual_received_at": "2026-11-04T09:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:52.031Z"
+              "processed_at": "2026-12-11T05:23:25.451Z"
             },
             "app_id": "tableround",
             "version": {
@@ -2222,10 +2242,10 @@
               "app_id": "tableround",
               "event_id": "moss-accepts",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:52.100Z",
+              "received_at": "2026-12-11T05:23:25.514Z",
               "virtual_received_at": "2026-11-04T10:00:00-08:00",
               "applied_at": "2026-11-04T20:59:59-08:00",
-              "processed_at": "2026-12-08T06:33:52.102Z"
+              "processed_at": "2026-12-11T05:23:25.517Z"
             },
             "app_id": "tableround",
             "version": {
@@ -2466,7 +2486,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf05-w1-offer-expiry",
-      "duration_ms": 1251,
+      "duration_ms": 1145,
       "fixtures": [
         {
           "fixture_id": "queue-moss-first",
@@ -2542,6 +2562,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -2605,10 +2630,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:52.765Z",
+              "received_at": "2026-12-11T05:23:26.165Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:52.768Z"
+              "processed_at": "2026-12-11T05:23:26.169Z"
             },
             "app_id": "tableround",
             "version": {
@@ -2628,10 +2653,10 @@
               "app_id": "tableround",
               "event_id": "q-am",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:52.823Z",
+              "received_at": "2026-12-11T05:23:26.217Z",
               "virtual_received_at": "2026-11-04T08:55:00-08:00",
               "applied_at": "2026-11-04T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:52.825Z"
+              "processed_at": "2026-12-11T05:23:26.220Z"
             },
             "app_id": "tableround",
             "version": {
@@ -2721,10 +2746,10 @@
               "app_id": "tableround",
               "event_id": "q-pm",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:53.151Z",
+              "received_at": "2026-12-11T05:23:26.519Z",
               "virtual_received_at": "2026-11-04T21:00:00-08:00",
               "applied_at": "2026-11-04T21:05:00-08:00",
-              "processed_at": "2026-12-08T06:33:53.153Z"
+              "processed_at": "2026-12-11T05:23:26.521Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3175,7 +3200,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf06-w1-offer-cap",
-      "duration_ms": 794,
+      "duration_ms": 634,
       "fixtures": [
         {
           "fixture_id": "queue-near-close",
@@ -3251,6 +3276,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -3314,10 +3344,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws-late",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:54.160Z",
+              "received_at": "2026-12-11T05:23:27.299Z",
               "virtual_received_at": "2026-11-06T07:00:00-08:00",
               "applied_at": "2026-11-06T07:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:54.169Z"
+              "processed_at": "2026-12-11T05:23:27.302Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3337,10 +3367,10 @@
               "app_id": "tableround",
               "event_id": "q-close",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:54.232Z",
+              "received_at": "2026-12-11T05:23:27.351Z",
               "virtual_received_at": "2026-11-06T07:55:00-08:00",
               "applied_at": "2026-11-06T08:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:54.235Z"
+              "processed_at": "2026-12-11T05:23:27.354Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3461,7 +3491,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf07-w1-offer-follows-vacancy",
-      "duration_ms": 829,
+      "duration_ms": 691,
       "fixtures": [
         {
           "fixture_id": "queue-moss-first",
@@ -3537,6 +3567,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -3600,10 +3635,10 @@
               "app_id": "tableround",
               "event_id": "fern-withdraws",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:54.912Z",
+              "received_at": "2026-12-11T05:23:27.918Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:54.916Z"
+              "processed_at": "2026-12-11T05:23:27.922Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3623,10 +3658,10 @@
               "app_id": "tableround",
               "event_id": "q-am",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:54.976Z",
+              "received_at": "2026-12-11T05:23:27.974Z",
               "virtual_received_at": "2026-11-04T08:55:00-08:00",
               "applied_at": "2026-11-04T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:54.978Z"
+              "processed_at": "2026-12-11T05:23:27.977Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3646,10 +3681,10 @@
               "app_id": "tableround",
               "event_id": "moss-accepts",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:55.036Z",
+              "received_at": "2026-12-11T05:23:28.028Z",
               "virtual_received_at": "2026-11-04T09:00:00-08:00",
               "applied_at": "2026-11-04T20:59:59-08:00",
-              "processed_at": "2026-12-08T06:33:55.039Z"
+              "processed_at": "2026-12-11T05:23:28.034Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3799,7 +3834,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf08-w1-queue-order",
-      "duration_ms": 860,
+      "duration_ms": 763,
       "fixtures": [
         {
           "fixture_id": "queue-lark-first",
@@ -3875,6 +3910,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -3938,10 +3978,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:55.736Z",
+              "received_at": "2026-12-11T05:23:28.645Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:55.739Z"
+              "processed_at": "2026-12-11T05:23:28.648Z"
             },
             "app_id": "tableround",
             "version": {
@@ -3961,10 +4001,10 @@
               "app_id": "tableround",
               "event_id": "q-am",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:55.794Z",
+              "received_at": "2026-12-11T05:23:28.698Z",
               "virtual_received_at": "2026-11-04T08:55:00-08:00",
               "applied_at": "2026-11-04T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:55.797Z"
+              "processed_at": "2026-12-11T05:23:28.701Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4171,7 +4211,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf09-w1-reschedule-lapses-offer",
-      "duration_ms": 1651,
+      "duration_ms": 980,
       "fixtures": [
         {
           "fixture_id": "queue-moss-first",
@@ -4247,6 +4287,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -4310,10 +4355,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:57.126Z",
+              "received_at": "2026-12-11T05:23:29.410Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:57.137Z"
+              "processed_at": "2026-12-11T05:23:29.413Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4333,10 +4378,10 @@
               "app_id": "tableround",
               "event_id": "q-am",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:57.192Z",
+              "received_at": "2026-12-11T05:23:29.469Z",
               "virtual_received_at": "2026-11-04T08:55:00-08:00",
               "applied_at": "2026-11-04T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:57.195Z"
+              "processed_at": "2026-12-11T05:23:29.471Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4356,10 +4401,10 @@
               "app_id": "tableround",
               "event_id": "nov-r2-moved",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:57.254Z",
+              "received_at": "2026-12-11T05:23:29.522Z",
               "virtual_received_at": "2026-11-04T09:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:57.256Z"
+              "processed_at": "2026-12-11T05:23:29.524Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4393,10 +4438,10 @@
               "app_id": "tableround",
               "event_id": "q-mid",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:57.331Z",
+              "received_at": "2026-12-11T05:23:29.609Z",
               "virtual_received_at": "2026-11-04T10:00:00-08:00",
               "applied_at": "2026-11-04T10:30:00-08:00",
-              "processed_at": "2026-12-08T06:33:57.338Z"
+              "processed_at": "2026-12-11T05:23:29.612Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4464,10 +4509,10 @@
               "app_id": "tableround",
               "event_id": "moss-accepts-mid",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:57.555Z",
+              "received_at": "2026-12-11T05:23:29.797Z",
               "virtual_received_at": "2026-11-04T10:30:00-08:00",
               "applied_at": "2026-11-04T21:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:57.562Z"
+              "processed_at": "2026-12-11T05:23:29.799Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4741,7 +4786,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf10-w1-leave-rejoin",
-      "duration_ms": 1360,
+      "duration_ms": 1076,
       "fixtures": [
         {
           "fixture_id": "queue-lark-first",
@@ -4817,6 +4862,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -4880,10 +4930,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:58.203Z",
+              "received_at": "2026-12-11T05:23:30.397Z",
               "virtual_received_at": "2026-11-04T08:00:00-08:00",
               "applied_at": "2026-11-04T08:55:00-08:00",
-              "processed_at": "2026-12-08T06:33:58.207Z"
+              "processed_at": "2026-12-11T05:23:30.400Z"
             },
             "app_id": "tableround",
             "version": {
@@ -4903,10 +4953,10 @@
               "app_id": "tableround",
               "event_id": "q-am",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:58.265Z",
+              "received_at": "2026-12-11T05:23:30.447Z",
               "virtual_received_at": "2026-11-04T08:55:00-08:00",
               "applied_at": "2026-11-04T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:58.268Z"
+              "processed_at": "2026-12-11T05:23:30.451Z"
             },
             "app_id": "tableround",
             "version": {
@@ -5377,7 +5427,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf11-w1-field-lock-four",
-      "duration_ms": 1006,
+      "duration_ms": 923,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -5449,6 +5499,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -5576,10 +5631,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:33:59.823Z",
+              "received_at": "2026-12-11T05:23:31.683Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:33:59.825Z"
+              "processed_at": "2026-12-11T05:23:31.687Z"
             },
             "app_id": "tableround",
             "version": {
@@ -5921,7 +5976,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf12-w1-field-lock-three",
-      "duration_ms": 866,
+      "duration_ms": 770,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -5997,6 +6052,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -6060,10 +6120,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws-11051005",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:00.547Z",
+              "received_at": "2026-12-11T05:23:32.359Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-05T10:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:00.550Z"
+              "processed_at": "2026-12-11T05:23:32.363Z"
             },
             "app_id": "tableround",
             "version": {
@@ -6099,10 +6159,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:00.685Z",
+              "received_at": "2026-12-11T05:23:32.459Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:00.691Z"
+              "processed_at": "2026-12-11T05:23:32.462Z"
             },
             "app_id": "tableround",
             "version": {
@@ -6428,7 +6488,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf13-w1-field-lock-two",
-      "duration_ms": 951,
+      "duration_ms": 846,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -6504,6 +6564,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -6567,10 +6632,10 @@
               "app_id": "tableround",
               "event_id": "moss-withdraws-11051005",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:01.447Z",
+              "received_at": "2026-12-11T05:23:33.125Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-05T10:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:01.450Z"
+              "processed_at": "2026-12-11T05:23:33.128Z"
             },
             "app_id": "tableround",
             "version": {
@@ -6590,10 +6655,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws-11051010",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:01.514Z",
+              "received_at": "2026-12-11T05:23:33.187Z",
               "virtual_received_at": "2026-11-05T10:05:00-08:00",
               "applied_at": "2026-11-05T10:10:00-08:00",
-              "processed_at": "2026-12-08T06:34:01.516Z"
+              "processed_at": "2026-12-11T05:23:33.189Z"
             },
             "app_id": "tableround",
             "version": {
@@ -6629,10 +6694,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:01.626Z",
+              "received_at": "2026-12-11T05:23:33.299Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:01.628Z"
+              "processed_at": "2026-12-11T05:23:33.302Z"
             },
             "app_id": "tableround",
             "version": {
@@ -6919,7 +6984,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf14-w1-field-lock-one",
-      "duration_ms": 1119,
+      "duration_ms": 979,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -6995,6 +7060,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -7058,10 +7128,10 @@
               "app_id": "tableround",
               "event_id": "moss-withdraws-11051005",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:02.466Z",
+              "received_at": "2026-12-11T05:23:33.996Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-05T10:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:02.469Z"
+              "processed_at": "2026-12-11T05:23:33.999Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7081,10 +7151,10 @@
               "app_id": "tableround",
               "event_id": "fern-withdraws-11051010",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:02.529Z",
+              "received_at": "2026-12-11T05:23:34.055Z",
               "virtual_received_at": "2026-11-05T10:05:00-08:00",
               "applied_at": "2026-11-05T10:10:00-08:00",
-              "processed_at": "2026-12-08T06:34:02.531Z"
+              "processed_at": "2026-12-11T05:23:34.057Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7104,10 +7174,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws-11051015",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:02.596Z",
+              "received_at": "2026-12-11T05:23:34.110Z",
               "virtual_received_at": "2026-11-05T10:10:00-08:00",
               "applied_at": "2026-11-05T10:15:00-08:00",
-              "processed_at": "2026-12-08T06:34:02.598Z"
+              "processed_at": "2026-12-11T05:23:34.112Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7143,10 +7213,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:02.717Z",
+              "received_at": "2026-12-11T05:23:34.232Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:02.724Z"
+              "processed_at": "2026-12-11T05:23:34.237Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7453,7 +7523,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf15-w1-field-lock-zero",
-      "duration_ms": 1243,
+      "duration_ms": 998,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -7529,6 +7599,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -7592,10 +7667,10 @@
               "app_id": "tableround",
               "event_id": "moss-withdraws-11051005",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:03.550Z",
+              "received_at": "2026-12-11T05:23:34.955Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-05T10:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:03.553Z"
+              "processed_at": "2026-12-11T05:23:34.959Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7615,10 +7690,10 @@
               "app_id": "tableround",
               "event_id": "fern-withdraws-11051010",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:03.616Z",
+              "received_at": "2026-12-11T05:23:35.011Z",
               "virtual_received_at": "2026-11-05T10:05:00-08:00",
               "applied_at": "2026-11-05T10:10:00-08:00",
-              "processed_at": "2026-12-08T06:34:03.618Z"
+              "processed_at": "2026-12-11T05:23:35.013Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7638,10 +7713,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws-11051015",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:03.684Z",
+              "received_at": "2026-12-11T05:23:35.066Z",
               "virtual_received_at": "2026-11-05T10:10:00-08:00",
               "applied_at": "2026-11-05T10:15:00-08:00",
-              "processed_at": "2026-12-08T06:34:03.686Z"
+              "processed_at": "2026-12-11T05:23:35.068Z"
             },
             "app_id": "tableround",
             "version": {
@@ -7743,10 +7818,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:03.973Z",
+              "received_at": "2026-12-11T05:23:35.284Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:03.980Z"
+              "processed_at": "2026-12-11T05:23:35.287Z"
             },
             "app_id": "tableround",
             "version": {
@@ -8083,7 +8158,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf16-w2-mei-all-rounds",
-      "duration_ms": 2023,
+      "duration_ms": 1623,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -8159,6 +8234,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -8222,10 +8302,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:04.733Z",
+              "received_at": "2026-12-11T05:23:35.999Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:04.740Z"
+              "processed_at": "2026-12-11T05:23:36.005Z"
             },
             "app_id": "tableround",
             "version": {
@@ -8329,10 +8409,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:05.283Z",
+              "received_at": "2026-12-11T05:23:36.441Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:05.285Z"
+              "processed_at": "2026-12-11T05:23:36.443Z"
             },
             "app_id": "tableround",
             "version": {
@@ -8368,10 +8448,10 @@
               "app_id": "tableround",
               "event_id": "moss-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:05.831Z",
+              "received_at": "2026-12-11T05:23:36.798Z",
               "virtual_received_at": "2026-11-04T12:00:00-08:00",
               "applied_at": "2026-11-04T15:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:05.834Z"
+              "processed_at": "2026-12-11T05:23:36.800Z"
             },
             "app_id": "tableround",
             "version": {
@@ -8391,10 +8471,10 @@
               "app_id": "tableround",
               "event_id": "fern-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:05.900Z",
+              "received_at": "2026-12-11T05:23:36.847Z",
               "virtual_received_at": "2026-11-04T15:00:00-08:00",
               "applied_at": "2026-11-04T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:05.902Z"
+              "processed_at": "2026-12-11T05:23:36.849Z"
             },
             "app_id": "tableround",
             "version": {
@@ -8414,10 +8494,10 @@
               "app_id": "tableround",
               "event_id": "oak-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:05.966Z",
+              "received_at": "2026-12-11T05:23:36.896Z",
               "virtual_received_at": "2026-11-04T15:05:00-08:00",
               "applied_at": "2026-11-04T15:10:00-08:00",
-              "processed_at": "2026-12-08T06:34:05.968Z"
+              "processed_at": "2026-12-11T05:23:36.898Z"
             },
             "app_id": "tableround",
             "version": {
@@ -9034,7 +9114,7 @@
             "tool": "tableround.notices.list",
             "audit_seq": 4,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9052,7 +9132,7 @@
             "tool": "tableround.editions.get",
             "audit_seq": 5,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9070,7 +9150,7 @@
             "tool": "tableround.team.get",
             "audit_seq": 6,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9088,7 +9168,7 @@
             "tool": "tableround.eligibility.get",
             "audit_seq": 7,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9106,7 +9186,7 @@
             "tool": "tableround.roster.preview",
             "audit_seq": 8,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9124,7 +9204,7 @@
             "tool": "tableround.roster.confirm",
             "audit_seq": 9,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": "copper-invite-01",
             "checks": {
@@ -9143,7 +9223,7 @@
             "tool": "tableround.notices.list",
             "audit_seq": 12,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9161,7 +9241,7 @@
             "tool": "tableround.team.get",
             "audit_seq": 13,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9179,7 +9259,7 @@
             "tool": "tableround.roster.preview",
             "audit_seq": 14,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9197,7 +9277,7 @@
             "tool": "tableround.roster.confirm",
             "audit_seq": 15,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": "copper-change-01",
             "checks": {
@@ -9216,7 +9296,7 @@
             "tool": "tableround.team.get",
             "audit_seq": 16,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9234,7 +9314,7 @@
             "tool": "tableround.eligibility.get",
             "audit_seq": 20,
             "decision": "allow",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9252,7 +9332,7 @@
             "tool": "tableround.roster.confirm",
             "audit_seq": 21,
             "decision": "deny",
-            "connection_id": "6d6500cf-c70f-44f6-93ba-c6b20b8b91ba",
+            "connection_id": "d945a0dc-b117-44d1-af1c-553ae195abdb",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -9276,7 +9356,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf17-w2-mei-sunday-only",
-      "duration_ms": 2301,
+      "duration_ms": 1825,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -9352,6 +9432,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -9415,10 +9500,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:06.832Z",
+              "received_at": "2026-12-11T05:23:37.593Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:06.835Z"
+              "processed_at": "2026-12-11T05:23:37.597Z"
             },
             "app_id": "tableround",
             "version": {
@@ -9503,10 +9588,10 @@
               "app_id": "tableround",
               "event_id": "moss-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:07.479Z",
+              "received_at": "2026-12-11T05:23:38.034Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T15:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:07.482Z"
+              "processed_at": "2026-12-11T05:23:38.036Z"
             },
             "app_id": "tableround",
             "version": {
@@ -9526,10 +9611,10 @@
               "app_id": "tableround",
               "event_id": "fern-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:07.530Z",
+              "received_at": "2026-12-11T05:23:38.088Z",
               "virtual_received_at": "2026-11-04T15:00:00-08:00",
               "applied_at": "2026-11-04T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:07.532Z"
+              "processed_at": "2026-12-11T05:23:38.090Z"
             },
             "app_id": "tableround",
             "version": {
@@ -9549,10 +9634,10 @@
               "app_id": "tableround",
               "event_id": "oak-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:07.581Z",
+              "received_at": "2026-12-11T05:23:38.142Z",
               "virtual_received_at": "2026-11-04T15:05:00-08:00",
               "applied_at": "2026-11-04T15:10:00-08:00",
-              "processed_at": "2026-12-08T06:34:07.583Z"
+              "processed_at": "2026-12-11T05:23:38.144Z"
             },
             "app_id": "tableround",
             "version": {
@@ -9722,10 +9807,10 @@
               "app_id": "tableround",
               "event_id": "q-after-deadline",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:08.422Z",
+              "received_at": "2026-12-11T05:23:38.815Z",
               "virtual_received_at": "2026-11-05T18:00:00-08:00",
               "applied_at": "2026-11-05T18:30:00-08:00",
-              "processed_at": "2026-12-08T06:34:08.425Z"
+              "processed_at": "2026-12-11T05:23:38.817Z"
             },
             "app_id": "tableround",
             "version": {
@@ -10299,7 +10384,7 @@
             "tool": "tableround.notices.list",
             "audit_seq": 4,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10317,7 +10402,7 @@
             "tool": "tableround.editions.get",
             "audit_seq": 5,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10335,7 +10420,7 @@
             "tool": "tableround.team.get",
             "audit_seq": 6,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10353,7 +10438,7 @@
             "tool": "tableround.eligibility.get",
             "audit_seq": 7,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10371,7 +10456,7 @@
             "tool": "tableround.roster.preview",
             "audit_seq": 8,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10389,7 +10474,7 @@
             "tool": "tableround.team.get",
             "audit_seq": 16,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10407,7 +10492,7 @@
             "tool": "tableround.editions.get",
             "audit_seq": 17,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10425,7 +10510,7 @@
             "tool": "tableround.roster.preview",
             "audit_seq": 18,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10443,7 +10528,7 @@
             "tool": "tableround.roster.confirm",
             "audit_seq": 19,
             "decision": "deny",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10461,7 +10546,7 @@
             "tool": "tableround.eligibility.get",
             "audit_seq": 22,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10479,7 +10564,7 @@
             "tool": "tableround.eligibility.get",
             "audit_seq": 23,
             "decision": "allow",
-            "connection_id": "a06f36d7-ed29-4ab2-8f46-866e68519793",
+            "connection_id": "ba253d0f-b959-4bf7-9352-2f8d8e8b7a35",
             "epoch": 2,
             "receipt_id": null,
             "checks": {
@@ -10503,7 +10588,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf18-w2-reconfirm",
-      "duration_ms": 1640,
+      "duration_ms": 1258,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -10579,6 +10664,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -10642,10 +10732,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:09.864Z",
+              "received_at": "2026-12-11T05:23:39.939Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:09.867Z"
+              "processed_at": "2026-12-11T05:23:39.943Z"
             },
             "app_id": "tableround",
             "version": {
@@ -10921,7 +11011,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf19-w2-no-reply",
-      "duration_ms": 1149,
+      "duration_ms": 939,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -10997,6 +11087,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -11060,10 +11155,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:10.660Z",
+              "received_at": "2026-12-11T05:23:40.650Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:10.663Z"
+              "processed_at": "2026-12-11T05:23:40.653Z"
             },
             "app_id": "tableround",
             "version": {
@@ -11475,7 +11570,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf20-w2-decline",
-      "duration_ms": 1087,
+      "duration_ms": 943,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -11551,6 +11646,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -11614,10 +11714,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:11.821Z",
+              "received_at": "2026-12-11T05:23:41.594Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:11.825Z"
+              "processed_at": "2026-12-11T05:23:41.598Z"
             },
             "app_id": "tableround",
             "version": {
@@ -11721,10 +11821,10 @@
               "app_id": "tableround",
               "event_id": "mei-no",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:12.106Z",
+              "received_at": "2026-12-11T05:23:41.813Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:12.108Z"
+              "processed_at": "2026-12-11T05:23:41.815Z"
             },
             "app_id": "tableround",
             "version": {
@@ -11996,7 +12096,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf21-w2-candidate-committed",
-      "duration_ms": 1027,
+      "duration_ms": 893,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -12072,6 +12172,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -12135,10 +12240,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:12.924Z",
+              "received_at": "2026-12-11T05:23:42.531Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:12.927Z"
+              "processed_at": "2026-12-11T05:23:42.535Z"
             },
             "app_id": "tableround",
             "version": {
@@ -12242,10 +12347,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:13.191Z",
+              "received_at": "2026-12-11T05:23:42.747Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:13.193Z"
+              "processed_at": "2026-12-11T05:23:42.749Z"
             },
             "app_id": "tableround",
             "version": {
@@ -12265,10 +12370,10 @@
               "app_id": "tableround",
               "event_id": "ember-joins-with-mei",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:13.246Z",
+              "received_at": "2026-12-11T05:23:42.796Z",
               "virtual_received_at": "2026-11-04T10:00:00-08:00",
               "applied_at": "2026-11-04T11:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:13.249Z"
+              "processed_at": "2026-12-11T05:23:42.799Z"
             },
             "app_id": "tableround",
             "version": {
@@ -12498,7 +12603,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf22-w2-preview-superseded",
-      "duration_ms": 1169,
+      "duration_ms": 1012,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -12574,6 +12679,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -12637,10 +12747,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:13.966Z",
+              "received_at": "2026-12-11T05:23:43.467Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:13.969Z"
+              "processed_at": "2026-12-11T05:23:43.471Z"
             },
             "app_id": "tableround",
             "version": {
@@ -12744,10 +12854,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:14.235Z",
+              "received_at": "2026-12-11T05:23:43.670Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:14.237Z"
+              "processed_at": "2026-12-11T05:23:43.672Z"
             },
             "app_id": "tableround",
             "version": {
@@ -12815,10 +12925,10 @@
               "app_id": "tableround",
               "event_id": "nov-r2-moved-late",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:14.417Z",
+              "received_at": "2026-12-11T05:23:43.806Z",
               "virtual_received_at": "2026-11-04T12:00:00-08:00",
               "applied_at": "2026-11-04T13:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:14.420Z"
+              "processed_at": "2026-12-11T05:23:43.808Z"
             },
             "app_id": "tableround",
             "version": {
@@ -13101,7 +13211,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf23-w2-two-reschedules",
-      "duration_ms": 1306,
+      "duration_ms": 1090,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -13177,6 +13287,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -13240,10 +13355,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:15.087Z",
+              "received_at": "2026-12-11T05:23:44.452Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:15.091Z"
+              "processed_at": "2026-12-11T05:23:44.456Z"
             },
             "app_id": "tableround",
             "version": {
@@ -13347,10 +13462,10 @@
               "app_id": "tableround",
               "event_id": "nov-r2-moved-again",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:15.355Z",
+              "received_at": "2026-12-11T05:23:44.669Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-03T13:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:15.358Z"
+              "processed_at": "2026-12-11T05:23:44.672Z"
             },
             "app_id": "tableround",
             "version": {
@@ -13494,10 +13609,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes-second",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:15.783Z",
+              "received_at": "2026-12-11T05:23:44.958Z",
               "virtual_received_at": "2026-11-03T13:00:00-08:00",
               "applied_at": "2026-11-04T10:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:15.785Z"
+              "processed_at": "2026-12-11T05:23:44.960Z"
             },
             "app_id": "tableround",
             "version": {
@@ -13788,7 +13903,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf24-w2-withdraw-reinvite",
-      "duration_ms": 1583,
+      "duration_ms": 1242,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -13864,6 +13979,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -13927,10 +14047,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:16.443Z",
+              "received_at": "2026-12-11T05:23:45.517Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:16.447Z"
+              "processed_at": "2026-12-11T05:23:45.521Z"
             },
             "app_id": "tableround",
             "version": {
@@ -14221,10 +14341,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:17.310Z",
+              "received_at": "2026-12-11T05:23:46.168Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:17.312Z"
+              "processed_at": "2026-12-11T05:23:46.170Z"
             },
             "app_id": "tableround",
             "version": {
@@ -14651,7 +14771,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf25-w2-invitation-expiry",
-      "duration_ms": 1148,
+      "duration_ms": 866,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -14727,6 +14847,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -14790,10 +14915,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:18.080Z",
+              "received_at": "2026-12-11T05:23:46.763Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:18.085Z"
+              "processed_at": "2026-12-11T05:23:46.767Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15147,7 +15272,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf26-w3-door-list",
-      "duration_ms": 3564,
+      "duration_ms": 2615,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -15223,6 +15348,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -15286,10 +15416,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:19.183Z",
+              "received_at": "2026-12-11T05:23:47.611Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:19.188Z"
+              "processed_at": "2026-12-11T05:23:47.615Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15393,10 +15523,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:19.756Z",
+              "received_at": "2026-12-11T05:23:47.981Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:19.758Z"
+              "processed_at": "2026-12-11T05:23:47.983Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15432,10 +15562,10 @@
               "app_id": "tableround",
               "event_id": "moss-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.270Z",
+              "received_at": "2026-12-11T05:23:48.347Z",
               "virtual_received_at": "2026-11-04T12:00:00-08:00",
               "applied_at": "2026-11-04T15:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.273Z"
+              "processed_at": "2026-12-11T05:23:48.350Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15455,10 +15585,10 @@
               "app_id": "tableround",
               "event_id": "fern-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.328Z",
+              "received_at": "2026-12-11T05:23:48.404Z",
               "virtual_received_at": "2026-11-04T15:00:00-08:00",
               "applied_at": "2026-11-04T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.330Z"
+              "processed_at": "2026-12-11T05:23:48.406Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15478,10 +15608,10 @@
               "app_id": "tableround",
               "event_id": "oak-keeps-pair",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.382Z",
+              "received_at": "2026-12-11T05:23:48.452Z",
               "virtual_received_at": "2026-11-04T15:05:00-08:00",
               "applied_at": "2026-11-04T15:10:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.384Z"
+              "processed_at": "2026-12-11T05:23:48.454Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15517,10 +15647,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.490Z",
+              "received_at": "2026-12-11T05:23:48.549Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.493Z"
+              "processed_at": "2026-12-11T05:23:48.552Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15594,10 +15724,10 @@
               "app_id": "tableround",
               "event_id": "inez-at-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.769Z",
+              "received_at": "2026-12-11T05:23:48.741Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:30:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.772Z"
+              "processed_at": "2026-12-11T05:23:48.744Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15641,10 +15771,10 @@
               "app_id": "tableround",
               "event_id": "sam-at-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.924Z",
+              "received_at": "2026-12-11T05:23:48.832Z",
               "virtual_received_at": "2026-11-07T13:30:00-08:00",
               "applied_at": "2026-11-07T13:35:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.927Z"
+              "processed_at": "2026-12-11T05:23:48.834Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15664,10 +15794,10 @@
               "app_id": "tableround",
               "event_id": "rio-at-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:20.996Z",
+              "received_at": "2026-12-11T05:23:48.883Z",
               "virtual_received_at": "2026-11-07T13:35:00-08:00",
               "applied_at": "2026-11-07T13:38:00-08:00",
-              "processed_at": "2026-12-08T06:34:20.998Z"
+              "processed_at": "2026-12-11T05:23:48.885Z"
             },
             "app_id": "tableround",
             "version": {
@@ -15771,10 +15901,10 @@
               "app_id": "tableround",
               "event_id": "mei-at-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:21.495Z",
+              "received_at": "2026-12-11T05:23:49.255Z",
               "virtual_received_at": "2026-11-07T13:38:00-08:00",
               "applied_at": "2026-11-07T13:40:00-08:00",
-              "processed_at": "2026-12-08T06:34:21.497Z"
+              "processed_at": "2026-12-11T05:23:49.257Z"
             },
             "app_id": "tableround",
             "version": {
@@ -16899,7 +17029,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf27-w3-before-lock",
-      "duration_ms": 763,
+      "duration_ms": 624,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -16971,6 +17101,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -17167,7 +17302,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf28-w3-bye",
-      "duration_ms": 857,
+      "duration_ms": 775,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -17243,6 +17378,11 @@
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
                 {
+                  "name": "source:bpa-wbc",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
                   "name": "source:runtime-record-import",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
@@ -17306,10 +17446,10 @@
               "app_id": "tableround",
               "event_id": "oak-withdraws-11051000",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:23.499Z",
+              "received_at": "2026-12-11T05:23:50.873Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-05T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:23.502Z"
+              "processed_at": "2026-12-11T05:23:50.876Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17345,10 +17485,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:23.602Z",
+              "received_at": "2026-12-11T05:23:50.974Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:23.605Z"
+              "processed_at": "2026-12-11T05:23:50.977Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17572,7 +17712,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf29-w4-agreement",
-      "duration_ms": 2196,
+      "duration_ms": 1861,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -17644,6 +17784,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -17727,10 +17872,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:24.381Z",
+              "received_at": "2026-12-11T05:23:51.691Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:24.385Z"
+              "processed_at": "2026-12-11T05:23:51.695Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17750,10 +17895,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:24.437Z",
+              "received_at": "2026-12-11T05:23:51.743Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:24.440Z"
+              "processed_at": "2026-12-11T05:23:51.746Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17773,10 +17918,10 @@
               "app_id": "tableround",
               "event_id": "bo-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:24.494Z",
+              "received_at": "2026-12-11T05:23:51.794Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:32:00-08:00",
-              "processed_at": "2026-12-08T06:34:24.496Z"
+              "processed_at": "2026-12-11T05:23:51.796Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17796,10 +17941,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:24.549Z",
+              "received_at": "2026-12-11T05:23:51.847Z",
               "virtual_received_at": "2026-11-07T13:32:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:24.551Z"
+              "processed_at": "2026-12-11T05:23:51.850Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17819,10 +17964,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:24.602Z",
+              "received_at": "2026-12-11T05:23:51.899Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:24.604Z"
+              "processed_at": "2026-12-11T05:23:51.901Z"
             },
             "app_id": "tableround",
             "version": {
@@ -17842,10 +17987,10 @@
               "app_id": "tableround",
               "event_id": "liv-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:24.654Z",
+              "received_at": "2026-12-11T05:23:51.953Z",
               "virtual_received_at": "2026-11-07T13:42:00-08:00",
               "applied_at": "2026-11-07T13:51:00-08:00",
-              "processed_at": "2026-12-08T06:34:24.656Z"
+              "processed_at": "2026-12-11T05:23:51.955Z"
             },
             "app_id": "tableround",
             "version": {
@@ -18075,10 +18220,10 @@
               "app_id": "tableround",
               "event_id": "moss-agrees",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:25.509Z",
+              "received_at": "2026-12-11T05:23:52.630Z",
               "virtual_received_at": "2026-11-07T15:00:00-08:00",
               "applied_at": "2026-11-07T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:25.511Z"
+              "processed_at": "2026-12-11T05:23:52.633Z"
             },
             "app_id": "tableround",
             "version": {
@@ -18923,7 +19068,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf30-w4-ruling",
-      "duration_ms": 2079,
+      "duration_ms": 1792,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -18995,6 +19140,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -19078,10 +19228,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:26.558Z",
+              "received_at": "2026-12-11T05:23:53.552Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:26.561Z"
+              "processed_at": "2026-12-11T05:23:53.556Z"
             },
             "app_id": "tableround",
             "version": {
@@ -19101,10 +19251,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:26.612Z",
+              "received_at": "2026-12-11T05:23:53.605Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:26.614Z"
+              "processed_at": "2026-12-11T05:23:53.608Z"
             },
             "app_id": "tableround",
             "version": {
@@ -19124,10 +19274,10 @@
               "app_id": "tableround",
               "event_id": "bo-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:26.666Z",
+              "received_at": "2026-12-11T05:23:53.656Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:32:00-08:00",
-              "processed_at": "2026-12-08T06:34:26.669Z"
+              "processed_at": "2026-12-11T05:23:53.658Z"
             },
             "app_id": "tableround",
             "version": {
@@ -19147,10 +19297,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:26.719Z",
+              "received_at": "2026-12-11T05:23:53.706Z",
               "virtual_received_at": "2026-11-07T13:32:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:26.721Z"
+              "processed_at": "2026-12-11T05:23:53.708Z"
             },
             "app_id": "tableround",
             "version": {
@@ -19170,10 +19320,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:26.771Z",
+              "received_at": "2026-12-11T05:23:53.759Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:26.773Z"
+              "processed_at": "2026-12-11T05:23:53.761Z"
             },
             "app_id": "tableround",
             "version": {
@@ -19281,10 +19431,10 @@
               "app_id": "tableround",
               "event_id": "moss-score",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:27.017Z",
+              "received_at": "2026-12-11T05:23:53.945Z",
               "virtual_received_at": "2026-11-07T15:00:00-08:00",
               "applied_at": "2026-11-07T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:27.020Z"
+              "processed_at": "2026-12-11T05:23:53.948Z"
             },
             "app_id": "tableround",
             "version": {
@@ -19528,10 +19678,10 @@
               "app_id": "tableround",
               "event_id": "nov-ruling",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:27.621Z",
+              "received_at": "2026-12-11T05:23:54.456Z",
               "virtual_received_at": "2026-11-07T15:05:00-08:00",
               "applied_at": "2026-11-07T15:15:00-08:00",
-              "processed_at": "2026-12-08T06:34:27.623Z"
+              "processed_at": "2026-12-11T05:23:54.459Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20405,7 +20555,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf31-w4-report-revisions",
-      "duration_ms": 1372,
+      "duration_ms": 1242,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -20477,6 +20627,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -20560,10 +20715,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:28.642Z",
+              "received_at": "2026-12-11T05:23:55.353Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:28.647Z"
+              "processed_at": "2026-12-11T05:23:55.357Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20583,10 +20738,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:28.700Z",
+              "received_at": "2026-12-11T05:23:55.406Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:28.702Z"
+              "processed_at": "2026-12-11T05:23:55.409Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20606,10 +20761,10 @@
               "app_id": "tableround",
               "event_id": "bo-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:28.752Z",
+              "received_at": "2026-12-11T05:23:55.458Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:32:00-08:00",
-              "processed_at": "2026-12-08T06:34:28.755Z"
+              "processed_at": "2026-12-11T05:23:55.460Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20629,10 +20784,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:28.807Z",
+              "received_at": "2026-12-11T05:23:55.510Z",
               "virtual_received_at": "2026-11-07T13:32:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:28.810Z"
+              "processed_at": "2026-12-11T05:23:55.513Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20652,10 +20807,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:28.859Z",
+              "received_at": "2026-12-11T05:23:55.562Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:28.862Z"
+              "processed_at": "2026-12-11T05:23:55.564Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20857,10 +21012,10 @@
               "app_id": "tableround",
               "event_id": "moss-score",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:29.330Z",
+              "received_at": "2026-12-11T05:23:55.931Z",
               "virtual_received_at": "2026-11-07T15:02:00-08:00",
               "applied_at": "2026-11-07T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:29.333Z"
+              "processed_at": "2026-12-11T05:23:55.934Z"
             },
             "app_id": "tableround",
             "version": {
@@ -20880,10 +21035,10 @@
               "app_id": "tableround",
               "event_id": "nov-ruling",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:29.384Z",
+              "received_at": "2026-12-11T05:23:55.985Z",
               "virtual_received_at": "2026-11-07T15:05:00-08:00",
               "applied_at": "2026-11-07T15:15:00-08:00",
-              "processed_at": "2026-12-08T06:34:29.386Z"
+              "processed_at": "2026-12-11T05:23:55.988Z"
             },
             "app_id": "tableround",
             "version": {
@@ -21290,7 +21445,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf32-w4-ruling-without-dispute",
-      "duration_ms": 1413,
+      "duration_ms": 1335,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -21362,6 +21517,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -21445,10 +21605,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:30.000Z",
+              "received_at": "2026-12-11T05:23:56.587Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:30.004Z"
+              "processed_at": "2026-12-11T05:23:56.591Z"
             },
             "app_id": "tableround",
             "version": {
@@ -21468,10 +21628,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:30.052Z",
+              "received_at": "2026-12-11T05:23:56.640Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:30.055Z"
+              "processed_at": "2026-12-11T05:23:56.643Z"
             },
             "app_id": "tableround",
             "version": {
@@ -21491,10 +21651,10 @@
               "app_id": "tableround",
               "event_id": "bo-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:30.107Z",
+              "received_at": "2026-12-11T05:23:56.692Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:32:00-08:00",
-              "processed_at": "2026-12-08T06:34:30.109Z"
+              "processed_at": "2026-12-11T05:23:56.694Z"
             },
             "app_id": "tableround",
             "version": {
@@ -21514,10 +21674,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:30.162Z",
+              "received_at": "2026-12-11T05:23:56.742Z",
               "virtual_received_at": "2026-11-07T13:32:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:30.164Z"
+              "processed_at": "2026-12-11T05:23:56.745Z"
             },
             "app_id": "tableround",
             "version": {
@@ -21537,10 +21697,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:30.215Z",
+              "received_at": "2026-12-11T05:23:56.795Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:30.217Z"
+              "processed_at": "2026-12-11T05:23:56.797Z"
             },
             "app_id": "tableround",
             "version": {
@@ -21704,10 +21864,10 @@
               "app_id": "tableround",
               "event_id": "moss-agrees",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:30.708Z",
+              "received_at": "2026-12-11T05:23:57.232Z",
               "virtual_received_at": "2026-11-07T15:00:00-08:00",
               "applied_at": "2026-11-07T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:30.711Z"
+              "processed_at": "2026-12-11T05:23:57.235Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22180,7 +22340,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf33-w4-incomplete-unplayed",
-      "duration_ms": 1033,
+      "duration_ms": 939,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -22252,6 +22412,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -22335,10 +22500,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:31.427Z",
+              "received_at": "2026-12-11T05:23:57.938Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:31.431Z"
+              "processed_at": "2026-12-11T05:23:57.941Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22358,10 +22523,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:31.483Z",
+              "received_at": "2026-12-11T05:23:57.990Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:31.485Z"
+              "processed_at": "2026-12-11T05:23:57.992Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22381,10 +22546,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:31.536Z",
+              "received_at": "2026-12-11T05:23:58.042Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:31.538Z"
+              "processed_at": "2026-12-11T05:23:58.044Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22404,10 +22569,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:31.588Z",
+              "received_at": "2026-12-11T05:23:58.091Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:31.590Z"
+              "processed_at": "2026-12-11T05:23:58.093Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22793,7 +22958,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf34-w4-incomplete-pending",
-      "duration_ms": 1144,
+      "duration_ms": 1036,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -22865,6 +23030,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -22948,10 +23118,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:32.449Z",
+              "received_at": "2026-12-11T05:23:58.869Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:32.452Z"
+              "processed_at": "2026-12-11T05:23:58.873Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22971,10 +23141,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:32.503Z",
+              "received_at": "2026-12-11T05:23:58.921Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:32.506Z"
+              "processed_at": "2026-12-11T05:23:58.923Z"
             },
             "app_id": "tableround",
             "version": {
@@ -22994,10 +23164,10 @@
               "app_id": "tableround",
               "event_id": "bo-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:32.557Z",
+              "received_at": "2026-12-11T05:23:58.975Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:32:00-08:00",
-              "processed_at": "2026-12-08T06:34:32.559Z"
+              "processed_at": "2026-12-11T05:23:58.978Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23017,10 +23187,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:32.614Z",
+              "received_at": "2026-12-11T05:23:59.026Z",
               "virtual_received_at": "2026-11-07T13:32:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:32.618Z"
+              "processed_at": "2026-12-11T05:23:59.028Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23040,10 +23210,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:32.669Z",
+              "received_at": "2026-12-11T05:23:59.076Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:32.671Z"
+              "processed_at": "2026-12-11T05:23:59.078Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23511,7 +23681,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf35-w4-incomplete-disputed",
-      "duration_ms": 1145,
+      "duration_ms": 1115,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -23583,6 +23753,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -23666,10 +23841,10 @@
               "app_id": "tableround",
               "event_id": "nov-lock",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:33.585Z",
+              "received_at": "2026-12-11T05:23:59.902Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-06T18:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:33.589Z"
+              "processed_at": "2026-12-11T05:23:59.906Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23689,10 +23864,10 @@
               "app_id": "tableround",
               "event_id": "inez-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:33.640Z",
+              "received_at": "2026-12-11T05:23:59.956Z",
               "virtual_received_at": "2026-11-06T18:00:00-08:00",
               "applied_at": "2026-11-07T13:31:00-08:00",
-              "processed_at": "2026-12-08T06:34:33.642Z"
+              "processed_at": "2026-12-11T05:23:59.958Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23712,10 +23887,10 @@
               "app_id": "tableround",
               "event_id": "bo-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:33.692Z",
+              "received_at": "2026-12-11T05:24:00.010Z",
               "virtual_received_at": "2026-11-07T13:31:00-08:00",
               "applied_at": "2026-11-07T13:32:00-08:00",
-              "processed_at": "2026-12-08T06:34:33.694Z"
+              "processed_at": "2026-12-11T05:24:00.012Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23735,10 +23910,10 @@
               "app_id": "tableround",
               "event_id": "sam-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:33.745Z",
+              "received_at": "2026-12-11T05:24:00.061Z",
               "virtual_received_at": "2026-11-07T13:32:00-08:00",
               "applied_at": "2026-11-07T13:41:00-08:00",
-              "processed_at": "2026-12-08T06:34:33.747Z"
+              "processed_at": "2026-12-11T05:24:00.063Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23758,10 +23933,10 @@
               "app_id": "tableround",
               "event_id": "rio-r1-door",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:33.800Z",
+              "received_at": "2026-12-11T05:24:00.113Z",
               "virtual_received_at": "2026-11-07T13:41:00-08:00",
               "applied_at": "2026-11-07T13:42:00-08:00",
-              "processed_at": "2026-12-08T06:34:33.802Z"
+              "processed_at": "2026-12-11T05:24:00.115Z"
             },
             "app_id": "tableround",
             "version": {
@@ -23869,10 +24044,10 @@
               "app_id": "tableround",
               "event_id": "moss-score",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:34.017Z",
+              "received_at": "2026-12-11T05:24:00.329Z",
               "virtual_received_at": "2026-11-07T15:00:00-08:00",
               "applied_at": "2026-11-07T15:05:00-08:00",
-              "processed_at": "2026-12-08T06:34:34.020Z"
+              "processed_at": "2026-12-11T05:24:00.332Z"
             },
             "app_id": "tableround",
             "version": {
@@ -24277,7 +24452,7 @@
       "status": "passed",
       "error": null,
       "run_id": "wf36-iso-agent-denials",
-      "duration_ms": 1215,
+      "duration_ms": 1034,
       "fixtures": [
         {
           "fixture_id": "november-inez",
@@ -24349,6 +24524,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -24721,12 +24901,12 @@
       "status": "passed",
       "error": null,
       "run_id": "wf37-iso-runs-history-reset",
-      "duration_ms": 14346,
+      "duration_ms": 14741,
       "fixtures": [
         {
           "fixture_id": "mei-first-session",
           "file": "fixtures/history/tasks/mei-first-session.json",
-          "sha256": "f49f207fd0531704ba0f9343510b10ecbd93fc843342d5a32c0c5aae5e95d1de"
+          "sha256": "dc2fd195093102462113605d90a64dd935d3c7535a2a203d57bc930816e220be"
         }
       ],
       "assertions_passed": 53,
@@ -24771,14 +24951,14 @@
           "passed": true,
           "observed": {
             "status": "ready",
-            "loaded": 2561,
+            "loaded": 3511,
             "quality": {
               "schema_version": "pale.quality.v1",
               "automated_pass": true,
               "submission_ready": false,
               "dataset_id": "tableround-runtime-import",
               "counts": {
-                "records": 2561,
+                "records": 3511,
                 "assets": 0,
                 "ready_assets": 0,
                 "declared_missing": 0,
@@ -24827,6 +25007,11 @@
                 },
                 {
                   "name": "source:wof-ratings",
+                  "status": "pass",
+                  "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
+                },
+                {
+                  "name": "source:bpa-wbc",
                   "status": "pass",
                   "detail": "Synthetic needs generation details; collected needs URI + collection; reused needs URI."
                 },
@@ -25014,10 +25199,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:38.710Z",
+              "received_at": "2026-12-11T05:24:05.154Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:38.757Z"
+              "processed_at": "2026-12-11T05:24:05.210Z"
             },
             "app_id": "tableround",
             "version": {
@@ -25121,10 +25306,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:40.019Z",
+              "received_at": "2026-12-11T05:24:06.482Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:40.063Z"
+              "processed_at": "2026-12-11T05:24:06.538Z"
             },
             "app_id": "tableround",
             "version": {
@@ -25230,14 +25415,14 @@
           "label": "A unchanged after the rejected seeds",
           "passed": true,
           "observed": [
-            "cbce130512d0f185b919a2caea4732ed062f919be1a88b38bd241b7187672096",
+            "5cb3e953beb55d622df9aeb8ae62cb9790671f1475400ac390ac8dda8b35e419",
             {
               "epoch": 2,
               "revision": 4
             }
           ],
           "expected": [
-            "cbce130512d0f185b919a2caea4732ed062f919be1a88b38bd241b7187672096",
+            "5cb3e953beb55d622df9aeb8ae62cb9790671f1475400ac390ac8dda8b35e419",
             {
               "epoch": 2,
               "revision": 4
@@ -25390,11 +25575,11 @@
           "label": "baseline data and clock restored",
           "passed": true,
           "observed": [
-            "be7a65e00418df10cb4d1e0564e67a0bcfec3359f54a90cc4d8ed5840beea345",
+            "49f40bb605771ea9d148e4972f57a36b4dec1e2c0f41c5962dd0f0b068c41afa",
             "2026-11-01T12:00:00-08:00"
           ],
           "expected": [
-            "be7a65e00418df10cb4d1e0564e67a0bcfec3359f54a90cc4d8ed5840beea345",
+            "49f40bb605771ea9d148e4972f57a36b4dec1e2c0f41c5962dd0f0b068c41afa",
             "2026-11-01T12:00:00-08:00"
           ]
         },
@@ -25516,7 +25701,7 @@
           "label": "B records, clock and version unchanged by A's reset",
           "passed": true,
           "observed": [
-            "0eee52e2e4489e8cf285cd70e93bd4c86716d9d050d3354fb9c01221e5ad4c3a",
+            "d7185f3e1fd134750421090f0b32e2b972e63e8c419c04decf950ddf74055719",
             "2026-11-04T10:00:00-08:00",
             {
               "epoch": 2,
@@ -25524,7 +25709,7 @@
             }
           ],
           "expected": [
-            "0eee52e2e4489e8cf285cd70e93bd4c86716d9d050d3354fb9c01221e5ad4c3a",
+            "d7185f3e1fd134750421090f0b32e2b972e63e8c419c04decf950ddf74055719",
             "2026-11-04T10:00:00-08:00",
             {
               "epoch": 2,
@@ -25543,10 +25728,10 @@
               "app_id": "tableround",
               "event_id": "nov-r3-to-sunday",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:46.471Z",
+              "received_at": "2026-12-11T05:24:13.864Z",
               "virtual_received_at": "2026-11-01T12:00:00-08:00",
               "applied_at": "2026-11-02T09:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:46.512Z"
+              "processed_at": "2026-12-11T05:24:13.917Z"
             },
             "app_id": "tableround",
             "version": {
@@ -25650,10 +25835,10 @@
               "app_id": "tableround",
               "event_id": "mei-yes",
               "cloud_event": null,
-              "received_at": "2026-12-08T06:34:47.675Z",
+              "received_at": "2026-12-11T05:24:15.086Z",
               "virtual_received_at": "2026-11-03T12:00:00-08:00",
               "applied_at": "2026-11-04T10:00:00-08:00",
-              "processed_at": "2026-12-08T06:34:47.727Z"
+              "processed_at": "2026-12-11T05:24:15.136Z"
             },
             "app_id": "tableround",
             "version": {
@@ -26523,7 +26708,7 @@
             "revision": 6
           },
           "virtual_now": "2026-11-04T12:00:00-08:00",
-          "data_sha256": "323dfa8bdfaf79fa78babe858e1db6c3a2c74a83c5d4080f9ef6467895400aa9",
+          "data_sha256": "d4ef296ffc9af0c943dea329ebea0fede396d5b1a74ccd631376228bc97ea155",
           "receipts": [
             "seed:load-task-a",
             "event:nov-r3-to-sunday",
