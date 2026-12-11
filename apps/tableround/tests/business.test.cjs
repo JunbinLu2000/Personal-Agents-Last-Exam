@@ -63,7 +63,12 @@ test('coverage: 24 of 24 months, no duplicates, exclusions or manifest problems'
   const r = require('../fixtures/history/coverage.cjs').report();
   assert.deepEqual([r.passed, r.uncovered_months, r.duplicate_ids, r.problems, r.exclusions], [true, [], [], [], []]);
   assert.deepEqual(Object.keys(r.by_status).sort(), ['real', 'synthetic']);
-  assert.deepEqual(r.real_records.map(x => [x.kind, x.date, x.source_id]), [['public_event', '2026-11-15', 'wof-ratings']]);
+  const pub = require('../fixtures/history/public-events.json');
+  assert.equal(r.real_records.length, pub.records.length);
+  assert.deepEqual(Object.keys(r.real_by_source).sort(), ['bpa-wbc', 'wof-ratings']);
+  assert.ok(r.real_records.every(x => x.kind === 'public_event' && x.status === 'real' && /^https:\/\//.test(x.source_url)));
+  assert.ok(r.real_records.some(x => x.record_id === 'public/wof-7918-2026-11-15' && x.date === '2026-11-15'), 'the November 2026 WOF anchor is kept');
+  assert.equal(r.share.real + r.share.mixed + r.share.synthetic, r.counted_records);
   assert.deepEqual(r.undeclared_real_sources, []);
 });
 
@@ -85,7 +90,7 @@ test('the declaration is current: synthetic shop history, real public_event fact
   const publicFacts = require('../fixtures/history/public-events.json');
   for (const s of publicFacts.sources) {
     const declared = sources.get(s.source_id);
-    assert.ok(declared && declared.kind === 'collected' && declared.uri === s.url && declared.collection.collected_at === s.retrieved_at, s.source_id);
+    assert.ok(declared && declared.kind === 'collected' && declared.uri === s.url && declared.collection.collected_at === s.retrieved_to, s.source_id);
     assert.ok(/Reuse basis: /.test(declared.description) && /Attribution: /.test(declared.description), s.source_id);
   }
   for (const s of sources.values()) if (s.kind === 'synthetic') assert.equal(s.uri, null, s.source_id);
@@ -98,7 +103,29 @@ test('the declaration is current: synthetic shop history, real public_event fact
       loaded.push(pe);
     }
   }
-  assert.deepEqual(loaded, publicFacts.records);
+  assert.deepEqual(loaded, require('../fixtures/history/build.cjs').publicEvents());
+});
+
+test('every public_event keeps its source page, retrieval time and page SHA-256, and carries no personal data', () => {
+  const pub = require('../fixtures/history/public-events.json');
+  const seedKeys = ['record_id', 'name', 'event_date', 'country', 'city', 'field_size', 'field_unit', 'format', 'system', 'source_id', 'source_url', 'dataset_id', 'provenance'];
+  const evidenceKeys = {
+    'wof-ratings': ['retrieved_at', 'http', 'page_bytes', 'page_sha256', 'title_line', 'category_line', 'players_line', 'games_listed', 'play_dates'],
+    'bpa-wbc': ['history_page', 'schedule_page', 'date_basis', 'final_session', 'competitive_sessions', 'format_code']
+  };
+  const collected = U.localDate(pub.sources.map(s => s.retrieved_to).sort().pop());
+  const seen = new Set();
+  for (const p of pub.records) {
+    assert.deepEqual(Object.keys(p), [...seedKeys, 'evidence'], p.record_id);
+    assert.deepEqual(Object.keys(p.evidence), evidenceKeys[p.source_id], p.record_id);
+    assert.ok(!seen.has(p.record_id), p.record_id);
+    seen.add(p.record_id);
+    assert.ok(p.provenance === 'real' && p.event_date >= '2025-01-01' && p.event_date <= collected && /^https:\/\//.test(p.source_url), p.record_id);
+    const pages = p.source_id === 'wof-ratings' ? [p.evidence] : [p.evidence.history_page, p.evidence.schedule_page];
+    for (const page of pages) assert.ok(/^[0-9a-f]{64}$/.test(page.page_sha256) && Number.isFinite(Date.parse(page.retrieved_at)), p.record_id);
+    if (p.source_id === 'wof-ratings') assert.ok(p.evidence.games_listed > 0 && p.evidence.players_line === `${p.field_size} players`, p.record_id);
+    if (p.source_id === 'bpa-wbc') assert.ok(p.evidence.history_page.row.includes('(winner not copied)') && p.evidence.final_session.date === p.event_date, p.record_id);
+  }
 });
 
 test('notice subjects name people and teams, never internal IDs', () => {

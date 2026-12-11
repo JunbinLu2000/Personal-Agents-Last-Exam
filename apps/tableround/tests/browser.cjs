@@ -770,12 +770,18 @@ async function main() {
       await P.selectOption('select[name="kind"]', 'public_event');
       await P.getByRole('button', {name: 'Apply'}).click();
       await G.settle();
-      const publicRows = (await G.independent('history.list', {month: '2026-11', kind: 'public_event'})).records;
+      const publicRows = (await G.independent('history.list', {month: '2026-11', kind: 'public_event', limit: 200})).records;
+      // The page lists newest first, so its first row is the month's latest public fact.
+      const newest = publicRows[publicRows.length - 1].summary;
+      const newestText = [newest.name, newest.city || newest.country, newest.format, newest.field_size + ' ' + newest.field_unit].join(' · ');
       await G.step('lists', 'filter', 'history-public-event', 'Choose November 2026 and "Public event", click "Apply".',
-        'The real public record of the dataset: the World Othello Federation\'s Singapore Othello Master Serie on Nov 15, 2026 (8 players), with a link to its results page.',
-        {expect: ['1 record in November 2026', 'Singapore Othello Master Serie · Singapore · Individual classical tournament · 8 players', 'Results at the source'],
-          mcp: async () => ({records: publicRows.map(r => ({record_id: r.record_id, occurred_on: r.occurred_on, provenance: r.provenance}))})});
-      assert.deepEqual(publicRows.map(r => [r.record_id, r.provenance.status, r.provenance.source_id]), [['public/wof-7918-2026-11-15', 'real', 'wof-ratings']]);
+        `Real tournaments of November 2026 from the public sources (${publicRows.length} records, newest first), each with a link to its results page; ` +
+          'the month includes the World Othello Federation\'s Singapore Othello Master Serie on Nov 15, 2026 (8 players).',
+        {expect: [publicRows.length + ' records in November 2026', newestText, 'Results at the source'],
+          mcp: async () => ({total: publicRows.length, newest: publicRows[publicRows.length - 1].record_id,
+            by_source: publicRows.reduce((acc, r) => ({...acc, [r.provenance.source_id]: (acc[r.provenance.source_id] || 0) + 1}), {})})});
+      assert.ok(publicRows.every(r => r.provenance.status === 'real' && ['wof-ratings', 'bpa-wbc'].includes(r.provenance.source_id)), 'every public row is real and from a declared source');
+      assert.ok(publicRows.some(r => r.record_id === 'public/wof-7918-2026-11-15'), 'the November 2026 WOF anchor is listed');
     }
 
     // ===================================================================== routes: reload, back/forward, direct visit; control audit

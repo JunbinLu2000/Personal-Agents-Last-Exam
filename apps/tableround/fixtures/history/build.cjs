@@ -9,9 +9,13 @@
 // field locks, door check-ins, score reports, disputes and desk rulings. Most
 // months fill all four seats; a few quiet months lock with three teams (three
 // matches, one bye per round). The publication day and time vary a little.
-// Every Lantern Table person, consent, date and score is generated. The one
-// real record is a read-only public_event (fixtures/history/public-events.json):
-// facts of a World Othello Federation tournament, verified on its results page.
+// Every Lantern Table person, consent, date and score is generated. The real
+// records are read-only public_event facts of board-game tournaments held in
+// the window (World Othello Federation results pages; the Boardgame Players
+// Association's WBC event histories and schedules), collected read-only by
+// fixtures/history/sources/collect.cjs into fixtures/history/public-events.json.
+// Each record keeps its page URL, retrieval time and page SHA-256 under
+// `evidence`, which stays in that file and is not loaded into seeds.
 //
 //   node fixtures/history/build.cjs           write partitions, manifest and task export
 //   node fixtures/history/build.cjs --check   regenerate in memory and compare bytes
@@ -311,12 +315,17 @@ const PARTITIONS = [
 const sha = text => crypto.createHash('sha256').update(text).digest('hex');
 const json = value => JSON.stringify(value, null, 2) + '\n';
 
+// Seed rows of the public facts: each record without its collection evidence.
+function publicEvents() {
+  return PUBLIC.records.map(({evidence: _evidence, ...p}) => ({...p}));
+}
+
 function build() {
   const bind = binding();
   const all = baseShop();
   const log = [];
   for (let y = 2025; y <= 2026; y++) for (let m = 1; m <= 12; m++) generateMonth(all, bind, y, m, log);
-  all.public_events = PUBLIC.records.map(p => ({...p}));
+  all.public_events = publicEvents();
   plugin.validateSeed({app_id: 'tableround', binding: bind}, all);
   const inWindow = (p, from, to) => p.event_date.slice(0, 7) >= from && p.event_date.slice(0, 7) <= to;
   const files = {}, partitions = [], rows = [];
@@ -369,8 +378,8 @@ function build() {
       dispute_rate: 0.16, alt_partner_rate: 0.12}},
     provenance: {status: 'synthetic shop history plus real public_event facts',
       synthetic: 'Every Lantern Table edition, person, consent, date and score is generated (source tableround-history-synthetic).',
-      real: 'Read-only public_event records with source IDs, from fixtures/history/public-events.json (source manifest with URL, retrieval time, page digest, quoted lines, supported fields and reuse basis).',
-      mixed: 'None: no generated edition borrows a public date or format.'},
+      real: 'Read-only public_event records of real tournaments with source IDs, from fixtures/history/public-events.json (per record: page URL, retrieval time, page SHA-256 and the lines read; per source: supported fields, inclusion rule, fields not recorded and reuse basis).',
+      mixed: 'None: no generated edition borrows a public date, field size or format (Lantern Table keeps its own four-seat, three-round doubles rules).'},
     public_sources: {file: 'fixtures/history/public-events.json', sha256: sha(fs.readFileSync(path.join(DIR, 'public-events.json'), 'utf8').replace(/\r\n/g, '\n')), sources: PUBLIC.sources.map(s => s.source_id),
       records: all.public_events.map(p => ({record_id: p.record_id, event_date: p.event_date, source_id: p.source_id, provenance: p.provenance}))},
     partitions, task_export: {file: 'fixtures/history/tasks/mei-first-session.json', sha256: sha(taskText), bytes: Buffer.byteLength(taskText), load_request_bytes: taskRequest, first_session: FIRST_SESSION},
@@ -400,5 +409,5 @@ function main() {
     `${manifest.partitions.length} partitions (${manifest.partitions.map(p => `${p.partition_id} ${(p.load_request_bytes / 1048576).toFixed(2)} MiB`).join(', ')}).`);
 }
 
-module.exports = {build, PARTITIONS, FIRST_SESSION, binding};
+module.exports = {build, publicEvents, PARTITIONS, FIRST_SESSION, binding};
 if (require.main === module) main();

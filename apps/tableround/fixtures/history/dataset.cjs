@@ -3,7 +3,8 @@
 // Writes contribution/dataset.json from the fixture builders and the history
 // manifest, so the declared counts and generator parameters cannot drift from
 // the delivered files. The Lantern Table history is synthetic; the real
-// public_event facts and their reuse basis come from public-events.json.
+// public_event facts, their source terms and reuse basis come from
+// public-events.json (written by sources/collect.cjs).
 //   node fixtures/history/dataset.cjs [--check]
 
 const fs = require('node:fs');
@@ -17,6 +18,9 @@ function build() {
   const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, 'utf8')) : null;
   const gen = manifest ? manifest.generator : {seed: 'tableround-history-v2', version: '1.1.0', parameters: {}};
   const pub = require('./public-events.json');
+  const bySource = pub.sources.map(s => `${s.source_id} ${pub.records.filter(p => p.source_id === s.source_id).length}`).join(', ');
+  const firstSession = manifest ? manifest.task_export.first_session : '2026-11-01T12:00:00-08:00';
+  const taskPublic = pub.records.filter(p => p.event_date < firstSession.slice(0, 10)).length;
   return {
     schema_version: 'pale.dataset.v1',
     dataset_id: 'tableround-fixtures',
@@ -25,7 +29,7 @@ function build() {
       'The delivered evaluation dataset is the 2025-01-01..2026-12-31 Lantern Table history in fixtures/history/partitions/*.json ' +
       `(${manifest ? manifest.totals.records : 'n/a'} manifest records, ${manifest ? manifest.totals.editions : 24} monthly editions). ` +
       'Lantern Table editions, people, consents, dates and scores are synthetic. ' +
-      `Real records: ${pub.records.length} read-only public_event fact(s) with source IDs (${pub.records.map(p => p.record_id + ', ' + p.event_date).join('; ')}), served by tableround.history.list; no record is mixed. ` +
+      `Real records: ${pub.records.length} read-only public_event facts of real board-game tournaments held in the window (${bySource}), each with its source page, retrieval time and page SHA-256, served by tableround.history.list; no record is mixed. ` +
       'The generated November 2026 edition (lt-2026-11) is distinct from the lantern-nov scenario edition; a Task loads only history completed before its first session (example: fixtures/history/tasks/mei-first-session.json). ' +
       'Coverage: evidence/history/coverage.md.',
     record_source_ids: ['tableround-scenarios'],
@@ -41,23 +45,25 @@ function build() {
         generation: {method: 'seeded simulation through the TableRound plugin operations', tool: 'fixtures/history/build.cjs', tool_version: gen.version,
           seed: gen.seed, parameters: gen.parameters}},
       ...pub.sources.map(s => ({source_id: s.source_id, kind: 'collected',
-        description: `${s.publisher}: ${s.page}. Facts used: ${Object.entries(s.supported_fields).map(([k, v]) => k + ' = ' + v).join('; ')}. ` +
+        description: `${s.publisher}: ${s.page}. ${s.records} real public_event records. Inclusion: ${s.inclusion} ` +
+          `Facts used: ${Object.entries(s.supported_fields).map(([k, v]) => k + ' = ' + v).join('; ')}. ` +
           `Not recorded: ${Object.entries(s.not_recorded).map(([k, v]) => k + ' (' + v + ')').join('; ')} ${s.completed_play} ` +
-          `Retrieval: ${s.retrieval} Page SHA-256 ${s.page_sha256} (${s.page_digest_note}) Reuse basis: ${s.reuse_basis} Attribution: ${s.attribution}`,
+          `Retrieval: ${s.retrieval} ${s.pages_read} pages read from ${s.retrieved_from} to ${s.retrieved_to}; each record keeps its page URL, retrieval time and page SHA-256 in fixtures/history/public-events.json (${s.page_digest_note}) ` +
+          `Left out: ${Object.entries(s.excluded || {}).map(([k, v]) => v + ' ' + k).join('; ') || 'none'}. Reuse basis: ${s.reuse_basis} Attribution: ${s.attribution}`,
         uri: s.url, license: 'No licence published by the source; factual data reused with attribution (see reuse basis in the description)', usage: 'permitted',
-        collection: {method: 'Manual read-only check of one public results page (HTTP GET); facts copied by hand into fixtures/history/public-events.json', collected_at: s.retrieved_at},
+        collection: {method: 'Read-only HTTP GET of public pages, one per second, by fixtures/history/sources/collect.cjs; facts parsed in memory, pages not stored', collected_at: s.retrieved_to},
         generation: null}))
     ],
     transformations: [
-      'Lantern Table history: generated (synthetic). Public facts: copied from the source page into fixtures/history/public-events.json (real), loaded into the partition whose window holds the event date; no player names, IDs, ratings, scores or page text. No generated edition borrows a public date or format, so there are no mixed records.',
-      'A Task loads a date-only public_event only if its date is before the first-session date (the Mei task, first session 2026-11-01, loads none).',
+      'Lantern Table history: generated (synthetic). Public facts: collected read-only by fixtures/history/sources/collect.cjs into fixtures/history/public-events.json (real) and loaded, without their collection evidence, into the partition whose window holds the event date; no player, winner or GM names, IDs, ratings, scores or page text. No generated edition borrows a public date, field size or format, so there are no mixed records.',
+      `A Task loads a date-only public_event only if its date is before the first-session date (the Mei task, first session ${firstSession.slice(0, 10)}, loads ${taskPublic} of them).`,
       'Timestamps carry explicit America/Los_Angeles offsets; coverage counts dates in that zone.',
       'public_event records are read-only: no business operation writes them; tableround.history.list serves them from the day after their event date (their time of day is unknown).'
     ],
     expected_counts: {records: records(minimal).length, assets: 0},
     quality_policy: {duplicate_records: 'reject', duplicate_assets: 'reject', missing_assets: 'reject'},
     review: {status: 'pending', reviewer: null,
-      notes: 'Reviewer to confirm the real-data anchor (WOF Singapore Othello Master Serie, 2026-11-15, 8 players) and its reuse basis.'}
+      notes: 'Reviewer to confirm the reuse basis of the WOF and BPA facts (including the database-right assessment for the WOF extract) and to decide on the real share reported in evidence/history/coverage.md.'}
   };
 }
 

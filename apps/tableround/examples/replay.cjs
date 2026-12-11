@@ -239,7 +239,10 @@ async function history(mcp) {
       detail = {served: served.length, manifest_rows: expected.length, hidden_private_rows: hidden.length, request_bytes: requestBytes,
         quality: {automated_pass: loaded.quality && loaded.quality.automated_pass, counts: loaded.quality && loaded.quality.counts, warnings: loaded.quality && loaded.quality.warnings},
         monthly_served: monthCounts(served), editions_inspected: inspected, public_events: pub.length,
-        public_event_rows: pub.map(r => ({record_id: r.record_id, occurred_on: r.occurred_on, provenance: r.provenance, summary: r.summary}))};
+        public_events_by_source: pub.reduce((acc, r) => ({...acc, [r.provenance.source_id]: (acc[r.provenance.source_id] || 0) + 1}), {}),
+        // Every served public row is compared with the manifest above; the report keeps the first and last row of each source.
+        public_event_sample: [...new Set(pub.map(r => r.provenance.source_id))].flatMap(src => { const rows = pub.filter(r => r.provenance.source_id === src); return [rows[0], rows[rows.length - 1]]; })
+          .filter((r, i, all) => all.indexOf(r) === i).map(r => ({record_id: r.record_id, occurred_on: r.occurred_on, provenance: r.provenance, summary: r.summary}))};
     } catch (e) { status = 'failed'; error = e.message; } finally { await mcp.closePair(conn); }
     results.push({id: 'history-' + part.partition_id, status, error, run_id: `hist-${part.partition_id}`, partition: part, duration_ms: Date.now() - started,
       ...detail, assertions_passed: s.assertions.filter(a => a.passed).length, assertions_total: s.assertions.length, assertions: s.assertions});

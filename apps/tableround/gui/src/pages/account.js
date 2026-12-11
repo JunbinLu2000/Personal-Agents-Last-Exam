@@ -136,7 +136,7 @@ export async function history(ctx) {
   const names = makeNames(result);
   const body = h('div.page',
     h('h1.page-title', 'History'),
-    h('p.muted', 'Shop records you can see: published leagues, schedules and results, plus your teams\' receipts, offers and check-ins. Newest first.'),
+    h('p.muted', 'Shop records you can see: published leagues, schedules and results, plus your teams\' receipts, offers and check-ins, and public results of other board-game tournaments with a link to their source. Newest first.'),
     filterForm('/history', [select('month', 'Month', monthList.map(m => [m, monthName(m)]), month),
       select('kind', 'Record', [['', 'All records'], ...Object.entries(HISTORY_KIND)], kind)], []),
     h('p.result-count', plural(total, 'record') + ' in ' + monthName(month)),
