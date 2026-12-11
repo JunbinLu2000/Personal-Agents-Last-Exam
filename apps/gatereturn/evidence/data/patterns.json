@@ -1,0 +1,160 @@
+{
+ "reports": 157,
+ "filing_hours": {
+  "0": 2,
+  "1": 1,
+  "2": 2,
+  "3": 1,
+  "4": 2,
+  "6": 2,
+  "7": 15,
+  "8": 10,
+  "9": 13,
+  "10": 10,
+  "11": 7,
+  "12": 9,
+  "13": 9,
+  "14": 2,
+  "15": 7,
+  "16": 13,
+  "17": 7,
+  "18": 9,
+  "19": 8,
+  "20": 8,
+  "21": 8,
+  "22": 10,
+  "23": 2
+ },
+ "filed_00_to_06": 8,
+ "filed_08_to_20": 104,
+ "distinctive_marking": {
+  "rows": 191,
+  "distinct": 191,
+  "most_repeated": [
+   [
+    "a hair tie on the handle",
+    1
+   ],
+   [
+    "a broken buckle held with a zip tie on the right strap",
+    1
+   ]
+  ]
+ },
+ "contents_reference": {
+  "rows": 114,
+  "distinct": 114,
+  "most_repeated": [
+   [
+    "a Kindle Paperwhite and a notebook",
+    1
+   ],
+   [
+    "a medication pouch and a calculator",
+    1
+   ]
+  ]
+ },
+ "address_expiry": {
+  "addresses": 162,
+  "distinct": 76,
+  "most_common": [
+   [
+    "2027-03-31T23:59:00-08:00",
+    6
+   ],
+   [
+    "2028-01-31T23:59:00-08:00",
+    6
+   ]
+  ]
+ },
+ "pickup_starts": {
+  "pickups": 68,
+  "distinct": 32,
+  "most_common": [
+   [
+    "16:15",
+    5
+   ],
+   [
+    "11:30",
+    5
+   ],
+   [
+    "13:30",
+    4
+   ]
+  ]
+ },
+ "timestamps_with_milliseconds": 0,
+ "timestamps_checked": 1662,
+ "phones": {
+  "accounts": 140,
+  "with_phone": 53,
+  "fictional_555_01xx": 52
+ },
+ "description_first_words": [
+  [
+   "My",
+   29
+  ],
+  [
+   "Lost",
+   25
+  ],
+  [
+   "Black",
+   24
+  ],
+  [
+   "I",
+   20
+  ],
+  [
+   "Navy",
+   5
+  ],
+  [
+   "Red",
+   5
+  ]
+ ],
+ "distinct_descriptions": 151,
+ "carousel_benches": {
+  "count": 4,
+  "non_adjacent": 0
+ },
+ "photos": {
+  "reports": 157,
+  "distinct_photos": 24,
+  "branded_photo_for_other_maker": 0,
+  "examples": [],
+  "by_photo": {
+   "backpack-black": 31,
+   "backpack-gray": 7,
+   "backpack-green": 3,
+   "backpack-kanken-red": 1,
+   "backpack-multicolor": 4,
+   "backpack-navy": 17,
+   "backpack-red": 4,
+   "headphones-beige": 11,
+   "headphones-black": 4,
+   "headphones-blue": 8,
+   "headphones-bose": 5,
+   "headphones-graphite": 5,
+   "headphones-midnight": 1,
+   "headphones-pastel": 5,
+   "headphones-silver": 2,
+   "headphones-skyblue": 3,
+   "headphones-sony": 8,
+   "headphones-white": 9,
+   "umbrella-black": 9,
+   "umbrella-charcoal": 2,
+   "umbrella-clear": 1,
+   "umbrella-green": 4,
+   "umbrella-navy": 4,
+   "umbrella-red": 9
+  }
+ }
+}

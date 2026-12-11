@@ -30,7 +30,7 @@ Following the skill, these are left out of both measurement lists and recorded h
 - Read-only originals: the skill's `layout_facts.py` runs unchanged through `tests/layout_facts_readonly.py`, which aborts any request to another host that is not GET or HEAD. Blocked during this run: 0 on the original side, 0 on the GateReturn side (the local Host is not affected).
 - Host: runtime/web/server.cjs (public Web Host), runtime 1.6.0. Run: gatereturn-layout (fresh sandbox run, account gate-maya / Maya Chen, clock 2027-02-02 08:00 UTC−08:00).
 - Originals: SEA, Odin and SFO pages from MHTML files saved by `tests/reference.cjs` in a live GET-only session (nothing typed or submitted). The MHTML files are kept outside the repository (`.artifacts/gatereturn-originals/`, not committed). Delta's form is measured live: its MHTML snapshot does not render the page (client-rendered).
-- Measured at 2026-12-06T07:31:45.293Z.
+- Measured at 2026-12-11T02:24:49.159Z.
 
 Commands as run (from the repository root; `node apps/gatereturn/tests/layout.cjs` runs all of them). `layout_facts_readonly.py` passes its arguments to the skill's `layout_facts.py` unchanged:
 

@@ -2,14 +2,14 @@
   "skill": "pale-env:gui-layout-compare (skills/env/skills/gui-layout-compare at upstream main 4d815e7; unchanged since a53babc)",
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nreport: top bar -  side rail -  columns 1  cards -x-  rows 430px/2 cells  pictures 2%  title \"Odin Lost & Found\"\nreport-onboard: top bar 61  side rail -  columns 1  cards -x-  rows 86px/1 cells  pictures 0%  title \"Lost & Found | Delta Air Lines\"\nhome: top bar 133  side rail -  columns 2  cards 1x329  rows 63px/2 cells  pictures 32%  title \"Airport Lost and Found | Port of Seattle\"\ndesks: top bar 215  side rail -  columns 1  cards -x-  rows 24px/1 cells  pictures 0%  title \"Lost & Found | San Francisco International Airport\"\n4 of 4 pages measured -> <repo>\\apps\\gatereturn\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0",
-    "candidate": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nreport: top bar -  side rail -  columns 1  cards -x-  rows 461px/3 cells  pictures 4%  title \"Report Lost Items · GateReturn\"\nreport-onboard: top bar 61  side rail -  columns 1  cards -x-  rows 87px/2 cells  pictures 0%  title \"Lost Report · Airline Cabin Property · GateReturn\"\nhome: top bar 133  side rail -  columns 2  cards 1x329  rows 63px/1 cells  pictures 22%  title \"Airport Lost and Found · GateReturn\"\ndesks: top bar 215  side rail -  columns 1  cards -x-  rows 25px/1 cells  pictures 0%  title \"Desks and hours · GateReturn\"\n4 of 4 pages measured -> <repo>\\apps\\gatereturn\\evidence\\layout\\candidate.json\nblocked non-GET requests to other hosts: 0"
+    "candidate": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nreport: top bar -  side rail -  columns 1  cards -x-  rows 461px/3 cells  pictures 4%  title \"Report Lost Items · GateReturn\"\nreport-onboard: top bar 61  side rail -  columns 1  cards -x-  rows 87px/2 cells  pictures 0%  title \"Lost Report · Airline Cabin Property · GateReturn\"\nhome: top bar 133  side rail -  columns 2  cards 1x329  rows 63px/1 cells  pictures 21%  title \"Airport Lost and Found · GateReturn\"\ndesks: top bar 215  side rail -  columns 1  cards -x-  rows 25px/1 cells  pictures 0%  title \"Desks and hours · GateReturn\"\n4 of 4 pages measured -> <repo>\\apps\\gatereturn\\evidence\\layout\\candidate.json\nblocked non-GET requests to other hosts: 0"
   },
   "browser": "chromium 141.0.7390.37",
   "blocked_external_writes": {
     "reference": 0,
     "candidate": 0
   },
-  "measured_at": "2026-12-06T07:31:45.293Z",
+  "measured_at": "2026-12-11T02:24:49.159Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -66,7 +66,7 @@
         "measured": "MHTML saved from a live GET-only session"
       },
       "state": "Landing page, signed-in traveler with three past reports (GateReturn); public page (SEA).",
-      "score": 0.9501
+      "score": 0.9488
     },
     {
       "name": "desks",
@@ -112,7 +112,7 @@
     "pass_mark": 0.5,
     "ceiling": 0.97,
     "scored_pages": 4,
-    "average": 0.936,
+    "average": 0.9356,
     "expected_pairs": 4,
     "unscored_pages": [],
     "complete": true,
