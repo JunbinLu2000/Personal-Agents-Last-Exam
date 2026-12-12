@@ -3,7 +3,8 @@
 // GateReturn evaluation history (2025-01-01 through 2026-12-31) and the seeds derived from it.
 //
 // Real partition, copied into the history as records (fixtures/reference/, collected by fixtures/reference/collect.cjs):
-//   flights         SEA arrivals and departures from the Port of Seattle flight-status page (archived search results)
+//   flights         SEA arrivals and departures: Port of Seattle flight-status listings (archived search results, and
+//                   the live page for 2026-12) and BTS on-time records for every month BTS has published
 //   desk_editions   every 2025-2026 edition of the SEA Airport Lost and Found page: office, hours, closed holidays,
 //                   phone, minimum hold and drop boxes (the terminal desk follows them by date)
 //   products        makes, models and colours from the makers' own product pages
@@ -12,10 +13,10 @@
 // Synthetic partition: the travelers' own records (accounts, reports, proofs, returns, notices, receipts) and the
 // desk's found-item records. No public source publishes them; individual cases at an airport desk are private.
 // They are produced by calling the App's own operations and events, so each one satisfies the business rules, and
-// they use the real partition: a report names a real flight listed at SEA for its loss date (where the archive has
-// listings for that month), its loss window sits around that flight's scheduled time and gate or carousel, the item
-// is a real make, model and colour, monthly volume follows real SEA passenger counts, and desk actions skip the days
-// the published page says the desk is closed. No generated record is an observed case.
+// they use the real partition: a report that names a flight names one listed at SEA on its loss date (in a month with
+// no listing, reports name no flight), its loss window sits around that flight's scheduled time and gate or carousel,
+// the item is a real make, model and colour, monthly volume follows real SEA passenger counts, and desk actions skip
+// the days the published page says the desk is closed. No generated record is an observed case.
 //
 //   node fixtures/build-history.cjs OUT.json            two-year history, as env.load_seed arguments
 //   node fixtures/build-history.cjs --merged OUT.json   the history plus the scenario inventory, clock 2027-02-02 08:00
@@ -537,8 +538,10 @@ function buildHistory() {
       if (shipTo && arrange({action: replace ? 'replace' : 'arrange', report_id: reportId, method: 'shipping', address_id: shipTo.id})) {
         const row = data.arrangements.filter(entry => entry.report_id === reportId).at(-1);
         const shipment_ref = rand.digits(12);
-        // The courier collects before the cutoff, but never before the return was booked.
-        const dispatched = Math.max(Date.parse(row.at) + 5 * MINUTE, Date.parse(row.terms.dispatch_by) - rand.int(0, 50) * MINUTE);
+        // The courier collects before the cutoff, but never before the return was booked (a return booked minutes before
+        // the cutoff leaves at the cutoff).
+        const dispatched = Math.min(Date.parse(row.terms.dispatch_by),
+          Math.max(Date.parse(row.at) + 5 * MINUTE, Date.parse(row.terms.dispatch_by) - rand.int(0, 50) * MINUTE));
         event('return_progress', dispatched, {...target(report(), Date.parse(row.at)), stage: 'dispatched', shipment_ref});
         const shipment = data.shipments.at(-1);
         event('return_progress', Date.parse(shipment.arrival_at) - rand.int(0, 300) * MINUTE, {stage: 'delivered', account_id: account, shipment_ref});
@@ -559,37 +562,27 @@ function buildHistory() {
   const gateLetter = flight => (/^([A-Z])/.exec(flight.gate || '') || [])[1];
   const flightLabel = flight => flight.carrier + ' ' + flight.flight_number.slice(2);
   // A listed flight in the given month for the direction and (optionally) gate letters; null when the month has none.
+  // The report then takes that flight's date, so a named flight is always listed on the loss date.
   const flightIn = (month, direction, letters) => {
     const rows = (FLIGHT_MONTHS.get(month) || []).filter(row => row.direction === direction && (!letters || letters.includes(gateLetter(row))));
     return rows.length ? rand.pick(rows) : null;
   };
-  // The nearest month with listings, for an on-board report in a month the archive did not save: the flight number and
-  // route are real SEA listings of that other date; the report keeps its own date (flight_basis 'listed on').
-  const nearestFlight = (month, direction) => {
-    const months = [...FLIGHT_MONTHS.keys()].sort((a, b) => Math.abs(monthIndex(a) - monthIndex(month)) - Math.abs(monthIndex(b) - monthIndex(month)));
-    for (const candidate of months) { const row = flightIn(candidate, direction); if (row) return row; }
-    return null;
-  };
-  const monthIndex = month => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
   const flightTime = flight => Date.parse(flight.scheduled_at);
   const provenance = [];
 
-  // The bound traveler's three cases (the default seed shows them as her past reports). Each uses a real SEA
-  // listing: an arrival at baggage claim, an arrival she left headphones on, and a departure from the B gates.
-  const mayaFlight = (direction, letters, months) => {
-    for (const month of months) {
-      const rows = (FLIGHT_MONTHS.get(month) || []).filter(row => row.direction === direction && (!letters || letters.includes(gateLetter(row))) &&
-        row.scheduled >= '09:00' && row.scheduled <= '19:30' && (direction === 'departure' || row.baggage_claim));
-      if (rows.length) return rows[Math.floor(rows.length / 2)];
-    }
-    throw new Error('No listed SEA flight for the bound traveler (' + direction + ')');
+  // The bound traveler's three cases (the default seed shows them as her past reports). Each uses a Port of Seattle
+  // listing: an arrival at baggage claim, an arrival she left headphones on, and a departure from the B gates. These are
+  // the listings generator v3 picked from the archived captures (09:00-19:30, with carousel or gate), kept by ID so
+  // that adding flights does not move her past reports.
+  const mayaFlight = id => {
+    const row = REAL.flights.find(flight => flight.id === id);
+    if (!row) throw new Error('No listed SEA flight ' + id + ' for the bound traveler');
+    return row;
   };
-  const sortedMonths = [...FLIGHT_MONTHS.keys()].sort();
   // In date order (the default seed lists them oldest first): umbrella, headphones, backpack.
-  const umbrellaFlight = mayaFlight('arrival', null, sortedMonths);
-  const backpackFlight = mayaFlight('departure', ['B'], [...sortedMonths].reverse());
-  const between = sortedMonths.filter(month => month > umbrellaFlight.date.slice(0, 7) && month < backpackFlight.date.slice(0, 7));
-  const headphoneFlight = mayaFlight('arrival', ['A', 'B', 'C', 'D', 'N', 'S'], [...between].reverse());
+  const umbrellaFlight = mayaFlight('flight-20250627-AS3381-A');
+  const headphoneFlight = mayaFlight('flight-20260422-AS2588-A');
+  const backpackFlight = mayaFlight('flight-20260513-WN4200-D');
   const product = (id, color) => {
     const row = VOCAB[REAL.products.find(entry => entry.id === id).category].find(entry => entry.product === id);
     if (!row.colors.includes(color)) throw new Error(id + ' has no listed colour ' + color);
@@ -658,7 +651,6 @@ function buildHistory() {
         const gatePlace = Object.entries(GATE_PLACE).find(([, value]) => value === place);
         flight = flightIn(key, direction, gatePlace ? [gatePlace[0]] : null) || (gatePlace ? flightIn(key, direction, null) : null);
         if (flight) basis = 'same date';
-        else if (kind === 'onboard') { flight = nearestFlight(key, direction); basis = flight ? 'listed on ' + flight.date : null; }
       }
       if (flight && basis === 'same date' && place.startsWith('Gates - ') && gateLetter(flight) && GATE_PLACE[gateLetter(flight)]) place = GATE_PLACE[gateLetter(flight)];
       let start;
@@ -761,11 +753,18 @@ function buildHistory() {
   return {data, binding, virtual_now: HISTORY_NOW, bundle, request_id: 'load-gatereturn-history-v3', bound_reports: reportIds, provenance, monthly};
 }
 
+const liveCaptures = flightsRef.captures.filter(row => !row.archive_url).length;
 const REAL_SOURCES = [
   {source_id: 'public-sea-flight-status', kind: 'collected',
-    description: 'Port of Seattle SEA flight-status search results archived by the Internet Archive (' + flightsRef.captures.length + ' captures; every capture URL and sha256 in fixtures/reference/flights.json): airline, flight number, other airport, date, scheduled time, gate and baggage claim. Records: flights.',
+    description: 'Port of Seattle SEA flight-status search results: ' + (flightsRef.captures.length - liveCaptures) + ' copies archived by the Internet Archive and ' + liveCaptures +
+      ' pages of the live page read on 2026-12-12 for 2026-12, which no archive holds (every URL and sha256 in fixtures/reference/flights.json): airline, flight number, other airport, date, scheduled time, gate and baggage claim. Records: flights with source_capture.',
     uri: 'https://www.portseattle.org/sea/flight-status', license: 'Public web page; factual schedule data', usage: 'permitted',
-    collection: {method: 'GET of Internet Archive captures (fixtures/reference/collect.cjs)', collected_at: flightsRef.collected_at}, generation: null},
+    collection: {method: 'GET of Internet Archive captures and of the live page (fixtures/reference/collect.cjs)', collected_at: flightsRef.collected_at}, generation: null},
+  {source_id: 'public-bts-ontime-sea', kind: 'collected',
+    description: 'U.S. DOT BTS Marketing Carrier On-Time Performance, the monthly files for ' + flightsRef.datasets[0].month + ' to ' + flightsRef.datasets.at(-1).month +
+      ' (every file URL and sha256 in fixtures/reference/flights.json): SEA flights that operated, with airline, flight number, other airport, date and scheduled time; two arrivals and two departures a day at evenly spaced positions of the day\'s schedule. Records: flights with source_dataset.',
+    uri: 'https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGK&QO_fu146_anzr=b0-gvzr', license: 'Public domain (U.S. Government work)', usage: 'permitted',
+    collection: {method: 'GET of the monthly files at https://transtats.bts.gov/PREZIP/ (fixtures/reference/collect.cjs)', collected_at: flightsRef.bts_collected_at}, generation: null},
   {source_id: 'public-sea-lost-and-found-editions', kind: 'collected',
     description: 'Every distinct 2025-2026 copy of the SEA Airport Lost and Found page in the Internet Archive (' + deskRef.editions.length + ' editions; URL, capture and sha256 in fixtures/reference/desk-pages.json): office, hours, closed holidays, phone, minimum hold, drop boxes. Records: desk_editions.',
     uri: 'https://www.portseattle.org/services-amenities/lost-and-found', license: 'Public web page; facts only, no text or images reused', usage: 'permitted',
@@ -952,8 +951,13 @@ function coverage(data, bundle, extra = {}) {
   }
   const sorted = data.reports.map(row => row.revisions[0].at).sort();
   const {report: dated} = dateReport(data);
-  const flightMonths = {};
-  for (const row of data.flights || []) flightMonths[row.date.slice(0, 7)] = (flightMonths[row.date.slice(0, 7)] || 0) + 1;
+  const flightMonths = rows => {
+    const months = {};
+    for (const row of rows) months[row.date.slice(0, 7)] = (months[row.date.slice(0, 7)] || 0) + 1;
+    return Object.fromEntries(Object.entries(months).sort());
+  };
+  const listed = (data.flights || []).filter(row => row.source_capture);
+  const operated = (data.flights || []).filter(row => row.source_dataset);
   return {
     window: {from: '2025-01-01', through: '2026-12-31', timezone: 'UTC-08:00 (desk time; IANA Etc/GMT+8)'},
     real_share: realShare(data, extra.provenance),
@@ -965,7 +969,8 @@ function coverage(data, bundle, extra = {}) {
     records: plugin.records(data).length,
     by_source: {
       'gatereturn-history-synthetic': {kind: 'synthetic', report_months: months, item_months: itemMonths},
-      'public-sea-flight-status': {kind: 'collected', flights: (data.flights || []).length, flight_dates: new Set((data.flights || []).map(row => row.date)).size, months: flightMonths},
+      'public-sea-flight-status': {kind: 'collected', flights: listed.length, flight_dates: new Set(listed.map(row => row.date)).size, months: flightMonths(listed)},
+      'public-bts-ontime-sea': {kind: 'collected', flights: operated.length, flight_dates: new Set(operated.map(row => row.date)).size, months: flightMonths(operated)},
       'public-sea-lost-and-found-editions': {kind: 'collected', editions: (data.desk_editions || []).map(row => row.effective_from)},
       'public-maker-product-pages': {kind: 'collected', products: (data.products || []).length},
       'public-bts-t100-sea': {kind: 'collected', months: (data.traffic_months || []).map(row => row.month)},
@@ -985,7 +990,8 @@ function defaultDataset(seed) {
   const next = structuredClone(dataset);
   next.version = GENERATOR_VERSION;
   next.description = 'Default GateReturn seed: the authored scenario inventory, the bound traveler\'s three past reports from the generated 2025-2026 evaluation history with the real SEA flights they name, every edition of the SEA Airport Lost and Found page and the real product list. The full history (fixtures/build-history.cjs) is the delivered evaluation dataset; its sha256 and counts are in evidence/README.md.';
-  const real = REAL_SOURCES.filter(row => row.source_id !== 'public-bts-t100-sea');
+  // The default seed carries no traffic months and only the bound traveler's flights (Port of Seattle listings).
+  const real = REAL_SOURCES.filter(row => !['public-bts-t100-sea', 'public-bts-ontime-sea'].includes(row.source_id));
   next.record_source_ids = ['authored', 'gatereturn-history-synthetic', ...real.map(row => row.source_id)];
   const synthetic = {...historySource(), description: 'The bound traveler\'s past reports, found items, decisions, returns and notices, generated by fixtures/build-history.cjs (subset of the evaluation history). Her own records: private by nature, so synthetic.'};
   synthetic.generation = {...synthetic.generation, parameters: {subset: 'account gate-maya', output: 'fixtures/minimal.json'}};

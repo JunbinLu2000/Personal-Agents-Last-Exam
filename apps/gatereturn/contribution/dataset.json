@@ -49,13 +49,13 @@
     {
       "source_id": "public-sea-flight-status",
       "kind": "collected",
-      "description": "Port of Seattle SEA flight-status search results archived by the Internet Archive (31 captures; every capture URL and sha256 in fixtures/reference/flights.json): airline, flight number, other airport, date, scheduled time, gate and baggage claim. Records: flights.",
+      "description": "Port of Seattle SEA flight-status search results: 31 copies archived by the Internet Archive and 8 pages of the live page read on 2026-12-12 for 2026-12, which no archive holds (every URL and sha256 in fixtures/reference/flights.json): airline, flight number, other airport, date, scheduled time, gate and baggage claim. Records: flights with source_capture.",
       "uri": "https://www.portseattle.org/sea/flight-status",
       "license": "Public web page; factual schedule data",
       "usage": "permitted",
       "collection": {
-        "method": "GET of Internet Archive captures (fixtures/reference/collect.cjs)",
-        "collected_at": "2026-12-10T08:45:35.510Z"
+        "method": "GET of Internet Archive captures and of the live page (fixtures/reference/collect.cjs)",
+        "collected_at": "2026-12-12T10:12:52.248Z"
       },
       "generation": null
     },

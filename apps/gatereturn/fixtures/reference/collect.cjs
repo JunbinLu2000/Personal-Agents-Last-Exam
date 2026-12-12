@@ -1,9 +1,10 @@
 'use strict';
 
-// Collects the real partition of the GateReturn evaluation history from public pages. GET requests only, to the
-// Internet Archive (archived copies of the public Port of Seattle pages) and to the BTS open-data API. Nothing is
-// typed, submitted or posted. Raw pages stay outside the package; the committed JSON keeps, for every capture, its
-// URL, capture time and the sha256 of the bytes read, so anyone can fetch the same capture and check the values.
+// Collects the real partition of the GateReturn evaluation history from public pages and files. GET requests only, to
+// the Internet Archive (archived copies of the public Port of Seattle pages), to the live Port of Seattle flight-status
+// page (LIVE_FLIGHTS, read once) and to the BTS open-data API and file server. Nothing is typed, submitted or posted.
+// Raw pages and files stay outside the package; the committed JSON keeps, for every capture or file, its URL, time and
+// the sha256 of the bytes read, so anyone can fetch the same capture or file and check the values.
 //
 //   node fixtures/reference/collect.cjs fetch RAW_DIR   download the captures listed below into RAW_DIR
 //   node fixtures/reference/collect.cjs build RAW_DIR   parse RAW_DIR and rewrite fixtures/reference/{flights,desk-pages,products,traffic}.json
@@ -12,7 +13,13 @@
 // Sources:
 //   flights     www.portseattle.org/sea-tac/flight-status and /sea/flight-status: every archived search result
 //               captured 2025-01-01..2026-12-31 (airline, flight number, other airport, date, scheduled time, gate,
-//               baggage claim, status as shown).
+//               baggage claim, status as shown), plus LIVE_FLIGHTS for 2026-12, which no archive holds (the live page
+//               lists only today and tomorrow).
+//               BTS Marketing Carrier On-Time Performance (transtats.bts.gov/PREZIP, U.S. DOT, public domain): every
+//               domestic nonstop flight the reporting carriers flew to or from SEA, by date, for each month BTS has
+//               published (BTS_MONTHS). BTS_PER_DAY arrivals and departures a day are kept (airline, flight number,
+//               other airport, date, scheduled time; BTS lists no gate or carousel). A flight the Port listed on the
+//               same date keeps the Port's row.
 //   desk pages  www.portseattle.org/services-amenities/lost-and-found: every distinct archived copy 2025-2026, plus
 //               the live copy collected 2026-12-02 (public-sources.json). Hours, closed days, office, hold period,
 //               drop boxes, update cadence.
@@ -35,15 +42,15 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 // Downloads use curl (GET only, no redirects followed): the Internet Archive refuses Node's built-in fetch client
 // with 429 while it serves curl normally.
 let requestNumber = 0;
-async function get(url, attempt = 1, attempts = 8) {
+async function get(url, attempt = 1, attempts = 8, seconds = 90) {
   const temp = path.join(require('node:os').tmpdir(), 'gatereturn-collect-' + process.pid + '-' + (++requestNumber) + '.bin');
-  const result = await new Promise(resolve => execFile('curl', ['-s', '-A', UA, '--max-time', '90', '-o', temp, '-w', '%{http_code}', url],
+  const result = await new Promise(resolve => execFile('curl', ['-s', '-A', UA, '--max-time', String(seconds), '-o', temp, '-w', '%{http_code}', url],
     {windowsHide: true}, (error, stdout) => resolve({error, status: Number(String(stdout).trim()) || 0})));
   if (result.error || [0, 429, 502, 503, 504].includes(result.status)) {
     if (attempt >= attempts) throw new Error('GET failed ' + url + ': ' + (result.error?.message || result.status));
     // The Internet Archive answers 429 when requests come too fast: back off for a minute or more.
     await sleep((result.status === 429 ? 60000 : 5000) * attempt);
-    return get(url, attempt + 1, attempts);
+    return get(url, attempt + 1, attempts, seconds);
   }
   let bytes = fs.readFileSync(temp);
   fs.rmSync(temp, {force: true});
@@ -60,6 +67,20 @@ async function captures(url, extra = '', window = WINDOW, attempts = 8) {
 }
 
 const TRAFFIC_API = 'https://data.bts.gov/resource/r495-tyji.json?origin_airport_code=SEA&$where=' + encodeURIComponent("reporting_month >= '2025-01-01T00:00:00'") + '&$order=reporting_month&$limit=100';
+
+// BTS on-time files, one zip a month, published about two months after the month ends: 2025-01..2026-09 on 2026-12-12.
+const BTS_BASE = 'https://transtats.bts.gov/PREZIP/';
+const BTS_MONTHS = Array.from({length: 21}, (_, index) => (2025 + Math.floor(index / 12)) + '-' + String(index % 12 + 1).padStart(2, '0'));
+const btsFile = month => 'On_Time_Marketing_Carrier_On_Time_Performance_Beginning_January_2018_' + Number(month.slice(0, 4)) + '_' + Number(month.slice(5)) + '.zip';
+// Per date and direction, this many operated flights spread evenly over the day's schedule (sorted by scheduled time).
+const BTS_PER_DAY = 2;
+// Airline names as the Port of Seattle page writes them, for the BTS marketing-carrier codes.
+const AIRLINES = {AA: 'American', AS: 'Alaska', B6: 'JetBlue', DL: 'Delta', F9: 'Frontier', G4: 'Allegiant', HA: 'Hawaiian', NK: 'Spirit', SY: 'Sun Country', UA: 'United', WN: 'Southwest'};
+
+// The live flight-status page lists only today and tomorrow, and no archive holds a search for 2026-12. Read once, on
+// 2026-12-12: four result pages in each direction, spread over the page's list (50 flights a page, sorted by city).
+const LIVE_FLIGHTS = ['A', 'D'].flatMap(direction => [0, 5, 10, 15].map(page => 'https://www.portseattle.org/sea/flight-status?airline=&arr_or_depart=' +
+  direction + '&arrive_city=&datetime_end=&datetime_start=&depart_city=&flightNo=&flight_date=2026-12-12' + (page ? '&page=' + page : '')));
 
 // A copy the archive saved from an ad, social, share or recommendation link keeps that visit's parameters in its URL
 // (click IDs, campaign tags, share tokens, request IDs). A product page copy is used only when every query parameter
@@ -162,12 +183,52 @@ async function fetchAll(raw) {
       await sleep(5000);
     }
   }
+  const wanted = kind => !process.env.COLLECT_KINDS || process.env.COLLECT_KINDS.split(',').includes(kind);
+  // Live flight-status pages: read once (the page changes every day); the capture time is the time of the read.
+  if (wanted('flights')) {
+    for (const url of LIVE_FLIGHTS) {
+      if (index.captures.some(row => row.kind === 'flights' && row.original === url)) continue;
+      // The page answers for today and tomorrow only: after 2026-12-13 this copy can no longer be read.
+      if (new Date().toISOString().slice(0, 10) > '2026-12-13') { console.log('live copy no longer readable', url); continue; }
+      const timestamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+      const {status, bytes} = await get(url);
+      if (status !== 200) { console.log('skip', status, url); continue; }
+      const file = 'flights/' + timestamp + '-' + sha256(url).slice(0, 8) + '.html';
+      fs.writeFileSync(path.join(raw, file), bytes);
+      index.captures.push({kind: 'flights', timestamp, original: url, archive_url: null, file, bytes: bytes.length, sha256: sha256(bytes), fetched_at: new Date().toISOString()});
+      fs.writeFileSync(indexFile, JSON.stringify(index, null, 1));
+      console.log('saved', file, bytes.length);
+      await sleep(5000);
+    }
+  }
+  index.api ||= [];
+  // BTS on-time files (public domain, U.S. DOT). A file already in RAW_DIR/bts (an earlier run of this GET) is kept.
+  if (wanted('bts-ontime')) {
+    fs.mkdirSync(path.join(raw, 'bts'), {recursive: true});
+    for (const month of BTS_MONTHS) {
+      if (index.api.some(row => row.kind === 'bts-ontime' && row.month === month)) continue;
+      const url = BTS_BASE + btsFile(month);
+      const file = 'bts/' + btsFile(month);
+      let fetchedAt = fs.existsSync(path.join(raw, file)) ? fs.statSync(path.join(raw, file)).mtime.toISOString() : null;
+      if (!fetchedAt) {
+        const {status, bytes} = await get(url, 1, 4, 900);
+        if (status !== 200) { console.log('skip', status, url); continue; }
+        fs.writeFileSync(path.join(raw, file), bytes);
+        fetchedAt = new Date().toISOString();
+      }
+      const bytes = fs.readFileSync(path.join(raw, file));
+      index.api.push({kind: 'bts-ontime', month, url, file, bytes: bytes.length, sha256: sha256(bytes), fetched_at: fetchedAt});
+      fs.writeFileSync(indexFile, JSON.stringify(index, null, 1));
+      console.log('bts', month, bytes.length);
+    }
+  }
   // BTS T-100 monthly totals for SEA (public domain, U.S. DOT).
-  if (process.env.COLLECT_KINDS && !process.env.COLLECT_KINDS.split(',').includes('traffic')) return;
+  if (!wanted('traffic')) return;
   const api = TRAFFIC_API;
   const {bytes} = await get(api);
   fs.writeFileSync(path.join(raw, 'traffic-sea.json'), bytes);
-  index.api = [{kind: 'traffic', url: api, file: 'traffic-sea.json', bytes: bytes.length, sha256: sha256(bytes), fetched_at: new Date().toISOString()}];
+  index.api = [...index.api.filter(row => row.kind !== 'traffic'),
+    {kind: 'traffic', url: api, file: 'traffic-sea.json', bytes: bytes.length, sha256: sha256(bytes), fetched_at: new Date().toISOString()}];
   fs.writeFileSync(indexFile, JSON.stringify(index, null, 1));
 }
 
@@ -210,6 +271,88 @@ function parseFlights(html, capture) {
   return rows;
 }
 
+// The Port page's own list of cities it serves ("Anchorage (ANC)"), used to name the other airport of a BTS row.
+function portCities(html) {
+  return [...html.matchAll(/<option\s+value="([A-Z]{3})"\s*>([^<]+?)\s*\(\1\)\s*<\/option>/g)].map(match => [match[1], decode(match[2])]);
+}
+
+// Entries of a zip file (central directory), for the BTS monthly files.
+function zipEntries(bytes) {
+  let end = bytes.length - 22;
+  while (end >= 0 && bytes.readUInt32LE(end) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('Not a zip file');
+  const entries = [];
+  let at = bytes.readUInt32LE(end + 16);
+  for (let index = bytes.readUInt16LE(end + 10); index > 0; index--) {
+    if (bytes.readUInt32LE(at) !== 0x02014b50) throw new Error('Bad zip central directory');
+    const nameLength = bytes.readUInt16LE(at + 28);
+    const local = bytes.readUInt32LE(at + 42);
+    const start = local + 30 + bytes.readUInt16LE(local + 26) + bytes.readUInt16LE(local + 28);
+    entries.push({name: bytes.toString('utf8', at + 46, at + 46 + nameLength), method: bytes.readUInt16LE(at + 10),
+      data: bytes.subarray(start, start + bytes.readUInt32LE(at + 20))});
+    at += 46 + nameLength + bytes.readUInt16LE(at + 30) + bytes.readUInt16LE(at + 32);
+  }
+  return entries;
+}
+
+function splitCsv(line) {
+  const fields = [];
+  let field = '';
+  let quoted = false;
+  for (let index = 0; index < line.length; index++) {
+    const char = line[index];
+    if (quoted) {
+      if (char !== '"') field += char;
+      else if (line[index + 1] === '"') { field += '"'; index++; } else quoted = false;
+    } else if (char === '"') quoted = true;
+    else if (char === ',') { fields.push(field); field = ''; } else field += char;
+  }
+  fields.push(field);
+  return fields;
+}
+
+// SEA rows of one BTS Marketing Carrier On-Time Performance file: flights that operated (not cancelled or diverted),
+// under the marketed airline and flight number, with the scheduled local time at SEA.
+function btsFlights(bytes, month) {
+  const entry = zipEntries(bytes).find(row => /\.csv$/i.test(row.name));
+  const csv = entry.method === 8 ? zlib.inflateRawSync(entry.data) : entry.data;
+  const headerEnd = csv.indexOf(10);
+  const column = Object.fromEntries(splitCsv(csv.toString('utf8', 0, headerEnd).replace(/\r$/, '')).map((name, index) => [name.trim(), index]));
+  const rows = [];
+  for (let hit = csv.indexOf('SEA', headerEnd); hit >= 0;) {
+    const start = csv.lastIndexOf(10, hit) + 1;
+    const stop = csv.indexOf(10, hit) < 0 ? csv.length : csv.indexOf(10, hit);
+    hit = csv.indexOf('SEA', stop);
+    const field = splitCsv(csv.toString('utf8', start, stop).replace(/\r$/, ''));
+    const value = name => field[column[name]];
+    const departure = value('Origin') === 'SEA';
+    if (!departure && value('Dest') !== 'SEA') continue;
+    if (Number(value('Cancelled')) || Number(value('Diverted'))) continue;
+    const time = String(value(departure ? 'CRSDepTime' : 'CRSArrTime')).padStart(4, '0');
+    const carrier = value('IATA_Code_Marketing_Airline');
+    const number = String(Number(value('Flight_Number_Marketing_Airline')));
+    if (!/^([01]\d|2[0-3])[0-5]\d$/.test(time) || !/^[A-Z0-9]{2}$/.test(carrier) || !/^\d{1,4}$/.test(number)) continue;
+    rows.push({date: value('FlightDate'), direction: departure ? 'departure' : 'arrival', carrier, flight_number: carrier + number,
+      airline: AIRLINES[carrier] || carrier, airport: value(departure ? 'Dest' : 'Origin'), city: value(departure ? 'DestCityName' : 'OriginCityName').replace(/,.*$/, ''),
+      scheduled: time.slice(0, 2) + ':' + time.slice(2), gate: null, baggage_claim: null, status_shown: null, source_dataset: 'bts-ontime-' + month});
+  }
+  return rows;
+}
+
+// BTS_PER_DAY flights per date and direction, at evenly spaced positions of the day's list sorted by scheduled time.
+function perDay(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = row.date + '|' + row.direction;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  return [...groups.values()].flatMap(list => {
+    list.sort((a, b) => (a.scheduled + ' ' + a.flight_number).localeCompare(b.scheduled + ' ' + b.flight_number));
+    return Array.from({length: Math.min(BTS_PER_DAY, list.length)}, (_, index) => list[Math.floor((index + 0.5) * list.length / BTS_PER_DAY)]);
+  });
+}
+
 function deskFacts(html) {
   // Labels are read inside the "Business Hours and Contact Information" block (the archived HTML writes "Hours :").
   const whole = strip(html).replace(/\s+:/g, ':');
@@ -249,6 +392,7 @@ function build(raw) {
   const products = new Map();
   const lookupOrder = new Map(); // products are listed in the order they were first looked up
   const fetched = {};
+  const cities = new Map(); // airport code -> the Port page's city name, from the latest capture that lists it
   for (const capture of index.captures) {
     if (capture.kind === 'products' && !lookupOrder.has(capture.product)) lookupOrder.set(capture.product, lookupOrder.size);
     if (capture.kind === 'products' && !plainPage(capture.original)) continue;
@@ -263,6 +407,7 @@ function build(raw) {
         const key = [row.date, row.direction, row.flight_number].join('|');
         if (!flights.has(key)) flights.set(key, {...row, source_capture: capture.timestamp});
       }
+      for (const [code, name] of portCities(html)) if (!(cities.get(code)?.capture > capture.timestamp)) cities.set(code, {capture: capture.timestamp, name});
     } else if (capture.kind === 'desk-pages') {
       deskPages.push({...source, facts: deskFacts(html)});
     } else if (capture.kind === 'products') {
@@ -272,6 +417,24 @@ function build(raw) {
       const colors = spec.colors.filter(color => new RegExp('(^|[^A-Za-z])' + color.replace(/ /g, '[ _-]?') + '([^A-Za-z]|$)', 'i').test(html));
       products.set(capture.product, {id: spec.id, category: spec.category, brand: spec.brand, model: spec.model, colors, candidate_colors: spec.colors, ...source});
     }
+  }
+  // BTS rows for each published month; a flight the Port listed on the same date and in the same direction keeps the
+  // Port's row. The other airport is named as the Port page names it, else as BTS names its city.
+  const datasets = [];
+  for (const file of (index.api || []).filter(row => row.kind === 'bts-ontime').sort((a, b) => a.month.localeCompare(b.month))) {
+    const bytes = fs.readFileSync(path.join(raw, file.file));
+    if (sha256(bytes) !== file.sha256) throw new Error('BTS file differs from the one fetched: ' + file.file);
+    const operated = btsFlights(bytes, file.month).filter(row => row.date.startsWith(file.month));
+    let kept = 0;
+    for (const row of perDay(operated)) {
+      const key = [row.date, row.direction, row.flight_number].join('|');
+      if (flights.has(key)) continue;
+      flights.set(key, {...row, city: cities.get(row.airport)?.name || row.city});
+      kept++;
+    }
+    datasets.push({id: 'bts-ontime-' + file.month, month: file.month, url: file.url, sha256: file.sha256, bytes: file.bytes, fetched_at: file.fetched_at,
+      sea_flights_operated: operated.length, kept});
+    fetched['bts-ontime'] = [fetched['bts-ontime'], file.fetched_at].filter(Boolean).sort().at(-1);
   }
   const flightRows = [...flights.values()].sort((a, b) => (a.date + a.scheduled + a.flight_number).localeCompare(b.date + b.scheduled + b.flight_number));
   // Codeshares: one departure or arrival listed under several flight numbers (same date, time, gate and airport).
@@ -290,7 +453,7 @@ function build(raw) {
     month: row.reporting_month.slice(0, 7), airport: row.origin_airport_code, departures: Number(row.total_departures),
     passengers: Number(row.total_passengers), seats: Number(row.total_seats), domestic_passengers: Number(row.domestic_passengers || 0),
     international_passengers: Number(row.outbound_international_1 || 0)}));
-  return {flightRows, flightCaptures, deskPages, products: [...products.values()].sort((a, b) => lookupOrder.get(a.id) - lookupOrder.get(b.id)), traffic, api, fetched};
+  return {flightRows, flightCaptures, datasets, deskPages, products: [...products.values()].sort((a, b) => lookupOrder.get(a.id) - lookupOrder.get(b.id)), traffic, api, fetched};
 }
 
 // US Pacific time: UTC-07:00 from the second Sunday of March to the first Sunday of November, else UTC-08:00.
@@ -329,10 +492,11 @@ function write(result, raw, check = false) {
     ...row, scheduled_at: row.scheduled ? row.date + 'T' + row.scheduled + ':00' + pacificOffset(row.date) : null}));
   save('flights.json', serialize({
     schema: 'gatereturn.public-flights.v1', partition: 'real',
-    description: 'Arrivals and departures listed on the Port of Seattle SEA flight-status page, read from copies the Internet Archive saved of public search results. Scheduled times are SEA local time as shown; scheduled_at adds the Pacific offset of that date. Status is as shown when the page was saved.',
-    publisher: 'Port of Seattle', page: 'https://www.portseattle.org/sea/flight-status (earlier /sea-tac/flight-status)',
-    method: 'GET of web.archive.org/web/<capture>id_/<url>, parsed by fixtures/reference/collect.cjs; sha256 of the bytes read',
-    collected_at: result.fetched.flights, captures: result.flightCaptures, flights}));
+    description: 'SEA arrivals and departures from two public sources. (1) Rows with source_capture: listed on the Port of Seattle SEA flight-status page, read from copies the Internet Archive saved of public search results, and for 2026-12 (no archived copy) from the live page read on 2026-12-12 (archive_url null); status is as shown when the page was read. (2) Rows with source_dataset: flights that operated, from the BTS Marketing Carrier On-Time Performance file of that month (U.S. DOT, public domain), ' + BTS_PER_DAY + ' arrivals and ' + BTS_PER_DAY + ' departures a day at evenly spaced positions of the day\'s schedule; BTS lists no gate, carousel or status. Scheduled times are SEA local time; scheduled_at adds the Pacific offset of that date.',
+    publisher: 'Port of Seattle; U.S. DOT Bureau of Transportation Statistics', page: 'https://www.portseattle.org/sea/flight-status (earlier /sea-tac/flight-status)',
+    dataset: 'https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGK&QO_fu146_anzr=b0-gvzr (Marketing Carrier On-Time Performance, Beginning January 2018)',
+    method: 'GET of web.archive.org/web/<capture>id_/<url>, of the live page, and of ' + BTS_BASE + '<file>, parsed by fixtures/reference/collect.cjs; sha256 of the bytes read',
+    collected_at: result.fetched.flights, bts_collected_at: result.fetched['bts-ontime'] || null, captures: result.flightCaptures, datasets: result.datasets, flights}));
   const editions = result.deskPages.filter(row => row.facts.opens && row.facts.office).sort((a, b) => a.capture.localeCompare(b.capture))
     .map(row => ({id: 'desk-edition-' + row.capture, desk_id: 'terminal',
       effective_from: row.capture.slice(0, 4) + '-' + row.capture.slice(4, 6) + '-' + row.capture.slice(6, 8),
@@ -368,7 +532,13 @@ async function main() {
   const written = write(result, raw, command === 'check');
   console.log(JSON.stringify(written));
   if (command === 'check' && written.differs.length) process.exitCode = 1;
-  console.log(JSON.stringify({flights: result.flightRows.length, flight_captures: result.flightCaptures.length,
+  const byMonth = {};
+  for (const row of result.flightRows) {
+    const entry = byMonth[row.date.slice(0, 7)] ||= {port_arrivals: 0, port_departures: 0, bts_arrivals: 0, bts_departures: 0};
+    entry[(row.source_dataset ? 'bts_' : 'port_') + row.direction + 's']++;
+  }
+  console.log(JSON.stringify({flights: result.flightRows.length, flight_captures: result.flightCaptures.length, bts_files: result.datasets.length,
+    flight_months: Object.fromEntries(Object.entries(byMonth).sort()),
     flight_dates: new Set(result.flightRows.map(row => row.date)).size, desk_pages: result.deskPages.length, products: result.products.map(row => row.id + ':' + row.colors.length), traffic_months: result.traffic.length}, null, 1));
   return result;
 }

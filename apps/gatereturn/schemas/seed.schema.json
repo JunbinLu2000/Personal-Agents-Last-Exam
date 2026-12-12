@@ -1509,6 +1509,10 @@
             "type": "string",
             "pattern": "^\\d{14}$"
           },
+          "source_dataset": {
+            "type": "string",
+            "pattern": "^bts-ontime-\\d{4}-\\d{2}$"
+          },
           "operation": {
             "type": "string",
             "minLength": 1,
@@ -1521,8 +1525,19 @@
           "date",
           "direction",
           "flight_number",
-          "airline",
-          "source_capture"
+          "airline"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "source_capture"
+            ]
+          },
+          {
+            "required": [
+              "source_dataset"
+            ]
+          }
         ],
         "additionalProperties": false
       }
