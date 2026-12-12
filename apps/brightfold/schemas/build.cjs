@@ -34,7 +34,9 @@ const defs = {
   fees: obj({pickup_delivery_cents: cents, service_cents: cents, rush_cents: cents, minimum_order_cents: cents}),
   pricebook: obj({id, revision: {type: 'integer', minimum: 1}, effective_at: stamp, currency: {const: 'USD'},
     late_cancellation_fee_cents: cents, rates: {type: 'object', additionalProperties: {type: 'integer', minimum: 1, maximum: 10000000}},
-    fees: {$ref: '#/$defs/fees'}, provenance: obj({market: str(), opened_by: id, observations: arr(id), real: arr(str()), synthetic: arr(str())})}),
+    // conditions: how a real value is to be read, e.g. a plan rate standing in for a per-bag price.
+    fees: {$ref: '#/$defs/fees'}, provenance: obj({market: str(), opened_by: id, observations: arr(id), real: arr(str()), synthetic: arr(str()),
+      conditions: arr(text, {minItems: 1})}, ['market', 'opened_by', 'observations', 'real', 'synthetic'])}),
   // A city the provider serves (provider.service_area names the region); both services are offered there.
   service_area: obj({id, city: str()}),
   slot: obj({id, kind: leg, start: stamp, end: stamp, capacity: {type: 'integer', minimum: 0, maximum: 1000}, closed: {type: 'boolean'},

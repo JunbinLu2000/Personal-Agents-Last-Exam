@@ -475,6 +475,28 @@ test('public catalog: every real price point is published by a recorded observat
   assert.match(catalog.SOURCES.excluded, /Customer reviews, testimonials/);
 });
 
+test('public catalog: a Full bag taken from the subscription-plan rate says so; the window schedule and seed text are as documented', () => {
+  const catalog = require('../data/catalog.cjs');
+  const firstPerBag = catalog.OBSERVATIONS.find(o => o.values.wash_fold_per_bag_cents?.full).observed_at;
+  for (const book of catalog.PRICEBOOKS) {
+    const planRate = catalog.OBSERVATIONS.some(o => o.values.wash_fold_plan_per_bag_cents === book.rates.bag && Date.parse(o.observed_at) < Date.parse(firstPerBag));
+    if (Date.parse(book.effective_at) < Date.parse(firstPerBag)) {
+      assert.ok(planRate, book.id + ': the Full bag should be a published plan rate');
+      assert.equal(book.provenance.conditions.length, 1, book.id);
+      assert.match(book.provenance.conditions[0], new RegExp('^Full bag \\$' + (book.rates.bag / 100).toFixed(2) + ': the mirrored service\'s subscription-plan rate per bag'));
+    } else assert.equal(book.provenance.conditions, undefined, book.id + ' is priced per bag and needs no condition');
+  }
+  // Two-hour windows at 6–8 PM (approved proposal) and 8–10 PM (the published hours), as data/README.md → Windows says.
+  const hours = catalog.OBSERVATIONS.filter(o => o.values.service_hours).map(o => o.values.service_hours.join('-'));
+  assert.deepEqual([...new Set(hours)], ['20-22']);
+  for (const file of ['data/evaluation.json', 'fixtures/minimal.json', 'fixtures/delay.json', 'fixtures/boundary.json']) {
+    const seed = JSON.parse(lf(file));
+    for (const slot of seed.slots) assert.ok(['18:00-20:00', '20:00-22:00'].includes(slot.start.slice(11, 16) + '-' + slot.end.slice(11, 16)), file + ' ' + slot.id);
+    // The seed names BrightFold only; the mirrored service is "the mirrored service" (a laundry "rinse cycle" is not a name).
+    assert.doesNotMatch(lf(file), /Rinse|rinse\.com/, file);
+  }
+});
+
 test('time helpers match the IANA zone and the generated schemas match their source', () => {
   const {localDate} = require('../src/time.cjs');
   const format = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'});

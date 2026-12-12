@@ -2,7 +2,7 @@
   "schema_version": "pale.dataset.v1",
   "dataset_id": "brightfold-evaluation",
   "version": "3.0.0",
-  "description": "Environment evaluation seed (data/evaluation.json): one household (Lena Ortiz, synthetic) using BrightFold in the San Francisco Bay Area from January 2025 to December 2026, loadable with data/evaluation.binding.json at virtual_now 2026-12-31T22:00:00-08:00; later provider events in data/evaluation.events.json. Services, turnaround times, the five price book revisions (bag and garment rates, pickup & delivery, service and next-day rush fees, minimum order) and the 66 cities served are built on real public observations (source rinse-sf-public-prices; 51 of 62 price points real); the customer's own records are synthetic. Coverage and real share by record kind and month: evidence/coverage.json (America/Los_Angeles).",
+  "description": "Environment evaluation seed (data/evaluation.json): one household (Lena Ortiz, synthetic) using BrightFold in the San Francisco Bay Area from January 2025 to December 2026, loadable with data/evaluation.binding.json at virtual_now 2026-12-31T22:00:00-08:00; later provider events in data/evaluation.events.json. Services, turnaround times, the five price book revisions (bag and garment rates, pickup & delivery, service and next-day rush fees, minimum order) and the 66 cities served are built on real public observations (source rinse-sf-public-prices; 51 of 62 price points real); the customer's own records and the window schedule are synthetic. Coverage and real share by record kind and month: evidence/coverage.json (America/Los_Angeles).",
   "record_source_ids": [
     "brightfold-synthetic",
     "rinse-sf-public-prices"
@@ -43,7 +43,7 @@
     }
   ],
   "transformations": [
-    "Services, price books (rates and fees) and service areas built from the public observations by data/catalog.cjs: a price book revision starts at the first observation showing a changed value; values no source covers carry back the first real value and are marked synthetic in each price book's provenance.",
+    "Services, price books (rates and fees) and service areas built from the public observations by data/catalog.cjs: a price book revision starts at the first observation showing a changed value; values no source covers carry back the first real value and are marked synthetic in each price book's provenance; before April 2026 the Full bag takes the Rinse Repeat plan rate, recorded in provenance.conditions. Labels per record: evidence/data/labels.json (data/labels.cjs).",
     "Records produced by replaying the simulated household timeline through the App handlers; windows not referenced by any record before the clock are omitted; validated by src/model.cjs."
   ],
   "expected_counts": {

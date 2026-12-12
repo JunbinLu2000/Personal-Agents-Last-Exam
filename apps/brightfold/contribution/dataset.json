@@ -11,7 +11,7 @@
     {
       "source_id": "brightfold-synthetic",
       "kind": "synthetic",
-      "description": "Original synthetic BrightFold customers, windows, quotes, orders, notices and simulated invoices.",
+      "description": "Original synthetic BrightFold customers, addresses, quotes, orders, notices and simulated invoices, and the window schedule (6–8 PM from the approved proposal, 8–10 PM at the hours Rinse publishes; dated windows, capacity and closures generated).",
       "uri": null,
       "license": "MIT",
       "usage": "permitted",
@@ -46,7 +46,7 @@
     }
   ],
   "transformations": [
-    "Services, price books (rates and fees) and service areas built from the public observations by data/catalog.cjs: a price book revision starts at the first observation showing a changed value; values no source covers carry back the first real value and are marked synthetic in each price book's provenance.",
+    "Services, price books (rates and fees) and service areas built from the public observations by data/catalog.cjs: a price book revision starts at the first observation showing a changed value; values no source covers carry back the first real value and are marked synthetic in each price book's provenance; before April 2026 the Full bag takes the Rinse Repeat plan rate, recorded in provenance.conditions. Labels per record: evidence/data/labels.json (data/labels.cjs).",
     "Records produced by replaying quotes, confirmations, amendments, cancellations and provider events through the App handlers; validated by src/model.cjs."
   ],
   "expected_counts": {

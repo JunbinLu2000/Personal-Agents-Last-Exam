@@ -400,6 +400,14 @@
                   "minLength": 1,
                   "maxLength": 200
                 }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "minItems": 1
               }
             },
             "required": [

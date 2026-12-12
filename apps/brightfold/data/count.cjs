@@ -38,6 +38,7 @@ function realShare(data, accountMonthly) {
   const bookAt = ms => data.pricebooks.filter(b => Date.parse(b.effective_at) <= ms).sort((a, b) => Date.parse(a.effective_at) - Date.parse(b.effective_at)).at(-1);
   const servicesReal = data.services.filter(s => s.provenance?.real.length).length;
   const areasReal = (data.service_areas || []).filter(a => catalog.AREA_PROVENANCE[a.id]?.observations > 0).length;
+  const hoursObs = catalog.OBSERVATIONS.filter(o => o.values.service_hours);
   const monthly = months.map(m => {
     const book = bookAt(monthEnd(m) + (8 * 3600000));
     const obs = observedIn(m);
@@ -47,9 +48,14 @@ function realShare(data, accountMonthly) {
         observed_this_month: obs.some(o => Object.keys(catalog.mapped(o)).length), synthetic_fields: book.provenance.synthetic},
       service_areas: {real: areasReal, synthetic: data.service_areas.length - areasReal, total: data.service_areas.length, observed_this_month: obs.some(o => o.values.cities_served)},
       services: {real: servicesReal, synthetic: data.services.length - servicesReal, total: data.services.length, observed_this_month: obs.some(o => o.values.standard_turnaround_days)},
+      windows: {real: 0, synthetic: data.slots.filter(s => localDate(s.start).startsWith(m)).length, total: data.slots.filter(s => localDate(s.start).startsWith(m)).length},
       account_records: {real: 0, synthetic: accounts, total: accounts}};
   });
-  const versions = data.pricebooks.map(b => ({id: b.id, effective_at: b.effective_at, real: b.provenance.real, synthetic: b.provenance.synthetic, opened_by: b.provenance.opened_by}));
+  const versions = data.pricebooks.map(b => ({id: b.id, effective_at: b.effective_at, real: b.provenance.real, synthetic: b.provenance.synthetic, opened_by: b.provenance.opened_by,
+    conditions: b.provenance.conditions || []}));
+  const hours = [...new Set(hoursObs.map(o => o.values.service_hours.join('-')))];
+  const at = h => (h > 12 ? h - 12 : h) + ' PM';
+  const windowTimes = [...new Set(data.slots.map(s => s.start.slice(11, 16) + '-' + s.end.slice(11, 16)))].sort();
   const pp = versions.reduce((n, v) => ({real: n.real + v.real.length, synthetic: n.synthetic + v.synthetic.length}), {real: 0, synthetic: 0});
   const accountTotal = Object.values(accountMonthly).reduce((a, b) => a + b, 0);
   return {
@@ -57,8 +63,14 @@ function realShare(data, accountMonthly) {
     by_kind: {
       price_points: {records: pp.real + pp.synthetic, real: pp.real, synthetic: pp.synthetic, real_share: +(pp.real / (pp.real + pp.synthetic)).toFixed(3), versions},
       services: {records: data.services.length, real: servicesReal, synthetic: data.services.length - servicesReal, real_share: +(servicesReal / data.services.length).toFixed(3),
-        note: 'Turnaround (standard 3–4 days, next-day rush for Wash & Fold only), bag sizes and price structure are real; the description sentences are BrightFold wording.'},
+        note: 'Turnaround (standard 3–4 days, next-day rush for Wash & Fold only), bag sizes and price structure are real; the description sentences are BrightFold wording, and the detergent names (standard, fragrance-free) are the approved proposal\'s for the two types Rinse offers (scented by default, hypoallergenic).'},
       service_areas: {records: data.service_areas.length, real: areasReal, synthetic: data.service_areas.length - areasReal, real_share: +(areasReal / data.service_areas.length).toFixed(3)},
+      windows: {records: data.slots.length, real: 0, synthetic: data.slots.length, real_share: 0, times: windowTimes,
+        published_hours: hours.map(h => h.split('-').map(Number).map(at).join('–')), published_hours_observations: hoursObs.map(o => o.id),
+        note: 'The window schedule is BrightFold\'s own and synthetic: two-hour pickup and return windows at ' + windowTimes.map(t => t.split('-').map(x => at(Number(x.slice(0, 2)))).join('–')).join(' and ') +
+          ', capacity ' + [...new Set(data.slots.map(s => s.capacity))].join('/') + ' (' + data.slots.filter(s => localDate(s.start) <= WINDOW[1]).length + ' windows start in the counting window and ' +
+          data.slots.filter(s => localDate(s.start) > WINDOW[1]).length + ' are advertised after the clock, 1–7 January 2027). Rinse\'s pages publish one window, ' + hours.map(h => h.split('-').map(Number).map(at).join('–')).join(', ') +
+          ' seven days a week (service_hours in ' + hoursObs.length + ' observations); the 6–8 PM window comes from the approved proposal, whose W3 and W4 examples rebook a closed 18:00 return to the 20:00 window of the same evening (data/README.md, Windows).'},
       account_records: {records: accountTotal, real: 0, synthetic: accountTotal, real_share: 0,
         note: 'One customer\'s own quotes, orders, order history, notices and invoices: synthetic by design (no real customer data is collected).'}
     },
@@ -134,7 +146,7 @@ function count(file = path.join(__dirname, 'evaluation.json')) {
     counting: {time_zone: ZONE, window: WINDOW, history_clock: EVALUATION_CLOCK, timestamps: 'offset-bearing ISO 8601; normalized to instants, then to the provider calendar date in ' + ZONE + ' (DST handled; cross-checked with Intl)',
       missing_or_invalid: 'reported in excluded[], never counted', out_of_window: 'reported in excluded[], never counted', date_only_records: 'none in this dataset'},
     provenance: {account_records: {real: 0, synthetic: total}, public_records: real.by_kind,
-      statement: 'BrightFold\'s services, turnaround times, price books (bag and garment rates, pickup & delivery, service and next-day rush fees, minimum order) and service areas are built on real public observations of Rinse\'s San Francisco Bay Area market (data/public-sources.json), under BrightFold\'s own name. The late cancellation fee is BrightFold\'s own rule (Rinse publishes no cancellation penalty) and is synthetic. The customer\'s account, addresses, quotes, orders, notices, invoices and the advertised windows are synthetic, generated by data/generate.cjs and validated by the App. No customer data, reviews or personal details are collected.'},
+      statement: 'BrightFold\'s services, turnaround times, price books (bag and garment rates, pickup & delivery, service and next-day rush fees, minimum order) and service areas are built on real public observations of Rinse\'s San Francisco Bay Area market (data/public-sources.json), under BrightFold\'s own name. The late cancellation fee is BrightFold\'s own rule (Rinse publishes no cancellation penalty) and is synthetic. The customer\'s account, addresses, quotes, orders, notices, invoices and the window schedule (BrightFold\'s own 6–8 PM and 8–10 PM windows; Rinse publishes 8–10 PM) are synthetic, generated by data/generate.cjs and validated by the App. Before April 2026 the real Full bag price is the Rinse Repeat plan rate (pricebooks[].provenance.conditions). No customer data, reviews or personal details are collected.'},
     real_share: real,
     accounts: data.accounts.map(a => ({id: a.id, name: a.name, preferred_detergent: a.preferred_detergent})),
     sources, total_records: total, global_distinct_dates: days.length, first: days[0], last: days.at(-1),
@@ -155,15 +167,21 @@ function markdown(r) {
     '## Real and synthetic records by kind', '', r.real_share.method, '',
     '| Record kind | Records | Real | Synthetic | Real share | Source |', '| --- | ---: | ---: | ---: | ---: | --- |',
     ...Object.entries(r.real_share.by_kind).map(([k, v]) => '| ' + k.replace('_', ' ') + ' | ' + v.records + ' | ' + v.real + ' | ' + v.synthetic + ' | ' + Math.round(v.real_share * 100) + '% | ' +
-      (k === 'account_records' ? 'synthetic by design (one customer\'s own records)' : 'public pages of the mirrored service, `data/public-sources.json`') + ' |'), '',
+      (k === 'account_records' ? 'synthetic by design (one customer\'s own records)' : k === 'windows' ? 'synthetic: BrightFold\'s own schedule (' + v.times.join(', ') + '); Rinse publishes ' + v.published_hours.join(', ') + ', seven days a week' :
+        'public pages of the mirrored service, `data/public-sources.json`') + ' |'), '',
+    r.real_share.by_kind.windows.note, '',
     'Price book versions (each price point is real when a source published it while the version was in effect):', '',
-    '| Version | Effective | Opened by | Real | Synthetic |', '| --- | --- | --- | --- | --- |',
-    ...r.real_share.by_kind.price_points.versions.map(v => '| ' + v.id + ' | ' + v.effective_at + ' | `' + v.opened_by + '` | ' + v.real.join(', ') + ' | ' + v.synthetic.join(', ') + ' |'), '',
+    '| Version | Effective | Opened by | Real | Synthetic | Condition on a real value |', '| --- | --- | --- | --- | --- | --- |',
+    ...r.real_share.by_kind.price_points.versions.map(v => '| ' + v.id + ' | ' + v.effective_at + ' | `' + v.opened_by + '` | ' + v.real.join(', ') + ' | ' + v.synthetic.join(', ') + ' | ' + (v.conditions.join(' ') || '—') + ' |'), '',
+    ...(r.real_share.by_kind.price_points.versions.some(v => v.conditions.length) ? ['**Read the real Full bag price before ' + r.real_share.by_kind.price_points.versions.find(v => !v.conditions.length).effective_at.slice(0, 10) +
+      ' with its condition.** In ' + r.real_share.by_kind.price_points.versions.filter(v => v.conditions.length).map(v => v.id).join(', ') +
+      ' the Full bag is real as the Rinse Repeat plan rate, because Rinse priced pay-as-you-go Wash & Fold per pound then; the same condition is in each of those price books\' `provenance.conditions`.', ''] : []),
     '### By month', '',
-    'Price points, services and service areas are the records in effect at the end of the month; "obs." is the number of public observations dated in that month (0 means the last observed values are carried forward). Account records are the counted records below.', '',
-    '| Month | Obs. | Price book | Price points real/total | Services real/total | Service areas real/total | Account records real/total |', '| --- | ---: | --- | ---: | ---: | ---: | ---: |',
-    ...r.real_share.monthly.map(m => '| ' + m.month + ' | ' + m.observations + ' | ' + m.pricebook + ' | ' + m.price_points.real + '/' + m.price_points.total + ' | ' + m.services.real + '/' + m.services.total +
-      ' | ' + m.service_areas.real + '/' + m.service_areas.total + ' | 0/' + m.account_records.total + ' |'), '',
+    'Price points, services and service areas are the records in effect at the end of the month; "obs." is the number of public observations dated in that month (0 means the last observed values are carried forward). "Full bag: plan rate" marks the months whose real Full bag price is the Rinse Repeat plan rate (condition above). Windows are counted by the month they start in. Account records are the counted records below.', '',
+    '| Month | Obs. | Price book | Price points real/total | Services real/total | Service areas real/total | Windows real/total | Account records real/total |', '| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |',
+    ...r.real_share.monthly.map(m => '| ' + m.month + ' | ' + m.observations + ' | ' + m.pricebook + ' | ' + m.price_points.real + '/' + m.price_points.total +
+      (r.real_share.by_kind.price_points.versions.find(v => v.id === m.pricebook).conditions.length ? ' (Full bag: plan rate)' : '') + ' | ' + m.services.real + '/' + m.services.total +
+      ' | ' + m.service_areas.real + '/' + m.service_areas.total + ' | 0/' + m.windows.total + ' | 0/' + m.account_records.total + ' |'), '',
     'Months without a public observation: ' + (r.real_share.months_without_observation.join(', ') || 'none') + '.', '',
     '## Account records by source', '',
     '| Source | Authoritative date | Records | Distinct dates | First | Last |', '| --- | --- | ---: | ---: | --- | --- |',

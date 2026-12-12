@@ -30,6 +30,20 @@ const SOURCE_LABEL = {
 };
 
 const firstPerBag = OBSERVATIONS.find(o => o.values.wash_fold_per_bag_cents?.full)?.observed_at;
+const dollars = c => '$' + (c / 100).toFixed(2);
+
+// The condition a real value is read under, kept in the price book's provenance. Before Rinse priced
+// Wash & Fold per bag for everyone, the Full bag's real value is the Rinse Repeat plan rate, not a
+// pay-as-you-go price (that was per pound then). Seed text names BrightFold only, so the provenance
+// calls Rinse "the mirrored service" and its plan "the subscription plan".
+function conditions(state, start, end) {
+  if (!state.bag || !firstPerBag || start >= firstPerBag) return [];
+  const inEffect = OBSERVATIONS.filter(o => o.observed_at >= start && (!end || o.observed_at < end));
+  const perLb = [...new Set(inEffect.map(o => o.values.wash_fold_per_lb_cents).filter(Number.isSafeInteger))].sort((a, b) => a - b);
+  return ['Full bag ' + dollars(state.bag.value) + ': the mirrored service\'s subscription-plan rate per bag. Until ' + firstPerBag.slice(0, 10) +
+    ' its pay-as-you-go Wash & Fold was priced per pound (' + perLb.map(dollars).join(' and ') + ' a pound while this price book was in effect), so the plan rate ' +
+    'was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price.'];
+}
 
 // The BrightFold fields an observation publishes, as {field: cents}.
 function mapped(o) {
@@ -80,10 +94,12 @@ function buildPricebooks() {
     const fields = FIELDS.filter(f => v.state[f]);
     const real = fields.filter(f => v.observed.has(f));
     const date = iso(instant(v.start)).slice(0, 10);
+    const notes = conditions(v.state, v.start, versions[i + 1]?.start);
     return {id: 'pb-' + date, revision: i + 1, effective_at: iso(instant(v.start)), currency: 'USD',
       late_cancellation_fee_cents: LATE_CANCELLATION_FEE_CENTS, rates, fees,
       provenance: {market: MARKET, opened_by: v.opened_by, observations: [...new Set([...v.observed.values()].flat())].sort(),
-        real: real.map(f => FIELD_LABEL[f]), synthetic: [...fields.filter(f => !v.observed.has(f)).map(f => FIELD_LABEL[f]), 'Late cancellation fee']}};
+        real: real.map(f => FIELD_LABEL[f]), synthetic: [...fields.filter(f => !v.observed.has(f)).map(f => FIELD_LABEL[f]), 'Late cancellation fee'],
+        ...(notes.length ? {conditions: notes} : {})}};
   });
 }
 
@@ -95,7 +111,8 @@ const turnaroundObs = OBSERVATIONS.filter(o => o.values.standard_turnaround_days
 const faq = OBSERVATIONS.find(o => o.values.bag_capacity_lb);
 const STANDARD_HOURS = turnaroundObs[0].values.standard_turnaround_days[0] * 24;
 const serviceProvenance = {market: MARKET, observations: [...turnaroundObs.map(o => o.id), faq.id],
-  real: ['Standard turnaround (3–4 days)', 'Next-day rush for Wash & Fold', 'No rush for Dry Cleaning', 'Bag sizes'], synthetic: ['Descriptions (BrightFold wording)']};
+  real: ['Standard turnaround (3–4 days)', 'Next-day rush for Wash & Fold', 'No rush for Dry Cleaning', 'Bag sizes'], synthetic: ['Descriptions (BrightFold wording)',
+    'Detergent names: standard and fragrance-free, from the approved proposal, for the two types the mirrored service offers (scented by default, hypoallergenic)']};
 const SERVICES = [
   {id: 'wash_fold', name: 'Wash & Fold',
     description: 'Everyday laundry washed, dried and folded, priced per bag: the Full bag for bigger loads (about ' + faq.values.bag_capacity_lb.full +

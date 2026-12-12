@@ -7,9 +7,12 @@
 // those pages call, plus the live endpoint and FAQ. Besides the visible text, a page's schema.org
 // structured data ("Dry Cleaning Price List") gives the full garment price list.
 //
-// Usage: node data/collect.cjs --raw <dir> [--fetch] [--refresh-live]
+// Usage: node data/collect.cjs --raw <dir> [--fetch] [--refresh-live] [--parsed]
 //   --fetch         download every source not yet in <dir> (read-only GET requests)
 //   --refresh-live  also read the live endpoint and FAQ again
+//   --parsed        only write <dir>/parsed.jsonl, the records as read, for the env-real-data statistics, from the
+//                   committed data/public-sources.json (no re-extraction: a city list kept as an excerpt is not
+//                   in the page's own format, so extraction needs the pages as fetched)
 //   Writes data/public-sources.json. Raw pages stay in <dir>, outside the App: after extraction each
 //   HTML page is replaced by an excerpt of the passages the values come from, so customer reviews,
 //   testimonials and customer statistics on those pages are not kept. The sha256 of the bytes as
@@ -213,10 +216,40 @@ function extract(dir) {
   return observations;
 }
 
+// The records as read from the raw pages, one JSON line each, for the env-real-data collection statistics
+// (skills/env/skills/env-real-data/scripts/collect_stats.py --parsed <dir>/parsed.jsonl). Written beside the
+// raw pages, outside the App: it names the source pages. Kinds follow evidence/data/real-data.json:
+// a page's price list (pricebooks), its service terms (services), each city it lists (service_areas) and
+// its published pickup and delivery hours (slots). The two page captures are copied in as their raw files.
+function writeParsed(dir, observations) {
+  const {mapped} = require('./catalog.cjs');
+  const rawFile = o => o.kind === 'page_capture' ? 'captures/' + path.basename(o.evidence) : o.kind.endsWith('api') ? o.id + '.json' : o.id + '.excerpt.txt';
+  fs.mkdirSync(path.join(dir, 'captures'), {recursive: true});
+  for (const o of observations.filter(x => x.kind === 'page_capture')) fs.copyFileSync(path.join(root, o.evidence), path.join(dir, rawFile(o)));
+  const lines = [];
+  for (const o of observations) {
+    const base = {source_id: 'rinse-sf-public-prices', observation: o.id, collected_at: o.fetched_at.replace(/\.\d+Z$/, 'Z'), page: rawFile(o), date: o.observed_at,
+      fields: {publisher: 'Rinse', url: o.url, ...(o.archive_url ? {archive_url: o.archive_url} : {})}};
+    const v = o.values;
+    const prices = mapped(o);
+    if (Object.keys(prices).length) lines.push({kind: 'pricebooks', ...base, fields: {...base.fields, values: prices}});
+    // Service terms: turnaround, "cannot be rushed" (false), bag sizes, per-bag pricing; a page's "lists both bags" flag only alongside them.
+    const terms = Object.fromEntries(['standard_turnaround_days', 'dry_cleaning_rush', 'bag_capacity_lb', 'wash_fold_priced_per_bag'].filter(k => v[k] !== undefined).map(k => [k, v[k]]));
+    if (v.per_bag_sizes_listed && Object.keys(terms).length) terms.per_bag_sizes_listed = true;
+    if (Object.keys(terms).length) lines.push({kind: 'services', ...base, fields: {...base.fields, values: terms}});
+    for (const city of v.cities_served || []) lines.push({kind: 'service_areas', ...base, fields: {...base.fields, city}});
+    if (v.service_hours) lines.push({kind: 'slots', ...base, fields: {...base.fields, service_hours: v.service_hours}});
+  }
+  fs.writeFileSync(path.join(dir, 'parsed.jsonl'), lines.map(l => JSON.stringify(l)).join('\n') + '\n');
+  const kinds = lines.reduce((n, l) => ({...n, [l.kind]: (n[l.kind] || 0) + 1}), {});
+  console.log('Wrote ' + path.join(dir, 'parsed.jsonl') + ': ' + Object.entries(kinds).map(([k, c]) => k + ' ' + c).join(', ') + '.');
+}
+
 async function main() {
   const at = process.argv.indexOf('--raw');
-  if (at < 0 || !process.argv[at + 1]) throw new Error('Usage: node data/collect.cjs --raw <dir> [--fetch]');
+  if (at < 0 || !process.argv[at + 1]) throw new Error('Usage: node data/collect.cjs --raw <dir> [--fetch] [--parsed]');
   const dir = path.resolve(process.argv[at + 1]);
+  if (process.argv.includes('--parsed')) return writeParsed(dir, JSON.parse(fs.readFileSync(OUT, 'utf8')).observations);
   if (process.argv.includes('--fetch')) await fetchAll(dir);
   const observations = extract(dir);
   const doc = {
