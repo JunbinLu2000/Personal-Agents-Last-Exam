@@ -1,15 +1,15 @@
 {
   "schema": "tableround.browser-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-11T05:10:33.272Z",
+  "captured_at": "2026-12-12T07:55:52.480Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "a54e1023a1809faffa1e1ec636eb2abf5e911f5a"
+    "commit": "cc1929c912b496ac63039728d2e9bfd293a5d508"
   },
   "package": {
     "files": 108,
-    "sha256": "53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104"
+    "sha256": "2427181a68c513524aef8bd6129d8ec3b07df23f27313ec4a70562bdd43f82fa"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,7 +26,7 @@
   "runs": [
     {
       "run": "tableround-w1-last-seat",
-      "origin": "http://127.0.0.1:63164",
+      "origin": "http://127.0.0.1:49520",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -36,7 +36,7 @@
     },
     {
       "run": "tableround-w1-offer",
-      "origin": "http://127.0.0.1:56266",
+      "origin": "http://127.0.0.1:55455",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -46,7 +46,7 @@
     },
     {
       "run": "tableround-w1-offer-expiry",
-      "origin": "http://127.0.0.1:51352",
+      "origin": "http://127.0.0.1:65368",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -56,7 +56,7 @@
     },
     {
       "run": "tableround-w1-field-full",
-      "origin": "http://127.0.0.1:51342",
+      "origin": "http://127.0.0.1:49783",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -66,7 +66,7 @@
     },
     {
       "run": "tableround-w2-w4-mei",
-      "origin": "http://127.0.0.1:51269",
+      "origin": "http://127.0.0.1:56392",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -76,7 +76,7 @@
     },
     {
       "run": "tableround-w2-sunday-only",
-      "origin": "http://127.0.0.1:58891",
+      "origin": "http://127.0.0.1:61637",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -86,7 +86,7 @@
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "origin": "http://127.0.0.1:61768",
+      "origin": "http://127.0.0.1:62001",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -96,10 +96,10 @@
     },
     {
       "run": "tableround-history",
-      "origin": "http://127.0.0.1:51234",
+      "origin": "http://127.0.0.1:58195",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)",
-      "seed_sha256": "8393269a1be44a8f91e78be926cdf93823f2cbbc9a1ef6390e598d122cbdbe9b,81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb,95cb3a5d2050e84096043fa99d4240a930d2b903c7de84de0b2ddbd9e52a253d,033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6",
+      "seed_sha256": "8393269a1be44a8f91e78be926cdf93823f2cbbc9a1ef6390e598d122cbdbe9b,c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079,95cb3a5d2050e84096043fa99d4240a930d2b903c7de84de0b2ddbd9e52a253d,6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a",
       "virtual_now": "2026-12-31T23:59:59-08:00",
       "state_dir": "temporary",
       "profile": "sandbox"
@@ -4791,32 +4791,32 @@
   "aborted_on_navigation": [
     {
       "run": "tableround-w1-offer",
-      "url": "http://127.0.0.1:56266/api/call",
+      "url": "http://127.0.0.1:55455/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:51342/api/call",
+      "url": "http://127.0.0.1:49783/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-w4-mei",
-      "url": "http://127.0.0.1:51269/api/call",
+      "url": "http://127.0.0.1:56392/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w2-sunday-only",
+      "url": "http://127.0.0.1:61637/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w2-w4-agreement",
+      "url": "http://127.0.0.1:62001/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:51234/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-history",
-      "url": "http://127.0.0.1:51234/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-history",
-      "url": "http://127.0.0.1:51234/api/call",
+      "url": "http://127.0.0.1:58195/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -4826,137 +4826,137 @@
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:63164/"
+      "url": "http://127.0.0.1:49520/"
     }
   ],
   "probe_responses": [
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/api/call",
+      "url": "http://127.0.0.1:49520/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/api/call",
+      "url": "http://127.0.0.1:49520/api/call",
       "status": 400
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/api/call",
+      "url": "http://127.0.0.1:49520/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/fixtures/minimal.json",
+      "url": "http://127.0.0.1:49520/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/registry.json",
+      "url": "http://127.0.0.1:49520/registry.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/tools.json",
+      "url": "http://127.0.0.1:49520/tools.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/contribution/gui.json",
+      "url": "http://127.0.0.1:49520/contribution/gui.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:63164/fixtures/minimal.json",
+      "url": "http://127.0.0.1:49520/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:51342/api/call",
+      "url": "http://127.0.0.1:49783/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:51342/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:49783/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:51342/api/call",
+      "url": "http://127.0.0.1:49783/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:51342/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:49783/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:61768/api/call",
+      "url": "http://127.0.0.1:62001/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:61768/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:62001/league/lantern-nov/match/r1"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:61768/api/call",
+      "url": "http://127.0.0.1:62001/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:61768/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:62001/league/lantern-nov/match/r1"
     }
   ]
 }

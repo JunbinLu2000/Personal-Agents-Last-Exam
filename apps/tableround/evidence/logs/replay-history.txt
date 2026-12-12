@@ -1,6 +1,6 @@
-PASS history 2025h1 (393 records served, 2594 ms)
-PASS history 2025h2 (516 records served, 2887 ms)
-PASS history 2026h1 (394 records served, 2766 ms)
-PASS history 2026h2 (382 records served, 2770 ms)
-PASS history task selection (1601 records, 7143 ms)
+PASS history 2025h1 (393 records served, 2737 ms)
+PASS history 2025h2 (516 records served, 2764 ms)
+PASS history 2026h1 (394 records served, 2775 ms)
+PASS history 2026h2 (377 records served, 2761 ms)
+PASS history task selection (1596 records, 7020 ms)
 history: 6/6 passed. Report: apps\tableround\evidence\replay\history.json

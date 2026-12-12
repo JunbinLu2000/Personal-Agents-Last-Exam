@@ -23,7 +23,7 @@
   "inputs": [
     {
       "file": "fixtures/history/manifest.json",
-      "sha256": "5e45bf25917e839e042b732b075151796f4928246504b3f6a503b2abaf83611a"
+      "sha256": "1bc8bc77af28cad10e282bfce1d1e2a01e54e2cbaeed259ce687dcb043aee0e5"
     },
     {
       "file": "fixtures/history/partitions/2025h1.json",
@@ -31,7 +31,7 @@
     },
     {
       "file": "fixtures/history/partitions/2025h2.json",
-      "sha256": "81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb"
+      "sha256": "c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079"
     },
     {
       "file": "fixtures/history/partitions/2026h1.json",
@@ -39,17 +39,17 @@
     },
     {
       "file": "fixtures/history/partitions/2026h2.json",
-      "sha256": "033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6"
+      "sha256": "6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a"
     }
   ],
-  "total_records": 3451,
-  "counted_records": 3451,
+  "total_records": 3446,
+  "counted_records": 3446,
   "exclusions": [],
   "duplicate_ids": [],
   "problems": [],
   "by_status": {
     "synthetic": 2482,
-    "real": 969
+    "real": 964
   },
   "by_kind": {
     "edition_published": 24,
@@ -61,25 +61,25 @@
     "notice": 1274,
     "schedule_revised": 9,
     "invitation_reply": 5,
-    "public_event": 969,
+    "public_event": 964,
     "offer": 3
   },
   "share": {
-    "records": 3451,
-    "real": 969,
+    "records": 3446,
+    "real": 964,
     "mixed": 0,
     "synthetic": 2482,
-    "real_pct": 28.1,
+    "real_pct": 28,
     "mixed_pct": 0,
-    "synthetic_pct": 71.9,
+    "synthetic_pct": 72,
     "real_majority": false,
-    "real_needed_for_majority": 1514
+    "real_needed_for_majority": 1519
   },
   "by_source": {
     "tableround-history-synthetic": {
       "records": 2482,
       "status": "synthetic",
-      "share_pct": 71.9,
+      "share_pct": 72,
       "distinct_dates": 171,
       "earliest": "2025-01-02",
       "latest": "2026-12-26"
@@ -93,9 +93,9 @@
       "latest": "2026-11-29"
     },
     "bpa-wbc": {
-      "records": 206,
+      "records": 201,
       "status": "real",
-      "share_pct": 6,
+      "share_pct": 5.8,
       "distinct_dates": 17,
       "earliest": "2025-07-26",
       "latest": "2026-08-02"
@@ -378,19 +378,19 @@
       "distinct_dates": 14
     },
     "2026-07": {
-      "records": 152,
+      "records": 147,
       "by_status": {
         "synthetic": 80,
-        "real": 72
+        "real": 67
       },
       "by_source": {
         "tableround-history-synthetic": 80,
         "wof-ratings": 26,
-        "bpa-wbc": 46
+        "bpa-wbc": 41
       },
-      "real_pct": 47.4,
+      "real_pct": 45.6,
       "mixed_pct": 0,
-      "synthetic_pct": 52.6,
+      "synthetic_pct": 54.4,
       "distinct_dates": 17
     },
     "2026-08": {
@@ -479,7 +479,7 @@
       "uri": "https://www.worldothello.org/ratings"
     },
     "bpa-wbc": {
-      "records": 206,
+      "records": 201,
       "months": 4,
       "earliest": "2025-07-26",
       "latest": "2026-08-02",
@@ -6688,14 +6688,6 @@
       "source_url": "https://www.boardgamers.org/eventhistory/fl7.html"
     },
     {
-      "record_id": "public/bpa-wbc2026-5tr",
-      "kind": "public_event",
-      "date": "2026-07-28",
-      "status": "real",
-      "source_id": "bpa-wbc",
-      "source_url": "https://www.boardgamers.org/eventhistory/5tr.html"
-    },
-    {
       "record_id": "public/bpa-wbc2026-age",
       "kind": "public_event",
       "date": "2026-07-28",
@@ -6710,14 +6702,6 @@
       "status": "real",
       "source_id": "bpa-wbc",
       "source_url": "https://www.boardgamers.org/eventhistory/dom.html"
-    },
-    {
-      "record_id": "public/bpa-wbc2026-gwt",
-      "kind": "public_event",
-      "date": "2026-07-28",
-      "status": "real",
-      "source_id": "bpa-wbc",
-      "source_url": "https://www.boardgamers.org/eventhistory/gwt.html"
     },
     {
       "record_id": "public/bpa-wbc2026-ivh",
@@ -6758,14 +6742,6 @@
       "status": "real",
       "source_id": "bpa-wbc",
       "source_url": "https://www.boardgamers.org/eventhistory/srm.html"
-    },
-    {
-      "record_id": "public/bpa-wbc2026-tws",
-      "kind": "public_event",
-      "date": "2026-07-28",
-      "status": "real",
-      "source_id": "bpa-wbc",
-      "source_url": "https://www.boardgamers.org/eventhistory/tws.html"
     },
     {
       "record_id": "public/bpa-wbc2026-auc",
@@ -6952,14 +6928,6 @@
       "source_url": "https://www.boardgamers.org/eventhistory/cas.html"
     },
     {
-      "record_id": "public/bpa-wbc2026-cmk",
-      "kind": "public_event",
-      "date": "2026-07-31",
-      "status": "real",
-      "source_id": "bpa-wbc",
-      "source_url": "https://www.boardgamers.org/eventhistory/cmk.html"
-    },
-    {
       "record_id": "public/bpa-wbc2026-ftp",
       "kind": "public_event",
       "date": "2026-07-31",
@@ -6998,14 +6966,6 @@
       "status": "real",
       "source_id": "bpa-wbc",
       "source_url": "https://www.boardgamers.org/eventhistory/sag.html"
-    },
-    {
-      "record_id": "public/bpa-wbc2026-tfm",
-      "kind": "public_event",
-      "date": "2026-07-31",
-      "status": "real",
-      "source_id": "bpa-wbc",
-      "source_url": "https://www.boardgamers.org/eventhistory/tfm.html"
     },
     {
       "record_id": "public/bpa-wbc2026-wnw",
@@ -8242,15 +8202,15 @@
   ],
   "undeclared_real_sources": [],
   "unknown_status": [],
-  "collected_on": "2026-12-10",
+  "collected_on": "2026-12-11",
   "gaps": [
-    "Real share 28.1% (969 real of 3451 counted records; mixed 0, synthetic 2482). Real records are NOT the majority: 1514 more real records (with the synthetic and mixed counts unchanged) would be needed.",
+    "Real share 28% (964 real of 3446 counted records; mixed 0, synthetic 2482). Real records are NOT the majority: 1519 more real records (with the synthetic and mixed counts unchanged) would be needed.",
     "Every Lantern Table person, consent, date and score is generated (synthetic): the shop is fictional, so its registrations, notices, check-ins, results and rulings have no public source.",
-    "Real records are read-only public_event facts of real tournaments: wof-ratings 763 (23 months, 2025-01-04 to 2026-11-29); bpa-wbc 206 (4 months, 2025-07-26 to 2026-08-02). Per-record page URL, retrieval time and page SHA-256 are in fixtures/history/public-events.json; source terms and reuse basis in contribution/dataset.json.",
+    "Real records are read-only public_event facts of real tournaments: wof-ratings 763 (23 months, 2025-01-04 to 2026-11-29); bpa-wbc 201 (4 months, 2025-07-26 to 2026-08-02). Per-record page URL, retrieval time and page SHA-256 are in fixtures/history/public-events.json; source terms and reuse basis in contribution/dataset.json.",
     "Months without a real record: 2026-12. Months where real records are not the majority: 2025-01, 2025-02, 2025-03, 2025-04, 2025-05, 2025-06, 2025-07, 2025-08, 2025-09, 2025-10, 2025-11, 2025-12, 2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06, 2026-07, 2026-08, 2026-09, 2026-10, 2026-11.",
-    "Left out at the source (not counted above): wof-ratings: 211 event date outside 2025-01-01..2026-12-31, 17 no tournament at this ID; bpa-wbc: 10 no 2025 row with a field size in the event history, 88 no 2026 row with a field size in the event history.",
+    "Left out at the source (not counted above): wof-ratings: 211 event date outside 2025-01-01..2026-12-31, 17 no tournament at this ID; bpa-wbc: 10 no 2025 row with a field size in the event history's WBC table, 93 no 2026 row with a field size in the event history's WBC table.",
     "No record is mixed: no generated edition borrows a public date, field size or format.",
-    "The last source page was read at 2026-12-11T03:48:27Z (2026-12-10 in America/Los_Angeles). 91 records are dated after that day (synthetic 91): generated Lantern Table rows, future-dated by construction and not presented as observed; no public fact is dated after its collection."
+    "The last source page was read at 2026-12-12T07:47:24Z (2026-12-11 in America/Los_Angeles). 91 records are dated after that day (synthetic 91): generated Lantern Table rows, future-dated by construction and not presented as observed; no public fact is dated after its collection."
   ],
   "passed": true
 }

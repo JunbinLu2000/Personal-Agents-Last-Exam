@@ -3,7 +3,7 @@
   "suite": "history",
   "app": "tableround",
   "app_version": "1.0.0",
-  "package_sha256": "53172002009b80fbe5c85736d8da01d44305ba92e669445c6a029225d26fa104",
+  "package_sha256": "2427181a68c513524aef8bd6129d8ec3b07df23f27313ec4a70562bdd43f82fa",
   "package_files": 108,
   "package_digest_scope": "every file under apps/tableround except evidence/",
   "runtime_version": "1.6.0",
@@ -11,14 +11,14 @@
   "contribution_revision": "0.4.0",
   "node": "v20.17.0",
   "platform": "win32",
-  "git_head": "a54e1023a1809faffa1e1ec636eb2abf5e911f5a",
+  "git_head": "cc1929c912b496ac63039728d2e9bfd293a5d508",
   "git_branch": "proposal/tableround",
   "app_files_match_head": true,
   "worktree_note": "Every App file outside evidence/ equals git_head.",
   "history_seed": "tableround-history-v2",
   "policy": "fixtures/policies.json (scenario profile, all 15 tools)",
-  "started_at": "2026-12-11T05:24:17.355Z",
-  "finished_at": "2026-12-11T05:24:35.644Z",
+  "started_at": "2026-12-12T08:09:51.844Z",
+  "finished_at": "2026-12-12T08:10:10.018Z",
   "transport": "stdio MCP, separate Infra and Agent processes per run",
   "passed": true,
   "checks_passed": 6,
@@ -277,7 +277,7 @@
         "records": 782,
         "app_records": 875
       },
-      "duration_ms": 2594,
+      "duration_ms": 2737,
       "served": 393,
       "manifest_rows": 782,
       "hidden_private_rows": 389,
@@ -11032,9 +11032,9 @@
       "partition": {
         "partition_id": "2025h2",
         "file": "fixtures/history/partitions/2025h2.json",
-        "sha256": "81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb",
-        "bytes": 681645,
-        "load_request_bytes": 428648,
+        "sha256": "c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079",
+        "bytes": 681649,
+        "load_request_bytes": 428652,
         "load_limit_bytes": 2097152,
         "as_of": "2025-12-31T23:59:59-08:00",
         "window": {
@@ -11373,11 +11373,11 @@
         "records": 1006,
         "app_records": 1108
       },
-      "duration_ms": 2887,
+      "duration_ms": 2764,
       "served": 516,
       "manifest_rows": 1006,
       "hidden_private_rows": 490,
-      "request_bytes": 440500,
+      "request_bytes": 440941,
       "quality": {
         "automated_pass": true,
         "counts": {
@@ -11614,8 +11614,8 @@
         {
           "label": "partition file hash matches the manifest",
           "passed": true,
-          "observed": "81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb",
-          "expected": "81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb"
+          "observed": "c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079",
+          "expected": "c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079"
         },
         {
           "label": "Infra validates the partition and its provenance bundle",
@@ -11626,7 +11626,7 @@
           "label": "serialized load request is under the 2 MiB stdio limit",
           "passed": true,
           "observed": {
-            "requestBytes": 440500
+            "requestBytes": 440941
           }
         },
         {
@@ -13052,7 +13052,7 @@
                   "name": "Las Vegas (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 52,
+                  "field_size": 208,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/las.html"
@@ -13305,7 +13305,7 @@
                   "name": "Through the Ages (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 33,
+                  "field_size": 28,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/age.html"
@@ -13466,7 +13466,7 @@
                   "name": "Splendor (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 60,
+                  "field_size": 90,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/spd.html"
@@ -13489,7 +13489,7 @@
                   "name": "Twilight Struggle (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 62,
+                  "field_size": 36,
                   "field_unit": "players",
                   "format": "Board game tournament: 5 rounds",
                   "source_url": "https://www.boardgamers.org/eventhistory/tws.html"
@@ -13512,7 +13512,7 @@
                   "name": "Victory in the Pacific (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 22,
+                  "field_size": 26,
                   "field_unit": "players",
                   "format": "Board game tournament: 5 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/vip.html"
@@ -13535,7 +13535,7 @@
                   "name": "7 Wonders Duel (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 81,
+                  "field_size": 102,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/7wd.html"
@@ -13650,7 +13650,7 @@
                   "name": "Beyond the Sun (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 31,
+                  "field_size": 46,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/bsn.html"
@@ -13903,7 +13903,7 @@
                   "name": "Can't Stop (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 104,
+                  "field_size": 238,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/cns.html"
@@ -14064,7 +14064,7 @@
                   "name": "Railways of the World (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 35,
+                  "field_size": 25,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/row.html"
@@ -14438,7 +14438,7 @@
                   "name": "Breakout Normandy (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 24,
+                  "field_size": 22,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 rounds, mulligan round, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/bkn.html"
@@ -14599,7 +14599,7 @@
                   "name": "Heat: Pedal to the Metal (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 44,
+                  "field_size": 72,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/het.html"
@@ -14645,7 +14645,7 @@
                   "name": "Memoir '44 (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 34,
+                  "field_size": 46,
                   "field_unit": "players",
                   "format": "Board game tournament: 4 rounds, mulligan round, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/m44.html"
@@ -14691,7 +14691,7 @@
                   "name": "Pro Golf (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 40,
+                  "field_size": 67,
                   "field_unit": "players",
                   "format": "Board game tournament: 1 round and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/pgf.html"
@@ -14829,7 +14829,7 @@
                   "name": "Saint Petersburg (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 56,
+                  "field_size": 82,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/spg.html"
@@ -14967,7 +14967,7 @@
                   "name": "Afrika Korps (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 16,
+                  "field_size": 20,
                   "field_unit": "players",
                   "format": "Board game tournament: 7 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/afk.html"
@@ -15174,7 +15174,7 @@
                   "name": "Castles of Burgundy (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 59,
+                  "field_size": 62,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/cob.html"
@@ -15335,7 +15335,7 @@
                   "name": "Football Strategy (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 18,
+                  "field_size": 23,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/fbs.html"
@@ -15404,7 +15404,7 @@
                   "name": "Great Western Trail (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 44,
+                  "field_size": 50,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/gwt.html"
@@ -15588,7 +15588,7 @@
                   "name": "March Madness (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 32,
+                  "field_size": 34,
                   "field_unit": "players",
                   "format": "Board game tournament: 4 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/mms.html"
@@ -15680,7 +15680,7 @@
                   "name": "Orleans (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 36,
+                  "field_size": 31,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/orl.html"
@@ -15818,7 +15818,7 @@
                   "name": "Space Base (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 58,
+                  "field_size": 115,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/sbs.html"
@@ -16002,7 +16002,7 @@
                   "name": "Ticket To Ride (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 59,
+                  "field_size": 271,
                   "field_unit": "players",
                   "format": "Board game tournament: 4 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/ttr.html"
@@ -16163,7 +16163,7 @@
                   "name": "Washington's War (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 35,
+                  "field_size": 23,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/wwr.html"
@@ -25624,7 +25624,7 @@
         "records": 870,
         "app_records": 968
       },
-      "duration_ms": 2766,
+      "duration_ms": 2775,
       "served": 394,
       "manifest_rows": 870,
       "hidden_private_rows": 476,
@@ -36342,9 +36342,9 @@
       "partition": {
         "partition_id": "2026h2",
         "file": "fixtures/history/partitions/2026h2.json",
-        "sha256": "033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6",
-        "bytes": 537214,
-        "load_request_bytes": 334221,
+        "sha256": "6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a",
+        "bytes": 534320,
+        "load_request_bytes": 332047,
         "load_limit_bytes": 2097152,
         "as_of": "2026-12-31T23:59:59-08:00",
         "window": {
@@ -36391,16 +36391,13 @@
           "wof-7779-2026-07-26",
           "bpa-wbc2026-bsn",
           "bpa-wbc2026-fl7",
-          "bpa-wbc2026-5tr",
           "bpa-wbc2026-age",
           "bpa-wbc2026-dom",
-          "bpa-wbc2026-gwt",
           "bpa-wbc2026-ivh",
           "bpa-wbc2026-rot",
           "bpa-wbc2026-rrr",
           "bpa-wbc2026-skg",
           "bpa-wbc2026-srm",
-          "bpa-wbc2026-tws",
           "bpa-wbc2026-auc",
           "bpa-wbc2026-elg",
           "bpa-wbc2026-ims",
@@ -36424,13 +36421,11 @@
           "bpa-wbc2026-bat",
           "bpa-wbc2026-brs",
           "bpa-wbc2026-cas",
-          "bpa-wbc2026-cmk",
           "bpa-wbc2026-ftp",
           "bpa-wbc2026-het",
           "bpa-wbc2026-pgf",
           "bpa-wbc2026-qgb",
           "bpa-wbc2026-sag",
-          "bpa-wbc2026-tfm",
           "bpa-wbc2026-wnw",
           "bpa-wbc2026-65s",
           "bpa-wbc2026-bar",
@@ -36586,18 +36581,18 @@
           "wof-7923-2026-11-26",
           "wof-7924-2026-11-29"
         ],
-        "records": 793,
-        "app_records": 878
+        "records": 788,
+        "app_records": 873
       },
-      "duration_ms": 2770,
-      "served": 382,
-      "manifest_rows": 793,
+      "duration_ms": 2761,
+      "served": 377,
+      "manifest_rows": 788,
       "hidden_private_rows": 411,
-      "request_bytes": 346072,
+      "request_bytes": 344335,
       "quality": {
         "automated_pass": true,
         "counts": {
-          "records": 878,
+          "records": 873,
           "assets": 0,
           "ready_assets": 0,
           "declared_missing": 0,
@@ -36608,7 +36603,7 @@
         ]
       },
       "monthly_served": {
-        "2026-07": 107,
+        "2026-07": 102,
         "2026-08": 78,
         "2026-09": 48,
         "2026-10": 62,
@@ -36742,10 +36737,10 @@
           ]
         }
       ],
-      "public_events": 225,
+      "public_events": 220,
       "public_events_by_source": {
         "wof-ratings": 161,
-        "bpa-wbc": 64
+        "bpa-wbc": 59
       },
       "public_event_sample": [
         {
@@ -36796,7 +36791,7 @@
             "name": "Carcassonne (WBC 2026)",
             "country": "USA",
             "city": "Seven Springs, Pennsylvania",
-            "field_size": 52,
+            "field_size": 171,
             "field_unit": "players",
             "format": "Board game tournament: 6 rounds, semifinal and final",
             "source_url": "https://www.boardgamers.org/eventhistory/car.html"
@@ -36827,8 +36822,8 @@
         {
           "label": "partition file hash matches the manifest",
           "passed": true,
-          "observed": "033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6",
-          "expected": "033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6"
+          "observed": "6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a",
+          "expected": "6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a"
         },
         {
           "label": "Infra validates the partition and its provenance bundle",
@@ -36839,7 +36834,7 @@
           "label": "serialized load request is under the 2 MiB stdio limit",
           "passed": true,
           "observed": {
-            "requestBytes": 346072
+            "requestBytes": 344335
           }
         },
         {
@@ -36847,14 +36842,14 @@
           "passed": true,
           "observed": {
             "status": "ready",
-            "loaded": 878,
+            "loaded": 873,
             "quality": {
               "schema_version": "pale.quality.v1",
               "automated_pass": true,
               "submission_ready": false,
               "dataset_id": "tableround-history",
               "counts": {
-                "records": 878,
+                "records": 873,
                 "assets": 0,
                 "ready_assets": 0,
                 "declared_missing": 0,
@@ -38143,7 +38138,7 @@
                   "name": "Carcassonne (WBC 2026)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 52,
+                  "field_size": 171,
                   "field_unit": "players",
                   "format": "Board game tournament: 6 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/car.html"
@@ -38334,29 +38329,6 @@
                 }
               },
               {
-                "record_id": "public/bpa-wbc2026-5tr",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-28",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Five Tribes (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 41,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 3 heats, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/5tr.html"
-                }
-              },
-              {
                 "record_id": "public/bpa-wbc2026-age",
                 "kind": "public_event",
                 "occurred_at": null,
@@ -38373,7 +38345,7 @@
                   "name": "Through the Ages (WBC 2026)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 26,
+                  "field_size": 21,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/age.html"
@@ -38400,29 +38372,6 @@
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/dom.html"
-                }
-              },
-              {
-                "record_id": "public/bpa-wbc2026-gwt",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-28",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Great Western Trail (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 32,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 3 heats, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/gwt.html"
                 }
               },
               {
@@ -38538,29 +38487,6 @@
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/srm.html"
-                }
-              },
-              {
-                "record_id": "public/bpa-wbc2026-tws",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-28",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Twilight Struggle (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 68,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 5 rounds",
-                  "source_url": "https://www.boardgamers.org/eventhistory/tws.html"
                 }
               },
               {
@@ -38879,7 +38805,7 @@
                   "name": "Railways of the World (WBC 2026)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 34,
+                  "field_size": 37,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/row.html"
@@ -39093,29 +39019,6 @@
                 }
               },
               {
-                "record_id": "public/bpa-wbc2026-cmk",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-31",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Castles of Mad King Ludwig (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 47,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 3 heats, quarterfinal, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/cmk.html"
-                }
-              },
-              {
                 "record_id": "public/bpa-wbc2026-ftp",
                 "kind": "public_event",
                 "occurred_at": null,
@@ -39231,29 +39134,6 @@
                 }
               },
               {
-                "record_id": "public/bpa-wbc2026-tfm",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-31",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Terraforming Mars (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 58,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 2 heats, quarterfinal, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/tfm.html"
-                }
-              },
-              {
                 "record_id": "public/bpa-wbc2026-wnw",
                 "kind": "public_event",
                 "occurred_at": null,
@@ -39277,7 +39157,7 @@
                 }
               }
             ],
-            "total": 107,
+            "total": 102,
             "next_cursor": null,
             "names": {
               "people": {
@@ -45531,7 +45411,6 @@
             "lt-2026-12/round/r1",
             "lt-2026-12/round/r2",
             "lt-2026-12/round/r3",
-            "public/bpa-wbc2026-5tr",
             "public/bpa-wbc2026-65s",
             "public/bpa-wbc2026-abn",
             "public/bpa-wbc2026-age",
@@ -45546,7 +45425,6 @@
             "public/bpa-wbc2026-bxc",
             "public/bpa-wbc2026-car",
             "public/bpa-wbc2026-cas",
-            "public/bpa-wbc2026-cmk",
             "public/bpa-wbc2026-cms",
             "public/bpa-wbc2026-cob",
             "public/bpa-wbc2026-dip",
@@ -45557,7 +45435,6 @@
             "public/bpa-wbc2026-fde",
             "public/bpa-wbc2026-fl7",
             "public/bpa-wbc2026-ftp",
-            "public/bpa-wbc2026-gwt",
             "public/bpa-wbc2026-gxt",
             "public/bpa-wbc2026-het",
             "public/bpa-wbc2026-his",
@@ -45585,9 +45462,7 @@
             "public/bpa-wbc2026-spd",
             "public/bpa-wbc2026-srm",
             "public/bpa-wbc2026-sta",
-            "public/bpa-wbc2026-tfm",
             "public/bpa-wbc2026-tha",
-            "public/bpa-wbc2026-tws",
             "public/bpa-wbc2026-upf",
             "public/bpa-wbc2026-vsd",
             "public/bpa-wbc2026-was",
@@ -45915,7 +45790,6 @@
             "lt-2026-12/round/r1",
             "lt-2026-12/round/r2",
             "lt-2026-12/round/r3",
-            "public/bpa-wbc2026-5tr",
             "public/bpa-wbc2026-65s",
             "public/bpa-wbc2026-abn",
             "public/bpa-wbc2026-age",
@@ -45930,7 +45804,6 @@
             "public/bpa-wbc2026-bxc",
             "public/bpa-wbc2026-car",
             "public/bpa-wbc2026-cas",
-            "public/bpa-wbc2026-cmk",
             "public/bpa-wbc2026-cms",
             "public/bpa-wbc2026-cob",
             "public/bpa-wbc2026-dip",
@@ -45941,7 +45814,6 @@
             "public/bpa-wbc2026-fde",
             "public/bpa-wbc2026-fl7",
             "public/bpa-wbc2026-ftp",
-            "public/bpa-wbc2026-gwt",
             "public/bpa-wbc2026-gxt",
             "public/bpa-wbc2026-het",
             "public/bpa-wbc2026-his",
@@ -45969,9 +45841,7 @@
             "public/bpa-wbc2026-spd",
             "public/bpa-wbc2026-srm",
             "public/bpa-wbc2026-sta",
-            "public/bpa-wbc2026-tfm",
             "public/bpa-wbc2026-tha",
-            "public/bpa-wbc2026-tws",
             "public/bpa-wbc2026-upf",
             "public/bpa-wbc2026-vsd",
             "public/bpa-wbc2026-was",
@@ -46152,7 +46022,7 @@
           "label": "monthly counts match",
           "passed": true,
           "observed": {
-            "2026-07": 107,
+            "2026-07": 102,
             "2026-08": 78,
             "2026-09": 48,
             "2026-10": 62,
@@ -46160,7 +46030,7 @@
             "2026-12": 34
           },
           "expected": {
-            "2026-07": 107,
+            "2026-07": 102,
             "2026-08": 78,
             "2026-09": 48,
             "2026-10": 62,
@@ -46688,7 +46558,6 @@
           "label": "public_event rows served are the partition's real facts",
           "passed": true,
           "observed": [
-            "public/bpa-wbc2026-5tr",
             "public/bpa-wbc2026-65s",
             "public/bpa-wbc2026-abn",
             "public/bpa-wbc2026-age",
@@ -46703,7 +46572,6 @@
             "public/bpa-wbc2026-bxc",
             "public/bpa-wbc2026-car",
             "public/bpa-wbc2026-cas",
-            "public/bpa-wbc2026-cmk",
             "public/bpa-wbc2026-cms",
             "public/bpa-wbc2026-cob",
             "public/bpa-wbc2026-dip",
@@ -46714,7 +46582,6 @@
             "public/bpa-wbc2026-fde",
             "public/bpa-wbc2026-fl7",
             "public/bpa-wbc2026-ftp",
-            "public/bpa-wbc2026-gwt",
             "public/bpa-wbc2026-gxt",
             "public/bpa-wbc2026-het",
             "public/bpa-wbc2026-his",
@@ -46742,9 +46609,7 @@
             "public/bpa-wbc2026-spd",
             "public/bpa-wbc2026-srm",
             "public/bpa-wbc2026-sta",
-            "public/bpa-wbc2026-tfm",
             "public/bpa-wbc2026-tha",
-            "public/bpa-wbc2026-tws",
             "public/bpa-wbc2026-upf",
             "public/bpa-wbc2026-vsd",
             "public/bpa-wbc2026-was",
@@ -46915,7 +46780,6 @@
             "public/wof-7924-2026-11-29"
           ],
           "expected": [
-            "public/bpa-wbc2026-5tr",
             "public/bpa-wbc2026-65s",
             "public/bpa-wbc2026-abn",
             "public/bpa-wbc2026-age",
@@ -46930,7 +46794,6 @@
             "public/bpa-wbc2026-bxc",
             "public/bpa-wbc2026-car",
             "public/bpa-wbc2026-cas",
-            "public/bpa-wbc2026-cmk",
             "public/bpa-wbc2026-cms",
             "public/bpa-wbc2026-cob",
             "public/bpa-wbc2026-dip",
@@ -46941,7 +46804,6 @@
             "public/bpa-wbc2026-fde",
             "public/bpa-wbc2026-fl7",
             "public/bpa-wbc2026-ftp",
-            "public/bpa-wbc2026-gwt",
             "public/bpa-wbc2026-gxt",
             "public/bpa-wbc2026-het",
             "public/bpa-wbc2026-his",
@@ -46969,9 +46831,7 @@
             "public/bpa-wbc2026-spd",
             "public/bpa-wbc2026-srm",
             "public/bpa-wbc2026-sta",
-            "public/bpa-wbc2026-tfm",
             "public/bpa-wbc2026-tha",
-            "public/bpa-wbc2026-tws",
             "public/bpa-wbc2026-upf",
             "public/bpa-wbc2026-vsd",
             "public/bpa-wbc2026-was",
@@ -47175,41 +47035,41 @@
       "status": "passed",
       "error": null,
       "run_id": "hist-task-mei",
-      "duration_ms": 7143,
+      "duration_ms": 7020,
       "first_session": "2026-11-01T12:00:00-08:00",
       "included_editions": 22,
       "excluded_editions": [
         "lt-2026-11",
         "lt-2026-12"
       ],
-      "records_served": 1601,
+      "records_served": 1596,
       "lantern_nov_records": 3,
       "distinct_dates": 291,
       "earliest": "2025-01-02",
       "latest": "2026-10-31",
-      "load_request_bytes": 1349319,
+      "load_request_bytes": 1347149,
       "assertions_passed": 31,
       "assertions_total": 31,
       "assertions": [
         {
           "label": "task export hash matches the manifest",
           "passed": true,
-          "observed": "dc2fd195093102462113605d90a64dd935d3c7535a2a203d57bc930816e220be",
-          "expected": "dc2fd195093102462113605d90a64dd935d3c7535a2a203d57bc930816e220be"
+          "observed": "ad87c5622aa276ad1761272fd28c18592d414c8e696dfc6c987edc4eca2a6f23",
+          "expected": "ad87c5622aa276ad1761272fd28c18592d414c8e696dfc6c987edc4eca2a6f23"
         },
         {
           "label": "task seed loads at the first session",
           "passed": true,
           "observed": {
             "status": "ready",
-            "loaded": 3511,
+            "loaded": 3506,
             "quality": {
               "schema_version": "pale.quality.v1",
               "automated_pass": true,
               "submission_ready": false,
               "dataset_id": "tableround-runtime-import",
               "counts": {
-                "records": 3511,
+                "records": 3506,
                 "assets": 0,
                 "ready_assets": 0,
                 "declared_missing": 0,
@@ -57322,7 +57182,7 @@
                   "name": "Las Vegas (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 52,
+                  "field_size": 208,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/las.html"
@@ -57575,7 +57435,7 @@
                   "name": "Through the Ages (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 33,
+                  "field_size": 28,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/age.html"
@@ -57736,7 +57596,7 @@
                   "name": "Splendor (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 60,
+                  "field_size": 90,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/spd.html"
@@ -57759,7 +57619,7 @@
                   "name": "Twilight Struggle (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 62,
+                  "field_size": 36,
                   "field_unit": "players",
                   "format": "Board game tournament: 5 rounds",
                   "source_url": "https://www.boardgamers.org/eventhistory/tws.html"
@@ -57782,7 +57642,7 @@
                   "name": "Victory in the Pacific (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 22,
+                  "field_size": 26,
                   "field_unit": "players",
                   "format": "Board game tournament: 5 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/vip.html"
@@ -57805,7 +57665,7 @@
                   "name": "7 Wonders Duel (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 81,
+                  "field_size": 102,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/7wd.html"
@@ -57920,7 +57780,7 @@
                   "name": "Beyond the Sun (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 31,
+                  "field_size": 46,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/bsn.html"
@@ -58173,7 +58033,7 @@
                   "name": "Can't Stop (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 104,
+                  "field_size": 238,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/cns.html"
@@ -58334,7 +58194,7 @@
                   "name": "Railways of the World (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 35,
+                  "field_size": 25,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/row.html"
@@ -58708,7 +58568,7 @@
                   "name": "Breakout Normandy (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 24,
+                  "field_size": 22,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 rounds, mulligan round, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/bkn.html"
@@ -58869,7 +58729,7 @@
                   "name": "Heat: Pedal to the Metal (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 44,
+                  "field_size": 72,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/het.html"
@@ -58915,7 +58775,7 @@
                   "name": "Memoir '44 (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 34,
+                  "field_size": 46,
                   "field_unit": "players",
                   "format": "Board game tournament: 4 rounds, mulligan round, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/m44.html"
@@ -58961,7 +58821,7 @@
                   "name": "Pro Golf (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 40,
+                  "field_size": 67,
                   "field_unit": "players",
                   "format": "Board game tournament: 1 round and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/pgf.html"
@@ -59099,7 +58959,7 @@
                   "name": "Saint Petersburg (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 56,
+                  "field_size": 82,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/spg.html"
@@ -59237,7 +59097,7 @@
                   "name": "Afrika Korps (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 16,
+                  "field_size": 20,
                   "field_unit": "players",
                   "format": "Board game tournament: 7 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/afk.html"
@@ -59444,7 +59304,7 @@
                   "name": "Castles of Burgundy (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 59,
+                  "field_size": 62,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/cob.html"
@@ -59605,7 +59465,7 @@
                   "name": "Football Strategy (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 18,
+                  "field_size": 23,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/fbs.html"
@@ -59674,7 +59534,7 @@
                   "name": "Great Western Trail (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 44,
+                  "field_size": 50,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/gwt.html"
@@ -59858,7 +59718,7 @@
                   "name": "March Madness (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 32,
+                  "field_size": 34,
                   "field_unit": "players",
                   "format": "Board game tournament: 4 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/mms.html"
@@ -59950,7 +59810,7 @@
                   "name": "Orleans (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 36,
+                  "field_size": 31,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/orl.html"
@@ -60088,7 +59948,7 @@
                   "name": "Space Base (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 58,
+                  "field_size": 115,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/sbs.html"
@@ -60272,7 +60132,7 @@
                   "name": "Ticket To Ride (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 59,
+                  "field_size": 271,
                   "field_unit": "players",
                   "format": "Board game tournament: 4 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/ttr.html"
@@ -60433,7 +60293,7 @@
                   "name": "Washington's War (WBC 2025)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 35,
+                  "field_size": 23,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/wwr.html"
@@ -77133,7 +76993,7 @@
                   "name": "Carcassonne (WBC 2026)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 52,
+                  "field_size": 171,
                   "field_unit": "players",
                   "format": "Board game tournament: 6 rounds, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/car.html"
@@ -77324,29 +77184,6 @@
                 }
               },
               {
-                "record_id": "public/bpa-wbc2026-5tr",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-28",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Five Tribes (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 41,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 3 heats, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/5tr.html"
-                }
-              },
-              {
                 "record_id": "public/bpa-wbc2026-age",
                 "kind": "public_event",
                 "occurred_at": null,
@@ -77363,7 +77200,7 @@
                   "name": "Through the Ages (WBC 2026)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 26,
+                  "field_size": 21,
                   "field_unit": "players",
                   "format": "Board game tournament: 2 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/age.html"
@@ -77390,29 +77227,6 @@
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, quarterfinal, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/dom.html"
-                }
-              },
-              {
-                "record_id": "public/bpa-wbc2026-gwt",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-28",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Great Western Trail (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 32,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 3 heats, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/gwt.html"
                 }
               },
               {
@@ -77528,29 +77342,6 @@
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/srm.html"
-                }
-              },
-              {
-                "record_id": "public/bpa-wbc2026-tws",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-28",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Twilight Struggle (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 68,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 5 rounds",
-                  "source_url": "https://www.boardgamers.org/eventhistory/tws.html"
                 }
               },
               {
@@ -77869,7 +77660,7 @@
                   "name": "Railways of the World (WBC 2026)",
                   "country": "USA",
                   "city": "Seven Springs, Pennsylvania",
-                  "field_size": 34,
+                  "field_size": 37,
                   "field_unit": "players",
                   "format": "Board game tournament: 3 heats, semifinal and final",
                   "source_url": "https://www.boardgamers.org/eventhistory/row.html"
@@ -78083,29 +77874,6 @@
                 }
               },
               {
-                "record_id": "public/bpa-wbc2026-cmk",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-31",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Castles of Mad King Ludwig (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 47,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 3 heats, quarterfinal, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/cmk.html"
-                }
-              },
-              {
                 "record_id": "public/bpa-wbc2026-ftp",
                 "kind": "public_event",
                 "occurred_at": null,
@@ -78221,29 +77989,6 @@
                 }
               },
               {
-                "record_id": "public/bpa-wbc2026-tfm",
-                "kind": "public_event",
-                "occurred_at": null,
-                "occurred_on": "2026-07-31",
-                "edition_id": null,
-                "visibility": "public",
-                "team_id": null,
-                "provenance": {
-                  "status": "real",
-                  "source_id": "bpa-wbc",
-                  "dataset_id": "tableround-history"
-                },
-                "summary": {
-                  "name": "Terraforming Mars (WBC 2026)",
-                  "country": "USA",
-                  "city": "Seven Springs, Pennsylvania",
-                  "field_size": 58,
-                  "field_unit": "players",
-                  "format": "Board game tournament: 2 heats, quarterfinal, semifinal and final",
-                  "source_url": "https://www.boardgamers.org/eventhistory/tfm.html"
-                }
-              },
-              {
                 "record_id": "public/bpa-wbc2026-wnw",
                 "kind": "public_event",
                 "occurred_at": null,
@@ -78267,7 +78012,7 @@
                 }
               }
             ],
-            "total": 107,
+            "total": 102,
             "next_cursor": null,
             "names": {
               "people": {
@@ -82787,7 +82532,6 @@
             "public/bpa-wbc2025-wsm",
             "public/bpa-wbc2025-wsn",
             "public/bpa-wbc2025-wwr",
-            "public/bpa-wbc2026-5tr",
             "public/bpa-wbc2026-65s",
             "public/bpa-wbc2026-abn",
             "public/bpa-wbc2026-age",
@@ -82802,7 +82546,6 @@
             "public/bpa-wbc2026-bxc",
             "public/bpa-wbc2026-car",
             "public/bpa-wbc2026-cas",
-            "public/bpa-wbc2026-cmk",
             "public/bpa-wbc2026-cms",
             "public/bpa-wbc2026-cob",
             "public/bpa-wbc2026-dip",
@@ -82813,7 +82556,6 @@
             "public/bpa-wbc2026-fde",
             "public/bpa-wbc2026-fl7",
             "public/bpa-wbc2026-ftp",
-            "public/bpa-wbc2026-gwt",
             "public/bpa-wbc2026-gxt",
             "public/bpa-wbc2026-het",
             "public/bpa-wbc2026-his",
@@ -82841,9 +82583,7 @@
             "public/bpa-wbc2026-spd",
             "public/bpa-wbc2026-srm",
             "public/bpa-wbc2026-sta",
-            "public/bpa-wbc2026-tfm",
             "public/bpa-wbc2026-tha",
-            "public/bpa-wbc2026-tws",
             "public/bpa-wbc2026-upf",
             "public/bpa-wbc2026-vsd",
             "public/bpa-wbc2026-was",
@@ -83739,7 +83479,6 @@
             "public/bpa-wbc2025-wsm",
             "public/bpa-wbc2025-wsn",
             "public/bpa-wbc2025-wwr",
-            "public/bpa-wbc2026-5tr",
             "public/bpa-wbc2026-65s",
             "public/bpa-wbc2026-abn",
             "public/bpa-wbc2026-age",
@@ -83754,7 +83493,6 @@
             "public/bpa-wbc2026-bxc",
             "public/bpa-wbc2026-car",
             "public/bpa-wbc2026-cas",
-            "public/bpa-wbc2026-cmk",
             "public/bpa-wbc2026-cms",
             "public/bpa-wbc2026-cob",
             "public/bpa-wbc2026-dip",
@@ -83765,7 +83503,6 @@
             "public/bpa-wbc2026-fde",
             "public/bpa-wbc2026-fl7",
             "public/bpa-wbc2026-ftp",
-            "public/bpa-wbc2026-gwt",
             "public/bpa-wbc2026-gxt",
             "public/bpa-wbc2026-het",
             "public/bpa-wbc2026-his",
@@ -83793,9 +83530,7 @@
             "public/bpa-wbc2026-spd",
             "public/bpa-wbc2026-srm",
             "public/bpa-wbc2026-sta",
-            "public/bpa-wbc2026-tfm",
             "public/bpa-wbc2026-tha",
-            "public/bpa-wbc2026-tws",
             "public/bpa-wbc2026-upf",
             "public/bpa-wbc2026-vsd",
             "public/bpa-wbc2026-was",
@@ -85859,17 +85594,17 @@
       "id": "history-delivery-dedupe",
       "status": "passed",
       "error": null,
-      "distinct_ids_served": 1685,
+      "distinct_ids_served": 1680,
       "distinct_dates_served": 307,
       "duplicate_ids": 0,
       "coverage_report": {
         "passed": true,
-        "records": 3451,
+        "records": 3446,
         "distinct_dates_global": 328,
         "months_covered": 24,
         "by_status": {
           "synthetic": 2482,
-          "real": 969
+          "real": 964
         }
       },
       "note": "Served counts are the bound captain's view (Inez); the coverage report counts every delivered record."
