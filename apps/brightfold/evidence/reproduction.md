@@ -8,13 +8,14 @@
 - The script stages, commits and pushes nothing, and leaves the author's index and working tree untouched.
 
 ```sh
-NODE22=/path/to/node22 NODE18=/path/to/node18 LAYOUT_PYTHON=/path/to/python-with-playwright \
+NODE22=/path/to/node22 NODE18=/path/to/node18 LAYOUT_PYTHON=/path/to/python-with-playwright REAL_DATA_PYTHON=/path/to/python3 \
   bash apps/brightfold/evidence/reproduce.sh <work-dir> <report-dir>
 ```
 
 | Reference | Commit | Runtime tree |
 | --- | --- | --- |
 | Public `main` at reproduction time | `a53babc328865678d04ca6d971ae7e4e0a3273ca` (2026-12-02) | `a8eea6d0732025121161598420a9353d686e9dc6` |
+| Public `main` merged in review round 4 (`e26ff1a`), the default `PUBLIC_REF` since then | `ee1be4bf7f991443a531f49180a6b27f900ba746` (2026-12-12, adds `pale-env:env-real-data`) | `a8eea6d0732025121161598420a9353d686e9dc6` |
 | Public `main` merged in review round 2 (`79c65d9`) | `4d815e7c733d100a6783b1d59048c7eb0e450af6` (2026-12-04 re-run) | `a8eea6d0732025121161598420a9353d686e9dc6` |
 | Approved proposal (PR #230 head) | `bb07cc902bdf396402a796458599bcf7d63c6d9a` | `08f71d867dafce5d7e45e4fd1aa4f2fcad0b173a` |
 | `main` when PR #230 opened (independent base 2) | `a4bce023953061483c41de5a287ba5e43f4a5648` | `08f71d867dafce5d7e45e4fd1aa4f2fcad0b173a` |
@@ -23,6 +24,15 @@ NODE22=/path/to/node22 NODE18=/path/to/node18 LAYOUT_PYTHON=/path/to/python-with
 Between the 11-30 run and `a53babc`, the runtime changed only in `runtime/web/server.cjs`, which gained optional App static roots, a stylesheet and an icon, and in its tests. BrightFold uses none of these. Its page and controller run unchanged on both Host versions.
 
 Environment: Windows 11 with Git Bash. Node v22.16.0 and v18.20.8; in-tree runs used v20.17.0. Playwright 1.56.1 with Chromium 141.0.7390.37. Python 3.12.4 with `playwright==1.56.0` for the layout skill. Final run on 2026-12-02 on App commit `a24c726c4d06b9194c842526663195224b19fa2d`; the reports are in `.artifacts/brightfold-repro-a-reports/`, outside the package.
+
+**Re-run for review round 4 (2026-12-12).** `reproduce.sh` was run with its new default `PUBLIC_REF=ee1be4bf7f991443a531f49180a6b27f900ba746` (public `main` with `pale-env:env-real-data`, merged as `e26ff1a`; same runtime tree) from App commit `60906b5b550da06973d17891e2344d1aaab0a1b6`, with `REAL_DATA_PYTHON` set; reports are outside the package. Results:
+
+- App tests 27/27 on Node 22 and 18, the example on both, the generated-data and schema checks, and the coverage count, which reproduces the committed `coverage.md` byte for byte (`app-coverage-same`). `node data/labels.cjs --check` passes.
+- The `pale-env:env-real-data` check passes (evidence checks PASS) and prints the committed `evidence/data/real-data-report.md`. Python writes CRLF to stdout on Windows, so the script compares with line endings normalized; the committed file has LF, as a Linux run writes it. The skill's own 22 tests pass in the export.
+- `app:verify` passes 44/44 on Node 22 and 18. The verifiers from public `main` and from the PR's original base also pass 44/44, and so does the approved commit with the App. `contracts:check` passes. The real MCP suite passes 99/99 on Node 22 and 18.
+- The browser walkthrough passes in the clean export (30 steps, 6 UI checks), and the layout skill's unit (12) and browser (3) checks pass.
+- The shared suite is 20/22 on Node 22 and 18, failing the same two platform stages (`app-diagnostics`, `business-web-host`); the control export without BrightFold fails the same two, and `test:web` fails only on the symlink test (EPERM), as before.
+- `node runtime/ci/verify-submissions.cjs . <out> ee1be4b…` in the author's tree (full history), at `60906b5`: `brightfold: PASS`.
 
 **Re-run for review round 3 (2026-12-09).** `reproduce.sh` was run with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6` from App commit `a99f5536507b0003b5e1a9f79d2c65aa4ec519c1` (the round-3 App, including the 2025 San Francisco garment prices); reports are in `.artifacts/bf-r3/repro-reports/`, outside the package. Results:
 
@@ -47,10 +57,12 @@ The reports stay outside the App, in the author's tree.
 
 | Check | Command (equivalent npm script) | Node 22 | Node 18 |
 | --- | --- | --- | --- |
-| App business tests | `npm test` in `apps/brightfold` | passed (26/26 in round 3; 23/23 before) | passed (26/26; 23/23 before) |
+| App business tests | `npm test` in `apps/brightfold` | passed (27/27 in round 4; 26/26 in round 3; 23/23 before) | passed (27/27; 26/26; 23/23 before) |
 | App example | `npm run example` | passed | passed |
 | Generated data and schemas up to date | `npm run check:generated` | passed | — |
-| Coverage report regenerates | `npm run coverage:data` | passed (identical counts and hash) | — |
+| Coverage report regenerates | `npm run coverage:data` | passed (identical counts and hash; byte-identical `coverage.md` in round 4) | — |
+| Real-data labels, kinds and manifest up to date | `node data/labels.cjs --check` | passed (round 4) | — |
+| `pale-env:env-real-data` check | `python3 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/brightfold` | passed: evidence checks PASS, output equal to the committed report (round 4) | — |
 | Public verifier | `npm run app:verify -- --app apps/brightfold` | passed (44/44; business and event-example stages passed) | passed (44/44) |
 | Shared contracts | `npm run contracts:check` | passed | — |
 | Shared reference suite | `npm test` | 20/22 stages: `app-diagnostics` and `business-web-host` failed (platform, below) | 20/22, same two stages |

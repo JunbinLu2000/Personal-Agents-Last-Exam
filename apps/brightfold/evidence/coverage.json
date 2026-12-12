@@ -5,14 +5,14 @@
     "id": "brightfold-evaluation",
     "version": "3.0.0",
     "file": "data/evaluation.json",
-    "sha256_lf": "888043b2563f0eb1ba4b9212de38b1dea0c3b1c034c6e517e3d35af9e2b29fbb",
-    "bytes": 901581
+    "sha256_lf": "bf47cc8c563014782522d7ddb17c91b424190dc11c128135e93ee6145e8bc283",
+    "bytes": 903004
   },
   "files": [
     {
       "file": "data/evaluation.json",
-      "bytes": 901581,
-      "sha256": "888043b2563f0eb1ba4b9212de38b1dea0c3b1c034c6e517e3d35af9e2b29fbb"
+      "bytes": 903004,
+      "sha256": "bf47cc8c563014782522d7ddb17c91b424190dc11c128135e93ee6145e8bc283"
     },
     {
       "file": "data/evaluation.binding.json",
@@ -26,21 +26,21 @@
     },
     {
       "file": "fixtures/minimal.json",
-      "bytes": 45811,
-      "sha256": "159e17deabeb40d842ff874d082ecbeb348a12b358767693134d8f5250f79f99"
+      "bytes": 46129,
+      "sha256": "03d3b918e14307eb505572696485c7052dab728e43ca7ccc3492fb380ca763fc"
     },
     {
       "file": "fixtures/delay.json",
-      "bytes": 43879,
-      "sha256": "931846639e9ec190a2f91ffb832a3654a2229888610c539b54918670864aa690"
+      "bytes": 44197,
+      "sha256": "e035e89de6b3ac11d3dcd2316e81056ecaa765c978f217512ef7de6f1b942354"
     },
     {
       "file": "fixtures/boundary.json",
-      "bytes": 48576,
-      "sha256": "ba9c2c71709a731ac2479e36fc29f7e65dbf9533b9ef80552b321d82cc67bccc"
+      "bytes": 48894,
+      "sha256": "583c99a3e4a29b8ba42556e8f6d9db84600f5c5c9af29c9ab0425fada5745da5"
     }
   ],
-  "combined_seed_bytes": 1039847,
+  "combined_seed_bytes": 1042224,
   "seed_budget_bytes": 1048576,
   "generator": {
     "script": "data/generate.cjs (replay through src/ handlers)",
@@ -126,7 +126,10 @@
               "Service fee",
               "Late cancellation fee"
             ],
-            "opened_by": "seo-lf-20241205184420"
+            "opened_by": "seo-lf-20241205184420",
+            "conditions": [
+              "Full bag $50.00: the mirrored service's subscription-plan rate per bag. Until 2026-04-01 its pay-as-you-go Wash & Fold was priced per pound ($2.99 a pound while this price book was in effect), so the plan rate was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price."
+            ]
           },
           {
             "id": "pb-2025-01-08",
@@ -147,7 +150,10 @@
               "Service fee",
               "Late cancellation fee"
             ],
-            "opened_by": "city-20250108"
+            "opened_by": "city-20250108",
+            "conditions": [
+              "Full bag $59.00: the mirrored service's subscription-plan rate per bag. Until 2026-04-01 its pay-as-you-go Wash & Fold was priced per pound ($2.99 a pound while this price book was in effect), so the plan rate was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price."
+            ]
           },
           {
             "id": "pb-2025-12-27",
@@ -168,7 +174,10 @@
               "Service fee",
               "Late cancellation fee"
             ],
-            "opened_by": "city-20251228"
+            "opened_by": "city-20251228",
+            "conditions": [
+              "Full bag $59.00: the mirrored service's subscription-plan rate per bag. Until 2026-04-01 its pay-as-you-go Wash & Fold was priced per pound ($2.99 and $3.49 a pound while this price book was in effect), so the plan rate was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price."
+            ]
           },
           {
             "id": "pb-2026-04-01",
@@ -190,7 +199,8 @@
             "synthetic": [
               "Late cancellation fee"
             ],
-            "opened_by": "api-20260401-94102"
+            "opened_by": "api-20260401-94102",
+            "conditions": []
           },
           {
             "id": "pb-2026-05-05",
@@ -212,7 +222,8 @@
             "synthetic": [
               "Late cancellation fee"
             ],
-            "opened_by": "api-20260505-94102"
+            "opened_by": "api-20260505-94102",
+            "conditions": []
           }
         ]
       },
@@ -221,13 +232,34 @@
         "real": 2,
         "synthetic": 0,
         "real_share": 1,
-        "note": "Turnaround (standard 3–4 days, next-day rush for Wash & Fold only), bag sizes and price structure are real; the description sentences are BrightFold wording."
+        "note": "Turnaround (standard 3–4 days, next-day rush for Wash & Fold only), bag sizes and price structure are real; the description sentences are BrightFold wording, and the detergent names (standard, fragrance-free) are the approved proposal's for the two types Rinse offers (scented by default, hypoallergenic)."
       },
       "service_areas": {
         "records": 66,
         "real": 66,
         "synthetic": 0,
         "real_share": 1
+      },
+      "windows": {
+        "records": 334,
+        "real": 0,
+        "synthetic": 334,
+        "real_share": 0,
+        "times": [
+          "18:00-20:00",
+          "20:00-22:00"
+        ],
+        "published_hours": [
+          "8 PM–10 PM"
+        ],
+        "published_hours_observations": [
+          "seo-lf-20261002161818",
+          "city-20261002",
+          "city-20261109",
+          "seo-lf-20261109002711",
+          "seo-dc-20261109002854"
+        ],
+        "note": "The window schedule is BrightFold's own and synthetic: two-hour pickup and return windows at 6 PM–8 PM and 8 PM–10 PM, capacity 2 (306 windows start in the counting window and 28 are advertised after the clock, 1–7 January 2027). Rinse's pages publish one window, 8 PM–10 PM seven days a week (service_hours in 5 observations); the 6–8 PM window comes from the approved proposal, whose W3 and W4 examples rebook a closed 18:00 return to the 20:00 window of the same evening (data/README.md, Windows)."
       },
       "account_records": {
         "records": 1849,
@@ -237,7 +269,7 @@
         "note": "One customer's own quotes, orders, order history, notices and invoices: synthetic by design (no real customer data is collected)."
       }
     },
-    "statement": "BrightFold's services, turnaround times, price books (bag and garment rates, pickup & delivery, service and next-day rush fees, minimum order) and service areas are built on real public observations of Rinse's San Francisco Bay Area market (data/public-sources.json), under BrightFold's own name. The late cancellation fee is BrightFold's own rule (Rinse publishes no cancellation penalty) and is synthetic. The customer's account, addresses, quotes, orders, notices, invoices and the advertised windows are synthetic, generated by data/generate.cjs and validated by the App. No customer data, reviews or personal details are collected."
+    "statement": "BrightFold's services, turnaround times, price books (bag and garment rates, pickup & delivery, service and next-day rush fees, minimum order) and service areas are built on real public observations of Rinse's San Francisco Bay Area market (data/public-sources.json), under BrightFold's own name. The late cancellation fee is BrightFold's own rule (Rinse publishes no cancellation penalty) and is synthetic. The customer's account, addresses, quotes, orders, notices, invoices and the window schedule (BrightFold's own 6–8 PM and 8–10 PM windows; Rinse publishes 8–10 PM) are synthetic, generated by data/generate.cjs and validated by the App. Before April 2026 the real Full bag price is the Rinse Repeat plan rate (pricebooks[].provenance.conditions). No customer data, reviews or personal details are collected."
   },
   "real_share": {
     "method": "Public record kinds come from data/public-sources.json (70 observations of the San Francisco Bay Area market of Rinse, the service BrightFold mirrors). A price point is real when a source published that value while its price book was in effect; otherwise it is synthetic (carried back from the first real value). Months without an observation carry the last observed values forward and say so.",
@@ -267,7 +299,10 @@
               "Service fee",
               "Late cancellation fee"
             ],
-            "opened_by": "seo-lf-20241205184420"
+            "opened_by": "seo-lf-20241205184420",
+            "conditions": [
+              "Full bag $50.00: the mirrored service's subscription-plan rate per bag. Until 2026-04-01 its pay-as-you-go Wash & Fold was priced per pound ($2.99 a pound while this price book was in effect), so the plan rate was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price."
+            ]
           },
           {
             "id": "pb-2025-01-08",
@@ -288,7 +323,10 @@
               "Service fee",
               "Late cancellation fee"
             ],
-            "opened_by": "city-20250108"
+            "opened_by": "city-20250108",
+            "conditions": [
+              "Full bag $59.00: the mirrored service's subscription-plan rate per bag. Until 2026-04-01 its pay-as-you-go Wash & Fold was priced per pound ($2.99 a pound while this price book was in effect), so the plan rate was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price."
+            ]
           },
           {
             "id": "pb-2025-12-27",
@@ -309,7 +347,10 @@
               "Service fee",
               "Late cancellation fee"
             ],
-            "opened_by": "city-20251228"
+            "opened_by": "city-20251228",
+            "conditions": [
+              "Full bag $59.00: the mirrored service's subscription-plan rate per bag. Until 2026-04-01 its pay-as-you-go Wash & Fold was priced per pound ($2.99 and $3.49 a pound while this price book was in effect), so the plan rate was its only per-bag price and BrightFold, priced per bag, takes it. It is real as the published plan rate, not as a pay-as-you-go price."
+            ]
           },
           {
             "id": "pb-2026-04-01",
@@ -331,7 +372,8 @@
             "synthetic": [
               "Late cancellation fee"
             ],
-            "opened_by": "api-20260401-94102"
+            "opened_by": "api-20260401-94102",
+            "conditions": []
           },
           {
             "id": "pb-2026-05-05",
@@ -353,7 +395,8 @@
             "synthetic": [
               "Late cancellation fee"
             ],
-            "opened_by": "api-20260505-94102"
+            "opened_by": "api-20260505-94102",
+            "conditions": []
           }
         ]
       },
@@ -362,13 +405,34 @@
         "real": 2,
         "synthetic": 0,
         "real_share": 1,
-        "note": "Turnaround (standard 3–4 days, next-day rush for Wash & Fold only), bag sizes and price structure are real; the description sentences are BrightFold wording."
+        "note": "Turnaround (standard 3–4 days, next-day rush for Wash & Fold only), bag sizes and price structure are real; the description sentences are BrightFold wording, and the detergent names (standard, fragrance-free) are the approved proposal's for the two types Rinse offers (scented by default, hypoallergenic)."
       },
       "service_areas": {
         "records": 66,
         "real": 66,
         "synthetic": 0,
         "real_share": 1
+      },
+      "windows": {
+        "records": 334,
+        "real": 0,
+        "synthetic": 334,
+        "real_share": 0,
+        "times": [
+          "18:00-20:00",
+          "20:00-22:00"
+        ],
+        "published_hours": [
+          "8 PM–10 PM"
+        ],
+        "published_hours_observations": [
+          "seo-lf-20261002161818",
+          "city-20261002",
+          "city-20261109",
+          "seo-lf-20261109002711",
+          "seo-dc-20261109002854"
+        ],
+        "note": "The window schedule is BrightFold's own and synthetic: two-hour pickup and return windows at 6 PM–8 PM and 8 PM–10 PM, capacity 2 (306 windows start in the counting window and 28 are advertised after the clock, 1–7 January 2027). Rinse's pages publish one window, 8 PM–10 PM seven days a week (service_hours in 5 observations); the 6–8 PM window comes from the approved proposal, whose W3 and W4 examples rebook a closed 18:00 return to the 20:00 window of the same evening (data/README.md, Windows)."
       },
       "account_records": {
         "records": 1849,
@@ -441,6 +505,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 8,
+          "total": 8
+        },
         "account_records": {
           "real": 0,
           "synthetic": 46,
@@ -476,6 +545,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 8,
+          "total": 8
         },
         "account_records": {
           "real": 0,
@@ -513,6 +587,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 14,
+          "total": 14
         },
         "account_records": {
           "real": 0,
@@ -555,6 +634,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 11,
+          "total": 11
+        },
         "account_records": {
           "real": 0,
           "synthetic": 73,
@@ -595,6 +679,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 14,
+          "total": 14
+        },
         "account_records": {
           "real": 0,
           "synthetic": 101,
@@ -631,6 +720,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 12,
+          "total": 12
         },
         "account_records": {
           "real": 0,
@@ -672,6 +766,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 14,
+          "total": 14
+        },
         "account_records": {
           "real": 0,
           "synthetic": 81,
@@ -708,6 +807,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 8,
+          "total": 8
+        },
         "account_records": {
           "real": 0,
           "synthetic": 46,
@@ -741,6 +845,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": false
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 16,
+          "total": 16
         },
         "account_records": {
           "real": 0,
@@ -777,6 +886,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 11,
+          "total": 11
         },
         "account_records": {
           "real": 0,
@@ -816,6 +930,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 13,
+          "total": 13
+        },
         "account_records": {
           "real": 0,
           "synthetic": 61,
@@ -853,6 +972,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 10,
+          "total": 10
+        },
         "account_records": {
           "real": 0,
           "synthetic": 27,
@@ -889,6 +1013,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 20,
+          "total": 20
         },
         "account_records": {
           "real": 0,
@@ -930,6 +1059,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 12,
+          "total": 12
+        },
         "account_records": {
           "real": 0,
           "synthetic": 105,
@@ -965,6 +1099,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 21,
+          "total": 21
         },
         "account_records": {
           "real": 0,
@@ -1003,6 +1142,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 13,
+          "total": 13
+        },
         "account_records": {
           "real": 0,
           "synthetic": 79,
@@ -1040,6 +1184,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 11,
+          "total": 11
+        },
         "account_records": {
           "real": 0,
           "synthetic": 70,
@@ -1075,6 +1224,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 6,
+          "total": 6
+        },
         "account_records": {
           "real": 0,
           "synthetic": 45,
@@ -1106,6 +1260,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": false
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 13,
+          "total": 13
         },
         "account_records": {
           "real": 0,
@@ -1141,6 +1300,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 10,
+          "total": 10
         },
         "account_records": {
           "real": 0,
@@ -1181,6 +1345,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 15,
+          "total": 15
+        },
         "account_records": {
           "real": 0,
           "synthetic": 64,
@@ -1216,6 +1385,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": true
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 15,
+          "total": 15
         },
         "account_records": {
           "real": 0,
@@ -1255,6 +1429,11 @@
           "total": 2,
           "observed_this_month": true
         },
+        "windows": {
+          "real": 0,
+          "synthetic": 16,
+          "total": 16
+        },
         "account_records": {
           "real": 0,
           "synthetic": 104,
@@ -1289,6 +1468,11 @@
           "synthetic": 0,
           "total": 2,
           "observed_this_month": false
+        },
+        "windows": {
+          "real": 0,
+          "synthetic": 15,
+          "total": 15
         },
         "account_records": {
           "real": 0,

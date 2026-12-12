@@ -1,63 +1,32 @@
-# Draft reply on PR #230, review round 3 (local, not posted)
+# Draft reply on PR #230, review round 4 (local, not posted)
 
 > Before posting:
-> - Done locally: App commits `f061df1`, `1444c42`, `416d503` and `a99f5536507b0003b5e1a9f79d2c65aa4ec519c1`, with the evidence regenerated on `a99f553` and committed alone after it.
+> - Done locally: a merge of public `main` `ee1be4b` (`e26ff1a`, for the `pale-env:env-real-data` skill), App commits `cc5a56d9f321f318cfc40baed968526a18aad353` and `60906b5b550da06973d17891e2344d1aaab0a1b6`, with the evidence regenerated on `60906b5` and committed alone after it.
 > - After pushing, replace `<EVIDENCE>` with the evidence commit SHA (`git log -1 --format=%H`), then post the submit command alone in its own comment.
+> - The round-3 draft that this file replaces was never posted; it is in git history at `50602af`.
 
 ---
 
-Thank you for the re-review and the two follow-ups. Everything from all three comments is in; the App is at `a99f553` and the evidence at `<EVIDENCE>`. The index has a [round-3 table](apps/brightfold/evidence/README.md#review-round-3-comments-7512452304-7518865045-7523819440) with a check for each item.
+Thank you for the re-review. The four data lines are done, and the data report is in the `pale-env:env-real-data` format, which was merged a little after your note; this branch has merged it (`ee1be4b`), so the check runs at the submitted commit. The App is at `60906b5` and the evidence at `<EVIDENCE>`. The index has a [round-4 table](apps/brightfold/evidence/README.md#review-round-4-comment-7655688785) with a check for each item.
 
-**The three small things**
+**The four lines**
 
-1. `.bf-prow b` is `white-space: nowrap` and the label wraps instead. I don't have Avenir Next here, so the walkthrough narrows the Dry Cleaning cards to 260 px, which makes long labels wrap with any face, and checks that all 17 amounts stay on one line (`ui-5`).
-2. `when()` now goes through `withYear`. On the delivered data, a January 2025 order shows "Booked Sun, Jan 5, 2025, 7:53 AM", every timeline stamp with the year, and "Issued Wed, Jan 8, 2025" (`ui-6`).
-3. `comparison.md` and `reference/captures.json` now record that you accepted the App Store images and FAQ pages on 12-03.
+1. `app.json` `limitations` now names the real records (the two services and their turnaround, the five price books with 51 of 62 price points real, the 66 cities) and the synthetic ones (the account's records, the window schedule, the late cancellation fee, and the pickup & delivery and service fees before April 2026).
+2. Windows: I kept the 6–8 PM window and gave the reason in [`data/README.md` → Windows](apps/brightfold/data/README.md#windows). The approved proposal is built on it: its cutoff rule is worked through an 18:00 pickup (`proposals/environment/brightfold.md:57`), and its W4 example closes a confirmed 18:00–20:00 return and rebooks the 20:00–22:00 window of the same evening (`:87`, `:98`). With only Rinse's 8–10 PM window, that rebooking would not exist. The window schedule is marked synthetic in the data README's kinds table, in `coverage.md` (windows 0 of 334 real, beside the published 8–10 PM) and in `record-kinds.md`; each 8–10 PM window's label says its hours are Rinse's but the dated window, its capacity and any closure are generated. If you would rather have the published hours only, tell me and I will change the window schedule and the W3/W4 cases with it.
+3. The three price books before April 2026 carry `provenance.conditions`: their Full bag is real as the subscription-plan rate, with the per-pound price in effect then. `coverage.md` shows the condition beside each version and marks the months 2025-01 to 2026-03 "(Full bag: plan rate)"; the labels repeat it. The seed itself calls Rinse "the mirrored service", so the seed text names BrightFold only.
+4. `plan.md` has a row for the collector, the catalog and the observations: 2–2.5 person-days, outside the approved scope.
 
-**Pictures, header and the four controls**
+**The data report** ([HTML](apps/brightfold/evidence/data/real-data-report.html), [Markdown](apps/brightfold/evidence/data/real-data-report.md))
 
-- Pictures: BrightFold's own Wash & Fold bag is in the Home hero; the Full and Flex bags are in the bag cards; BrightFold's garment bag is on Dry Cleaning; and people wear a shirt, jeans and a dress in the price-card headers. The overlays are lighter. These are licensed Wikimedia Commons photos (CC0, CC BY 2.0, CC BY-SA 4.0) with BrightFold's label added to the bags, each credited with its change. They are not my own photography.
-- Header: the clock is plain small text and Refresh is an icon. On Home the navigation sits in white over the hero photograph and turns white once you scroll.
-- Controls:
-  - a compact Pickup / Where pill joins the header on the service pages once the page's own pill scrolls away;
-  - each bag card is a carousel with arrows and four dots;
-  - "Compare Wash & Fold bags" compares the Full and Flex bags on the page;
-  - the garment cards have no buttons, and you book from the pill.
-- The walkthrough checks each one (`ui-1` to `ui-4`, plus `photo_checks` for all 21 photos). Layout re-measured against the 12-02 facts: 1.00 / 0.97 / 0.96, average 0.98. The side-by-side pictures now include Dry Cleaning.
+- [`record-kinds.md`](apps/brightfold/evidence/data/record-kinds.md): ten record kinds. Public: services (1 real, 1 mixed: Wash & Fold's detergent names are the proposal's), 66 service areas (real), 5 price books (mixed: each has at least the late cancellation fee, and the three early ones the fees no page published before April 2026), 334 windows (synthetic, reason above). Private and synthetic: the account, addresses, quotes, orders, notices and invoices.
+- [`real-data.json`](apps/brightfold/evidence/data/real-data.json): the local collection beside the seed, written by `collect_stats.py` from the raw excerpts (63 price records, 62 service-term records, 1,320 city rows from 20 captures, 5 service-hours records; 70 raw files), the city distribution (the same 66 cities in every capture, so the seed matches it), and the leak scan (0 of 76 real values found in the seed).
+- [`labels.json`](apps/brightfold/evidence/data/labels.json): 1,518 labels, each `real` or `mixed` one with the observation, its collection time and the SHA-256 of the page as fetched.
+- Three drawn examples (Danville, Pleasant Hill, Piedmont), each beside the saved market-page excerpt with the brand masked: [`examples/`](apps/brightfold/evidence/data/examples/examples.json).
+- The check: evidence checks **PASS**. Two advisory notes: `slots` is below 80% in every month (the windows, as above), and the service areas are 66 in the seed against 66 on the product. The headline share in the HTML includes the windows; the three collected kinds are all real or mixed.
 
-**Real data (your 13:43 and 16:39 notes)**
+`data/labels.cjs --check` and the check itself rerun from the repository; `collect_stats.py` and the example pictures need the raw excerpts, which stay on my machine.
 
-The services, price book, fees, turnaround times and service areas now come from Rinse's San Francisco Bay Area market:
-- Internet Archive captures of its market page (20) and of its San Francisco dry-cleaning (18) and laundry (23) pages, December 2024 to November 2026, read from the visible text and from the pages' schema.org "Dry Cleaning Price List";
-- 5 captures of the public pricing endpoint the pages call (April to October 2026, ZIP codes 94102, 94103, 94118);
-- the 11-30 captures;
-- the live endpoint and FAQ.
-
-`data/public-sources.json` keeps each source's URL, archive URL, dates and SHA-256. Only prices, fees, turnaround, service hours and cities are extracted; reviews, testimonials and customer statistics are not. The raw pages stay on my machine as excerpts.
-
-`data/catalog.cjs` builds five price book revisions under BrightFold's name, each marking which values are real:
-- From April 2026 everything Rinse publishes is real: Full $75, Flex $45, garments from $5.95, pickup & delivery, service fee, rush $9.95, $30 minimum.
-- Before that, the garment prices are real too: the San Francisco dry-cleaning page and the pages' structured price list give the full 2025 list (jacket $14.95, skirt $11.95, coat $24.95, changing to $16.95, $11.95 and $34.95 by 2025-12-28, with pants and dresses). Only the pickup & delivery and service fees appear on no San Francisco page before April 2026; they carry back their first real value and are marked synthetic. The Full bag uses Rinse's per-bag Repeat rate ($50, then $59) until per-bag pricing for everyone appears.
-
-Turnaround is the published 3–4 days (72 h), with next-day rush for Wash & Fold only, and the 66 cities served are real. The coverage report gives the real share by record kind and month:
-- price points 51 of 62;
-- services 2/2;
-- service areas 66/66;
-- the account's 1,849 records synthetic, as you said.
-
-The $5 late fee stays BrightFold's own rule (Rinse's FAQ says it has no cancellation penalties) and is marked synthetic.
-
-This departs from the approved plan (`:109` "No crawling", `:54` prices and 24/48 h turnaround, `:110` the single bag, `:134` actual pricing). Each departure is recorded under "Changed work against the approval baseline" in the evidence index; the proposal file is unchanged.
-
-**Checks at `a99f553`**
-- business tests 26/26 and the example on Node 18, 20 and 22;
-- real MCP 99/99;
-- `app:verify` 44/44;
-- `contracts:check` clean;
-- `verify-submissions.cjs` PASS, run locally against `4d815e7` with full history;
-- walkthrough: 30 steps and 6 UI checks, no internal IDs, no browser errors.
-
-As you expected, the fork's `example-tests (18)`, `example-tests (22)` and `harbor-smoke` jobs may fail on the LifePack lock's `pale-apps: source integrity mismatch`; that comes from the new directory under `apps/`, not from the package.
+**Checks at `60906b5`**: business tests 27/27 and the example; real MCP 99/99; `app:verify` 44/44; `contracts:check`; walkthrough 30 steps with 6 UI checks; layout 1.00 / 0.97 / 0.96 (average 0.98); `verify-submissions` against `ee1be4b`: `brightfold: PASS`. The clean-export reproduction is in [`reproduction.md`](apps/brightfold/evidence/reproduction.md).
 
 ---
 

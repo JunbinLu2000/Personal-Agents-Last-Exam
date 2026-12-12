@@ -1,0 +1,53 @@
+{
+  "schema": "brightfold.real-data-examples.v1",
+  "made_at": "2026-12-12T20:36:31.730Z",
+  "app_revision": {
+    "state": "committed",
+    "commit": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+    "parent_head": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+    "last_app_commit": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+    "note": "Every App file outside evidence/ is tracked and identical to 60906b5b550da06973d17891e2344d1aaab0a1b6."
+  },
+  "browser": "Chromium 141.0.7390.37",
+  "examples": [
+    {
+      "record": "area-danville",
+      "kind": "service_areas",
+      "observation": "city-20261109",
+      "raw_file": "city-20261109.excerpt.txt",
+      "raw_sha256": "d585b6db51cc0b20c2195ca6b31700d0411d9805b06fa76367b56e41b3eb32cd",
+      "page_sha256": "1d796cabe039a3b7155786d22ee58584af4ea363e118e8333717e4257838f0ad",
+      "picture": "evidence/data/examples/area-danville.png",
+      "picture_sha256": "c44befaecde26030f31817f8d7d066d85c147a4f8f297d8dd364bf2a02686cfc",
+      "highlighted": [
+        "Danville"
+      ]
+    },
+    {
+      "record": "area-pleasant-hill",
+      "kind": "service_areas",
+      "observation": "city-20261109",
+      "raw_file": "city-20261109.excerpt.txt",
+      "raw_sha256": "d585b6db51cc0b20c2195ca6b31700d0411d9805b06fa76367b56e41b3eb32cd",
+      "page_sha256": "1d796cabe039a3b7155786d22ee58584af4ea363e118e8333717e4257838f0ad",
+      "picture": "evidence/data/examples/area-pleasant-hill.png",
+      "picture_sha256": "93e01a9415f94b2d6a32cd595122cff78fccc3efc571dbee1a0c4dfff1d20d58",
+      "highlighted": [
+        "Pleasant Hill"
+      ]
+    },
+    {
+      "record": "area-piedmont",
+      "kind": "service_areas",
+      "observation": "city-20261109",
+      "raw_file": "city-20261109.excerpt.txt",
+      "raw_sha256": "d585b6db51cc0b20c2195ca6b31700d0411d9805b06fa76367b56e41b3eb32cd",
+      "page_sha256": "1d796cabe039a3b7155786d22ee58584af4ea363e118e8333717e4257838f0ad",
+      "picture": "evidence/data/examples/area-piedmont.png",
+      "picture_sha256": "ba26c7753da5243b41a96304814b4bae3f68f8b406b6e720047f1f642188b341",
+      "highlighted": [
+        "Piedmont"
+      ]
+    }
+  ]
+}

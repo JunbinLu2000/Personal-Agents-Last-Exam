@@ -1,7 +1,7 @@
 {
   "schema": "brightfold.mcp-evidence.v1",
-  "started_at": "2026-12-09T07:56:15.790Z",
-  "node": "v22.16.0",
+  "started_at": "2026-12-12T20:36:22.348Z",
+  "node": "v20.17.0",
   "runtime_version": "1.6.0",
   "checks": [
     {
@@ -277,7 +277,7 @@
       "name": "The full history loads under its own clock",
       "status": "passed",
       "detail": {
-        "ms": 386
+        "ms": 411
       }
     },
     {
@@ -2068,5 +2068,5 @@
     }
   ],
   "passed": true,
-  "finished_at": "2026-12-09T07:56:29.643Z"
+  "finished_at": "2026-12-12T20:36:40.659Z"
 }

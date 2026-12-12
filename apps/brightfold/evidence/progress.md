@@ -2,6 +2,15 @@
 
 Newest first. Times are UTC. The first submission was App commit `a24c726c4d06b9194c842526663195224b19fa2d` and evidence commit `ca7d0b65f9649e1150d19283f24bd3b2fb2337cf` (2026-12-02).
 
+## 2026-12-12 (review round 4)
+
+- Read the re-review of 2026-12-12 (comment 7655688785, 16:36Z) through the API: 14 issue comments, no formal reviews, no inline threads. The pages are done; it asks for four data lines and then the data report in the `pale-env:env-real-data` format once #531 is merged. #531 was merged at 17:32Z (`ee1be4b`); merged it into this branch (`e26ff1a`, no conflicts; the runtime tree is unchanged). The skill's own 22 tests pass here.
+- `app.json` `limitations` names the real and the synthetic records. The 6–8 PM window stays, with the reason in `data/README.md` → Windows (the approved proposal's cutoff rule and W4 example are built on 18:00 and 20:00 windows of the same evening); the window schedule is synthetic in every kinds table and in `coverage.md`. Price books before April 2026 carry `provenance.conditions` (the Full bag is the subscription-plan rate); `coverage.md` shows it per version and month. `plan.md` counts the public-data work (2–2.5 person-days).
+- The report: `data/labels.cjs` writes 1,518 labels, the record-kinds table and the manifest; `data/collect.cjs --parsed` writes the records as read beside the raw excerpts (outside the repository), from which `collect_stats.py` fills the local collection, the city distribution and the leak scan; `tests/real-data-examples.cjs` draws the three pictures. The first leak scan found "rinse" in the seed: the new provenance text named Rinse. Seed text now says "the mirrored service", and a business test keeps the seed free of the name.
+- Found, not changed: `node data/collect.cjs --raw <dir>` re-extracts from the kept excerpts, but a city list kept as an excerpt is not in the page's own format, so a re-extraction without the full pages loses `cities_served` (and the informational `per_bag_sizes_listed`). `public-sources.json` is unaffected; `--parsed` reads it instead of re-extracting.
+- The source's `collected_at` was a placeholder midnight before the run; it is now the run's end, 2026-12-09T07:49:58Z (the evening of 2026-12-08 in the counting zone, as the check prints it).
+- Checks at `60906b5`: business tests 27/27 and the example; real MCP 99/99; `app:verify` 44/44; `contracts:check`; `node data/labels.cjs --check`; the real-data check PASS (advisory: windows below 80%, service areas 66 against 66); walkthrough 30 steps with 6 UI checks; layout 1.00 / 0.97 / 0.96; side-by-side pictures; `verify-submissions` against `ee1be4b`: PASS. Committed the App as `cc5a56d` and `60906b5`, then the evidence. Nothing was pushed.
+
 ## 2026-12-09 (pre-submission re-check of round 3)
 
 - Re-read the three comments (unchanged; still the newest, no inline threads) and scanned the four round-3 commits and the whole App for personal or sensitive data: no e-mail address, local path, user name, token, key or phone number in any file; no EXIF, GPS or XMP in the 56 changed images; no face in the photographs.

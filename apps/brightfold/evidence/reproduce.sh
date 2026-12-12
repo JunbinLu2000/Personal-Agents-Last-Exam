@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Reproduce BrightFold from clean public exports plus an exact copy of apps/brightfold.
 # Usage (from the repository root, Git Bash or POSIX shell):
-#   NODE22=/path/to/node22 NODE18=/path/to/node18 [LAYOUT_PYTHON=/path/to/python-with-playwright] \n#     bash apps/brightfold/evidence/reproduce.sh <work-dir> <report-dir>
+#   NODE22=/path/to/node22 NODE18=/path/to/node18 [LAYOUT_PYTHON=/path/to/python-with-playwright] \
+#     [REAL_DATA_PYTHON=/path/to/python3.9+] bash apps/brightfold/evidence/reproduce.sh <work-dir> <report-dir>
 # Exports use `git -c core.autocrlf=false archive` so files keep their committed LF bytes.
 # The App copy is normalized to LF text (the bytes git would store). Nothing is committed,
 # staged or pushed; the index and working tree are untouched.
 set -u
 WORK="$1"; REPORTS="$2"
 NODE22="${NODE22:-node}"; NODE18="${NODE18:-}"
-PUBLIC_REF="${PUBLIC_REF:-a53babc328865678d04ca6d971ae7e4e0a3273ca}"   # public main at reproduction time (2026-12-02)
+PUBLIC_REF="${PUBLIC_REF:-ee1be4bf7f991443a531f49180a6b27f900ba746}"   # public main merged in review round 4 (2026-12-12; has pale-env:env-real-data)
 APPROVED_REF="${APPROVED_REF:-bb07cc902bdf396402a796458599bcf7d63c6d9a}" # approved proposal commit (PR #230 head)
 PR_BASE_REF="${PR_BASE_REF:-a4bce023953061483c41de5a287ba5e43f4a5648}"   # main when PR #230 was opened
 REPO="$(pwd)"
@@ -51,6 +52,15 @@ run app-example-node22     "$C/apps/brightfold" "$NODE22" examples/run.cjs
 run app-generated-node22   "$C/apps/brightfold" "$NODE22" data/generate.cjs --check
 run app-schemas-node22     "$C/apps/brightfold" "$NODE22" schemas/build.cjs --check
 run app-coverage-node22    "$C/apps/brightfold" "$NODE22" data/count.cjs "$REPORTS/coverage.json" "$REPORTS/coverage.md"
+run app-coverage-same      "$C/apps/brightfold" cmp "$REPORTS/coverage.md" evidence/coverage.md
+run app-labels-node22      "$C/apps/brightfold" "$NODE22" data/labels.cjs --check
+if [ -n "${REAL_DATA_PYTHON:-}" ]; then # pale-env:env-real-data: the check's report must match the committed one
+  run app-real-data-check  "$C" "$REAL_DATA_PYTHON" -X utf8 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/brightfold --json "$REPORTS/real-data-check.json"
+  # Python writes CRLF to stdout on Windows; the committed report has LF, as on Linux.
+  run app-real-data-same   "$C" "$NODE22" -e 'const fs=require("fs"),t=f=>fs.readFileSync(f,"utf8").replace(/\r\n/g,"\n");process.exit(t(process.argv[1])===t(process.argv[2])?0:1)' \
+    "$REPORTS/app-real-data-check.log" apps/brightfold/evidence/data/real-data-report.md
+  run real-data-skill-unit "$C" "$REAL_DATA_PYTHON" -m unittest discover -s tests -p "test_env_real_data*.py"
+fi
 run app-verify-node22      "$C" "$NODE22" runtime/cli.cjs verify --app apps/brightfold --output "$REPORTS/app-verify-node22.json"
 run contracts-check        "$C" "$NODE22" runtime/build-contracts.cjs --check
 run root-npm-test          "$C" env PALE_REPORT_DIR="$REPORTS/root" "$NODE22" runtime/tests/run.cjs
