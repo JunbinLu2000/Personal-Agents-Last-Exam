@@ -475,6 +475,22 @@ test('public catalog: every real price point is published by a recorded observat
   assert.match(catalog.SOURCES.excluded, /Customer reviews, testimonials/);
 });
 
+test('collector: the excerpt kept of a page reads back to the same values (city list and both bags included)', () => {
+  const {cityValues} = require('../data/collect.cjs');
+  // Page text in the market page's own layout (public facts; no customer content).
+  const page = 'Per Pound $ 3.49 / lb Rinse Repeat $ 59 / bag* Priced per item, with a $30 Minimum Order, from: All Shirts $ 5.95 Pants $ 15.95 Dry Cleaning process ' +
+    'Simply choose your bag and schedule a pickup. Full bag: For bigger loads. Fits 2+ laundry baskets. Flex bag: For lighter loads. Fits 1 laundry basket. See pricing & details ' +
+    'Rush Delivery for Wash & Fold orders for an additional fee of $9.95 Standard turnaround is 3–4 days Hang Dry and Dry Cleaning cannot be rushed ' +
+    'We pick up and deliver 7 days a week between 8pm and 10pm. Cities we serve in the San Francisco Bay Area Alameda Dry cleaning / Laundry Daly City Dry cleaning / Laundry ' +
+    'San Francisco Dry cleaning / Laundry About San Francisco';
+  const fromPage = cityValues(page);
+  assert.deepEqual(fromPage.values.cities_served, ['Alameda', 'Daly City', 'San Francisco']);
+  assert.equal(fromPage.values.per_bag_sizes_listed, true);
+  const fromExcerpt = cityValues(fromPage.excerpts.join('\n') + '\n');
+  assert.deepEqual(fromExcerpt.values, fromPage.values);
+  assert.deepEqual(fromExcerpt.excerpts, fromPage.excerpts);
+});
+
 test('public catalog: a Full bag taken from the subscription-plan rate says so; the window schedule and seed text are as documented', () => {
   const catalog = require('../data/catalog.cjs');
   const firstPerBag = catalog.OBSERVATIONS.find(o => o.values.wash_fold_per_bag_cents?.full).observed_at;

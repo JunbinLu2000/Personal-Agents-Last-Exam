@@ -7,16 +7,22 @@
 // those pages call, plus the live endpoint and FAQ. Besides the visible text, a page's schema.org
 // structured data ("Dry Cleaning Price List") gives the full garment price list.
 //
-// Usage: node data/collect.cjs --raw <dir> [--fetch] [--refresh-live] [--parsed]
-//   --fetch         download every source not yet in <dir> (read-only GET requests)
-//   --refresh-live  also read the live endpoint and FAQ again
-//   --parsed        only write <dir>/parsed.jsonl, the records as read, for the env-real-data statistics, from the
-//                   committed data/public-sources.json (no re-extraction: a city list kept as an excerpt is not
-//                   in the page's own format, so extraction needs the pages as fetched)
+// Usage: node data/collect.cjs --raw <dir> [--fetch] [--refresh-live] [--restore-pages <pages>] [--allow-changes]
+//        node data/collect.cjs --raw <dir> --check
+//        node data/collect.cjs --raw <dir> --parsed
+//   --fetch          download every source not yet in <dir> (read-only GET requests)
+//   --refresh-live   also read the live endpoint and FAQ again
+//   --restore-pages  put pages downloaded again into <pages> (as <id>.html, e.g. from the archive URL in
+//                    public-sources.json) back in place of their excerpts, so the excerpts are rebuilt; a page
+//                    is used only when its SHA-256 equals the one recorded when it was first fetched
+//   --allow-changes  let a run change or drop values of observations already in public-sources.json (without
+//                    it such a run stops and writes nothing)
+//   --check          extract from <dir> as it is and compare with public-sources.json; writes nothing
+//   --parsed         only write <dir>/parsed.jsonl, the records as read, for the env-real-data statistics
 //   Writes data/public-sources.json. Raw pages stay in <dir>, outside the App: after extraction each
 //   HTML page is replaced by an excerpt of the passages the values come from, so customer reviews,
-//   testimonials and customer statistics on those pages are not kept. The sha256 of the bytes as
-//   fetched is recorded for every source.
+//   testimonials and customer statistics on those pages are not kept. An excerpt reads back to the same
+//   values (--check). The sha256 of the bytes as fetched is recorded for every source.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -120,10 +126,15 @@ function cityValues(text) {
   grab(/Standard turnaround is ([0-9]+)[–-]([0-9]+) days/, m => { values.standard_turnaround_days = [Number(m[1]), Number(m[2])]; });
   grab(/Hang Dry and Dry Cleaning cannot be rushed/, () => { values.dry_cleaning_rush = false; });
   grab(/pick up and deliver 7 days a week between ([0-9]+)pm and ([0-9]+)pm/, m => { values.service_hours = [Number(m[1]) + 12, Number(m[2]) + 12]; });
+  // The product copy that names both bags ("Full bag: For bigger loads. … Flex bag: For lighter loads. …"), kept in
+  // the excerpt so that per_bag_sizes_listed reads back from it.
+  grab(/Full bag: For [^.]{1,60}\.(?: Fits [^.]{1,60}\.)? Flex bag: For [^.]{1,60}\.(?: Fits [^.]{1,60}\.)?/, () => {});
   grab(/Cities we serve in the San Francisco Bay Area (.*?) About San Francisco/, m => {
     values.cities_served = [...m[1].matchAll(/([A-Z][A-Za-z .'-]+?) Dry cleaning \/ Laundry/g)].map(c => c[1].trim());
     excerpts[excerpts.length - 1] = 'Cities we serve in the San Francisco Bay Area: ' + values.cities_served.join(', ');
   });
+  // The same list as an excerpt keeps it: one line, comma-separated.
+  if (!values.cities_served) grab(/Cities we serve in the San Francisco Bay Area: (.*)/, m => { values.cities_served = m[1].split(', ').map(c => c.trim()).filter(Boolean); });
   grab(/We serve the entire 7X7 and surrounding Bay Area/, () => {});
   values.per_bag_sizes_listed = /Full bag/.test(text) && /Flex bag/.test(text);
   return {values, excerpts};
@@ -178,7 +189,23 @@ async function fetchAll(dir) {
   }
 }
 
-function extract(dir) {
+// Pages downloaded again go back in place of their excerpts only if they are the bytes first fetched.
+function restorePages(dir, pages) {
+  let restored = 0;
+  for (const source of SOURCES.filter(s => !s.kind.endsWith('api'))) {
+    const page = path.join(pages, source.id + '.html');
+    if (!fs.existsSync(page)) continue;
+    const target = fileOf(dir, source);
+    const meta = JSON.parse(fs.readFileSync(target + '.meta.json', 'utf8'));
+    const bytes = fs.readFileSync(page);
+    if (sha(bytes) !== meta.sha256) throw new Error(source.id + ': the page in ' + pages + ' is not the one fetched on ' + meta.fetched_at + ' (SHA-256 differs)');
+    fs.writeFileSync(target, bytes);
+    restored++;
+  }
+  console.log('Restored ' + restored + ' page(s) with their recorded SHA-256; their excerpts are rebuilt.');
+}
+
+function extract(dir, {write = true} = {}) {
   const observations = [];
   for (const source of SOURCES) {
     const target = fileOf(dir, source);
@@ -191,7 +218,7 @@ function extract(dir) {
       const listed = html ? structuredPriceList(html) : null;
       const text = html ? pageText(html) + (listed ? '\n' + listed : '') : fs.readFileSync(excerptFile, 'utf8');
       parsed = source.id === 'live-faq' ? faqValues(text) : cityValues(text);
-      if (html) {
+      if (html && write) {
         // Keep only the passages the values come from; drop the page (it carries customer reviews).
         fs.writeFileSync(excerptFile, parsed.excerpts.join('\n') + '\n');
         fs.rmSync(target);
@@ -249,9 +276,24 @@ async function main() {
   const at = process.argv.indexOf('--raw');
   if (at < 0 || !process.argv[at + 1]) throw new Error('Usage: node data/collect.cjs --raw <dir> [--fetch] [--parsed]');
   const dir = path.resolve(process.argv[at + 1]);
-  if (process.argv.includes('--parsed')) return writeParsed(dir, JSON.parse(fs.readFileSync(OUT, 'utf8')).observations);
+  const committed = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).observations : [];
+  if (process.argv.includes('--parsed')) return writeParsed(dir, committed);
+  // What a run would change or drop among the observations already recorded.
+  const changes = observations => committed.filter(o => JSON.stringify(observations.find(x => x.id === o.id)) !== JSON.stringify(o)).map(o => o.id);
+  if (process.argv.includes('--check')) {
+    const changed = changes(extract(dir, {write: false}));
+    if (changed.length) { console.error('Extraction from ' + dir + ' differs from data/public-sources.json for ' + changed.length + ' observation(s): ' + changed.join(', ')); process.exitCode = 1; }
+    else console.log('Extraction from ' + dir + ' reproduces data/public-sources.json (' + committed.length + ' observations).');
+    return;
+  }
+  const restoreAt = process.argv.indexOf('--restore-pages');
+  if (restoreAt >= 0) restorePages(dir, path.resolve(process.argv[restoreAt + 1]));
   if (process.argv.includes('--fetch')) await fetchAll(dir);
   const observations = extract(dir);
+  const changed = changes(observations);
+  if (changed.length && !process.argv.includes('--allow-changes')) {
+    throw new Error('Not written: this run would change or drop ' + changed.length + ' recorded observation(s): ' + changed.join(', ') + ' (rerun with --allow-changes if that is intended)');
+  }
   const doc = {
     schema: 'brightfold.public-sources.v1',
     description: 'Public prices, fees, turnaround times and service areas of the San Francisco Bay Area market of Rinse (rinse.com), the laundry service BrightFold mirrors. BrightFold\'s services, price books and service areas in data/ are built on these observations under BrightFold\'s own name (data/catalog.cjs).',
