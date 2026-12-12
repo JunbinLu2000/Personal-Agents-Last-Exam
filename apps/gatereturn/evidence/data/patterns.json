@@ -1,160 +1,158 @@
 {
- "reports": 157,
+ "reports": 144,
  "filing_hours": {
-  "0": 2,
   "1": 1,
-  "2": 2,
+  "2": 3,
   "3": 1,
-  "4": 2,
-  "6": 2,
-  "7": 15,
-  "8": 10,
-  "9": 13,
-  "10": 10,
-  "11": 7,
-  "12": 9,
-  "13": 9,
-  "14": 2,
-  "15": 7,
-  "16": 13,
-  "17": 7,
-  "18": 9,
-  "19": 8,
-  "20": 8,
-  "21": 8,
-  "22": 10,
-  "23": 2
+  "5": 1,
+  "6": 3,
+  "7": 9,
+  "8": 9,
+  "9": 8,
+  "10": 6,
+  "11": 6,
+  "12": 8,
+  "13": 12,
+  "14": 10,
+  "15": 11,
+  "16": 8,
+  "17": 12,
+  "18": 3,
+  "19": 6,
+  "20": 9,
+  "21": 7,
+  "22": 8,
+  "23": 3
  },
- "filed_00_to_06": 8,
- "filed_08_to_20": 104,
+ "filed_00_to_06": 6,
+ "filed_08_to_20": 99,
  "distinctive_marking": {
-  "rows": 191,
-  "distinct": 191,
+  "rows": 176,
+  "distinct": 176,
   "most_repeated": [
    [
-    "a hair tie on the handle",
+    "a ribbon around the shaft",
     1
    ],
    [
-    "a broken buckle held with a zip tie on the right strap",
+    "a yellow zip tie on the handle",
     1
    ]
   ]
  },
  "contents_reference": {
-  "rows": 114,
-  "distinct": 114,
+  "rows": 77,
+  "distinct": 77,
   "most_repeated": [
    [
-    "a Kindle Paperwhite and a notebook",
+    "a jar of honey and watercolor pencils",
     1
    ],
    [
-    "a medication pouch and a calculator",
+    "a rain shell and sunscreen",
     1
    ]
   ]
  },
  "address_expiry": {
-  "addresses": 162,
-  "distinct": 76,
+  "addresses": 151,
+  "distinct": 70,
   "most_common": [
    [
-    "2027-03-31T23:59:00-08:00",
+    "2026-11-30T23:59:00-08:00",
     6
    ],
    [
-    "2028-01-31T23:59:00-08:00",
-    6
+    "2028-07-31T23:59:00-08:00",
+    4
    ]
   ]
  },
  "pickup_starts": {
-  "pickups": 68,
-  "distinct": 32,
+  "pickups": 59,
+  "distinct": 29,
   "most_common": [
    [
-    "16:15",
+    "08:15",
     5
    ],
    [
-    "11:30",
+    "12:15",
     5
    ],
    [
-    "13:30",
+    "09:30",
     4
    ]
   ]
  },
  "timestamps_with_milliseconds": 0,
- "timestamps_checked": 1662,
+ "timestamps_checked": 1564,
  "phones": {
-  "accounts": 140,
-  "with_phone": 53,
-  "fictional_555_01xx": 52
+  "accounts": 133,
+  "with_phone": 50,
+  "fictional_555_01xx": 50
  },
  "description_first_words": [
   [
-   "My",
+   "Black",
    29
   ],
   [
-   "Lost",
-   25
+   "My",
+   28
   ],
   [
-   "Black",
-   24
+   "Lost",
+   23
   ],
   [
    "I",
-   20
+   21
   ],
   [
    "Navy",
-   5
+   4
   ],
   [
    "Red",
-   5
+   4
   ]
  ],
- "distinct_descriptions": 151,
+ "distinct_descriptions": 142,
  "carousel_benches": {
   "count": 4,
   "non_adjacent": 0
  },
  "photos": {
-  "reports": 157,
-  "distinct_photos": 24,
+  "reports": 144,
+  "distinct_photos": 23,
   "branded_photo_for_other_maker": 0,
   "examples": [],
   "by_photo": {
-   "backpack-black": 31,
-   "backpack-gray": 7,
-   "backpack-green": 3,
+   "backpack-black": 20,
+   "backpack-gray": 6,
+   "backpack-green": 1,
    "backpack-kanken-red": 1,
-   "backpack-multicolor": 4,
-   "backpack-navy": 17,
-   "backpack-red": 4,
-   "headphones-beige": 11,
-   "headphones-black": 4,
-   "headphones-blue": 8,
-   "headphones-bose": 5,
-   "headphones-graphite": 5,
-   "headphones-midnight": 1,
-   "headphones-pastel": 5,
-   "headphones-silver": 2,
-   "headphones-skyblue": 3,
-   "headphones-sony": 8,
-   "headphones-white": 9,
-   "umbrella-black": 9,
+   "backpack-navy": 11,
+   "backpack-red": 3,
+   "headphones-beats": 4,
+   "headphones-beige": 7,
+   "headphones-black": 7,
+   "headphones-blue": 4,
+   "headphones-bose": 6,
+   "headphones-graphite": 4,
+   "headphones-midnight": 4,
+   "headphones-pastel": 3,
+   "headphones-skyblue": 1,
+   "headphones-sony": 10,
+   "headphones-white": 12,
+   "umbrella-black": 19,
    "umbrella-charcoal": 2,
    "umbrella-clear": 1,
-   "umbrella-green": 4,
-   "umbrella-navy": 4,
-   "umbrella-red": 9
+   "umbrella-green": 1,
+   "umbrella-navy": 7,
+   "umbrella-red": 10
   }
  }
 }
