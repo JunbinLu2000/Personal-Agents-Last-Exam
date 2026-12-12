@@ -1,12 +1,12 @@
 {
  "schema": "brightfold.side-by-side.v1",
- "made_at": "2026-12-12T20:37:26.965Z",
+ "made_at": "2026-12-12T21:19:33.749Z",
  "app_revision": {
   "state": "committed",
-  "commit": "60906b5b550da06973d17891e2344d1aaab0a1b6",
-  "parent_head": "60906b5b550da06973d17891e2344d1aaab0a1b6",
-  "last_app_commit": "60906b5b550da06973d17891e2344d1aaab0a1b6",
-  "note": "Every App file outside evidence/ is tracked and identical to 60906b5b550da06973d17891e2344d1aaab0a1b6."
+  "commit": "d1b987e968ebd8b038b22824ce3774b45bb34025",
+  "parent_head": "d1b987e968ebd8b038b22824ce3774b45bb34025",
+  "last_app_commit": "d1b987e968ebd8b038b22824ce3774b45bb34025",
+  "note": "Every App file outside evidence/ is tracked and identical to d1b987e968ebd8b038b22824ce3774b45bb34025."
  },
  "browser": "Chromium 141.0.7390.37",
  "seed": "fixtures/minimal.json (default), clock 2026-11-25T10:00:00-08:00",
@@ -22,10 +22,10 @@
     {
      "caption": "BrightFold home (#/, first 2400 px)",
      "source": "Web Host #/ at 1280 x 900",
-     "sha256": "1f812c051eaf0e2253937afb119965ceab2c51df983e04959228b0982ef29001"
+     "sha256": "f13d7c7b717b5810b64d5b1ee1755a18eae22f2225e82e3e7ccac95056cc50a8"
     }
    ],
-   "sha256": "17d0609fae6b3a975c403da99b6fde0037d5263c49d8cb161db03552da06bf4a"
+   "sha256": "317dc7d60a4763891f64cca9f48e336f43868ca42cfaa7929a30d601e0c31719"
   },
   {
    "file": "wash-fold.jpg",

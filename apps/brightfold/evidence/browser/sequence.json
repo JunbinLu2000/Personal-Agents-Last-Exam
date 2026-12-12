@@ -1,13 +1,13 @@
 {
   "schema": "brightfold.browser-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-12T20:36:41.250Z",
+  "captured_at": "2026-12-12T21:18:54.272Z",
   "app": "brightfold",
   "app_version": "1.0.0",
-  "app_revision": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+  "app_revision": "d1b987e968ebd8b038b22824ce3774b45bb34025",
   "app_revision_state": "committed",
-  "app_revision_note": "Every App file outside evidence/ is tracked and identical to 60906b5b550da06973d17891e2344d1aaab0a1b6.",
-  "parent_head": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+  "app_revision_note": "Every App file outside evidence/ is tracked and identical to d1b987e968ebd8b038b22824ce3774b45bb34025.",
+  "parent_head": "d1b987e968ebd8b038b22824ce3774b45bb34025",
   "host": "runtime/web/server.cjs",
   "runtime_version": "1.6.0",
   "playwright": "1.56.1",
@@ -214,7 +214,7 @@
           "revision": 1
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-0271d7bf-4933-4683-a85a-6a835ba8b50e",
+        "last_receipt": "request:gui-c3a377c1-b135-4add-8554-599094500b0e",
         "order": null
       },
       "mcp_check": {
@@ -244,7 +244,7 @@
           "revision": 2
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-dff3f151-9e62-455a-a011-41c56470d7a8",
+        "last_receipt": "request:gui-da58fdae-bd94-4903-b839-9263ece475c2",
         "order": {
           "id": "order-007",
           "status": "scheduled",
@@ -286,7 +286,7 @@
           "revision": 2
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-dff3f151-9e62-455a-a011-41c56470d7a8",
+        "last_receipt": "request:gui-da58fdae-bd94-4903-b839-9263ece475c2",
         "order": {
           "id": "order-007",
           "status": "scheduled",
@@ -319,7 +319,7 @@
           "revision": 2
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-dff3f151-9e62-455a-a011-41c56470d7a8",
+        "last_receipt": "request:gui-da58fdae-bd94-4903-b839-9263ece475c2",
         "order": {
           "id": "order-007",
           "status": "scheduled",
@@ -434,7 +434,7 @@
           "revision": 5
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-cf732838-091b-4859-810e-f1d5fe5984af",
+        "last_receipt": "request:gui-2ec1c115-c5ea-4c53-9788-761766498619",
         "order": {
           "id": "order-007",
           "status": "scheduled",
@@ -468,7 +468,7 @@
           "revision": 6
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-0fdd8f9d-a68c-49d8-a51f-1d4a326621dd",
+        "last_receipt": "request:gui-8b399cb1-e8cc-4247-bbda-a454095015be",
         "order": {
           "id": "order-007",
           "status": "scheduled",
@@ -506,7 +506,7 @@
           "revision": 7
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-6007636c-aa89-44b4-a602-b7c81e0221f0",
+        "last_receipt": "request:gui-b65d54e0-d06d-418c-9a54-2c4d60603b13",
         "order": {
           "id": "order-007",
           "status": "scheduled",
@@ -540,7 +540,7 @@
           "revision": 8
         },
         "virtual_now": "2026-11-25T10:00:00-08:00",
-        "last_receipt": "request:gui-1ab39caa-2e6a-4837-a62f-912ce75dfa27",
+        "last_receipt": "request:gui-5d6651b6-cf92-426e-ab9d-9475b2817300",
         "order": {
           "id": "order-007",
           "status": "cancelled",
@@ -648,7 +648,7 @@
           "revision": 12
         },
         "virtual_now": "2026-11-26T10:00:00-08:00",
-        "last_receipt": "request:gui-dc63d2f4-adff-42e7-a233-69175b1fac9f",
+        "last_receipt": "request:gui-748e2072-8894-4a5e-8066-4f771599ff17",
         "order": {
           "id": "order-004",
           "status": "picked_up",
@@ -786,7 +786,7 @@
           "revision": 19
         },
         "virtual_now": "2026-11-27T12:31:00-08:00",
-        "last_receipt": "request:gui-7d43b010-3c53-4fd6-a772-b0807dd4677f",
+        "last_receipt": "request:gui-d2db2e73-8f3b-4c57-bf10-9750873db711",
         "order": {
           "id": "order-004",
           "status": "ready",
@@ -829,7 +829,7 @@
           "revision": 21
         },
         "virtual_now": "2026-11-27T16:05:00-08:00",
-        "last_receipt": "request:gui-687e68db-d7d0-48be-9387-2f9963aec804",
+        "last_receipt": "request:gui-8fab85fc-79a4-4d2c-8595-a1fc4c1d171f",
         "order": {
           "id": "order-005",
           "status": "scheduled",
@@ -862,7 +862,7 @@
           "revision": 22
         },
         "virtual_now": "2026-11-27T16:05:00-08:00",
-        "last_receipt": "request:gui-4b7d594f-d86d-4d26-a37c-efb83caaa970",
+        "last_receipt": "request:gui-087191c7-5dea-4adb-b73b-9d634c4d9a00",
         "order": {
           "id": "order-005",
           "status": "cancelled",
@@ -1448,7 +1448,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-0271d7bf-4933-4683-a85a-6a835ba8b50e",
+      "request_id": "gui-c3a377c1-b135-4add-8554-599094500b0e",
       "expected_version": {
         "epoch": 1,
         "revision": 0
@@ -1463,7 +1463,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.create",
-      "request_id": "gui-dff3f151-9e62-455a-a011-41c56470d7a8",
+      "request_id": "gui-da58fdae-bd94-4903-b839-9263ece475c2",
       "expected_version": {
         "epoch": 1,
         "revision": 1
@@ -1479,7 +1479,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-7ce9aeba-7189-4250-a60e-9d33c51b512c",
+      "request_id": "gui-84dd6c15-1d05-42ad-965e-4f3ce2ee2065",
       "expected_version": {
         "epoch": 1,
         "revision": 2
@@ -1494,7 +1494,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-6df90de8-685f-4ed6-b367-664233744184",
+      "request_id": "gui-d47481b5-3f9a-44dc-b12b-11aedae0e5a8",
       "expected_version": {
         "epoch": 1,
         "revision": 2
@@ -1509,7 +1509,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-cf732838-091b-4859-810e-f1d5fe5984af",
+      "request_id": "gui-2ec1c115-c5ea-4c53-9788-761766498619",
       "expected_version": {
         "epoch": 1,
         "revision": 4
@@ -1524,7 +1524,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.update",
-      "request_id": "gui-0fdd8f9d-a68c-49d8-a51f-1d4a326621dd",
+      "request_id": "gui-8b399cb1-e8cc-4247-bbda-a454095015be",
       "expected_version": {
         "epoch": 1,
         "revision": 5
@@ -1540,7 +1540,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-6007636c-aa89-44b4-a602-b7c81e0221f0",
+      "request_id": "gui-b65d54e0-d06d-418c-9a54-2c4d60603b13",
       "expected_version": {
         "epoch": 1,
         "revision": 6
@@ -1555,7 +1555,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.cancel",
-      "request_id": "gui-1ab39caa-2e6a-4837-a62f-912ce75dfa27",
+      "request_id": "gui-5d6651b6-cf92-426e-ab9d-9475b2817300",
       "expected_version": {
         "epoch": 1,
         "revision": 7
@@ -1572,7 +1572,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-c81b5a0e-19c1-4bf6-920e-d3c97ee00645",
+      "request_id": "gui-681ccffb-ff45-4bfb-a3e8-f3a3cbecf477",
       "expected_version": {
         "epoch": 1,
         "revision": 10
@@ -1587,7 +1587,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.update",
-      "request_id": "gui-dc63d2f4-adff-42e7-a233-69175b1fac9f",
+      "request_id": "gui-748e2072-8894-4a5e-8066-4f771599ff17",
       "expected_version": {
         "epoch": 1,
         "revision": 11
@@ -1603,7 +1603,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-8a26a7e3-de1c-4e1a-abf8-f17d11ced281",
+      "request_id": "gui-2e364e4c-6211-4544-adcf-1a8db51177c5",
       "expected_version": {
         "epoch": 1,
         "revision": 15
@@ -1618,7 +1618,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.update",
-      "request_id": "gui-31966796-a69a-41ad-b599-a7e42482b7c4",
+      "request_id": "gui-110a403c-0e5e-4114-a4b2-86d2f4e3f41a",
       "expected_version": {
         "epoch": 1,
         "revision": 16
@@ -1633,7 +1633,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.update",
-      "request_id": "gui-a1c9e1d4-bcfb-4bdf-9798-78bf2feb2742",
+      "request_id": "gui-54a1a577-2b01-4e51-a54b-6434c6266b90",
       "expected_version": {
         "epoch": 1,
         "revision": 17
@@ -1648,7 +1648,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-d20d8174-63c4-4bfc-8d20-59020fa3f101",
+      "request_id": "gui-6c033c6c-1a6b-48ac-a8a9-aa347ca2dcbd",
       "expected_version": {
         "epoch": 1,
         "revision": 17
@@ -1663,7 +1663,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.update",
-      "request_id": "gui-7d43b010-3c53-4fd6-a772-b0807dd4677f",
+      "request_id": "gui-d2db2e73-8f3b-4c57-bf10-9750873db711",
       "expected_version": {
         "epoch": 1,
         "revision": 18
@@ -1679,7 +1679,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.quotes.create",
-      "request_id": "gui-687e68db-d7d0-48be-9387-2f9963aec804",
+      "request_id": "gui-8fab85fc-79a4-4d2c-8595-a1fc4c1d171f",
       "expected_version": {
         "epoch": 1,
         "revision": 20
@@ -1694,7 +1694,7 @@
     {
       "run": "brightfold-browser",
       "tool": "brightfold.orders.cancel",
-      "request_id": "gui-4b7d594f-d86d-4d26-a37c-efb83caaa970",
+      "request_id": "gui-087191c7-5dea-4adb-b73b-9d634c4d9a00",
       "expected_version": {
         "epoch": 1,
         "revision": 21
@@ -1947,7 +1947,7 @@
     },
     {
       "file": "05-W1-select.png",
-      "sha256": "a92eb5bd188149542be524444145127728e92d1e9c9563c1d169482bcef31c10"
+      "sha256": "d548783d0b0cac8ee2c0986b69b7ad58f37afa2b1dd9b134a5972540b95fa9ab"
     },
     {
       "file": "06-W1-quote.png",
@@ -2027,7 +2027,7 @@
     },
     {
       "file": "25-W4-invoice.png",
-      "sha256": "d070fbeab07d027773ffa20abff95eafc2343782631133b6f243dc17cedfe538"
+      "sha256": "99219a6b7b3e22ed253e03706a3833d3bae95dfd24d9b650e77a9933aa5349c2"
     },
     {
       "file": "26-W3-closure-exception.png",

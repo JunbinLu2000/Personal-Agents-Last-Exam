@@ -1,18 +1,18 @@
 {
   "schema": "brightfold.delivery-manifest.v1",
-  "generated_at": "2026-12-12T20:46:43.316Z",
+  "generated_at": "2026-12-12T21:41:36.329Z",
   "app": "apps/brightfold",
   "app_version": "1.0.0",
-  "commit": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+  "commit": "d1b987e968ebd8b038b22824ce3774b45bb34025",
   "commit_state": "committed",
-  "commit_note": "Every App file outside evidence/ is tracked and identical to 60906b5b550da06973d17891e2344d1aaab0a1b6.",
-  "parent_head": "60906b5b550da06973d17891e2344d1aaab0a1b6",
+  "commit_note": "Every App file outside evidence/ is tracked and identical to d1b987e968ebd8b038b22824ce3774b45bb34025.",
+  "parent_head": "d1b987e968ebd8b038b22824ce3774b45bb34025",
   "parent_branch": "brightfold-v1",
-  "app_status": "26 untracked/modified paths under apps/brightfold",
+  "app_status": "20 untracked/modified paths under apps/brightfold",
   "index_entries_for_app": "(none staged)",
   "other_worktree_changes": "(none)",
   "file_count": 181,
-  "tree_digest_lf": "0f4ed63c7f3c80a8de04036c67af5aa77748b6b4f97ac6efd6491ba6833d92cd",
+  "tree_digest_lf": "239fd804dc8c1fe095ee6d8b97fb87cde3a2104e95685c805cfb61f77ab812cf",
   "tree_digest_note": "SHA-256 over \"path\\0sha256_lf\" lines (raw sha256 for binaries), excluding evidence/manifest.json",
   "files": [
     {
@@ -53,9 +53,9 @@
     },
     {
       "path": "data/collect.cjs",
-      "bytes": 19779,
-      "sha256": "2c2bf9d93bb7b0e5a1ebc0a86d339bb492794853a091a88bed0c76179c42e9d0",
-      "sha256_lf": "2c2bf9d93bb7b0e5a1ebc0a86d339bb492794853a091a88bed0c76179c42e9d0"
+      "bytes": 22936,
+      "sha256": "355e91199fc525df8d841e6e95b005067b42a1ad9b2bee3834e077e41cad475e",
+      "sha256_lf": "355e91199fc525df8d841e6e95b005067b42a1ad9b2bee3834e077e41cad475e"
     },
     {
       "path": "data/count.cjs",
@@ -107,9 +107,9 @@
     },
     {
       "path": "data/README.md",
-      "bytes": 15497,
-      "sha256": "e4ec3bb8279cb18c78079dd8828782e93b25016587f77d2daf246bac7d0e90cb",
-      "sha256_lf": "e4ec3bb8279cb18c78079dd8828782e93b25016587f77d2daf246bac7d0e90cb"
+      "bytes": 15995,
+      "sha256": "d5a8f7c2a623605c801bd0a4ef840e33ccde0f1051a2dd4ded57a9192a9a1f11",
+      "sha256_lf": "d5a8f7c2a623605c801bd0a4ef840e33ccde0f1051a2dd4ded57a9192a9a1f11"
     },
     {
       "path": "data/replay.cjs",
@@ -139,8 +139,8 @@
     },
     {
       "path": "evidence/browser/05-W1-select.png",
-      "bytes": 137758,
-      "sha256": "a92eb5bd188149542be524444145127728e92d1e9c9563c1d169482bcef31c10"
+      "bytes": 137901,
+      "sha256": "d548783d0b0cac8ee2c0986b69b7ad58f37afa2b1dd9b134a5972540b95fa9ab"
     },
     {
       "path": "evidence/browser/06-W1-quote.png",
@@ -239,8 +239,8 @@
     },
     {
       "path": "evidence/browser/25-W4-invoice.png",
-      "bytes": 112349,
-      "sha256": "d070fbeab07d027773ffa20abff95eafc2343782631133b6f243dc17cedfe538"
+      "bytes": 112313,
+      "sha256": "99219a6b7b3e22ed253e03706a3833d3bae95dfd24d9b650e77a9933aa5349c2"
     },
     {
       "path": "evidence/browser/26-W3-closure-exception.png",
@@ -275,8 +275,8 @@
     {
       "path": "evidence/browser/sequence.json",
       "bytes": 99917,
-      "sha256": "9e887eaa9ed682bb1ba3ab4a91f8758b96bfd79447cef5824e5311fc1a443918",
-      "sha256_lf": "9e887eaa9ed682bb1ba3ab4a91f8758b96bfd79447cef5824e5311fc1a443918"
+      "sha256": "1984874ada205828562b8f6bd2437fbff69363a3d4ff9b8161f93e415f77f6fe",
+      "sha256_lf": "1984874ada205828562b8f6bd2437fbff69363a3d4ff9b8161f93e415f77f6fe"
     },
     {
       "path": "evidence/browser/ui-1-bag-carousel.png",
@@ -328,24 +328,24 @@
     },
     {
       "path": "evidence/data/examples/area-danville.png",
-      "bytes": 88838,
-      "sha256": "c44befaecde26030f31817f8d7d066d85c147a4f8f297d8dd364bf2a02686cfc"
+      "bytes": 92296,
+      "sha256": "fb4cc480bdd6c8e87cf9655159e514d80fbf216f72e0b037d4de14afb7060737"
     },
     {
       "path": "evidence/data/examples/area-piedmont.png",
-      "bytes": 88900,
-      "sha256": "ba26c7753da5243b41a96304814b4bae3f68f8b406b6e720047f1f642188b341"
+      "bytes": 92359,
+      "sha256": "7f479339f4ba513d4d40a4fae107813e29b2dcb7c124923e9839ca7e0ccfaebb"
     },
     {
       "path": "evidence/data/examples/area-pleasant-hill.png",
-      "bytes": 89158,
-      "sha256": "93e01a9415f94b2d6a32cd595122cff78fccc3efc571dbee1a0c4dfff1d20d58"
+      "bytes": 92617,
+      "sha256": "530564b16b248d51874c0c55d1e42fe056c29c528197dc3ae1dc64dd713b0b78"
     },
     {
       "path": "evidence/data/examples/examples.json",
       "bytes": 2148,
-      "sha256": "2306ce5d2ec4f844056aa8da357edbf2e70e12e990b6cda46de1951207a27a55",
-      "sha256_lf": "2306ce5d2ec4f844056aa8da357edbf2e70e12e990b6cda46de1951207a27a55"
+      "sha256": "272f774bab8126d36bdf871b62df934c3b84786bcc7693393faf456cc7d7e318",
+      "sha256_lf": "272f774bab8126d36bdf871b62df934c3b84786bcc7693393faf456cc7d7e318"
     },
     {
       "path": "evidence/data/labels.json",
@@ -368,14 +368,14 @@
     {
       "path": "evidence/data/real-data.json",
       "bytes": 9491,
-      "sha256": "bcb99368a1d54a8c23b644f237fb862a52e169fc69e10208c805de2ffabacf9c",
-      "sha256_lf": "bcb99368a1d54a8c23b644f237fb862a52e169fc69e10208c805de2ffabacf9c"
+      "sha256": "c82fd92b1b49ff39d642efb824a74d5046a8d121546ee1bbd0845d8da96a12f3",
+      "sha256_lf": "c82fd92b1b49ff39d642efb824a74d5046a8d121546ee1bbd0845d8da96a12f3"
     },
     {
       "path": "evidence/data/record-kinds.md",
       "bytes": 8588,
-      "sha256": "fc91f9720c842b4760450626ca2a46a0dbbd63ee9fe09c736bba22a1b296e05d",
-      "sha256_lf": "fc91f9720c842b4760450626ca2a46a0dbbd63ee9fe09c736bba22a1b296e05d"
+      "sha256": "376f01b14925e3e2432a82be185c501d8176d23e618c44e07191e3bfd9dc604e",
+      "sha256_lf": "376f01b14925e3e2432a82be185c501d8176d23e618c44e07191e3bfd9dc604e"
     },
     {
       "path": "evidence/layout/baseline/candidate.json",
@@ -398,8 +398,8 @@
     {
       "path": "evidence/layout/candidate.json",
       "bytes": 1870,
-      "sha256": "0f065ab486c8c1884c814a3d42851842b689362b0903b1a4c33677459f3f500b",
-      "sha256_lf": "0f065ab486c8c1884c814a3d42851842b689362b0903b1a4c33677459f3f500b"
+      "sha256": "c8dfed37de469ff81a312f101ce95e743685d8a84b3ffb0455fd0f45708e5e1d",
+      "sha256_lf": "c8dfed37de469ff81a312f101ce95e743685d8a84b3ffb0455fd0f45708e5e1d"
     },
     {
       "path": "evidence/layout/capture-log.json",
@@ -410,8 +410,8 @@
     {
       "path": "evidence/layout/layout-compare.json",
       "bytes": 9014,
-      "sha256": "ea47c423717614c56375dc8885db03eaae752487068fa5a367f3f5c934cb71f0",
-      "sha256_lf": "ea47c423717614c56375dc8885db03eaae752487068fa5a367f3f5c934cb71f0"
+      "sha256": "457cc56d1a99dcd331689959a031976cb4c021476965c59a2022b3534d15782e",
+      "sha256_lf": "457cc56d1a99dcd331689959a031976cb4c021476965c59a2022b3534d15782e"
     },
     {
       "path": "evidence/layout/layout-compare.txt",
@@ -440,8 +440,8 @@
     {
       "path": "evidence/layout/report/index.html",
       "bytes": 17706,
-      "sha256": "f31e8b165468c251b7d2d9b805a4da23008dc30073085790fe39feadf196a82a",
-      "sha256_lf": "f31e8b165468c251b7d2d9b805a4da23008dc30073085790fe39feadf196a82a"
+      "sha256": "948499df981b6926e43b791ec0564df3f5174f97805b803ba960374f32f9b12d",
+      "sha256_lf": "948499df981b6926e43b791ec0564df3f5174f97805b803ba960374f32f9b12d"
     },
     {
       "path": "evidence/layout/report/shots/app-a1648d6a5fd47ad19ca40433a122a88d3a816fdff7619f5db839270700ad4e7b.jpg",
@@ -476,14 +476,14 @@
     {
       "path": "evidence/layout/run.json",
       "bytes": 6002,
-      "sha256": "501fa1314a3462f1257b3d2a9ca245e033e37bf509a497d7b8c83ff1602c242e",
-      "sha256_lf": "501fa1314a3462f1257b3d2a9ca245e033e37bf509a497d7b8c83ff1602c242e"
+      "sha256": "7fee4911741609a61db36f89a625e0cfb1da971ca8316b4ff2ae209a852eaf7e",
+      "sha256_lf": "7fee4911741609a61db36f89a625e0cfb1da971ca8316b4ff2ae209a852eaf7e"
     },
     {
       "path": "evidence/mcp.json",
       "bytes": 47807,
-      "sha256": "aa508a8734228da63896aa191e91e1630d8747a1e7808a20da737c4fba96767f",
-      "sha256_lf": "aa508a8734228da63896aa191e91e1630d8747a1e7808a20da737c4fba96767f"
+      "sha256": "5bc7ab910cded669056243e169ed6c589676dc7553485e73dafddc689ba21899",
+      "sha256_lf": "5bc7ab910cded669056243e169ed6c589676dc7553485e73dafddc689ba21899"
     },
     {
       "path": "evidence/overlap.md",
@@ -499,15 +499,15 @@
     },
     {
       "path": "evidence/progress.md",
-      "bytes": 16587,
-      "sha256": "685a5715686cb92b39567458ff9c2b6dc5b7872bbef00ccc618c6388ec04b468",
-      "sha256_lf": "685a5715686cb92b39567458ff9c2b6dc5b7872bbef00ccc618c6388ec04b468"
+      "bytes": 17372,
+      "sha256": "b5cda36736c27ec7aba8434555d240c781e78380f611e37320624804cfdbe8a9",
+      "sha256_lf": "b5cda36736c27ec7aba8434555d240c781e78380f611e37320624804cfdbe8a9"
     },
     {
       "path": "evidence/README.md",
-      "bytes": 62802,
-      "sha256": "a76e72b240319f5c80ef14b715243676d3d202ab4f88d143777b1d687bb8f8e5",
-      "sha256_lf": "a76e72b240319f5c80ef14b715243676d3d202ab4f88d143777b1d687bb8f8e5"
+      "bytes": 64113,
+      "sha256": "121b6cc649de56ddffe7b9733fa93cd78f39f0ff0d02c8d6492cd5f491ea6080",
+      "sha256_lf": "121b6cc649de56ddffe7b9733fa93cd78f39f0ff0d02c8d6492cd5f491ea6080"
     },
     {
       "path": "evidence/reference/captures.json",
@@ -588,15 +588,15 @@
     },
     {
       "path": "evidence/reproduction.md",
-      "bytes": 11964,
-      "sha256": "e38c4acc97222886eb2fc29602a8365cdfb9d6953a522ff900a79766395144f2",
-      "sha256_lf": "e38c4acc97222886eb2fc29602a8365cdfb9d6953a522ff900a79766395144f2"
+      "bytes": 13467,
+      "sha256": "1c333579ae69021d4a26fd034a0fd9c0fc369ca7c94152397d9c3fa2c93e2572",
+      "sha256_lf": "1c333579ae69021d4a26fd034a0fd9c0fc369ca7c94152397d9c3fa2c93e2572"
     },
     {
       "path": "evidence/reviewer-reply.md",
-      "bytes": 5253,
-      "sha256": "ab158ea252c909e91e29fbc1cc741d8d90cb484aa7b93081220ecd290f20148a",
-      "sha256_lf": "ab158ea252c909e91e29fbc1cc741d8d90cb484aa7b93081220ecd290f20148a"
+      "bytes": 5987,
+      "sha256": "0f9b4608cd6893c8740477dfb2250f9866ffcac7d67b443c6d6f115213f80c02",
+      "sha256_lf": "0f9b4608cd6893c8740477dfb2250f9866ffcac7d67b443c6d6f115213f80c02"
     },
     {
       "path": "evidence/side-by-side/dry-cleaning.jpg",
@@ -605,8 +605,8 @@
     },
     {
       "path": "evidence/side-by-side/home.jpg",
-      "bytes": 180765,
-      "sha256": "17d0609fae6b3a975c403da99b6fde0037d5263c49d8cb161db03552da06bf4a"
+      "bytes": 181137,
+      "sha256": "317dc7d60a4763891f64cca9f48e336f43868ca42cfaa7929a30d601e0c31719"
     },
     {
       "path": "evidence/side-by-side/order.jpg",
@@ -616,8 +616,8 @@
     {
       "path": "evidence/side-by-side/side-by-side.json",
       "bytes": 3343,
-      "sha256": "7f95878dffd629e2d06b8db97eeacb290b9955bf5b7cdd280774c827df0bee49",
-      "sha256_lf": "7f95878dffd629e2d06b8db97eeacb290b9955bf5b7cdd280774c827df0bee49"
+      "sha256": "8dd82ddadcf3f63b043e00d41fceafaa022b13be8ba56747f0e3b6d1e5ef3ed1",
+      "sha256_lf": "8dd82ddadcf3f63b043e00d41fceafaa022b13be8ba56747f0e3b6d1e5ef3ed1"
     },
     {
       "path": "evidence/side-by-side/wash-fold.jpg",
@@ -818,8 +818,8 @@
     {
       "path": "README.md",
       "bytes": 13902,
-      "sha256": "b29a3c34c684c7fce253970b49d731f6e3ba077ef9577f730ad73cd1c823d2b0",
-      "sha256_lf": "b29a3c34c684c7fce253970b49d731f6e3ba077ef9577f730ad73cd1c823d2b0"
+      "sha256": "32f572ec2bf58b592b454cdf31c505a4c32fa7941a6542419db514720d32d912",
+      "sha256_lf": "32f572ec2bf58b592b454cdf31c505a4c32fa7941a6542419db514720d32d912"
     },
     {
       "path": "registry.json",
@@ -949,9 +949,9 @@
     },
     {
       "path": "tests/business.test.cjs",
-      "bytes": 36344,
-      "sha256": "df009bcb511e7e09a3bad050b8155f73ecd05013ee8c12200e474fa8a598d31e",
-      "sha256_lf": "df009bcb511e7e09a3bad050b8155f73ecd05013ee8c12200e474fa8a598d31e"
+      "bytes": 37734,
+      "sha256": "c5b10d94e0d3734981b22ec074ace141d6795e4ae5b10b82aca57abf9b2327d6",
+      "sha256_lf": "c5b10d94e0d3734981b22ec074ace141d6795e4ae5b10b82aca57abf9b2327d6"
     },
     {
       "path": "tests/cases.json",

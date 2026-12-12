@@ -125,8 +125,8 @@
       "records": 63,
       "pages": 63,
       "raw_files": 63,
-      "raw_bytes": 909750,
-      "raw_list_sha256": "a3aad931259ceeefadbaf1057e0f91527de9bd0d5b4ce007ad05df37406a1449",
+      "raw_bytes": 910380,
+      "raw_list_sha256": "8b1fa42ba44296f3368d86770a996369f61bec1fe6a8940ff41f3c8fe81a4183",
       "by_source": {
         "rinse-sf-public-prices": 63
       },
@@ -165,8 +165,8 @@
       "records": 62,
       "pages": 62,
       "raw_files": 62,
-      "raw_bytes": 36705,
-      "raw_list_sha256": "15334057b7e1f8994cd1edfe6e9df868ed2fdadedd0b6dacfb6a02f9667473bf",
+      "raw_bytes": 37965,
+      "raw_list_sha256": "8dc0b66b9cfa299ce558081b7db1e318a0eec49437378692321b422471169a15",
       "by_source": {
         "rinse-sf-public-prices": 62
       },
@@ -204,8 +204,8 @@
       "records": 1320,
       "pages": 20,
       "raw_files": 20,
-      "raw_bytes": 26404,
-      "raw_list_sha256": "ccba46d829910e2df8e074340194a0f2822946b2cbb29f90e2d3c9603f6a8590",
+      "raw_bytes": 27034,
+      "raw_list_sha256": "cbbb33714d8cdabb57ef913cb7202ac1106cca0486b3f6ffc2e9c2039d0fc112",
       "by_source": {
         "rinse-sf-public-prices": 1320
       },
@@ -237,8 +237,8 @@
       "records": 5,
       "pages": 5,
       "raw_files": 5,
-      "raw_bytes": 2299,
-      "raw_list_sha256": "1e74fa508a6d4f12b7fa634ab435581ba1abc56cfbf597ccfffb224c8f8d28ca",
+      "raw_bytes": 2719,
+      "raw_list_sha256": "b8dd2b32be8218cd1f0475f7703f09674889ee2af5a64bcb10b452e36199f373",
       "by_source": {
         "rinse-sf-public-prices": 5
       },

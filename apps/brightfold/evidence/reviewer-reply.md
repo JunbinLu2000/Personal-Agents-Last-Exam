@@ -1,13 +1,13 @@
 # Draft reply on PR #230, review round 4 (local, not posted)
 
 > Before posting:
-> - Done locally: a merge of public `main` `ee1be4b` (`e26ff1a`, for the `pale-env:env-real-data` skill), App commits `cc5a56d9f321f318cfc40baed968526a18aad353` and `60906b5b550da06973d17891e2344d1aaab0a1b6`, with the evidence regenerated on `60906b5` and committed alone after it.
+> - Done locally: a merge of public `main` `ee1be4b` (`e26ff1a`, for the `pale-env:env-real-data` skill), App commits `cc5a56d9f321f318cfc40baed968526a18aad353`, `60906b5b550da06973d17891e2344d1aaab0a1b6` and `d1b987e968ebd8b038b22824ce3774b45bb34025`, with the evidence regenerated on `d1b987e` and committed alone after it (the evidence commit `f6a66d1` between them recorded `60906b5` and is superseded).
 > - After pushing, replace `<EVIDENCE>` with the evidence commit SHA (`git log -1 --format=%H`), then post the submit command alone in its own comment.
 > - The round-3 draft that this file replaces was never posted; it is in git history at `50602af`.
 
 ---
 
-Thank you for the re-review. The four data lines are done, and the data report is in the `pale-env:env-real-data` format, which was merged a little after your note; this branch has merged it (`ee1be4b`), so the check runs at the submitted commit. The App is at `60906b5` and the evidence at `<EVIDENCE>`. The index has a [round-4 table](apps/brightfold/evidence/README.md#review-round-4-comment-7655688785) with a check for each item.
+Thank you for the re-review. The four data lines are done, and the data report is in the `pale-env:env-real-data` format, which was merged a little after your note; this branch has merged it (`ee1be4b`), so the check runs at the submitted commit. The App is at `d1b987e` and the evidence at `<EVIDENCE>`. The index has a [round-4 table](apps/brightfold/evidence/README.md#review-round-4-comment-7655688785) with a check for each item.
 
 **The four lines**
 
@@ -24,9 +24,9 @@ Thank you for the re-review. The four data lines are done, and the data report i
 - Three drawn examples (Danville, Pleasant Hill, Piedmont), each beside the saved market-page excerpt with the brand masked: [`examples/`](apps/brightfold/evidence/data/examples/examples.json).
 - The check: evidence checks **PASS**. Two advisory notes: `slots` is below 80% in every month (the windows, as above), and the service areas are 66 in the seed against 66 on the product. The headline share in the HTML includes the windows; the three collected kinds are all real or mixed.
 
-`data/labels.cjs --check` and the check itself rerun from the repository; `collect_stats.py` and the example pictures need the raw excerpts, which stay on my machine.
+`data/labels.cjs --check` and the check itself rerun from the repository; `collect_stats.py` and the example pictures need the raw excerpts, which stay on my machine. While preparing this I found that the kept excerpts did not read back to every recorded value (the city lists, and on 12 pages the flag that both bags are listed). `data/collect.cjs --check` now shows that the excerpts alone reproduce `public-sources.json`; the 12 excerpts were rebuilt from the same archive captures, each matching its recorded SHA-256, and no value changed.
 
-**Checks at `60906b5`**: business tests 27/27 and the example; real MCP 99/99; `app:verify` 44/44; `contracts:check`; walkthrough 30 steps with 6 UI checks; layout 1.00 / 0.97 / 0.96 (average 0.98); `verify-submissions` against `ee1be4b`: `brightfold: PASS`. The clean-export reproduction is in [`reproduction.md`](apps/brightfold/evidence/reproduction.md).
+**Checks at `d1b987e`**: business tests 28/28 and the example; real MCP 99/99; `app:verify` 44/44; `contracts:check`; walkthrough 30 steps with 6 UI checks; layout 1.00 / 0.97 / 0.96 (average 0.98); `verify-submissions` against `ee1be4b`: `brightfold: PASS`. The clean-export reproduction is in [`reproduction.md`](apps/brightfold/evidence/reproduction.md). On this Windows machine the shared suite on Node 18 lost one more stage this time, `personal-apps` (an MCP `initialize` timeout in the reference Apps' cross-App example), and it fails the same way in the export without BrightFold.
 
 ---
 

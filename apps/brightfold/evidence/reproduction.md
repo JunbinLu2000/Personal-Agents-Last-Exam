@@ -25,14 +25,17 @@ Between the 11-30 run and `a53babc`, the runtime changed only in `runtime/web/se
 
 Environment: Windows 11 with Git Bash. Node v22.16.0 and v18.20.8; in-tree runs used v20.17.0. Playwright 1.56.1 with Chromium 141.0.7390.37. Python 3.12.4 with `playwright==1.56.0` for the layout skill. Final run on 2026-12-02 on App commit `a24c726c4d06b9194c842526663195224b19fa2d`; the reports are in `.artifacts/brightfold-repro-a-reports/`, outside the package.
 
-**Re-run for review round 4 (2026-12-12).** `reproduce.sh` was run with its new default `PUBLIC_REF=ee1be4bf7f991443a531f49180a6b27f900ba746` (public `main` with `pale-env:env-real-data`, merged as `e26ff1a`; same runtime tree) from App commit `60906b5b550da06973d17891e2344d1aaab0a1b6`, with `REAL_DATA_PYTHON` set; reports are outside the package. Results:
+**Re-run for review round 4 (2026-12-12).** Two full runs of `reproduce.sh`, both with its new default `PUBLIC_REF=ee1be4bf7f991443a531f49180a6b27f900ba746` (public `main` with `pale-env:env-real-data`, merged as `e26ff1a`; same runtime tree) and `REAL_DATA_PYTHON` set; reports are outside the package.
 
-- App tests 27/27 on Node 22 and 18, the example on both, the generated-data and schema checks, and the coverage count, which reproduces the committed `coverage.md` byte for byte (`app-coverage-same`). `node data/labels.cjs --check` passes.
-- The `pale-env:env-real-data` check passes (evidence checks PASS) and prints the committed `evidence/data/real-data-report.md`. Python writes CRLF to stdout on Windows, so the script compares with line endings normalized; the committed file has LF, as a Linux run writes it. The skill's own 22 tests pass in the export.
-- `app:verify` passes 44/44 on Node 22 and 18. The verifiers from public `main` and from the PR's original base also pass 44/44, and so does the approved commit with the App. `contracts:check` passes. The real MCP suite passes 99/99 on Node 22 and 18.
-- The browser walkthrough passes in the clean export (30 steps, 6 UI checks), and the layout skill's unit (12) and browser (3) checks pass.
-- The shared suite is 20/22 on Node 22 and 18, failing the same two platform stages (`app-diagnostics`, `business-web-host`); the control export without BrightFold fails the same two, and `test:web` fails only on the symlink test (EPERM), as before.
-- `node runtime/ci/verify-submissions.cjs . <out> ee1be4b…` in the author's tree (full history), at `60906b5`: `brightfold: PASS`.
+- First run, from App commit `60906b5b550da06973d17891e2344d1aaab0a1b6`: every BrightFold check passed except `app-real-data-same`, which then compared the check's output with the committed report byte for byte (`cmp`). The contents were equal; the line endings were not. Python writes CRLF to stdout on Windows, the report committed at that point had CRLF too, and the export's copy of the App is normalized to LF. The committed `real-data-report.md` and `.html` were converted to LF, as a Linux run writes them, and the step now compares with line endings normalized.
+- Final run, from App commit `d1b987e968ebd8b038b22824ce3774b45bb34025` (the collector fix), with the changed step:
+  - App tests 28/28 on Node 22 and 18, the example on both, the generated-data and schema checks, and the coverage count, which reproduces the committed `coverage.md` byte for byte (`app-coverage-same`). `node data/labels.cjs --check` passes.
+  - The `pale-env:env-real-data` check passes (evidence checks PASS), and its output equals the committed `evidence/data/real-data-report.md` (`app-real-data-same` passed). The skill's own 22 tests pass in the export.
+  - `app:verify` passes 44/44 on Node 22 and 18. The verifiers from public `main` and from the PR's original base also pass 44/44, and so does the approved commit with the App. `contracts:check` passes. The real MCP suite passes 99/99 on Node 22 and 18.
+  - The browser walkthrough passes in the clean export (30 steps, 6 UI checks), and the layout skill's unit (12) and browser (3) checks pass.
+  - The shared suite is 20/22 on Node 22, failing the two platform stages (`app-diagnostics`, `business-web-host`), like the control export without BrightFold. On Node 18 it is 19/22: `personal-apps` also failed, because its cross-App workflow example (`examples/workflows/personal-apps/run.cjs`, Notes, Tasks, Contacts and the other reference Apps; not BrightFold) timed out on the MCP `initialize` request and the stage hit its 90-second limit. Run on its own with Node 18, it fails the same way in the clean export (118 s) and in the export of `ee1be4b` without BrightFold (117 s), so this is a Node 18 timing problem on this machine, not caused by the package; the stage passed on Node 18 in the earlier rounds and passes on Node 22 in both exports. `test:web` fails only on the symlink test (EPERM), as before.
+  - `node runtime/ci/verify-submissions.cjs . <out> ee1be4b…` in the author's tree (full history), at `d1b987e`: `brightfold: PASS`.
+- In the author's tree, `node data/collect.cjs --raw <dir> --check` re-extracts all 70 observations from the kept excerpts and matches `data/public-sources.json` (the raw folder stays on the author's machine, so this one is not in the script).
 
 **Re-run for review round 3 (2026-12-09).** `reproduce.sh` was run with `PUBLIC_REF=4d815e7c733d100a6783b1d59048c7eb0e450af6` from App commit `a99f5536507b0003b5e1a9f79d2c65aa4ec519c1` (the round-3 App, including the 2025 San Francisco garment prices); reports are in `.artifacts/bf-r3/repro-reports/`, outside the package. Results:
 
@@ -57,7 +60,7 @@ The reports stay outside the App, in the author's tree.
 
 | Check | Command (equivalent npm script) | Node 22 | Node 18 |
 | --- | --- | --- | --- |
-| App business tests | `npm test` in `apps/brightfold` | passed (27/27 in round 4; 26/26 in round 3; 23/23 before) | passed (27/27; 26/26; 23/23 before) |
+| App business tests | `npm test` in `apps/brightfold` | passed (28/28 in round 4; 26/26 in round 3; 23/23 before) | passed (28/28; 26/26; 23/23 before) |
 | App example | `npm run example` | passed | passed |
 | Generated data and schemas up to date | `npm run check:generated` | passed | — |
 | Coverage report regenerates | `npm run coverage:data` | passed (identical counts and hash; byte-identical `coverage.md` in round 4) | — |
@@ -65,7 +68,7 @@ The reports stay outside the App, in the author's tree.
 | `pale-env:env-real-data` check | `python3 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/brightfold` | passed: evidence checks PASS, output equal to the committed report (round 4) | — |
 | Public verifier | `npm run app:verify -- --app apps/brightfold` | passed (44/44; business and event-example stages passed) | passed (44/44) |
 | Shared contracts | `npm run contracts:check` | passed | — |
-| Shared reference suite | `npm test` | 20/22 stages: `app-diagnostics` and `business-web-host` failed (platform, below) | 20/22, same two stages |
+| Shared reference suite | `npm test` | 20/22 stages: `app-diagnostics` and `business-web-host` failed (platform, below) | 20/22, same two stages; 19/22 in round 4's final run, where `personal-apps` also timed out (MCP `initialize` in its cross-App workflow example; the same without BrightFold, above) |
 | Web Host tests | `npm run test:web` | 4/5: the symlink test failed (platform, below) | — |
 | Web Host browser acceptance | `npm run test:web:browser` | passed | — |
 | BrightFold real MCP | `npm run test:mcp` | passed (99/99 in round 3; 98/98 before) | passed (99/99; 98/98 before) |
