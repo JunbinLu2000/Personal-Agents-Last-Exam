@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const catalog = require('./catalog.cjs');
 const {EVALUATION_CLOCK} = require('./generate.cjs');
+const {localDate} = require('../src/time.cjs');
 
 const root = path.resolve(__dirname, '..');
 const OUT = path.join(root, 'evidence/data');
@@ -116,6 +117,10 @@ const n = x => x.toLocaleString('en-US');
 
 function recordKinds({manifest, counts, seed}) {
   const local = Object.fromEntries((manifest.local_collection || []).map(x => [x.kind, x]));
+  // The month the check counts the collection from: the source's collection time in the counting zone.
+  const source = JSON.parse(fs.readFileSync(path.join(root, 'contribution/dataset.json'), 'utf8')).sources.find(s => s.source_id === SOURCE);
+  const collectedMonth = localDate(source.collection.collected_at).slice(0, 7);
+  const earlySlots = seed.slots.filter(s => localDate(s.start).slice(0, 7) < collectedMonth).length;
   const reasons = {
     pricebooks: 'none synthetic; mixed: fees no San Francisco page published before ' + firstPerBag + ' carry back their first real value, and the late cancellation fee is BrightFold\'s own rule',
     services: 'none synthetic; Wash & Fold is mixed: the detergent names are the approved proposal\'s',
@@ -134,6 +139,7 @@ function recordKinds({manifest, counts, seed}) {
   return ['# Record kinds: BrightFold, mirroring Rinse', '',
     'Collected: ' + [...new Set((manifest.local_collection || []).flatMap(x => x.dates))].sort().join(', ') + ' (the archived pages are dated December 2024 to November 2026; see `data/public-sources.json`). Seed: `' + SEED + '`.',
     'Window: 2025-01-01 to 2026-12-31. Counting timezone: America/Los_Angeles (`real-data.json` → `timezone`). Seed clock: ' + EVALUATION_CLOCK + '.', '',
+    'Collection dates here are UTC, as recorded. The collection run of 2026-12-09 (03:15 to 07:50 UTC; `contribution/dataset.json` gives its end) fell on the evening of 2026-12-08 in the counting zone, which is the date the check prints for the source.', '',
     'Written by `node data/labels.cjs` from the seed, `data/catalog.cjs` and the collection statistics in `real-data.json`; the check\'s report is [real-data-report.md](real-data-report.md) ([HTML](real-data-report.html)).', '',
     '| Record kind | Public? | Time-sensitive? | Source IDs / URLs | Collected locally | In the seed | Real / mixed / filled / synthetic | Reason if synthetic or mixed |',
     '| --- | --- | --- | --- | ---: | ---: | --- | --- |', ...rows, '',
@@ -155,6 +161,9 @@ function recordKinds({manifest, counts, seed}) {
     '- **Windows are a public kind left synthetic.** Rinse publishes its pickup and delivery hours (8–10 PM, seven days a week) but shows dated windows and their availability only inside an account. ' +
     'BrightFold keeps the approved proposal\'s second, 6–8 PM window, because its W3 and W4 examples rebook a closed 18:00 return to the 20:00 window of the same evening ([../../data/README.md](../../data/README.md#windows)). ' +
     'The check therefore flags every month of `slots` below the 80% default; that is the recorded reason, not a gap in the collection.',
+    '- **The report\'s headline share counts the windows.** Among the three kinds built from the collection (services, service areas, price books) every record is `real` or `mixed`; the ' +
+    seed.slots.length + ' synthetic windows are what bring the headline down. Before the collection month (' + collectedMonth + ') they are ' + earlySlots + ' of the ' +
+    (earlySlots + seed.pricebooks.filter(b => localDate(b.effective_at).slice(0, 7) < collectedMonth).length) + ' dated public records.',
     '- **Price books are all `mixed`.** No San Francisco page published the pickup & delivery and service fees before ' + firstPerBag + ', and Rinse has no late cancellation fee; the share check counts `mixed` with `real`.',
     '- **The seed holds 1 in 20 of the city rows read.** The 20 market-page captures list the same ' + seed.service_areas.length + ' cities, so the seed\'s distribution matches the collection\'s (the check prints both).',
     '- **The fixtures.** `fixtures/minimal.json`, `delay.json` and `boundary.json`, which the walkthrough and the layout pairs load, carry the same services, the same ' + seed.service_areas.length +

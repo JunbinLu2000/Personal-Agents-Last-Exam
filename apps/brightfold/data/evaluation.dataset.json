@@ -37,7 +37,7 @@
       "usage": "review_required",
       "collection": {
         "method": "data/collect.cjs: read-only GET requests to web.archive.org captures (CDX-listed) and to rinse.com; values extracted from the page text, the pages' schema.org price list and the pricing endpoint JSON; raw pages kept on the author's machine as excerpts",
-        "collected_at": "2026-12-09T00:00:00Z"
+        "collected_at": "2026-12-09T07:49:58Z"
       },
       "generation": null
     }
