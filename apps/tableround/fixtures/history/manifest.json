@@ -30,7 +30,7 @@
   },
   "public_sources": {
     "file": "fixtures/history/public-events.json",
-    "sha256": "5efc1cd02aafcfb246f596c64af2400357151bb84b25596a0e49edd929427397",
+    "sha256": "097098db3b7343e2e7e21a1972b238759d006159e3828a1c3a6beefbeec0e70c",
     "sources": [
       "wof-ratings",
       "bpa-wbc"
@@ -4687,12 +4687,6 @@
         "provenance": "real"
       },
       {
-        "record_id": "bpa-wbc2026-5tr",
-        "event_date": "2026-07-28",
-        "source_id": "bpa-wbc",
-        "provenance": "real"
-      },
-      {
         "record_id": "bpa-wbc2026-age",
         "event_date": "2026-07-28",
         "source_id": "bpa-wbc",
@@ -4700,12 +4694,6 @@
       },
       {
         "record_id": "bpa-wbc2026-dom",
-        "event_date": "2026-07-28",
-        "source_id": "bpa-wbc",
-        "provenance": "real"
-      },
-      {
-        "record_id": "bpa-wbc2026-gwt",
         "event_date": "2026-07-28",
         "source_id": "bpa-wbc",
         "provenance": "real"
@@ -4736,12 +4724,6 @@
       },
       {
         "record_id": "bpa-wbc2026-srm",
-        "event_date": "2026-07-28",
-        "source_id": "bpa-wbc",
-        "provenance": "real"
-      },
-      {
-        "record_id": "bpa-wbc2026-tws",
         "event_date": "2026-07-28",
         "source_id": "bpa-wbc",
         "provenance": "real"
@@ -4885,12 +4867,6 @@
         "provenance": "real"
       },
       {
-        "record_id": "bpa-wbc2026-cmk",
-        "event_date": "2026-07-31",
-        "source_id": "bpa-wbc",
-        "provenance": "real"
-      },
-      {
         "record_id": "bpa-wbc2026-ftp",
         "event_date": "2026-07-31",
         "source_id": "bpa-wbc",
@@ -4916,12 +4892,6 @@
       },
       {
         "record_id": "bpa-wbc2026-sag",
-        "event_date": "2026-07-31",
-        "source_id": "bpa-wbc",
-        "provenance": "real"
-      },
-      {
-        "record_id": "bpa-wbc2026-tfm",
         "event_date": "2026-07-31",
         "source_id": "bpa-wbc",
         "provenance": "real"
@@ -6104,9 +6074,9 @@
     {
       "partition_id": "2025h2",
       "file": "fixtures/history/partitions/2025h2.json",
-      "sha256": "81a2ada14864be7695c3d9921d3a5309ff581e50a36d9b7916f62c273c277dcb",
-      "bytes": 681645,
-      "load_request_bytes": 428648,
+      "sha256": "c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079",
+      "bytes": 681649,
+      "load_request_bytes": 428652,
       "load_limit_bytes": 2097152,
       "as_of": "2025-12-31T23:59:59-08:00",
       "window": {
@@ -6675,9 +6645,9 @@
     {
       "partition_id": "2026h2",
       "file": "fixtures/history/partitions/2026h2.json",
-      "sha256": "033167269675071e2e0d457e3ce8a610381f5acd55a1ea469e9c2b89bde25df6",
-      "bytes": 537214,
-      "load_request_bytes": 334221,
+      "sha256": "6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a",
+      "bytes": 534320,
+      "load_request_bytes": 332047,
       "load_limit_bytes": 2097152,
       "as_of": "2026-12-31T23:59:59-08:00",
       "window": {
@@ -6724,16 +6694,13 @@
         "wof-7779-2026-07-26",
         "bpa-wbc2026-bsn",
         "bpa-wbc2026-fl7",
-        "bpa-wbc2026-5tr",
         "bpa-wbc2026-age",
         "bpa-wbc2026-dom",
-        "bpa-wbc2026-gwt",
         "bpa-wbc2026-ivh",
         "bpa-wbc2026-rot",
         "bpa-wbc2026-rrr",
         "bpa-wbc2026-skg",
         "bpa-wbc2026-srm",
-        "bpa-wbc2026-tws",
         "bpa-wbc2026-auc",
         "bpa-wbc2026-elg",
         "bpa-wbc2026-ims",
@@ -6757,13 +6724,11 @@
         "bpa-wbc2026-bat",
         "bpa-wbc2026-brs",
         "bpa-wbc2026-cas",
-        "bpa-wbc2026-cmk",
         "bpa-wbc2026-ftp",
         "bpa-wbc2026-het",
         "bpa-wbc2026-pgf",
         "bpa-wbc2026-qgb",
         "bpa-wbc2026-sag",
-        "bpa-wbc2026-tfm",
         "bpa-wbc2026-wnw",
         "bpa-wbc2026-65s",
         "bpa-wbc2026-bar",
@@ -6919,20 +6884,20 @@
         "wof-7923-2026-11-26",
         "wof-7924-2026-11-29"
       ],
-      "records": 793,
-      "app_records": 878
+      "records": 788,
+      "app_records": 873
     }
   ],
   "task_export": {
     "file": "fixtures/history/tasks/mei-first-session.json",
-    "sha256": "dc2fd195093102462113605d90a64dd935d3c7535a2a203d57bc930816e220be",
-    "bytes": 2197014,
-    "load_request_bytes": 1349319,
+    "sha256": "ad87c5622aa276ad1761272fd28c18592d414c8e696dfc6c987edc4eca2a6f23",
+    "bytes": 2193999,
+    "load_request_bytes": 1347149,
     "first_session": "2026-11-01T12:00:00-08:00"
   },
   "totals": {
     "editions": 24,
-    "records": 3451,
+    "records": 3446,
     "final_results": 132,
     "editions_by_teams": {
       "3": 4,
@@ -6940,7 +6905,7 @@
     },
     "by_provenance": {
       "synthetic": 2482,
-      "real": 969
+      "real": 964
     }
   },
   "editions": [
@@ -51131,19 +51096,6 @@
       "source_id": "bpa-wbc"
     },
     {
-      "record_id": "public/bpa-wbc2026-5tr",
-      "kind": "public_event",
-      "edition_id": null,
-      "partition": "2026h2",
-      "occurred_at": null,
-      "occurred_on": "2026-07-28",
-      "visibility": "public",
-      "team_id": null,
-      "recipient_id": null,
-      "status": "real",
-      "source_id": "bpa-wbc"
-    },
-    {
       "record_id": "public/bpa-wbc2026-age",
       "kind": "public_event",
       "edition_id": null,
@@ -51158,19 +51110,6 @@
     },
     {
       "record_id": "public/bpa-wbc2026-dom",
-      "kind": "public_event",
-      "edition_id": null,
-      "partition": "2026h2",
-      "occurred_at": null,
-      "occurred_on": "2026-07-28",
-      "visibility": "public",
-      "team_id": null,
-      "recipient_id": null,
-      "status": "real",
-      "source_id": "bpa-wbc"
-    },
-    {
-      "record_id": "public/bpa-wbc2026-gwt",
       "kind": "public_event",
       "edition_id": null,
       "partition": "2026h2",
@@ -51236,19 +51175,6 @@
     },
     {
       "record_id": "public/bpa-wbc2026-srm",
-      "kind": "public_event",
-      "edition_id": null,
-      "partition": "2026h2",
-      "occurred_at": null,
-      "occurred_on": "2026-07-28",
-      "visibility": "public",
-      "team_id": null,
-      "recipient_id": null,
-      "status": "real",
-      "source_id": "bpa-wbc"
-    },
-    {
-      "record_id": "public/bpa-wbc2026-tws",
       "kind": "public_event",
       "edition_id": null,
       "partition": "2026h2",
@@ -51560,19 +51486,6 @@
       "source_id": "bpa-wbc"
     },
     {
-      "record_id": "public/bpa-wbc2026-cmk",
-      "kind": "public_event",
-      "edition_id": null,
-      "partition": "2026h2",
-      "occurred_at": null,
-      "occurred_on": "2026-07-31",
-      "visibility": "public",
-      "team_id": null,
-      "recipient_id": null,
-      "status": "real",
-      "source_id": "bpa-wbc"
-    },
-    {
       "record_id": "public/bpa-wbc2026-ftp",
       "kind": "public_event",
       "edition_id": null,
@@ -51626,19 +51539,6 @@
     },
     {
       "record_id": "public/bpa-wbc2026-sag",
-      "kind": "public_event",
-      "edition_id": null,
-      "partition": "2026h2",
-      "occurred_at": null,
-      "occurred_on": "2026-07-31",
-      "visibility": "public",
-      "team_id": null,
-      "recipient_id": null,
-      "status": "real",
-      "source_id": "bpa-wbc"
-    },
-    {
-      "record_id": "public/bpa-wbc2026-tfm",
       "kind": "public_event",
       "edition_id": null,
       "partition": "2026h2",

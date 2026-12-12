@@ -23,7 +23,7 @@ const STORE = path.join(ROOT, '.artifacts', 'tableround-sources');
 const OUT = path.join(__dirname, '..', 'public-events.json');
 const WINDOW = {from: '2025-01-01', to: '2026-12-31'};
 const AGENT = 'Mozilla/5.0 (compatible; dataset-collector; read-only, one request per second)';
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const sha = buf => crypto.createHash('sha256').update(buf).digest('hex');
@@ -80,21 +80,37 @@ async function collectWof() {
 // ---------------------------------------------------------------- BPA / WBC
 const BPA = 'https://www.boardgamers.org';
 
-// Event history table: Year | Winner | Players (or Teams). Only the year and the count are read.
+// Event history page: the World Boardgaming Championships table (Year | Winner | Players), headed
+// "World Boardgaming Championships" (on one page "WBC Tournament Winners"). Many pages continue the same
+// HTML table with other tournaments, each under a heading such as "BPA PBEM Tournaments", "WAM Event
+// History", "Euro Quest BPA" or "Waterloo Event History", and end with "BPA Laurels". A heading is a one-cell
+// row with text, or a cell with BPA's laurelistheader class (some pages write that cell without an opening
+// <tr>, so it is found by its place in the page). A footnote row ("* Saratoga", "Formerly Monsters Ravage
+// America (MRA)") is not a heading. Only the rows between the WBC heading and the next heading are read,
+// and of them only the year and the count; a year listed twice in the WBC section is not used.
+const WBC_HEADING = /^(World Boardgaming Championships|WBC Tournament Winners)$/;
+const isHeading = r => r.length === 1 && r[0] !== '' && !/^(\*|formerly\b)/i.test(r[0]);
+
 function bpaHistory(html) {
-  const table = rows(html);
-  const header = table.findIndex(r => r.length >= 3 && r[0] === 'Year' && /^(Players|Teams|Pairs)$/.test(r[r.length - 1]));
-  if (header < 0) return {unit: null, years: {}};
-  const unit = table[header][table[header].length - 1].toLowerCase();
-  const years = {};
-  for (const r of table.slice(header + 1)) {
-    if (!(r.length >= 3 && /^\d{4}$/.test(r[0]) && /^\d+$/.test(r[r.length - 1]))) {
-      if (r.length && /^(BPA Laurels|Rank)$/.test(r[0])) break;
-      continue;
-    }
-    if (r[0] === '2025' || r[0] === '2026') years[r[0]] = Number(r[r.length - 1]);
+  const table = [...html.matchAll(/<tr[\s\S]*?<\/tr>/gi)].map(m => ({at: m.index, cells: cells(m[0])}));
+  const headings = [...table.filter(r => isHeading(r.cells)).map(r => ({at: r.at, text: r.cells[0]})),
+    ...[...html.matchAll(/<(td|th|span)\b[^>]*\blaurelistheader\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => ({at: m.index, text: decode(m[2].replace(/<[^>]+>/g, ' '))}))
+      .filter(h => h.text)].sort((a, b) => a.at - b.at);
+  const start = headings.find(h => WBC_HEADING.test(h.text));
+  if (!start) return {table: null, unit: null, years: {}, repeated_years: []};
+  const next = headings.find(h => h.at > start.at && !WBC_HEADING.test(h.text));
+  const section = table.filter(r => r.at > start.at && (!next || r.at < next.at)).map(r => r.cells);
+  const header = section.findIndex(r => r.length >= 3 && r[0] === 'Year' && /^(Players|Teams|Pairs)$/.test(r[r.length - 1]));
+  if (header < 0) return {table: start.text, unit: null, years: {}, repeated_years: []};
+  const unit = section[header][section[header].length - 1].toLowerCase();
+  const years = {}, repeated = new Set();
+  for (const r of section.slice(header + 1)) {
+    if (!(r.length >= 3 && /^(2025|2026)$/.test(r[0]) && /^\d+$/.test(r[r.length - 1]))) continue;
+    if (r[0] in years) repeated.add(r[0]);
+    years[r[0]] = Number(r[r.length - 1]);
   }
-  return {unit, years};
+  for (const y of repeated) delete years[y];
+  return {table: start.text, unit, years, repeated_years: [...repeated]};
 }
 
 // WBC schedule spreadsheet: Date | Day Code | Time | Event Code | Event | Round/Heat | Class | Format | Style | Duration | Location | GM | Change Date.
@@ -210,7 +226,8 @@ function bpaRecords(store) {
     for (const [code, h] of Object.entries(store.histories)) {
       const id = `${code} ${year}`;
       const count = h.years[year];
-      if (!count) { skip(`no ${year} row with a field size in the event history`, id); continue; }
+      if ((h.repeated_years || []).includes(year)) { skip(`two ${year} rows in the event history's WBC table`, id); continue; }
+      if (!count) { skip(`no ${year} row with a field size in the event history's WBC table`, id); continue; }
       const sessions = (byCode.get(code.toUpperCase()) || []).sort((a, b) => (a.date + a.time.padStart(2, '0')).localeCompare(b.date + b.time.padStart(2, '0')));
       if (!sessions.length) { skip(`no competitive session in the WBC ${year} schedule`, id); continue; }
       const finals = sessions.filter(s => s.kind === 'final');
@@ -221,7 +238,7 @@ function bpaRecords(store) {
         field_size: count, field_unit: h.unit || 'players', format: `Board game tournament: ${structure(sessions)}`, system,
         source_id: 'bpa-wbc', source_url: h.page.final_url || h.page.url, dataset_id: 'tableround-history', provenance: 'real',
         evidence: {history_page: {url: h.page.final_url || h.page.url, retrieved_at: h.page.retrieved_at, page_bytes: h.page.bytes, page_sha256: h.page.sha256,
-          row: `${year} | (winner not copied) | ${count}`, unit_header: h.unit},
+          table: h.table, row: `${year} | (winner not copied) | ${count}`, unit_header: h.unit},
         schedule_page: {url: store.pages['schedule_' + year].final_url, retrieved_at: store.pages['schedule_' + year].retrieved_at, page_sha256: store.pages['schedule_' + year].sha256},
         date_basis: finals.length ? 'day of the Final in the WBC schedule' : 'start day of the last competitive session in the WBC schedule (no Final listed)',
         final_session: {date: last.date, day: last.day, time: last.time, session: last.session}, competitive_sessions: sessions.length, format_code: last.format || null}});

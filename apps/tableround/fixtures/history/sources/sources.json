@@ -34,13 +34,13 @@
       "page": "BPA Event History & Laurels pages (https://www.boardgamers.org/eventhistory/<code>.html), the WBC 2025 and 2026 schedule spreadsheets (https://www.boardgamers.org/wbc25/schedule-spreadsheet-2025.html, .../wbc26/schedule-spreadsheet-2026.html), the WBC event-format legend (https://www.boardgamers.org/wbc-eventdescription.html) and the lodging page (https://www.boardgamers.org/wbclodging.html)",
       "retrieval": "One plain HTTP GET per page, one per second, no login, form, cookie or API. Pages are parsed in memory and not stored; the record keeps the SHA-256 and size of the bytes as received. boardgamers.org has no robots.txt (HTTP 404, checked 2026-12-11 UTC).",
       "page_digest_note": "SHA-256 of the HTML as received; pages change when BPA posts updates, so evidence also keeps the facts read from each page.",
-      "inclusion": "Every event in the BPA event history index that has a 2025 or 2026 row with a field size and at least one competitive session (heat, round, mulligan, quarterfinal, semifinal or final) in that year's WBC schedule. 2026 events whose history row is not yet posted are left out rather than given an estimated field size.",
+      "inclusion": "Every event in the BPA event history index that has a 2025 or 2026 row with a field size in the page's World Boardgaming Championships table and at least one competitive session (heat, round, mulligan, quarterfinal, semifinal or final) in that year's WBC schedule. The other tables on the same page (BPA PBEM, WAM or Winter Activation Meeting, Euro Quest, Waterloo and mini-con event histories) are other tournaments and are not read. 2026 events whose WBC row is not yet posted are left out rather than given an estimated field size.",
       "supported_fields": {
         "name": "event title in the WBC schedule, with the WBC year",
         "event_date": "day of the event's Final in that year's WBC schedule (the start day of the last competitive session when no Final is listed; see evidence.date_basis)",
         "country": "USA: WBC 2025 was held in Southwest Pennsylvania (lodging page) and both schedules run the airport shuttle from Pittsburgh Airport to Seven Springs",
         "city": "Seven Springs, Pennsylvania (same basis as country)",
-        "field_size": "the year's count in the event history table (Year | Winner | Players); the winner is not copied",
+        "field_size": "the year's count in the event history's World Boardgaming Championships table (Year | Winner | Players; headed \"WBC Tournament Winners\" on one page), read from its heading to the next section heading (see evidence.history_page.table); the winner is not copied",
         "field_unit": "the last column heading of that table (Players)",
         "format": "the event's scheduled competitive sessions, such as \"3 heats, semifinal and final\"",
         "system": "the format code printed in the schedule, expanded with BPA's own legend (wbc-eventdescription.html); a code the legend does not define is shown as printed"
@@ -51,7 +51,7 @@
         "report_text": "Event report prose is not copied.",
         "day_played": "The event history confirms that the event was played that year but not on which day; the date is the scheduled day of the Final from the official schedule."
       },
-      "completed_play": "The event history lists the year with its winner and field size, so the event was played; the represented date is the day the official WBC schedule gives for its Final.",
+      "completed_play": "The event history's WBC table lists the year with its winner and field size, so the event was played at WBC that year; the represented date is the day the official WBC schedule gives for its Final.",
       "reuse_basis": "Facts only: event title, WBC year, field size, scheduled session days and structure, and BPA's format names; no personal data and no report text. The Boardgame Players Association describes itself as a non-profit corporation (aboutindex.html) and holds the WBC in Pennsylvania, USA. Under US law facts are not protected by copyright and there is no database right (Feist Publications v. Rural Telephone Service, 1991). No licence, terms of use or copyright notice appears on the home, about, WBC, contact, lodging and event-format pages, the 2025 schedule or the sampled event history page, and the site has no robots.txt (checked 2026-12-11 UTC). This is the author's assessment, not a licence: reviewer or maintainers to confirm.",
       "attribution": "Source: Boardgame Players Association, World Boardgaming Championships event histories and schedules (https://www.boardgamers.org); each record links its event history page."
     }

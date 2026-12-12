@@ -124,8 +124,37 @@ test('every public_event keeps its source page, retrieval time and page SHA-256,
     const pages = p.source_id === 'wof-ratings' ? [p.evidence] : [p.evidence.history_page, p.evidence.schedule_page];
     for (const page of pages) assert.ok(/^[0-9a-f]{64}$/.test(page.page_sha256) && Number.isFinite(Date.parse(page.retrieved_at)), p.record_id);
     if (p.source_id === 'wof-ratings') assert.ok(p.evidence.games_listed > 0 && p.evidence.players_line === `${p.field_size} players`, p.record_id);
-    if (p.source_id === 'bpa-wbc') assert.ok(p.evidence.history_page.row.includes('(winner not copied)') && p.evidence.final_session.date === p.event_date, p.record_id);
+    if (p.source_id === 'bpa-wbc') assert.ok(p.evidence.history_page.row.includes('(winner not copied)') && p.evidence.final_session.date === p.event_date &&
+      /^(World Boardgaming Championships|WBC Tournament Winners)$/.test(p.evidence.history_page.table), p.record_id);
   }
+});
+
+test('BPA event history: field sizes come only from the WBC table, up to the next section heading', () => {
+  const {bpaHistory} = require('../fixtures/history/sources/collect.cjs');
+  const head = (text, cls = true) => `<TR><TD colspan="3"${cls ? ' class="laurelistheader center"' : ''}>${text}</TD></TR>`;
+  const header = '<TR class="bold"><TD>Year</TD><TD><a href="#">Winner</a></TD><TD>Players</TD></TR>';
+  const row = (year, count) => `<TR><TD><A HREF="#">${year}</A></TD><TD>(winner)</TD><TD>${count}</TD></TR>`;
+  const page = (...parts) => `<TABLE>${parts.join('\n')}</TABLE><table>${head('BPA Laurels')}<tr><td>Rank</td><td>Name</td><td>Last</td></tr></table>`;
+  const wbc = (years, name = 'World Boardgaming  Championships') => ({table: name.replace(/\s+/g, ' '), unit: 'players', years, repeated_years: []});
+  // PBEM rows for both years below the WBC rows, under a classed heading.
+  assert.deepEqual(bpaHistory(page(head('World Boardgaming  Championships'), header, row(2024, 25), row(2025, 25), row(2026, 37),
+    head('BPA <a href="#">PBEM</a> Tournaments'), row(2025, 35), row(2026, 34))), wbc({2025: 25, 2026: 37}));
+  // No WBC 2026 row: the WAM and PBEM rows (including 2026) are other tournaments and are not read.
+  assert.deepEqual(bpaHistory(page(head('World Boardgaming Championships'), header, row(2025, 36), head('WAM Event History'), row(2013, 20),
+    head('BPA PBEM Tournaments'), row(2025, 62), row(2026, 68))), wbc({2025: 36}));
+  // A heading without the class ends the section; footnote rows and an empty heading cell do not.
+  assert.deepEqual(bpaHistory(page(head('World Boardgaming Championships'), header, row(2025, 27), row(2026, 33), head('* Saratoga', false),
+    head('** Brandywine', false), head('Formerly Monsters Ravage America (MRA)', false), head(''), head('BPA PBeM Event History', false), row(2025, 31))), wbc({2025: 27, 2026: 33}));
+  assert.deepEqual(bpaHistory(page(head('World Boardgaming Championships'), header, row(2025, 102), head('BPA PBeM Tournaments', false), row(2025, 81))), wbc({2025: 102}));
+  // A classed heading written without an opening <tr> still ends the section.
+  assert.deepEqual(bpaHistory(page(head('World Boardgaming Championships'), header, row(2024, 170), row(2026, 171), head('&nbsp;', false),
+    '<TD colspan="3"><span class="laurelistheader center">BPA <a href="#">PBEM</a> Tournaments</span></TD></TR>', row(2026, 52))), wbc({2026: 171}));
+  // The one page headed "WBC Tournament Winners".
+  assert.deepEqual(bpaHistory(page(head('WBC Tournament Winners'), header, row(2025, 159), head('BPA EuroQuest'), header, row(2021, 12))), wbc({2025: 159}, 'WBC Tournament Winners'));
+  // A year listed twice in the WBC section is not used; a page without a WBC table gives no year.
+  assert.deepEqual(bpaHistory(page(head('World Boardgaming Championships'), header, row(2025, 20), row(2025, 16), row(2026, 18))),
+    {...wbc({2026: 18}), repeated_years: ['2025']});
+  assert.deepEqual(bpaHistory(page(head('BPA PBEM Tournaments'), header, row(2025, 35))), {table: null, unit: null, years: {}, repeated_years: []});
 });
 
 test('notice subjects name people and teams, never internal IDs', () => {
