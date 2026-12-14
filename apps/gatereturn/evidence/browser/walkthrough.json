@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-12T10:37:41.951Z",
+  "captured_at": "2026-12-14T07:53:53.994Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "68a7a9da6cdde3bb4b3314aa4de2c9d30d365ab7"
+    "commit": "98d44a76b6071bfc8a058225182702b7c4147fc2"
   },
   "package": {
     "files": 122,
-    "sha256": "552053411236fbaae01dd0d5e42e5a131a9dfe211e5caaaa3cd0e0de246f9c83"
+    "sha256": "9cf898bbf8e0d35b8f0e0713a5660c0a9232a3ef29495733ba5d9cf68cebcc27"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,14 +26,14 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:57698",
+      "origin": "http://127.0.0.1:60662",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:63188",
+      "origin": "http://127.0.0.1:61827",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -1569,6 +1569,48 @@
       "mcp": {
         "status": "expired"
       }
+    },
+    {
+      "n": 59,
+      "workflow": "W4",
+      "kind": "start",
+      "name": "notices-390",
+      "run": "gatereturn-walkthrough-2",
+      "url": "/notices?report=GR-260422-5420",
+      "action": "Resize the browser to 390 x 844 (phone width), open Notices, click \"Older →\", then choose the past Bose report in \"Show\".",
+      "expected": "The filter shrinks to the screen and the notice count sits on its own line; the page does not scroll sideways on the full list, on page 2 or with a report chosen (right edges and page width in the MCP column).",
+      "checked_text": [
+        "Notices",
+        "Delivered: GR-260422-5420"
+      ],
+      "screenshot": "59-W4-notices-390.png",
+      "sha256": "a18e4061d5c4820565a8aaa0b0dbd733c34cb1ea572b1ccc349e7df882553b91",
+      "version": {
+        "epoch": 1,
+        "revision": 31
+      },
+      "virtual_now": "2027-02-06T13:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "widths": {
+          "all reports": {
+            "page": 390,
+            "filter": 370,
+            "count": 83
+          },
+          "page 2": {
+            "page": 390,
+            "filter": 370,
+            "count": 83
+          },
+          "one report": {
+            "page": 390,
+            "filter": 370,
+            "count": 83
+          }
+        },
+        "notices": 11
+      }
     }
   ],
   "navigation": [
@@ -1896,100 +1938,111 @@
   ],
   "console": [],
   "failed_requests": [],
-  "aborted_on_navigation": [],
+  "aborted_on_navigation": [
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60662/media/photos/baggage-claim.jpg",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:60662/api/call",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
   "page_errors": [],
   "probe_console": [
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:57698/"
+      "url": "http://127.0.0.1:60662/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:57698/"
+      "url": "http://127.0.0.1:60662/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:57698/"
+      "url": "http://127.0.0.1:60662/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57698/"
+      "url": "http://127.0.0.1:60662/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57698/"
+      "url": "http://127.0.0.1:60662/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57698/"
+      "url": "http://127.0.0.1:60662/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:57698/api/call",
+      "url": "http://127.0.0.1:60662/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:57698/api/call",
+      "url": "http://127.0.0.1:60662/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:57698/api/call",
+      "url": "http://127.0.0.1:60662/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:57698/fixtures/minimal.json",
+      "url": "http://127.0.0.1:60662/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:57698/contribution/dataset.json",
+      "url": "http://127.0.0.1:60662/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:57698/fixtures/minimal.json",
+      "url": "http://127.0.0.1:60662/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:63188/api/call",
+      "url": "http://127.0.0.1:61827/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63188/airline/report"
+      "url": "http://127.0.0.1:61827/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:63188/api/call",
+      "url": "http://127.0.0.1:61827/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63188/airline/report"
+      "url": "http://127.0.0.1:61827/airline/report"
     }
   ]
 }
