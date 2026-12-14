@@ -708,6 +708,30 @@ async function main() {
       'The hold has ended; the history shows a hold-ended notice derived from the clock.', {expect: ['The hold has ended', 'Hold ended for ' + onboard.reference],
         mcp: async () => ({status: (await B.independent('reports.get', {report_id: onboard.report_id})).report.status})});
 
+    // Phone width: the report filter is as wide as its longest option; it must shrink to the screen, on the full list,
+    // on an older page and with a report chosen.
+    await P.setViewportSize({width: 390, height: 844});
+    const pastBose = (await B.independent('reports.list', {status: ['closed'], limit: 100})).reports.find(row => row.item?.brand === 'Bose');
+    const noticeWidths = {};
+    const fits = async state => {
+      const box = await P.evaluate(() => ({page: document.documentElement.scrollWidth,
+        filter: Math.ceil(document.getElementById('n-report').getBoundingClientRect().right), count: Math.ceil(document.querySelector('.toolbar .small').getBoundingClientRect().right)}));
+      assert.ok(Math.max(box.page, box.filter, box.count) <= 390, 'Notices (' + state + ') scrolls sideways at 390 px: ' + JSON.stringify(box));
+      noticeWidths[state] = box;
+    };
+    await B.go('/notices');
+    await fits('all reports');
+    await B.click('link', 'Older →');
+    assert.ok(P.url().endsWith('/notices?page=2'), P.url());
+    await fits('page 2');
+    await P.selectOption('#n-report', pastBose.reference);
+    await B.settle();
+    assert.ok(P.url().endsWith('/notices?report=' + pastBose.reference), P.url());
+    await fits('one report');
+    await B.step('W4', 'start', 'notices-390', 'Resize the browser to 390 x 844 (phone width), open Notices, click "Older →", then choose the past Bose report in "Show".',
+      'The filter shrinks to the screen and the notice count sits on its own line; the page does not scroll sideways on the full list, on page 2 or with a report chosen (right edges and page width in the MCP column).',
+      {expect: ['Notices', 'Delivered: ' + pastBose.reference], mcp: async () => ({widths: noticeWidths, notices: (await B.independent('notices.list', {report_id: pastBose.report_id})).total})});
+
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);
     assert.deepEqual(report.console.filter(row => row.type === 'error'), []);

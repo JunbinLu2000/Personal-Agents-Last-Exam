@@ -321,8 +321,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .summary-card h2 { margin-bottom: 4px; }
 .current.is-warn { border-color: #efd28c; }
 
-.toolbar { display: flex; align-items: center; gap: 12px; margin: 10px 0 18px; }
-.toolbar select { min-height: 38px; border: 1px solid #cfd6d3; border-radius: 6px; padding: 4px 10px; max-width: 520px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 0 18px; }
+.toolbar select { min-height: 38px; border: 1px solid #cfd6d3; border-radius: 6px; padding: 4px 10px; max-width: min(520px, 100%); }
 .notice-list { list-style: none; margin: 0; padding: 0; }
 .notice-row { display: grid; grid-template-columns: 56px 1fr; gap: 16px; background: #fff; border-bottom: 1px solid var(--line); padding: 16px 18px; }
 .notice-row .thumb { width: 56px; height: 56px; }
