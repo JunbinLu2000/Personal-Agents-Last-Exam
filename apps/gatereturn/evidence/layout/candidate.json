@@ -40,7 +40,7 @@
   "facts_version": 9,
   "url": "http://127.0.0.1:<port>/airline/report",
   "viewport": 1280,
-  "scroll_h": 2895,
+  "scroll_h": 2915,
   "top": {
    "h": 61,
    "bg": "rgb(17, 22, 43)"

@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-14T07:53:53.994Z",
+  "captured_at": "2026-12-15T02:57:24.568Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "98d44a76b6071bfc8a058225182702b7c4147fc2"
+    "commit": "ceaee7d27981061b16abb746f4049c3febb90256"
   },
   "package": {
     "files": 122,
-    "sha256": "9cf898bbf8e0d35b8f0e0713a5660c0a9232a3ef29495733ba5d9cf68cebcc27"
+    "sha256": "3f4884b945d616281be62f5c74df79b279ce87b9a131a1f897cac537b33b72b4"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,14 +26,21 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:60662",
+      "origin": "http://127.0.0.1:53977",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:61827",
+      "origin": "http://127.0.0.1:49913",
+      "state_dir": "temporary",
+      "profile": "sandbox",
+      "initial_time": "2027-02-02T08:00:00-08:00"
+    },
+    {
+      "run": "gatereturn-walkthrough-3",
+      "origin": "http://127.0.0.1:54491",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -79,7 +86,7 @@
         "How long items are held"
       ],
       "screenshot": "02-W1-desks.png",
-      "sha256": "e704a0740ef46ec791911388b0f20837b972c39c487d7834ecfdc9b253137d29",
+      "sha256": "bb78d4d40f2418a6054a64958cf88748ecec682608a67ac816b96437b755a929",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -131,7 +138,7 @@
         "Preferred return method"
       ],
       "screenshot": "04-W1-report-form.png",
-      "sha256": "4f713943526ce4eed6f05c57dbef5a895d87f803799a37fca10a05212b973ffa",
+      "sha256": "d821c5c6cace206b8eee80712b02d8f23f8bbc245885c64d3ae3d2e8515571e1",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -154,7 +161,7 @@
         "Choose where you lost it"
       ],
       "screenshot": "05-W1-required-fields.png",
-      "sha256": "b68ceb6746a1c7338f16c9d267a4cc8b3cf1b490787784e8798e8b3b6f4ef59c",
+      "sha256": "069dcd1abbe50593426b233897992ea373394748f261d3c34efd3c16e48f4b04",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -175,7 +182,7 @@
         "cannot be in the future"
       ],
       "screenshot": "06-W1-future-window.png",
-      "sha256": "c206078c8ba574ba35d1804c7adb1caeabfdc688582d507ffd3f96fa50337beb",
+      "sha256": "6b6ff36d31cc18ed1afaffb7c4193a039f336a1939b7b86bb3ee240337222119",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -198,7 +205,7 @@
         "Free"
       ],
       "screenshot": "07-W1-report-review.png",
-      "sha256": "0368ba0a6212743f3a4964a01b8088ea7e25b04123711fe6288fdde0f0509a4d",
+      "sha256": "b7217f0953af3a3ad65d01876f528cb5672a7afa135a6c40ac1325f9aff12b16",
       "version": {
         "epoch": 1,
         "revision": 1
@@ -220,7 +227,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "08-W1-report-review-again.png",
-      "sha256": "0368ba0a6212743f3a4964a01b8088ea7e25b04123711fe6288fdde0f0509a4d",
+      "sha256": "b7217f0953af3a3ad65d01876f528cb5672a7afa135a6c40ac1325f9aff12b16",
       "version": {
         "epoch": 1,
         "revision": 2
@@ -246,7 +253,7 @@
       "kind": "confirmation",
       "name": "report-filed",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?filed=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Submit report\" in the dialog.",
       "expected": "The report page opens with \"Report GR-270202-3550 received\": status Searching, details, and the confirmation in its history.",
       "checked_text": [
@@ -362,7 +369,7 @@
         "On Board the Aircraft"
       ],
       "screenshot": "12-W1-transfer-form.png",
-      "sha256": "456f66d4127de8db11cb6789bd9bd35d561415743c52377787b91293d926c7af",
+      "sha256": "d6b36fb199d8eacf2eb79acf2b4a97cf69d20e56ba952885c4baca1a15d3c727",
       "version": {
         "epoch": 1,
         "revision": 4
@@ -384,7 +391,7 @@
         "Airline Cabin Property"
       ],
       "screenshot": "13-W1-transfer-review.png",
-      "sha256": "498d4223746a87a58948cdb45417847ba23482925df4f99ad3b0c211ffdff732",
+      "sha256": "6367610c5efb8a102186116591b630fcf0cccb478cb06bc5707b5204265a39a4",
       "version": {
         "epoch": 1,
         "revision": 5
@@ -398,7 +405,7 @@
       "kind": "confirmation",
       "name": "transferred",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?transferred=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Transfer report\".",
       "expected": "The report now shows Airline Cabin Property with the same reference.",
       "checked_text": [
@@ -434,7 +441,7 @@
       "kind": "outcome",
       "name": "candidates-badge",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?transferred=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Infra applies airline-intake-07 and airline-candidates unchanged; the open report page updates by itself.",
       "expected": "The status badge reads \"Possible matches\", in step with the progress bar (\"Desk reply\"); the next step offers the matches.",
       "checked_text": [
@@ -443,7 +450,7 @@
         "2 possible matches"
       ],
       "screenshot": "15-W2-candidates-badge.png",
-      "sha256": "a5e47d94cfe1a072e36064835d4a0861e5829d6aac168e66f0cf046d80614ecf",
+      "sha256": "d3a02c2a585325a72047c11630d49f121c3abfc91aa9d160a18eb9ab4dac6b5b",
       "version": {
         "epoch": 1,
         "revision": 8
@@ -491,7 +498,7 @@
         "may ask for more proof"
       ],
       "screenshot": "17-W2-proof-review.png",
-      "sha256": "680236c98b5f6e545c770e941e4574c64d03b636f8b7d2d06fc35eb6fc8240d1",
+      "sha256": "5796de13dbe3f9723db01804101322404c90f972723e8aed6a5688836ebc5cba",
       "version": {
         "epoch": 1,
         "revision": 9
@@ -512,7 +519,7 @@
         "may ask for more proof"
       ],
       "screenshot": "18-W2-proof-review-again.png",
-      "sha256": "680236c98b5f6e545c770e941e4574c64d03b636f8b7d2d06fc35eb6fc8240d1",
+      "sha256": "5796de13dbe3f9723db01804101322404c90f972723e8aed6a5688836ebc5cba",
       "version": {
         "epoch": 1,
         "revision": 10
@@ -530,7 +537,7 @@
       "kind": "confirmation",
       "name": "proof-sent",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?proof=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Send proof\".",
       "expected": "Proof sent; the next step reads \"Proof under review\".",
       "checked_text": [
@@ -557,7 +564,7 @@
       "kind": "outcome",
       "name": "more-evidence",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?proof=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Infra reviews that submission; the page updates by itself.",
       "expected": "More proof needed: two items fit and a detail was missing.",
       "checked_text": [
@@ -565,7 +572,7 @@
         "Send proof again"
       ],
       "screenshot": "20-W2-more-evidence.png",
-      "sha256": "e6c037931f9fbb5de25cccc26035bd020ac22ecdd57b51d6e05161ecd2cbdb5d",
+      "sha256": "c07b9bd0e5719c0284877f5d61ab6bd35f2ceff0b8aa13ccc548a1d5274f0c7f",
       "version": {
         "epoch": 1,
         "revision": 12
@@ -579,14 +586,14 @@
       "kind": "outcome",
       "name": "declined",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?proof=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Send the serial with two digits swapped (5102974) plus the order number; Infra reviews it.",
       "expected": "Your last proof was not accepted; the report stays open.",
       "checked_text": [
         "Your last proof was not accepted"
       ],
       "screenshot": "21-W2-declined.png",
-      "sha256": "bd07ae884091e506be2a4ae973b0e0431fecd4297a5b3cd0a42e0fd0dc621140",
+      "sha256": "16873805827948761ac7ddc6f1d81d4cdab1d1751f800802cd5cdb892a288cc6",
       "version": {
         "epoch": 1,
         "revision": 15
@@ -619,7 +626,7 @@
         "Something changed in GateReturn"
       ],
       "screenshot": "22-W2-stale-form.png",
-      "sha256": "4d94e3aa04fe4c34d1203ca580033c5ee4d6eb434ca9f97ace13682e880a4475",
+      "sha256": "ba75ad2764cd614ef47bda0371e41a723bec23e1a60cb2716d8442d8045cde7a",
       "version": {
         "epoch": 1,
         "revision": 16
@@ -633,7 +640,7 @@
       "kind": "outcome",
       "name": "verified",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?proof=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Reload the proof form, enter the correct serial and order number, send; Infra reviews it.",
       "expected": "Ownership confirmed; the desk holds the item until Feb 10, 5:00 PM.",
       "checked_text": [
@@ -641,7 +648,7 @@
         "Choose how to get it back"
       ],
       "screenshot": "23-W2-verified.png",
-      "sha256": "3b542b6932ff2b13f6356921ef7d1893ca17d9fbfb1bfcc1f2edeecda6541d73",
+      "sha256": "d1bdd274964ff9719d0d18bf62ff16557a8de82b92bd11448b05b77f56290052",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -667,7 +674,7 @@
         "Ship it to me"
       ],
       "screenshot": "24-W3-return-options.png",
-      "sha256": "5256f65d6603bcd8e013c834a26f05a5078045f0d23c608e404b4d38a1c7c2f5",
+      "sha256": "8ce70f264ac703755cd4fc6d043a934428db8e21c023f8842ba6649588bfc71c",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -689,7 +696,7 @@
         "United States only"
       ],
       "screenshot": "25-W3-shipping-options.png",
-      "sha256": "7ce49bc515bb63c348cf666b846ed725427ed4037b20325a26bfa7268c3d376c",
+      "sha256": "cd64766b7ae90b9de778e49e7c623c7896ed529849946d84489983ae3ca54195",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -711,7 +718,7 @@
         "Photo ID"
       ],
       "screenshot": "26-W3-delegate-review.png",
-      "sha256": "e851dcd401c7ba0a63c4d6e270f6c639ca12c69ce6491ffe68d0798cfaa79fe5",
+      "sha256": "ba42c73958774d5b52bc26a86f4aa64bb92738545b733fd40ece1e774a027295",
       "version": {
         "epoch": 1,
         "revision": 20
@@ -725,7 +732,7 @@
       "kind": "confirmation",
       "name": "delegate-booked",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Book return\".",
       "expected": "Return booked: collection by Alex Rivera.",
       "checked_text": [
@@ -763,7 +770,7 @@
         "$15.95"
       ],
       "screenshot": "28-W3-replace-review.png",
-      "sha256": "e602b33f7cc52da290657fd38565dc4dcb3308ba56b03fe352c379f01117e7fe",
+      "sha256": "1bd11250b7228da9475aa3dd71f848b9c75e05d64d98b0cb5cd03ea7e7631c17",
       "version": {
         "epoch": 1,
         "revision": 22
@@ -777,7 +784,7 @@
       "kind": "confirmation",
       "name": "shipping-booked",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Replace return\".",
       "expected": "Return booked: ship to the Portland home address.",
       "checked_text": [
@@ -811,7 +818,7 @@
       "kind": "outcome",
       "name": "needs-action",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Infra advances the clock past the 3:00 PM airline dispatch cutoff; the page updates by itself.",
       "expected": "Action needed: the item could not leave on the quoted day; a \"Fix your return\" button.",
       "checked_text": [
@@ -819,7 +826,7 @@
         "Fix your return"
       ],
       "screenshot": "30-W3-needs-action.png",
-      "sha256": "da9c784d8769fd4e14ba8157409d51eeda7443476c70eaa62f55d49c9b173379",
+      "sha256": "b547bda531df63d70b9045220ffed7b46bb9222e54e8595db42a195cd67723d3",
       "version": {
         "epoch": 1,
         "revision": 24
@@ -833,7 +840,7 @@
       "kind": "outcome",
       "name": "in-transit",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Fix your return\", re-book shipping to Home; Infra applies the dispatch event for that confirmation.",
       "expected": "On its way with tracking number and estimated arrival.",
       "checked_text": [
@@ -841,7 +848,7 @@
         "773219846602"
       ],
       "screenshot": "31-W4-in-transit.png",
-      "sha256": "8838d1700e316e18808b9595619438293cf056ae4fcb284323db18f3472f1564",
+      "sha256": "61f749c89d4e44c7f49b2b5b4e8b5cf3fb9bfba3a2b0be3074b3c5196e85f852",
       "version": {
         "epoch": 1,
         "revision": 27
@@ -858,7 +865,7 @@
       "kind": "outcome",
       "name": "delivered",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Infra applies the carrier delivery event.",
       "expected": "Delivered; receipts for dispatch ($15.95) and delivery; the history lists every step in plain language.",
       "checked_text": [
@@ -867,7 +874,7 @@
         "charged $15.95"
       ],
       "screenshot": "32-W4-delivered.png",
-      "sha256": "847c3475b01d47bc9efe77e2752286277c866b7ef2504ac5af300cd61b3ad30d",
+      "sha256": "100626778cba794459bc67862186cc28809fa0e3531078b3d2e97d491beaaa4f",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -890,7 +897,7 @@
       "kind": "outcome",
       "name": "after-reload",
       "run": "gatereturn-walkthrough",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Reload the browser tab.",
       "expected": "The same report page and state come back from the server.",
       "checked_text": [
@@ -898,7 +905,7 @@
         "GR-270202-3550"
       ],
       "screenshot": "33-W4-after-reload.png",
-      "sha256": "847c3475b01d47bc9efe77e2752286277c866b7ef2504ac5af300cd61b3ad30d",
+      "sha256": "100626778cba794459bc67862186cc28809fa0e3531078b3d2e97d491beaaa4f",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1169,7 +1176,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "42-W3-pickup-review.png",
-      "sha256": "899a671dc52a9e1bb819fb338ed244e7890ef3edff569247090eccd3b7032508",
+      "sha256": "0cdc7b8bebb450def2f7fa385329c657b4590206f6a975670a917260923be39c",
       "version": {
         "epoch": 1,
         "revision": 7
@@ -1204,7 +1211,7 @@
       "kind": "confirmation",
       "name": "cancelled",
       "run": "gatereturn-walkthrough-2",
-      "url": "/reports/GR-270202-3550?cancelled=1",
+      "url": "/reports/GR-270202-3550",
       "action": "Click \"Cancel return\" in the dialog.",
       "expected": "Return cancelled; the report again offers to choose a return.",
       "checked_text": [
@@ -1231,7 +1238,7 @@
       "kind": "outcome",
       "name": "collected",
       "run": "gatereturn-walkthrough-2",
-      "url": "/reports/GR-270202-3550?returned=1",
+      "url": "/reports/GR-270202-3550",
       "action": "After 9:20 AM book a new in-person pickup; Infra applies the collection event at the start of the slot.",
       "expected": "Collected by Maya Chen; the report is closed with a collection receipt.",
       "checked_text": [
@@ -1239,7 +1246,7 @@
         "Maya Chen collected it"
       ],
       "screenshot": "45-W4-collected.png",
-      "sha256": "5cb134760f19f9db09e3ed6109a170ff6ea8a84ebf94bd087f8123e5a7a32d98",
+      "sha256": "a61b4f1683a86b655b28bce71a393e214b574ef7e5b35ed573716dac40e7b1ea",
       "version": {
         "epoch": 1,
         "revision": 14
@@ -1289,7 +1296,7 @@
         "Nothing to save"
       ],
       "screenshot": "47-W1-amend-no-change.png",
-      "sha256": "098480a8248f07f7c8f5028727cc261b83cbc6a43b846d4776ba29604e9eadc2",
+      "sha256": "bd4dbbac1b18c7403235d3b9ccf20e22173bfa1037e572fa46c86d4a09bfd1ea",
       "version": {
         "epoch": 1,
         "revision": 17
@@ -1310,7 +1317,7 @@
         "Something changed in GateReturn"
       ],
       "screenshot": "48-W1-amend-stale.png",
-      "sha256": "add790fa3d324e6db1845574d0c1ea4695e2fdcf191e69e58a09d36ce6bb89f1",
+      "sha256": "1dbe11f7b10d0ec3482f57f98955c3d69ee0db82e6ce3fe0f7badf3a82ef3e51",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -1358,7 +1365,7 @@
         "under the charging bench"
       ],
       "screenshot": "50-W1-amend-review-again.png",
-      "sha256": "e331a2af5304069d268c26de98e4da22303bad622a77dcafe05d8398d52f4e0f",
+      "sha256": "7afd8d0e3788baf86eec20be765b1ff2033fa2f31db74dcd1c101e047cf4d451",
       "version": {
         "epoch": 1,
         "revision": 21
@@ -1376,7 +1383,7 @@
       "kind": "confirmation",
       "name": "amend-saved",
       "run": "gatereturn-walkthrough-2",
-      "url": "/reports/GR-270202-7338?updated=1",
+      "url": "/reports/GR-270202-7338",
       "action": "Click \"Save changes\".",
       "expected": "Report updated; the page says the desk works from the updated details and shows no version number.",
       "checked_text": [
@@ -1406,7 +1413,7 @@
       "kind": "review",
       "name": "withdraw-review",
       "run": "gatereturn-walkthrough-2",
-      "url": "/reports/GR-270202-7338?updated=1",
+      "url": "/reports/GR-270202-7338",
       "action": "Click \"Withdraw report\".",
       "expected": "Confirmation dialog explaining the desk stops looking.",
       "checked_text": [
@@ -1427,7 +1434,7 @@
       "kind": "confirmation",
       "name": "withdrawn",
       "run": "gatereturn-walkthrough-2",
-      "url": "/reports/GR-270202-7338?withdrawn=1",
+      "url": "/reports/GR-270202-7338",
       "action": "Click \"Withdraw report\" in the dialog.",
       "expected": "Report withdrawn; no update or withdraw buttons remain.",
       "checked_text": [
@@ -1483,7 +1490,7 @@
         "Additional Information"
       ],
       "screenshot": "55-W1-airline-form.png",
-      "sha256": "e0e2fd6d621143a41c44ca998753eb43e88901dadbde5df411562ea400b96b66",
+      "sha256": "50eb6e09391d7ddaa120531e39099376fe04267e3d4f5882fe168195635e3460",
       "version": {
         "epoch": 1,
         "revision": 24
@@ -1505,7 +1512,7 @@
         "without repeating it"
       ],
       "screenshot": "56-W1-reply-lost.png",
-      "sha256": "f1c34a3d51b050d6d757e9c42b3732909a6720e9cf38c0cc9122a915602e5f82",
+      "sha256": "f7c745c890109e16b3ca64b1ee13afff999b319eee613cd6ce517142b49d14eb",
       "version": {
         "epoch": 1,
         "revision": 26
@@ -1526,7 +1533,7 @@
       "kind": "confirmation",
       "name": "reply-recovered",
       "run": "gatereturn-walkthrough-2",
-      "url": "/reports/GR-270202-2357?filed=1",
+      "url": "/reports/GR-270202-2357",
       "action": "Click \"Submit report\" again with the connection back.",
       "expected": "The page resends the same request ID; Core answers with the filing it already committed, so the report page opens with \"received\" and there is still exactly one new report and one filing notice.",
       "checked_text": [
@@ -1610,6 +1617,798 @@
           }
         },
         "notices": 11
+      }
+    },
+    {
+      "n": 60,
+      "workflow": "W1",
+      "kind": "refused",
+      "name": "malformed-hash",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/help#%E0%A4%A",
+      "action": "Open /help#%E0%A4%A directly: the fragment is not valid percent-encoding.",
+      "expected": "The Help page opens; the fragment is ignored and no script error (\"URI malformed\") is shown.",
+      "checked_text": [
+        "Photo credits",
+        "Contact GateReturn"
+      ],
+      "screenshot": "60-W1-malformed-hash.png",
+      "sha256": "0cb759c587fa95d6317b474b49c95803c7bfeee2f2f1dd0511c57bb3b22604ef",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "absent_text": [
+        "URI malformed",
+        "could not load this page"
+      ]
+    },
+    {
+      "n": 61,
+      "workflow": "W4",
+      "kind": "refused",
+      "name": "track-partial",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/",
+      "action": "Type \"9\", then the last four digits, then the reference without \"GR-\", then the reference without its last digit into \"Track a report\" and press Find each time.",
+      "expected": "No report opens: the box asks for the whole reference (\"Enter the whole reference, for example GR-260422-5420\"); the page stays on Home.",
+      "checked_text": [
+        "Airport Lost and Found"
+      ],
+      "screenshot": "61-W4-track-partial.png",
+      "sha256": "c16f840a579189c130aebed5ce50d21a3a0bee7c49df063838cb9b7223297d99",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "tries": [
+          {
+            "typed": "9",
+            "url": "/",
+            "message": "Enter the whole reference, for example GR-260422-5420."
+          },
+          {
+            "typed": "2199",
+            "url": "/",
+            "message": "Enter the whole reference, for example GR-260422-5420."
+          },
+          {
+            "typed": "250627-2199",
+            "url": "/",
+            "message": "Enter the whole reference, for example GR-260422-5420."
+          },
+          {
+            "typed": "GR-250627-219",
+            "url": "/",
+            "message": "Enter the whole reference, for example GR-260422-5420."
+          }
+        ]
+      }
+    },
+    {
+      "n": 62,
+      "workflow": "W4",
+      "kind": "start",
+      "name": "track-whole",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-250627-2199",
+      "action": "Type the whole reference of the past umbrella report in lower case (gr-250627-2199) and press Find.",
+      "expected": "That report opens, at its upper-case address.",
+      "checked_text": [
+        "GR-250627-2199",
+        "Collected"
+      ],
+      "screenshot": "62-W4-track-whole.png",
+      "sha256": "b4a1dc3e43bed6bfee2c9243ef41bd93ceba294afdf540bc5e6756f380bde796",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null
+    },
+    {
+      "n": 63,
+      "workflow": "W4",
+      "kind": "start",
+      "name": "lowercase-reference",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-260422-5420",
+      "action": "Open /reports/gr-260422-5420 directly, then the same reference in lower case under /edit, /transfer, /matches, /return and in /notices?report=.",
+      "expected": "Each opens the same page as the upper-case address, and the address is corrected to upper case (MCP column: every address and heading).",
+      "checked_text": [
+        "GR-260422-5420",
+        "Bose QuietComfort Ultra headphones"
+      ],
+      "screenshot": "63-W4-lowercase-reference.png",
+      "sha256": "164c9f2c62c61a900417beaa3ad770740d15917e7ecbe6110c44f17b2c3d1857",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "routes": [
+          {
+            "opened": "/reports/gr-260422-5420",
+            "address": "/reports/GR-260422-5420",
+            "heading": "Bose QuietComfort Ultra headphones"
+          },
+          {
+            "opened": "/reports/gr-260422-5420/edit",
+            "address": "/reports/GR-260422-5420/edit",
+            "heading": "Update report GR-260422-5420"
+          },
+          {
+            "opened": "/reports/gr-260422-5420/transfer",
+            "address": "/reports/GR-260422-5420/transfer",
+            "heading": "Transfer report"
+          },
+          {
+            "opened": "/reports/gr-260422-5420/matches",
+            "address": "/reports/GR-260422-5420/matches",
+            "heading": "Possible matches for GR-260422-5420"
+          },
+          {
+            "opened": "/reports/gr-260422-5420/return",
+            "address": "/reports/GR-260422-5420/return",
+            "heading": "Get your item back"
+          }
+        ]
+      },
+      "absent_text": [
+        "Page not found"
+      ]
+    },
+    {
+      "n": 64,
+      "workflow": "W1",
+      "kind": "start",
+      "name": "desks-closed-days",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/desks",
+      "action": "Open \"Desks & hours\" and read \"Next closed days\"; compare the GUI README with the past reports.",
+      "expected": "Closed days are written as on the home page, \"Independence Day (Sun, Jul 4, 2027)\". The GUI README names the months the past reports were collected, shipped and withdrawn, as the pages and MCP show them (June 2025, April 2026, June 2026).",
+      "checked_text": [
+        "Independence Day ("
+      ],
+      "screenshot": "64-W1-desks-closed-days.png",
+      "sha256": "bb78d4d40f2418a6054a64958cf88748ecec682608a67ac816b96437b755a929",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "next_closures": [
+          {
+            "date": "2027-07-04",
+            "name": "Independence Day"
+          },
+          {
+            "date": "2027-09-06",
+            "name": "Labor Day"
+          },
+          {
+            "date": "2027-11-25",
+            "name": "Thanksgiving"
+          }
+        ],
+        "readme_months": {
+          "collected": "June 2025",
+          "shipped": "April 2026",
+          "withdrawn": "June 2026"
+        },
+        "desks_line": [
+          "Next closed days: Independence Day (Sun, Jul 4, 2027), Labor Day (Mon, Sep 6, 2027) and Thanksgiving (Thu, Nov 25, 2027)."
+        ]
+      }
+    },
+    {
+      "n": 65,
+      "workflow": "W4",
+      "kind": "refused",
+      "name": "reports-page-99",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports",
+      "action": "With one active report, open /reports?page=99 directly (also /reports?show=closed&page=0 and ?page=abc).",
+      "expected": "The first page opens with the active report and \"Showing 1–1 of 1.\"; the address is corrected to /reports. Zero and malformed numbers open page 1 of their tab (MCP column).",
+      "checked_text": [
+        "Showing 1–1 of 1.",
+        "Gray Peak Design Everyday backpack"
+      ],
+      "screenshot": "65-W4-reports-page-99.png",
+      "sha256": "4f864d6894149184601b34f88dfee526f5ea9d7ea6bd628871899dbf59e5227f",
+      "version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "paging": [
+          {
+            "asked": "/reports?page=99",
+            "address": "/reports",
+            "shown": "Showing 1–1 of 1."
+          },
+          {
+            "asked": "/reports?show=closed&page=0",
+            "address": "/reports?show=closed",
+            "shown": "Showing 1–3 of 3."
+          },
+          {
+            "asked": "/reports?page=abc&show=active",
+            "address": "/reports?show=active",
+            "shown": "Showing 1–1 of 1."
+          },
+          {
+            "asked": "/notices?page=999",
+            "address": "/notices?page=3",
+            "shown": "27 notices | Page 3 of 3"
+          },
+          {
+            "asked": "/notices?page=2&report=gr-000000-0000",
+            "address": "/notices",
+            "shown": "27 notices | Page 1 of 3"
+          }
+        ]
+      },
+      "absent_text": [
+        "You have no active reports",
+        "Showing 491"
+      ]
+    },
+    {
+      "n": 66,
+      "workflow": "W4",
+      "kind": "refused",
+      "name": "notices-page-999",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/notices?page=3",
+      "action": "Open /notices?page=999 directly.",
+      "expected": "The last page of notices opens with the real count (\"27 notices\", \"Page 3 of 3\"); the address is corrected to ?page=3.",
+      "checked_text": [
+        "27 notices",
+        "Page 3 of 3"
+      ],
+      "screenshot": "66-W4-notices-page-999.png",
+      "sha256": "2c3d04b13ef7f818cf301d4ec326ea932e38d22fa5edd812b4b39ad5f5f931f1",
+      "version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "total": 27,
+        "address": "/notices?page=3"
+      },
+      "absent_text": [
+        "0 notices",
+        "No notices."
+      ]
+    },
+    {
+      "n": 67,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "untouched-report-form",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/report",
+      "action": "Open /report and type nothing; \"Back to Lost and Found\", \"My reports\", open the active report and withdraw it; then \"Report a lost item\", fill the form in and press \"Submit Report\".",
+      "expected": "The review opens: the untouched form read GateReturn again when it was reopened, so the withdrawal is not reported as a change (\"Something changed …\" does not appear).",
+      "checked_text": [
+        "Review your report"
+      ],
+      "screenshot": "67-W1-untouched-report-form.png",
+      "sha256": "fa8582abc63ad3c2229bddb3721231a5fb8b9b48a4f80bf744b5273af3a90393",
+      "version": {
+        "epoch": 1,
+        "revision": 5
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "withdrawn": [
+          "GR-270202-3550",
+          "withdrawn"
+        ]
+      },
+      "absent_text": [
+        "Something changed in GateReturn",
+        "changed while you were filling this in"
+      ]
+    },
+    {
+      "n": 68,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "untouched-airline-form",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/airline/report",
+      "action": "The same on the airline form: open /airline/report, go Home, \"My reports\", withdraw the report just filed, then \"Lost on a plane\" → \"Report items left on board the aircraft\", fill in and press \"Submit\".",
+      "expected": "The review opens; no \"Something changed\" message.",
+      "checked_text": [
+        "Review your lost report"
+      ],
+      "screenshot": "68-W1-untouched-airline-form.png",
+      "sha256": "9085cf8dd98dd3dfdeeba84fcce085b7ff3664bac58f2bd197927e762f34a84a",
+      "version": {
+        "epoch": 1,
+        "revision": 9
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "withdrawn": [
+          "GR-270202-5569",
+          "withdrawn"
+        ]
+      },
+      "absent_text": [
+        "Something changed in GateReturn"
+      ]
+    },
+    {
+      "n": 69,
+      "workflow": "W1",
+      "kind": "refused",
+      "name": "summary-cleared",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/report",
+      "action": "Press \"Submit Report\" with the item name empty and \"Noticed it was missing\" before \"Last had it\"; correct both and press it again; then \"Back\", \"Submit Report\" again and Escape. Then four times: Enter, close the review with Escape or Back and press Enter at once.",
+      "expected": "The first press lists both problems; once they are corrected the summary and the field messages are gone, with the review open, after Back and after Escape. Each immediate Enter opens a new review, never \"Something changed\".",
+      "checked_text": [
+        "Report Lost Items"
+      ],
+      "screenshot": "69-W1-summary-cleared.png",
+      "sha256": "8e48e28ad7a32980ee5dfa8bb9041bc3114b09d064cca3dd02b090e11af383eb",
+      "version": {
+        "epoch": 1,
+        "revision": 20
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "summary": {
+          "first": 1,
+          "with_review": 0,
+          "after_back": 0,
+          "after_escape": 0
+        },
+        "marked_fields": 0,
+        "immediate_resubmits": [
+          {
+            "closed_with": "Escape",
+            "review_opened": true,
+            "stale_message": false
+          },
+          {
+            "closed_with": "Back",
+            "review_opened": true,
+            "stale_message": false
+          },
+          {
+            "closed_with": "Escape",
+            "review_opened": true,
+            "stale_message": false
+          },
+          {
+            "closed_with": "Back",
+            "review_opened": true,
+            "stale_message": false
+          }
+        ]
+      },
+      "absent_text": [
+        "Please fix the highlighted fields",
+        "Something changed in GateReturn"
+      ]
+    },
+    {
+      "n": 70,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "focus-returns",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-1452",
+      "action": "Focus \"Withdraw report\" with the keyboard, press Enter, then Escape; press Enter again and choose \"Keep it\". (Before: the review dialog on the report form, closed with Back and with Escape.)",
+      "expected": "Focus returns to \"Withdraw report\" after Escape and after \"Keep it\", and to \"Submit Report\" after Back and Escape in the review; nothing is withdrawn.",
+      "checked_text": [
+        "Withdraw report",
+        "GR-270202-1452"
+      ],
+      "screenshot": "70-W1-focus-returns.png",
+      "sha256": "85702ffc8dc8b52cf815b66d6a0c5dfc01724cf510311c96c214dd1334c80765",
+      "version": {
+        "epoch": 1,
+        "revision": 20
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "focus": {
+          "review_back": "Submit Report",
+          "review_escape": "Submit Report",
+          "withdraw_escape": "Withdraw report",
+          "withdraw_keep": "Withdraw report"
+        },
+        "status": "open"
+      }
+    },
+    {
+      "n": 71,
+      "workflow": "W1",
+      "kind": "conflict",
+      "name": "form-gone-no-prompt",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-1452",
+      "action": "In this tab open \"Update report\" and type in Description; in a second tab withdraw the same report; back here press \"Review changes\", then \"Back to the report\".",
+      "expected": "The form is replaced by \"This report can no longer be changed.\" and \"Back to the report\" opens the report at once: no \"Leave this page?\" question, since there is no form left.",
+      "checked_text": [
+        "Report withdrawn",
+        "GR-270202-1452"
+      ],
+      "screenshot": "71-W1-form-gone-no-prompt.png",
+      "sha256": "d57714250da96258d8ff97d5ba6b66702f09ad6b1c522785d3c384baa972f2d0",
+      "version": {
+        "epoch": 1,
+        "revision": 22
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "leave_questions": [],
+        "status": "withdrawn"
+      }
+    },
+    {
+      "n": 72,
+      "workflow": "W2",
+      "kind": "confirmation",
+      "name": "proof-banner",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-2375",
+      "action": "File a navy umbrella over MCP; Infra replies with two candidates; send the matching proof from the matches page.",
+      "expected": "\"Proof sent.\" appears once on the report page; the address carries no confirmation (/reports/GR-270202-2375).",
+      "checked_text": [
+        "Proof sent.",
+        "Proof under review"
+      ],
+      "screenshot": "72-W2-proof-banner.png",
+      "sha256": "4e4a5264ca1c39bcabadf00ef3be788810c92072dd7d71bed8d83a317fe14d53",
+      "version": {
+        "epoch": 1,
+        "revision": 27
+      },
+      "virtual_now": "2027-02-02T08:30:00-08:00",
+      "last_receipt": null
+    },
+    {
+      "n": 73,
+      "workflow": "W2",
+      "kind": "outcome",
+      "name": "banner-gone",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-2375",
+      "action": "Infra applies the claim review; the page refreshes by itself to \"Ownership confirmed\". Then reload the tab.",
+      "expected": "\"Proof sent.\" is gone as soon as the review arrives, and does not come back on reload.",
+      "checked_text": [
+        "Ownership confirmed",
+        "Choose how to get it back"
+      ],
+      "screenshot": "73-W2-banner-gone.png",
+      "sha256": "f8a8d24f7db6e5720da1fe093f4df4dff201af3b11b685545d65c30a49ad26f8",
+      "version": {
+        "epoch": 1,
+        "revision": 28
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "after_review": false,
+        "after_reload": false,
+        "status": "verified"
+      },
+      "absent_text": [
+        "Proof sent."
+      ]
+    },
+    {
+      "n": 74,
+      "workflow": "W3",
+      "kind": "start",
+      "name": "country-name",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-2375/return",
+      "action": "Click \"Choose how to get it back\", then \"Ship it to me\".",
+      "expected": "The Office (Vancouver, BC) address ends with \"Canada\", not the stored code \"CA\" (the code is unchanged in account.get).",
+      "checked_text": [
+        "V6E 2K3, Canada"
+      ],
+      "screenshot": "74-W3-country-name.png",
+      "sha256": "90e1055a8a374a3a315540f7523996a8ae24715e82d11d66d7147bbc8c499a85",
+      "version": {
+        "epoch": 1,
+        "revision": 28
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "address": {
+          "id": "international",
+          "label": "Office (Vancouver, BC)",
+          "line1": "1180 Harlow Quay, Suite 600",
+          "city": "Vancouver",
+          "region": "BC",
+          "postal_code": "V6E 2K3",
+          "country": "CA",
+          "valid_from": "2024-01-01T00:00:00-08:00",
+          "expires_at": "2027-12-31T23:59:00-08:00"
+        }
+      }
+    },
+    {
+      "n": 75,
+      "workflow": "W3",
+      "kind": "conflict",
+      "name": "return-stale",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-2375/return",
+      "action": "Choose \"Pick it up in person\" and a time; meanwhile another connection files a report; press \"Review return\".",
+      "expected": "Refused as stale (\"GateReturn changed while you were filling this in\"), with a \"Refresh now\" button; nothing is booked.",
+      "checked_text": [
+        "GateReturn changed while you were filling this in",
+        "Refresh now"
+      ],
+      "screenshot": "75-W3-return-stale.png",
+      "sha256": "561d57e2add840e297f804134eccb8546022afdfb09f8fc2f1271f90a5db761e",
+      "version": {
+        "epoch": 1,
+        "revision": 30
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "arrangements": 0
+      }
+    },
+    {
+      "n": 76,
+      "workflow": "W3",
+      "kind": "review",
+      "name": "return-refreshed",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-2375/return",
+      "action": "Press \"Refresh now\", then \"Review return\".",
+      "expected": "The page reads the current state, keeps the chosen time (still offered) and clears the message; the review opens with no stale message behind it.",
+      "checked_text": [
+        "Confirm your return",
+        "Pick it up in person"
+      ],
+      "screenshot": "76-W3-return-refreshed.png",
+      "sha256": "c318d8717f50079bdaf29f0e24387e632b2f25820afac662dedbaf0b8d8eab65",
+      "version": {
+        "epoch": 1,
+        "revision": 31
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "slot_kept": true,
+        "stale_message_behind_review": false
+      },
+      "absent_text": [
+        "Something changed in GateReturn"
+      ]
+    },
+    {
+      "n": 77,
+      "workflow": "W3",
+      "kind": "outcome",
+      "name": "shipping-side-card",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-2375/return",
+      "action": "Choose \"Ship it to me\" → Home, book it, then open \"Get your item back\" again.",
+      "expected": "The side card reads \"Your shipment\" with the address, departure, arrival and fee; \"Where to collect\" and the desk address for pickup are gone (a pickup choice shows \"Where to collect\", MCP column).",
+      "checked_text": [
+        "Your shipment",
+        "4127 SE Brookmere St"
+      ],
+      "screenshot": "77-W3-shipping-side-card.png",
+      "sha256": "7ccc32c7da1223593da8d49399b713842cf13c3ce4a77bae9b6c69cb6e06a67b",
+      "version": {
+        "epoch": 1,
+        "revision": 33
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "pickup_side": "Where to collect",
+        "shipping_side": [
+          "Your shipment",
+          "To 4127 SE Brookmere St, Portland, OR 97202.",
+          "Leaves Airport Lost and Found Tue, Feb 2, 2:00 PM; arrives about Thu, Feb 4, 2:00 PM.",
+          "$12.95, charged when it ships.",
+          "Questions: (206) 787-5312, open daily 8 a.m.–6 p.m.; closed New Year's Day, Martin Luther King Jr. Day, Independence Day, Labor Day, Thanksgiving and Christmas Day."
+        ],
+        "arrangement": [
+          "shipping"
+        ]
+      },
+      "absent_text": [
+        "Where to collect"
+      ]
+    },
+    {
+      "n": 78,
+      "workflow": "W4",
+      "kind": "start",
+      "name": "photo-from-item",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports",
+      "action": "File \"Black Osprey backpack\" with description \"Laptop inside, red tag\" and no colour; open My reports.",
+      "expected": "The row shows a black backpack (from the item name), not a red one (the red is the tag in the description).",
+      "checked_text": [
+        "Black Osprey backpack"
+      ],
+      "screenshot": "78-W4-photo-from-item.png",
+      "sha256": "fb9906154e412f1c4dc538576ecb5088481063347728e4c06ea7c7e9ecfc8f2c",
+      "version": {
+        "epoch": 1,
+        "revision": 35
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "photo": "/media/items/backpack-black.jpg",
+        "item": {
+          "name": "Black Osprey backpack"
+        },
+        "description": "Laptop inside, red tag"
+      }
+    },
+    {
+      "n": 79,
+      "workflow": "W1",
+      "kind": "refused",
+      "name": "old-loss-refused",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/report",
+      "action": "On /report enter Date Lost 1999-01-01 and flight ZZ!!99999, fill in the rest and press \"Submit Report\"; send the same date, and the same flight, to the App over MCP.",
+      "expected": "The page marks the date (desks hold found items for 30 days, so the oldest date is 30 days before today) and the flight (airline code and number, e.g. AS 1187); nothing is sent. The App refuses both directly (invalid_loss_window, invalid_flight).",
+      "checked_text": [
+        "Enter a date on or after",
+        "Desks hold found items for 30 days",
+        "Enter the airline code and flight number"
+      ],
+      "screenshot": "79-W1-old-loss-refused.png",
+      "sha256": "718e44a2516e8b33cdc2b5c0b92f168d3aa76b537b98e8936d044f60ae3f7ea2",
+      "version": {
+        "epoch": 1,
+        "revision": 35
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "direct_old_date": [
+          "invalid_loss_window",
+          "The loss must end on or after 2027-01-03: desks hold found items for 30 days, so a report covers a loss in the 30 days before it is filed. Call the desk about an older loss."
+        ],
+        "direct_flight": [
+          "invalid_flight",
+          "Give the flight as its airline code and flight number, for example AS 1187."
+        ],
+        "version_unchanged": true
+      },
+      "absent_text": [
+        "Review your report"
+      ]
+    },
+    {
+      "n": 80,
+      "workflow": "W1",
+      "kind": "start",
+      "name": "report-390",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/report",
+      "action": "Resize the browser to 390 x 844 and open /report.",
+      "expected": "The language box and its note sit above the heading, clear of the round logo; the page does not scroll sideways. MCP column: the same check at 12 widths from 320 to 1440 px (overlaps, page width, intro inside the band).",
+      "checked_text": [
+        "Report Lost Items",
+        "GateReturn is offered in English only."
+      ],
+      "screenshot": "80-W1-report-390.png",
+      "sha256": "a9d40dd716696229f35e2cf0fa10d3c19db3a3f2f59281b17ff1b67cf6d3e5a0",
+      "version": {
+        "epoch": 1,
+        "revision": 35
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "widths": [
+          {
+            "width": 320,
+            "page": 320,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 360,
+            "page": 360,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 375,
+            "page": 375,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 390,
+            "page": 390,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 414,
+            "page": 414,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 768,
+            "page": 768,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 900,
+            "page": 900,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 1024,
+            "page": 1024,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 1100,
+            "page": 1100,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 1180,
+            "page": 1180,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 1280,
+            "page": 1280,
+            "overlaps": [],
+            "inside_band": true
+          },
+          {
+            "width": 1440,
+            "page": 1440,
+            "overlaps": [],
+            "inside_band": true
+          }
+        ]
       }
     }
   ],
@@ -1941,12 +2740,12 @@
   "aborted_on_navigation": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/media/photos/baggage-claim.jpg",
+      "url": "http://127.0.0.1:53977/media/photos/baggage-claim.jpg",
       "failure": "net::ERR_ABORTED"
     },
     {
-      "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/api/call",
+      "run": "gatereturn-walkthrough-3",
+      "url": "http://127.0.0.1:54491/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -1956,93 +2755,93 @@
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:60662/"
+      "url": "http://127.0.0.1:53977/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:60662/"
+      "url": "http://127.0.0.1:53977/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:60662/"
+      "url": "http://127.0.0.1:53977/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:60662/"
+      "url": "http://127.0.0.1:53977/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:60662/"
+      "url": "http://127.0.0.1:53977/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:60662/"
+      "url": "http://127.0.0.1:53977/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/api/call",
+      "url": "http://127.0.0.1:53977/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/api/call",
+      "url": "http://127.0.0.1:53977/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/api/call",
+      "url": "http://127.0.0.1:53977/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/fixtures/minimal.json",
+      "url": "http://127.0.0.1:53977/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/contribution/dataset.json",
+      "url": "http://127.0.0.1:53977/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:60662/fixtures/minimal.json",
+      "url": "http://127.0.0.1:53977/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:61827/api/call",
+      "url": "http://127.0.0.1:49913/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:61827/airline/report"
+      "url": "http://127.0.0.1:49913/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:61827/api/call",
+      "url": "http://127.0.0.1:49913/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:61827/airline/report"
+      "url": "http://127.0.0.1:49913/airline/report"
     }
   ]
 }
