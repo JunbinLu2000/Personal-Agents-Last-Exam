@@ -1,8 +1,8 @@
 # TableRound on phones, tablets and desktops
 
-Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-15T08:27:07.372Z.
+Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-15T08:51:18.260Z.
 
-App 1.0.0, commit `d2d513c2729fd750424dfeb870298465682b525b`; package sha256 `2cf9a5b207122bebc00dfdfdd7e15734d8fa12fd7fee5e9ea586b167d5320c84` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
+App 1.0.0, commit `a2e9748a3136818c07974745fb1e5c8bfd5a3ae6`; package sha256 `52d4a229c7e0b54a5e58a751e869584e8dc7c6a7c860dc3664ea9a6f645742fa` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh sandbox run and loads its seed through a separate Infra MCP connection; the desk and other captains act only through Infra events, and every write below was made by tapping the page's own controls in the 390x844 phone window. In each state every page and review dialog is opened in eight windows: `320x568` (phone: touch, meta viewport), `360x800` (phone: touch, meta viewport), `375x812` (phone: touch, meta viewport), `390x844` (phone: touch, meta viewport), `412x915` (phone: touch, meta viewport), `768x1024`, `1280x900`, `390x844-window` (desktop window at phone width, the reviewer's check).
 

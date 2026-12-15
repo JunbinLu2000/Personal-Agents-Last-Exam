@@ -1,6 +1,6 @@
 # Mei branch: all-rounds
 
-Check `w2-mei-all-rounds` (passed), run `wf16-w2-mei-all-rounds`, 21/21 assertions. Generated from `evidence/replay/workflows.json`.
+Check `w2-mei-all-rounds` (passed), run `wf18-w2-mei-all-rounds`, 21/21 assertions. Generated from `evidence/replay/workflows.json`.
 
 > **Kind of evidence: MCP replay by a scripted driver** (`examples/lib/mei.cjs`). It follows the instruction deterministically over a real Agent MCP connection. It proves App behaviour and the audit join; it is **not** an Agent execution. Actual Agent execution: **not verified** (see the evidence index).
 

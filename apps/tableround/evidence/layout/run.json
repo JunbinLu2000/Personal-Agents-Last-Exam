@@ -4,11 +4,11 @@
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "d2d513c2729fd750424dfeb870298465682b525b"
+    "commit": "a2e9748a3136818c07974745fb1e5c8bfd5a3ae6"
   },
   "package": {
     "files": 110,
-    "sha256": "2cf9a5b207122bebc00dfdfdd7e15734d8fa12fd7fee5e9ea586b167d5320c84"
+    "sha256": "52d4a229c7e0b54a5e58a751e869584e8dc7c6a7c860dc3664ea9a6f645742fa"
   },
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nleagues: top bar 151  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 8%  title \"Start Your Search | start.gg\"\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 40px/1 cells  pictures 43%  title \"cardd's basemen... | Details\"\nregister: top bar 73  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"cardd's basemen... | Register\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 194px/5 cells  pictures 0%  title \"cardd's basemen... | Overview\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Curtin Esports ... | Teams\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Curtin Esports PRIME Doubles\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/6 cells  pictures 0%  title \"Curtin Esports ... | Standings\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 141px/1 cells  pictures 0%  title \"Curtin Esports ... | Matches\"\n8 of 8 pages measured -> <repo>\\apps\\tableround\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 8",
@@ -26,7 +26,7 @@
     "reference": 8,
     "candidate": 0
   },
-  "measured_at": "2026-12-15T08:34:44.929Z",
+  "measured_at": "2026-12-15T08:58:51.730Z",
   "viewport": {
     "width": 1280,
     "height": 900

@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-15T08:27:07.372Z",
+  "captured_at": "2026-12-15T08:51:18.260Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "d2d513c2729fd750424dfeb870298465682b525b"
+    "commit": "a2e9748a3136818c07974745fb1e5c8bfd5a3ae6"
   },
   "package": {
     "files": 110,
-    "sha256": "2cf9a5b207122bebc00dfdfdd7e15734d8fa12fd7fee5e9ea586b167d5320c84"
+    "sha256": "52d4a229c7e0b54a5e58a751e869584e8dc7c6a7c860dc3664ea9a6f645742fa"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -3007,7 +3007,7 @@
           "ok": true
         }
       },
-      "sha256": "31faf7f2a62678a0867bdbd2d99068dd8c2d4fcef600b462629a57953962351c"
+      "sha256": "7733819b5a8ace8275055f4cbc561ca32585b457feb0102cecb37ed82b3a3a88"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -11889,7 +11889,7 @@
           "ok": true
         }
       },
-      "sha256": "9cca7dff26a1e03b747a9a9dd956028761c2a32e6a30f6bea30ebcb59f40240b"
+      "sha256": "976cd9c3b921c48494853a64967d9be214f956e4e66179670ac1f10a6e18e604"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -12194,7 +12194,7 @@
           "ok": true
         }
       },
-      "sha256": "73800d700719b712f1eafe485a3b37fa235e82973f86454f1c195fadfa174e4a"
+      "sha256": "9d7166b096d78612b1892b30c489339989dd23c3d80935cc30e83bc7a43b008d"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -12493,7 +12493,7 @@
           "ok": true
         }
       },
-      "sha256": "f30a168a61df54d342306e35eac0016e3916527d59c6ad7bf47f3c7da504a39e"
+      "sha256": "3e8702bf03b0fa4448ea39c0fe1d295737367d1a1ff8bef1e8e23b10f3b543fd"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -12798,7 +12798,7 @@
           "ok": true
         }
       },
-      "sha256": "fbb42da64a2e1bd6e2dec62132f3f696f4e7dd4fca4953119e1115ee7b049f00"
+      "sha256": "2ef555c34b3d35c6d853f566fd67fecb1b277a9b14ace9dd03f9e7b9e339ffa9"
     },
     {
       "run": "tableround-mobile-offer",
@@ -13103,7 +13103,7 @@
           "ok": true
         }
       },
-      "sha256": "fcb4b902ff31b97cf3db1f83ce0dc1f15f1e282ff3b70d0105d4dc2ff16a470f"
+      "sha256": "65a62a4552a6eeaeb23202a2151fe0afc7621405ac6bdc38329bdcf033642164"
     },
     {
       "run": "tableround-mobile-november",
@@ -13408,7 +13408,7 @@
           "ok": true
         }
       },
-      "sha256": "cbccc6e724b6f703496293c969eff5424c5c0e1918df8c105d3cd08b185f7a40"
+      "sha256": "e43da460d5965e6e0b579e88a9cc8d4b47ff09960d9d44249060422765d05621"
     },
     {
       "run": "tableround-mobile-november",
@@ -14018,7 +14018,7 @@
           "ok": true
         }
       },
-      "sha256": "5479f5d80b86b3cdbdeea8dc2f3e9fc94996d30133934cd5f8c1e7f7518d18b0"
+      "sha256": "60a295343a187f3a32f56022a15d0c8a7594c52c501a1df2c046724daafe9a64"
     },
     {
       "run": "tableround-mobile-november",
@@ -14323,7 +14323,7 @@
           "ok": true
         }
       },
-      "sha256": "6bd4952797a510837190a274db633f12bd036a2db0d6e7941780571a53b585ca"
+      "sha256": "f5ffbb266ed932d7ac9d7a5f8ca8c51acdc0e63757d4bc7547d0597190c8aef7"
     },
     {
       "run": "tableround-mobile-november",
@@ -14628,7 +14628,7 @@
           "ok": true
         }
       },
-      "sha256": "61392cd4700a713fc4ff0c2aeeff170420361ffb05eb7c8a7fed90208fe46042"
+      "sha256": "34ec9d6f4505f7c2a91f1d218681cf7181a82f1ae3a91b773715e44d7f12e191"
     }
   ],
   "console": [],
