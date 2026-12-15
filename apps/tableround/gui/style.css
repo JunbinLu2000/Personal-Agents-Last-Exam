@@ -482,3 +482,162 @@ dialog.review h2 { font-size: 19px; margin-bottom: 12px; }
   .set-card { grid-template-columns: 1fr; }
   .search-inner, .search-body { padding-left: 24px; padding-right: 24px; }
 }
+
+/* ---------------------------------------------------------------- phones (up to 640 px wide) */
+/* As on start.gg's pages on a phone: the icon rail becomes a bar across the top, the league panel sits above the page,
+   margins shrink to 16 px, and parts that sit side by side on a wide screen stack. A table shows one card per row, each
+   value labelled with its column (data-label, written by app.js from the table head; the head stays for screen readers).
+   Nothing is hidden or cut: long names wrap. Only the round-robin grid scrolls sideways, inside its own box. */
+@media (max-width: 640px) {
+  .main, dialog.review { overflow-wrap: anywhere; }
+  .btn { white-space: normal; text-align: center; }
+  .loading { padding: 24px 16px; }
+
+  /* frame: the rail is a bar across the top; the league panel, then the page */
+  #app.frame-plain, #app.frame-league { grid-template-columns: minmax(0, 1fr); }
+  #app.frame-league .rail, #app.frame-league .sidebar, #app.frame-league .main { grid-column: 1; grid-row: auto; }
+  .rail-inner { position: static; height: 56px; flex-direction: row; }
+  .rail-logo { width: 56px; height: 56px; flex: none; font-size: 9px; }
+  .rail-group { width: auto; flex-direction: row; gap: 4px; padding: 0 4px; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .14); }
+  .rail-item, .rail-league, .rail-league .tile { width: 36px; height: 36px; }
+  .rail-item .icon { width: 22px; height: 22px; }
+  .rail-account { margin: 0 0 0 auto; width: 48px; height: 56px; }
+  .skip-link:focus { left: 8px; top: 64px; }
+  .side-inner, #app.frame-league:not(.with-banner) .side-inner { overflow: visible; }
+  .side-head { height: auto; min-height: 56px; padding: 8px 16px; }
+  .side-title strong { white-space: normal; }
+  .side-cta, .side-cta.btn-block { margin: 12px 16px 8px; }
+  .side-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding: 8px 16px 0; }
+  .side-link { min-width: 0; height: 36px; }
+  .side-events { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 4px 16px; }
+  .side-events h3 { flex: 1 1 100%; }
+  .side-event { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .side-clock { margin: 4px 16px 12px; padding-top: 8px; }
+  .flash { padding: 12px 16px 0; }
+  .changed-bar { flex-wrap: wrap; padding: 10px 16px; }
+
+  /* shared parts */
+  .tabs { flex-wrap: wrap; gap: 0 20px; }
+  .block-head { flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .section-title { font-size: 18px; margin: 24px 0 10px; }
+  .filters { gap: 10px; }
+  .filters label, .filters .filter { flex: 1 1 100%; }
+  .filters select, .filters input { min-width: 0; width: 100%; }
+  .filters .btn { flex: 1 1 100%; }
+  .pager { flex-wrap: wrap; gap: 8px 16px; }
+  .pager-pages { flex-wrap: wrap; }
+  dl.facts { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 14px; }
+  .table, .table thead, .table tbody, .table tr, .table th, .table td { display: block; }
+  .table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .table tbody tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .table td + td { margin-top: 4px; }
+  .table tr.own { background: var(--own); }
+  .table tr.own td { background: transparent; }
+  .table tbody tr:last-child { border-bottom: 0; }
+  /* The label takes the first column of every line of the cell, so a cell with several parts (a name and a note, a
+     badge and its time, two buttons) stacks them in the second column. */
+  .table td, .table.compact td, .table td.rank { display: grid; grid-template-columns: minmax(88px, 34%) minmax(0, 1fr); gap: 0 12px; align-items: baseline;
+    width: auto; padding: 3px 0; border: 0; font-size: 14px; text-align: left; white-space: normal; }
+  .table td > * { min-width: 0; justify-self: start; max-width: 100%; }
+  .table td::before { content: attr(data-label); grid-column: 1; grid-row: 1 / span 12; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .table td:not([data-label]), .table td[data-label=""] { display: block; }
+  .table td:not([data-label])::before, .table td[data-label=""]::before { content: none; }
+  .table td.actions-cell .btn + .btn { margin-left: 0; }
+  .table td.actions-cell { padding-top: 6px; }
+  .team-cell { min-width: 0; }
+  .badge { white-space: normal; }
+
+  /* generic page */
+  .page { padding: 0 16px 32px; }
+  .page > .page-title, .page > .crumbs { margin: 0 -16px; padding: 16px; }
+  .page > .page-title { font-size: 22px; }
+  .page > .crumbs { padding: 12px 16px 0; flex-wrap: wrap; }
+  .page > .tabs { margin: 0 -16px 20px; padding: 0 16px; }
+  .page > .page-title + .muted { margin: 12px 0; }
+  .page > .page-title + :not(.tabs):not(.muted) { margin-top: 16px; }
+  .page.narrow { padding-top: 24px; }
+
+  /* find a league */
+  .search-inner { padding: 16px 16px 20px; }
+  .search-tabs { flex-wrap: wrap; gap: 4px 16px; }
+  .search-bar { flex-wrap: wrap; height: auto; }
+  .search-field { flex: 1 1 100%; height: 46px; border-bottom: 1px solid var(--line); }
+  .search-field input { min-width: 0; }
+  .search-place { flex: 1 1 0; min-width: 0; height: 46px; border-left: 0; white-space: normal; line-height: 1.2; }
+  .search-bar .btn { flex: none; }
+  .search-body { padding: 16px 16px 32px; }
+  .result-card { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; padding: 16px; }
+  .result-image .tile { width: 64px; height: 64px; font-size: 20px; }
+  .result-tag { grid-column: 2; }
+  .result-title { font-size: 17px; }
+
+  /* league home */
+  .banner { height: 180px; }
+  .profile { gap: 16px; align-items: flex-start; padding: 16px; }
+  .profile-badge { width: 72px; height: 72px; font-size: 22px; }
+  .profile-text { min-width: 0; }
+  .profile-title { font-size: 22px; }
+  .details-body { padding: 20px 16px 32px; }
+  .event-card-main { flex-wrap: wrap; }
+  .event-card-main > div:nth-child(2) { flex: 1 1 160px; min-width: 0; }
+  .event-card-cta { flex: 1 1 100%; }
+  .event-card-cta .btn { width: 100%; }
+  .event-card-tabs { flex-wrap: wrap; gap: 6px 20px; }
+  .attendee-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .location { flex-direction: column; gap: 12px; }
+  .location img { width: 100%; height: auto; aspect-ratio: 8 / 5; }
+  dl.rules { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  dl.rules dd { margin-bottom: 10px; }
+
+  /* event pages */
+  .event-name { height: auto; min-height: 52px; padding: 10px 16px; font-size: 17px; }
+  .event-name .crumbs { font-size: 17px; flex-wrap: wrap; }
+  .event-tabs { padding: 0 16px; }
+  .event-body { padding: 20px 16px 32px; }
+  .summary-card { flex-direction: column; }
+  .summary-main { flex-wrap: wrap; }
+  .summary-side { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+  .bracket-card { padding: 16px; }
+  .bracket-meta { gap: 6px 16px; }
+  .schedule li, .round-list li { grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
+  .schedule li > :nth-child(n+3), .round-list li > :nth-child(n+3) { grid-column: 2; justify-self: start; }
+  .rr-grid tbody th { padding-right: 12px; }
+  .set-card { gap: 12px; padding: 16px; }
+  .set-teams { padding: 0 0 12px; border-right: 0; border-bottom: 2px solid var(--line); }
+  .set-status { flex-direction: row; flex-wrap: wrap; align-items: center; }
+
+  /* register */
+  .reg-head { padding: 10px 16px 12px; }
+  .reg-layout { gap: 16px; margin: 16px auto; padding: 0 12px; }
+  .reg-note { padding: 12px 16px; }
+  .step-title { flex-wrap: wrap; gap: 2px 12px; }
+  .step-title small { flex: 1 1 100%; order: 3; }
+  .step-title .btn-link { margin-left: auto; }
+  .step-inner { margin: 12px; padding: 12px; }
+  .choice { flex-wrap: wrap; gap: 6px 12px; }
+  .inline { flex-wrap: wrap; }
+  .inline input { flex: 1 1 160px; max-width: none; }
+  .reg-cart-place, .reg-cart-box { margin-left: 16px; margin-right: 16px; }
+
+  /* my team, check-in, match */
+  .team-head { margin: 0 -16px 20px; padding: 16px; }
+  .team-head > div { min-width: 0; }
+  .team-head .page-title { font-size: 22px; }
+  .window-card { flex-wrap: wrap; }
+  .scoreboard { flex-direction: column; align-items: stretch; gap: 8px; padding: 16px; }
+  .score-side, .score-side:last-child { flex-direction: row; text-align: left; }
+  .score-side > div { min-width: 0; }
+  .score-side .score-big { margin-left: auto !important; }
+  .vs { align-self: center; }
+  .score-row { flex-wrap: wrap; }
+  .score-input { flex: 1 1 120px; min-width: 0; }
+  .score-input select { width: 100%; }
+
+  /* notifications */
+  .notice { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; }
+  .notice-link { grid-column: 2; justify-self: start; }
+
+  /* review dialog: inside the screen, scrolling inside if it is taller */
+  dialog.review { width: calc(100vw - 24px); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 18px 16px; overflow: auto; }
+  .dialog-actions { flex-wrap: wrap; }
+}

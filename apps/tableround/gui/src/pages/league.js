@@ -1,9 +1,10 @@
 // League (edition) pages: Home, Register and Teams, laid out like start.gg's tournament page, registration page
 // and attendee list.
 
-import {read, confirm} from '../bridge.js';
-import {h, icon, avatar, tile, badge, section, empty, alertBox, openDialog, facts} from '../ui.js';
-import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, makeNames, SEAT, STANDING, PHASE, zone} from '../format.js';
+import {read} from '../bridge.js';
+import {h, icon, avatar, tile, badge, section, empty, alertBox, facts} from '../ui.js';
+import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, errorText, makeNames, SEAT, STANDING, PHASE, zone} from '../format.js';
+import {reviewDialog} from '../review.js';
 import {VENUE, DESK, GAME, leagueMark, bannerFor, VENUE_PHOTO, EVENT_MARK} from '../brand.js';
 import {markDirty} from '../app.js';
 
@@ -173,35 +174,57 @@ export async function register(ctx, id) {
             'Your team holds seat ' + team.seat_entry.seat + '.'), h('p', h('a.btn.btn-primary', {href: base + '/team'}, 'Go to My team')))
         : alertBox('info', 'Registration is not available', h('p', blocked), h('p', h('a', {href: base}, 'Back to the league'))));
   } else {
+    // The steps open in order. A step can be opened (Continue, or Edit on a step already done) only when every step
+    // before it is complete: step 2 needs a checked, eligible partner who is not the captain; step 3 also needs the
+    // schedule box ticked. Changing the partner clears the tick, because it was given for the previous pair.
+    draft.step = Math.min(draft.step, reachable(draft, captain));
+    const goStep = n => { draft.step = Math.min(n, reachable(draft, captain)); ctx.refresh(); };
     const status = h('div.step-status', {'aria-live': 'polite'});
+    const scheduleStatus = h('div.step-status#schedule-status', {'aria-live': 'polite'});
     const partnerInput = h('input#partner', {type: 'text', name: 'partner', value: draft.partner, autocomplete: 'off', spellcheck: 'false',
       placeholder: 'e.g. bo', 'aria-describedby': 'partner-help partner-result',
-      on: {input: e => { draft.partner = e.target.value.trim().toLowerCase(); draft.checked = null; markDirty(); result.replaceChildren(); }}});
+      on: {input: e => {
+        const value = e.target.value.trim().toLowerCase();
+        if (value !== draft.partner) { draft.partner = value; draft.checked = null; draft.attest = false; }
+        markDirty(); result.replaceChildren(); document.getElementById('cart-partner').textContent = '—';
+      }}});
     const result = h('div#partner-result', {'aria-live': 'polite'}, draft.checked ? eligibilityLine(draft.checked, names) : null);
+    const refuse = text => {
+      draft.checked = null;
+      result.replaceChildren(alertBox('error', null, h('p', text)));
+      partnerInput.setAttribute('aria-invalid', 'true');
+      document.getElementById('cart-partner').textContent = '—';
+      return null;
+    };
     const check = async () => {
+      partnerInput.removeAttribute('aria-invalid');
       result.replaceChildren(h('p.muted', 'Checking…'));
-      if (!/^[a-z][a-z0-9-]{0,39}$/.test(draft.partner)) {
-        draft.checked = null;
-        result.replaceChildren(alertBox('error', null, h('p', 'Enter your partner\'s member handle: lowercase letters, as printed on their Lantern Table card.')));
-        return null;
-      }
+      if (!/^[a-z][a-z0-9-]{0,39}$/.test(draft.partner)) return refuse('Enter your partner\'s member handle: lowercase letters, as printed on their Lantern Table card.');
+      // The captain is the first player of every pair: the partner is someone else.
+      if (draft.partner === captain) return refuse(`That is your own handle. You are already on the team as captain: enter your partner's member handle.`);
       try {
         const r = await read('eligibility.get', {edition_id: id, player_id: draft.partner});
         const nm = makeNames(r);
         draft.checked = {...r.eligibility, name: nm.person(r.eligibility.player_id)};
         Object.assign(names.people, nm.people);
         result.replaceChildren(eligibilityLine(draft.checked, names));
+        if (!draft.checked.eligible) partnerInput.setAttribute('aria-invalid', 'true');
         document.getElementById('cart-partner').textContent = draft.checked.eligible ? draft.checked.name : '—';
         return draft.checked;
       } catch (error) {
-        result.replaceChildren(alertBox('error', null, h('p', error.message)));
+        draft.checked = null;
+        result.replaceChildren(alertBox('error', null, h('p', errorText(error, names))));
         return null;
       }
     };
-    const attest = h('input#attest', {type: 'checkbox', checked: draft.attest, on: {change: e => { draft.attest = e.target.checked; markDirty(); }}});
-    const goStep = n => { draft.step = n; ctx.refresh(); };
+    const attest = h('input#attest', {type: 'checkbox', checked: draft.attest, 'aria-describedby': 'schedule-status',
+      on: {change: e => {
+        draft.attest = e.target.checked;
+        markDirty();
+        if (draft.attest) { scheduleStatus.replaceChildren(); attest.removeAttribute('aria-invalid'); }
+      }}});
     const steps = [
-      stepCard(1, 'Team & partner', draft.step === 1, draft.step > 1 ? names.pair([captain]) + ' & ' + (draft.checked ? draft.checked.name : '') : null, () => goStep(1),
+      stepCard(1, 'Team & partner', draft.step, draft.step > 1 ? names.pair([captain]) + ' & ' + (draft.checked ? draft.checked.name : '') : null, () => goStep(1),
         h('div.step-inner',
           h('p.field-label', 'Team', h('em', 'required')),
           h('div.choice.selected', h('span.choice-left', avatar(team.team_id, team.name, 'sm'), h('strong', team.name)), h('span.choice-note', 'Captain: ' + names.person(captain) + ' (you)')),
@@ -210,18 +233,25 @@ export async function register(ctx, id) {
           h('p#partner-help.help', 'The handle on your partner\'s Lantern Table card. TableRound checks membership and that they are not on another team; it never shows their other entries.'),
           result),
         h('div.step-foot', h('button.btn.btn-primary', {type: 'button', on: {click: async () => {
-          const c = draft.checked && draft.checked.player_id === draft.partner ? draft.checked : await check();
-          if (c && c.eligible) goStep(2);
+          const c = partnerOk(draft, captain) ? draft.checked : await check();
+          if (c && c.eligible) goStep(2); else partnerInput.focus();
         }}}, 'Continue'))),
-      stepCard(2, 'Schedule', draft.step === 2, draft.step > 2 ? 'Both players can attend every round' : null, () => goStep(2),
+      stepCard(2, 'Schedule', draft.step, draft.step > 2 ? 'Both players can attend every round' : null, () => goStep(2),
         h('div.step-inner',
           h('ul.round-list', ed.rounds.map(r => h('li', h('strong', roundLabel(r.round_id)), h('span', dayLong(r.start)), h('small', 'Check-in ' + time(r.checkin.opens_at) + '–' + time(r.checkin.closes_at))))),
-          h('label.check', attest, h('span', 'Both of us can play every round on this schedule.'))),
+          h('label.check', attest, h('span', 'Both of us can play every round on this schedule.')),
+          scheduleStatus),
         h('div.step-foot', h('button.btn.btn-primary', {type: 'button', on: {click: () => {
-          if (!draft.attest) { status.replaceChildren(alertBox('error', null, h('p', 'Tick the box to confirm both players can attend every round.'))); return; }
+          if (!draft.attest) {
+            // The message goes in this step, next to the box, and the box takes focus.
+            scheduleStatus.replaceChildren(alertBox('error', null, h('p', 'Tick "Both of us can play every round on this schedule" to continue. Registration needs both players for all ' + plural(ed.rounds.length, 'round') + '.')));
+            attest.setAttribute('aria-invalid', 'true');
+            attest.focus();
+            return;
+          }
           goStep(3);
         }}}, 'Continue'))),
-      stepCard(3, waitlistMode ? 'Join the waitlist' : 'Review & register', draft.step === 3, null, null,
+      stepCard(3, waitlistMode ? 'Join the waitlist' : 'Review & register', draft.step, null, null,
         h('div.step-inner',
           waitlistMode ? alertBox('info', freeSeats === 0 ? `All ${ed.capacity} seats are taken.` : 'Waitlisted teams come first.',
             h('p', `Your team joins the waitlist as number ${ed.waitlist.length + 1}. When a seat frees up the desk offers it in waitlist order, and you get ${ed.rules.offer_hold_hours} hours to accept.`)) : null,
@@ -237,6 +267,15 @@ export async function register(ctx, id) {
   return {title: 'Register · ' + ed.title, bare: true, body};
 }
 
+// Step 1 is complete when the handle typed is the one checked, the member is eligible and it is not the captain.
+function partnerOk(draft, captain) {
+  return !!(draft.checked && draft.checked.eligible && draft.checked.player_id === draft.partner && draft.partner !== captain);
+}
+// The furthest step the captain may open.
+function reachable(draft, captain) {
+  return partnerOk(draft, captain) ? (draft.attest ? 3 : 2) : 1;
+}
+
 function currentPlayers(team) {
   return team.seat_entry ? team.seat_entry.players : team.waitlist ? team.waitlist.players : [];
 }
@@ -246,28 +285,36 @@ function eligibilityLine(c, names) {
   return alertBox('error', null, h('p', reasonText(c.reason, c.message, names)));
 }
 
-function stepCard(n, title, open, summary, onEdit, ...content) {
-  return h('section.step' + (open ? '.open' : ''), {'aria-label': 'Step ' + n},
-    h('h2.step-title', n + '. ' + title, !open && summary ? h('small', summary) : null,
-      !open && onEdit ? h('button.btn.btn-link', {type: 'button', on: {click: onEdit}}, 'Edit') : null),
+// A step card. Done steps (before the current one) show their summary and an Edit button; steps not reached yet show
+// only their title, so they cannot be opened before the steps above them are complete.
+function stepCard(n, title, current, summary, onEdit, ...content) {
+  const open = n === current, done = n < current;
+  return h('section.step' + (open ? '.open' : done ? '.done' : '.ahead'), {'aria-label': 'Step ' + n, 'aria-current': open ? 'step' : null},
+    h('h2.step-title', n + '. ' + title, done && summary ? h('small', summary) : null,
+      done && onEdit ? h('button.btn.btn-link', {type: 'button', 'aria-label': 'Edit step ' + n + ', ' + title, on: {click: onEdit}}, 'Edit') : null),
     open ? content : null);
 }
 
 async function review(ctx, ed, team, names, draft, action, status) {
+  // The steps above must still be complete (the page is gated, but say so plainly if not).
+  if (!partnerOk(draft, team.captain_id) || !draft.attest) {
+    status.replaceChildren(alertBox('error', null, h('p', !partnerOk(draft, team.captain_id) ? 'Check your partner\'s member handle in step 1 first.' : 'Tick the schedule box in step 2 first.')));
+    return;
+  }
   status.replaceChildren(h('p.muted', 'Checking the field…'));
   const args = {edition_id: ed.edition_id, action, lineup: [team.captain_id, draft.partner]};
   let p;
-  try { p = await read('entry.preview', args); } catch (error) { status.replaceChildren(alertBox('error', null, h('p', error.message))); return; }
+  try { p = await read('entry.preview', args); } catch (error) { status.replaceChildren(alertBox('error', null, h('p', errorText(error, names)))); return; }
   const pv = p.preview;
+  const nm = makeNames(names, p);
   if (!pv.allowed) {
-    status.replaceChildren(alertBox('error', 'Not possible right now', h('p', reasonText(pv.reason, pv.message, names)),
+    status.replaceChildren(alertBox('error', 'Not possible right now', h('p', reasonText(pv.reason, pv.message, nm)),
       pv.reason === 'field_full' || pv.reason === 'queue_priority' ? h('p', h('button.btn.btn-outline', {type: 'button', on: {click: () => ctx.refresh()}}, 'Refresh the field')) : null));
     return;
   }
   status.replaceChildren();
   const t = pv.terms;
-  const nm = makeNames(p);
-  openDialog({
+  reviewDialog(ctx, {family: 'entry', args, preview: p, names: nm,
     title: action === 'join' ? 'Join the waitlist?' : 'Register ' + team.name + '?',
     confirmLabel: action === 'join' ? 'Join waitlist' : 'Confirm registration',
     body: [
@@ -275,19 +322,11 @@ async function review(ctx, ed, team, names, draft, action, status) {
         action === 'join' ? ['Waitlist place', 'Number ' + t.position] : ['Seat', 'Seat ' + t.seat + ' of ' + ed.capacity + ' (confirmed on registration)'],
         ['Schedule', (t.rounds || ed.rounds).map(r => roundLabel(r.round_id) + ': ' + when(r.start)).join('; ')]]),
       h('p.muted', 'By confirming you attest that both players can attend every round of this schedule.')],
-    onConfirm: async ({status: s}) => {
-      try {
-        const r = await confirm('entry', args, p);
-        drafts.delete(ed.edition_id);
-        const rc = r.receipt;
-        ctx.flash({tone: 'ok', title: action === 'join' ? `${team.name} is number ${rc.position} on the waitlist.` : `${team.name} holds seat ${rc.seat}.`,
-          body: [h('p', 'Receipt ' + rc.receipt_id.toUpperCase() + ' · ' + when(rc.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
-        await ctx.navigate('/league/' + ed.edition_id + '/team');
-      } catch (error) {
-        s.replaceChildren(alertBox('error', 'Nothing was saved', h('p', error.message),
-          ['stale_version', 'preview_mismatch'].includes(error.code) ? h('p', h('button.btn.btn-outline', {type: 'button', on: {click: () => { document.querySelector('dialog.review')?.remove(); ctx.refresh(); }}}, 'Refresh and review again')) : null));
-        return false;
-      }
-    }
-  });
+    done: async r => {
+      drafts.delete(ed.edition_id);
+      const rc = r.receipt;
+      ctx.flash({tone: 'ok', title: action === 'join' ? `${team.name} is number ${rc.position} on the waitlist.` : `${team.name} holds seat ${rc.seat}.`,
+        body: [h('p', 'Receipt ' + rc.receipt_id.toUpperCase() + ' · ' + when(rc.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
+      await ctx.navigate('/league/' + ed.edition_id + '/team');
+    }});
 }

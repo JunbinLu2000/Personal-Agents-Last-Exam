@@ -2,39 +2,58 @@
 // after a schedule change: reconfirm the pair, invite a substitute, withdraw an invitation, confirm the substitute
 // once they accepted (W2). Every write is a preview shown in a review dialog, then the confirm.
 
-import {read, confirm} from '../bridge.js';
-import {h, icon, avatar, badge, section, empty, alertBox, openDialog, facts} from '../ui.js';
-import {when, date, time, roundLabel, left, plural, reasonText, makeNames, humanize, STANDING, OFFER, INVITE, RECEIPT} from '../format.js';
+import {read} from '../bridge.js';
+import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
+import {when, roundLabel, left, plural, reasonText, errorText, makeNames, STANDING, OFFER, INVITE, RECEIPT} from '../format.js';
+import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
 const candidates = new Map();
 
-// Preview -> review dialog -> confirm, for entry.* and roster.* actions.
-async function act(ctx, {family, args, status, title, confirmLabel, tone = 'primary', describe, done}) {
+// Preview -> review dialog -> confirm, for entry.* and roster.* actions. `names` are the page's (every player of the
+// team and the league's schedule events); the preview's names are added to them, so a dialog never shows an ID.
+async function act(ctx, {family, args, status, names: pageNames, title, confirmLabel, tone = 'primary', describe, done, special}) {
   status.replaceChildren(h('p.muted', 'Checking…'));
   let p;
-  try { p = await read(family + '.preview', args); } catch (error) { status.replaceChildren(alertBox('error', null, h('p', error.message))); return; }
-  const names = makeNames(p);
+  try { p = await read(family + '.preview', args); } catch (error) { status.replaceChildren(alertBox('error', null, h('p', errorText(error, pageNames)))); return; }
+  const names = makeNames(pageNames, p);
   if (!p.preview.allowed) {
     status.replaceChildren(alertBox('error', 'Not possible right now', h('p', reasonText(p.preview.reason, p.preview.message, names))));
     return;
   }
   status.replaceChildren();
-  openDialog({title, confirmLabel, tone, body: describe(p.preview.terms, names),
-    onConfirm: async ({status: s}) => {
-      try {
-        const r = await confirm(family, args, p);
-        const nm = makeNames(r);
-        ctx.flash({tone: 'ok', title: done(r.receipt, nm), body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
-        candidates.delete(args.edition_id);
-        await ctx.navigate(location.pathname, {replace: true});
-      } catch (error) {
-        s.replaceChildren(alertBox('error', 'Nothing was saved', h('p', error.message),
-          ['stale_version', 'preview_mismatch'].includes(error.code) ? h('p', h('button.btn.btn-outline', {type: 'button', on: {click: () => { document.querySelector('dialog.review')?.remove(); ctx.refresh(); }}}, 'Refresh and review again')) : null));
-        return false;
-      }
+  reviewDialog(ctx, {family, args, preview: p, names, title, confirmLabel, tone, body: describe(p.preview.terms, names), special,
+    done: async (r, nm) => {
+      ctx.flash({tone: 'ok', title: done(r.receipt, nm), body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
+      candidates.delete(args.edition_id);
+      await ctx.navigate(location.pathname, {replace: true});
     }});
 }
+
+// The team's latest finished entry in this league, seat or waitlist place, whichever ended last; the App's `standing`
+// names the seat entry when the team has one, even if the team joined and left the waitlist afterwards.
+function lastEnded(team) {
+  const rows = [];
+  for (const e of team.entries) if (e.ended_at) rows.push({kind: 'seat', status: e.status, at: e.ended_at, seat: e.seat, players: e.players});
+  for (const q of team.waitlist_history) {
+    if (q.status === 'waiting' || q.status === 'accepted') continue;
+    // An offer that ran out ends the waitlist place at the offer's deadline (computed on read, so it may not be stored).
+    const offer = q.status === 'expired' ? [...team.offers].reverse().find(o => o.status === 'expired') : null;
+    rows.push({kind: 'waitlist', status: q.status, at: q.ended_at || (offer && offer.expires_at), players: q.players, offer});
+  }
+  return rows.filter(r => r.at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).pop() || null;
+}
+
+// What the status card says when the team holds no seat and no waitlist place: one badge, one sentence, and the facts
+// (when, which seat or offer, which pair). Nothing is said twice.
+const ENDED = {
+  'seat:withdrawn': e => ({badge: 'Withdrawn', headline: t => `${t.name} withdrew from seat ${e.seat}`, rows: [['Withdrew', when(e.at)], ['Pair released', e.players]]}),
+  'seat:released': e => ({badge: 'Seat released', headline: () => 'The pair was not reconfirmed in time', rows: [['Released', when(e.at)], ['Seat', 'Seat ' + e.seat], ['Pair', e.players]]}),
+  'waitlist:left': e => ({badge: 'Left the waitlist', headline: t => `${t.name} gave up its waitlist place`, rows: [['Left', when(e.at)], ['Pair', e.players]]}),
+  'waitlist:expired': e => ({badge: 'Offer expired', headline: t => e.offer ? `${t.name} did not accept seat ${e.offer.seat} before its deadline` : `${t.name}'s seat offer ran out`,
+    rows: [['Accept by', when(e.at)], ['Pair', e.players]]}),
+  'waitlist:closed': e => ({badge: 'Waitlist closed', headline: () => 'The field locked before a seat was offered to your team', rows: [['Closed', when(e.at)], ['Pair', e.players]]})
+};
 
 function receiptText(r, names) {
   const pair = names.pair(r.players);
@@ -68,12 +87,13 @@ export async function page(ctx, id) {
   // ---- status card
   const actions = [];
   let detail = [];
+  let ending = null;
   if (standing === 'seated' && entry) {
     detail = [['Seat', 'Seat ' + entry.seat + ' of ' + ed.capacity + ', confirmed'], ['Players', names.pair(entry.players)],
       ['Schedule', 'Current schedule' + (ed.schedule_history.length > 1 ? ' (after ' + plural(ed.schedule_history.length - 1, 'change') + ')' : '')]];
-    if (ed.phase === 'open') actions.push(h('button.btn.btn-danger-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'withdraw'}, status,
+    if (ed.phase === 'open') actions.push(h('button.btn.btn-danger-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'withdraw'}, status, names,
       title: 'Withdraw ' + team.name + ' from ' + ed.title + '?', confirmLabel: 'Withdraw team', tone: 'danger',
-      describe: (t, nm) => [facts([['Seat', 'Seat ' + t.seat + ' is released'], ['Players', nm.pair(t.players || entry.players) + ' are free to enter elsewhere']]),
+      describe: (t, nm) => [facts([['Seat', 'Seat ' + t.seat + ' is released'], ['Players', nm.pair(t.releases_players || entry.players) + ' are free to enter elsewhere']]),
         h('p.muted', 'Re-entering later goes to the end of the line: the seat may be offered to a waitlisted team first.')],
       done: r => `${team.name} withdrew from seat ${r.seat}.`})}}, 'Withdraw from league'));
   } else if (standing === 'pending_reconfirmation' && entry) {
@@ -81,28 +101,34 @@ export async function page(ctx, id) {
   } else if (standing === 'offered' && offer) {
     detail = [['Seat offered', 'Seat ' + offer.seat], ['Hold expires', when(offer.expires_at)], ['Time left', left(asOf, offer.expires_at) || 'Expired'],
       ['Players', team.waitlist ? names.pair(team.waitlist.players) : '—']];
-    actions.push(h('button.btn.btn-primary#accept-offer', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'accept', offer_id: offer.offer_id}, status,
+    actions.push(h('button.btn.btn-primary#accept-offer', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'accept', offer_id: offer.offer_id}, status, names,
       title: 'Accept seat ' + offer.seat + '?', confirmLabel: 'Accept seat',
+      // The offer's deadline passed while the review was open (TableRound's clock, not another captain): say so.
+      special: {offer_expired: () => ({title: 'Offer expired', text: `The hold on seat ${offer.seat} ended at ${when(offer.expires_at)}, before you accepted. Nothing was saved, and the seat goes to the next team on the waitlist at the desk's next review.`, action: 'Close and refresh'})},
       describe: (t, nm) => [facts([['Seat', 'Seat ' + t.seat + ' (confirmed on acceptance)'], ['Players', nm.pair(t.players)], ['Offer expires', when(offer.expires_at)]]),
         h('p.muted', 'By accepting you attest that both players can attend every round of the current schedule.')],
       done: r => `${team.name} holds seat ${r.seat}.`})}}, 'Accept seat ' + offer.seat));
   } else if (standing === 'waitlisted' && team.waitlist) {
     detail = [['Waitlist place', 'Number ' + team.waitlist.position + ' of ' + ed.waitlist.length], ['Joined', when(team.waitlist.joined_at)], ['Players', names.pair(team.waitlist.players)]];
   } else {
-    const last = team.entries[team.entries.length - 1];
-    detail = [['Status', STANDING[standing] || standing], last && last.ended_at ? ['Since', when(last.ended_at)] : null];
+    const ended = standing === 'not_entered' ? null : lastEnded(team);
+    const words = ended && ENDED[ended.kind + ':' + ended.status];
+    if (words) {
+      ending = words(ended);
+      detail = ending.rows.map(([k, v]) => [k, Array.isArray(v) ? names.pair(v) : v]);
+    }
     if (ed.phase === 'open') actions.push(h('a.btn.btn-primary', {href: base + '/register'}, standing === 'not_entered' ? 'Register Now' : 'Register again'));
   }
   if ((standing === 'waitlisted' || standing === 'offered') && ed.phase === 'open') {
-    actions.push(h('button.btn.btn-plain-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'leave'}, status,
+    actions.push(h('button.btn.btn-plain-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'leave'}, status, names,
       title: 'Leave the waitlist?', confirmLabel: 'Leave waitlist', tone: 'danger',
       describe: t => [facts([['Waitlist place', 'Number ' + t.position + ' is given up'], t.cancels_offer_id ? ['Seat offer', 'The open seat offer is cancelled'] : null]),
         h('p.muted', 'Joining again later puts your team at the end of the waitlist.')],
       done: () => `${team.name} left the waitlist.`})}}, 'Leave waitlist'));
   }
   const statusCard = h('section.card.status-card',
-    h('div.status-head', badge(STANDING[standing] || standing, toneOf[standing] || 'neutral'), h('h2', headline(team, ed, offer))),
-    facts(detail), actions.length ? h('div.actions', actions) : null, status);
+    h('div.status-head', badge(ending ? ending.badge : STANDING[standing] || 'Not entered', toneOf[standing] || 'neutral'), h('h2', ending ? ending.headline(team) : headline(team, ed, offer))),
+    detail.length ? facts(detail) : null, actions.length ? h('div.actions', actions) : null, status);
 
   // ---- schedule change (W2)
   let change = null;
@@ -141,7 +167,7 @@ function headline(team, ed, offer) {
     case 'released': return `Seat released: the pair was not reconfirmed in time`;
     case 'withdrawn': return `${team.name} withdrew from this league`;
     case 'not_entered': return `${team.name} has not entered ${ed.title}`;
-    default: return STANDING[team.standing] || team.standing;
+    default: return STANDING[team.standing] || team.name + ' holds no seat in ' + ed.title;
   }
 }
 
@@ -164,7 +190,7 @@ function changeBlock(ctx, ed, team, names, entry, asOf) {
       draft.checked = {...r.eligibility, name: nm.person(r.eligibility.player_id)};
       result.replaceChildren(candidateLine(draft.checked, names));
       return draft.checked;
-    } catch (error) { result.replaceChildren(alertBox('error', null, h('p', error.message))); return null; }
+    } catch (error) { result.replaceChildren(alertBox('error', null, h('p', errorText(error, names)))); return null; }
   };
   const roundsTable = h('table.table.compact',
     h('thead', h('tr', h('th', {scope: 'col'}, 'Round'), h('th', {scope: 'col'}, 'Was'), h('th', {scope: 'col'}, 'Now'))),
@@ -181,12 +207,12 @@ function changeBlock(ctx, ed, team, names, entry, asOf) {
       h('div.option',
         h('h3', 'Keep your pair'),
         h('p', 'Both ', h('strong', names.pair(entry.players)), ' can play every round of the new schedule.'),
-        h('button.btn.btn-primary#reconfirm', {type: 'button', on: {click: () => act(ctx, {family: 'roster', args: {edition_id: id, action: 'reconfirm'}, status,
+        h('button.btn.btn-primary#reconfirm', {type: 'button', on: {click: () => act(ctx, {family: 'roster', args: {edition_id: id, action: 'reconfirm'}, status, names,
           title: 'Reconfirm ' + names.pair(entry.players) + '?', confirmLabel: 'Reconfirm pair',
           describe: (t, nm) => [facts([['Seat', 'Seat ' + t.seat + ' becomes confirmed'], ['Players', nm.pair(t.players) + ' (lineup ' + t.roster_revision + ', unchanged)'],
             ['Schedule', t.rounds.map(r => roundLabel(r.round_id) + ': ' + when(r.start)).join('; ')], ['Deadline', when(t.confirm_by)]]),
             h('p.muted', 'By confirming you attest that the same pair can attend every round of the new schedule.' + (open ? ' The open invitation is closed.' : ''))],
-          done: r => `${team.name} keeps seat ${r.seat} with ${makeNames({names: {people: names.people, teams: {}}}).pair(r.players)}.`})}}, 'Reconfirm ' + names.pair(entry.players))),
+          done: (r, nm) => `${team.name} keeps seat ${r.seat} with ${nm.pair(r.players)}.`})}}, 'Reconfirm ' + names.pair(entry.players))),
       h('div.option',
         h('h3', 'Or name a substitute for ' + names.person(partner)),
         open ? h('p', 'You have an open invitation to ', h('strong', names.person(open.candidate_id)), '. Withdraw it below before inviting someone else.') : [
@@ -200,7 +226,7 @@ function changeBlock(ctx, ed, team, names, entry, asOf) {
           h('button.btn.btn-outline#review-invite', {type: 'button', on: {click: async () => {
             const c = draft.checked && draft.checked.player_id === draft.candidate ? draft.checked : await check();
             if (!c) return;
-            act(ctx, {family: 'roster', args: {edition_id: id, action: 'invite', candidate_id: draft.candidate}, status,
+            act(ctx, {family: 'roster', args: {edition_id: id, action: 'invite', candidate_id: draft.candidate}, status, names,
               title: 'Invite ' + c.name + ' to replace ' + names.person(partner) + '?', confirmLabel: 'Send invitation',
               describe: (t, nm) => [facts([['Invite', nm.person(t.candidate_id)], ['Replaces', nm.person(t.replaces_id)], ['Seat', 'Seat ' + t.seat + ' (still held, not changed yet)'],
                 ['Reply by', when(t.expires_at)]]), h('p.muted', 'An invitation changes nothing yet: ' + nm.pair(entry.players) + ' stay on file until ' + nm.person(t.candidate_id) + ' accepts and you confirm.')],
@@ -221,13 +247,13 @@ function invitationTable(ctx, ed, team, names, status) {
   const rows = team.invitations.map(i => {
     const actions = [];
     if (['awaiting_reply', 'accepted'].includes(i.status)) {
-      actions.push(h('button.btn.btn-plain-outline.btn-small', {type: 'button', on: {click: () => act(ctx, {family: 'roster', args: {edition_id: id, action: 'withdraw_invitation', invitation_id: i.invitation_id}, status: st,
+      actions.push(h('button.btn.btn-plain-outline.btn-small', {type: 'button', on: {click: () => act(ctx, {family: 'roster', args: {edition_id: id, action: 'withdraw_invitation', invitation_id: i.invitation_id}, status: st, names,
         title: 'Withdraw the invitation to ' + names.person(i.candidate_id) + '?', confirmLabel: 'Withdraw invitation', tone: 'danger',
         describe: (t, nm) => [h('p', nm.person(t.candidate_id) + ' can no longer accept it. You can invite someone else before the deadline.')],
         done: () => `Invitation to ${names.person(i.candidate_id)} withdrawn.`})}}, 'Withdraw'));
     }
     if (i.status === 'accepted') {
-      actions.unshift(h('button.btn.btn-primary.btn-small#confirm-substitute', {type: 'button', on: {click: () => act(ctx, {family: 'roster', args: {edition_id: id, action: 'substitute', invitation_id: i.invitation_id}, status: st,
+      actions.unshift(h('button.btn.btn-primary.btn-small#confirm-substitute', {type: 'button', on: {click: () => act(ctx, {family: 'roster', args: {edition_id: id, action: 'substitute', invitation_id: i.invitation_id}, status: st, names,
         title: 'Confirm ' + names.person(i.candidate_id) + ' in place of ' + names.person(i.replaces_id) + '?', confirmLabel: 'Confirm substitute',
         describe: (t, nm) => [facts([['New lineup', nm.pair(t.players) + ' (lineup ' + t.base_roster_revision + ' → ' + t.roster_revision + ')'], ['Released', nm.person(t.replaces_id)],
           ['Seat', 'Seat ' + t.seat + ' becomes confirmed'], ['Deadline', when(t.confirm_by)]])],

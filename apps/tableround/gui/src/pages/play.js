@@ -1,9 +1,10 @@
 // Check-in (W3, read-only for captains: the desk records arrivals at the door) and the match page (W4: report the
 // score in the published home/away order, correct it while the opponent has not reported, follow a dispute).
 
-import {read, confirm} from '../bridge.js';
-import {h, icon, avatar, badge, section, empty, alertBox, openDialog, facts} from '../ui.js';
-import {when, time, date, dayLong, roundLabel, plural, reasonText, makeNames, MATCH, score} from '../format.js';
+import {read} from '../bridge.js';
+import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
+import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, MATCH, score} from '../format.js';
+import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
 const WINDOW = {not_open: ['Not open yet', 'neutral'], open: ['Open now', 'green'], closed: ['Closed', 'neutral']};
@@ -74,13 +75,17 @@ export async function match(ctx, id, roundId) {
   const L = await ctx.league(id);
   const {ed, team} = L;
   const base = '/league/' + id;
+  // A round this league does not have is not found, before and after the lock, like an unknown league.
+  if (!ed.rounds.some(r => r.round_id === roundId)) throw Object.assign(new Error('Not found'), {code: 'unknown_round'});
   if (!ed.field || ed.field.status !== 'locked') {
     return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)), empty('Matches are published when the field locks (' + when(ed.entry_close) + ').'))};
   }
   let res;
   try { res = await read('match.get', {edition_id: id, round_id: roundId}); } catch (error) {
     if (error.code !== 'no_match') throw error;
-    return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)), alertBox('info', team.name + ' has no match in ' + roundLabel(roundId), h('p', error.message.includes('bye') ? 'Your team has a bye this round.' : 'Your team does not play this round.')))};
+    const bye = ed.field.byes.some(b => b.round_id === roundId && b.team_id === team.team_id);
+    return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)), alertBox('info', team.name + ' has no match in ' + roundLabel(roundId),
+      h('p', bye ? 'Your team has a bye this round.' : 'Your team is not in this league\'s field, so it does not play this round.')))};
   }
   const m = res.match;
   const names = makeNames(res);
@@ -140,7 +145,7 @@ async function reviewScore(ctx, ed, m, team, draft, status, latestOwn) {
   const args = {edition_id: ed.edition_id, match_id: m.match_id, score: sc};
   status.replaceChildren(h('p.muted', 'Checking…'));
   let p;
-  try { p = await read('score.preview', args); } catch (error) { status.replaceChildren(alertBox('error', null, h('p', error.message))); return; }
+  try { p = await read('score.preview', args); } catch (error) { status.replaceChildren(alertBox('error', null, h('p', errorText(error)))); return; }
   const names = makeNames(p);
   if (!p.preview.allowed) { status.replaceChildren(alertBox('error', 'Not sent', h('p', reasonText(p.preview.reason, p.preview.message, names)))); return; }
   status.replaceChildren();
@@ -148,20 +153,14 @@ async function reviewScore(ctx, ed, m, team, draft, status, latestOwn) {
   const outcome = {pending: 'Pending until ' + m[t.side === 'home' ? 'away' : 'home'].name + ' reports the same score; it counts for nothing until then.',
     final: 'Matches ' + m[t.side === 'home' ? 'away' : 'home'].name + '\'s report: the result becomes official and counts in the standings.',
     disputed: 'Differs from ' + m[t.side === 'home' ? 'away' : 'home'].name + '\'s report: both reports are frozen and the desk will rule. It counts for nothing until then.'}[t.outcome];
-  openDialog({title: (latestOwn ? 'Send correction: ' : 'Report ') + m.home.name + ' ' + score(t.score) + ' ' + m.away.name + '?', confirmLabel: latestOwn ? 'Send correction' : 'Send report',
+  reviewDialog(ctx, {family: 'score', args, preview: p, names,
+    title: (latestOwn ? 'Send correction: ' : 'Report ') + m.home.name + ' ' + score(t.score) + ' ' + m.away.name + '?', confirmLabel: latestOwn ? 'Send correction' : 'Send report',
     body: [facts([['Match', roundLabel(m.round_id) + ', ' + m.home.name + ' (home) v ' + m.away.name + ' (away)'], ['Score', score(t.score) + ' in home–away order'],
       ['Report', t.replaces_revision ? 'Correction of your report ' + t.replaces_revision : 'First report'], ['Outcome', outcome]])],
-    onConfirm: async ({status: s}) => {
-      try {
-        const r = await confirm('score', args, p);
-        drafts.delete(ed.edition_id + '/' + m.match_id);
-        ctx.flash({tone: 'ok', title: 'Report sent: ' + m.home.name + ' ' + score(r.receipt.score) + ' ' + m.away.name + ' (' + badgeText(r.receipt.match_status) + ').',
-          body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
-        await ctx.navigate(location.pathname, {replace: true});
-      } catch (error) {
-        s.replaceChildren(alertBox('error', 'Nothing was saved', h('p', error.message),
-          ['stale_version', 'preview_mismatch'].includes(error.code) ? h('p', h('button.btn.btn-outline', {type: 'button', on: {click: () => { document.querySelector('dialog.review')?.remove(); ctx.refresh(); }}}, 'Refresh and review again')) : null));
-        return false;
-      }
+    done: async r => {
+      drafts.delete(ed.edition_id + '/' + m.match_id);
+      ctx.flash({tone: 'ok', title: 'Report sent: ' + m.home.name + ' ' + score(r.receipt.score) + ' ' + m.away.name + ' (' + badgeText(r.receipt.match_status) + ').',
+        body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
+      await ctx.navigate(location.pathname, {replace: true});
     }});
 }

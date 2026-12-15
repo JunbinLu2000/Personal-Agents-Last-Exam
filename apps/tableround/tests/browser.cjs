@@ -8,6 +8,11 @@
 // and a direct visit for every route; audits every control (internal links lead to a real page, disabled
 // controls say why); and keeps a button ledger: every enabled button visible in a step screenshot or on an
 // audited route (keyed by route pattern and label) must have been clicked at least once during the walkthrough.
+// Interaction checks: registration steps open only in order (no Edit on a step not reached, the captain cannot be her
+// own partner, step 2 says why it cannot go on); dialogs open with focus on their heading, Enter there does nothing,
+// Tab/Shift+Tab move between Cancel and the confirm button, Escape returns focus to the opener; after a version
+// conflict the old review cannot be confirmed again and the page says why (an expired offer, a seat taken); dialogs and
+// refusals show names, never handles or event IDs; an unknown round and a badly encoded path show Not found.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -196,9 +201,25 @@ async function main() {
       await A.step('W1', 'start', 'register', 'Click "Register Now" in the sidebar.',
         'Registration laid out like start.gg\'s register page (no frame): back link, three steps (Team & partner, Schedule, Review & register) and the entry card with 1 of 4 seats left.',
         {expect: ['Register for Lantern Table Doubles League, November 2026', '1. Team & partner', 'SEATS LEFT', '1 of 4']});
+      // Steps not reached yet have no Edit button: they cannot be opened before step 1 is complete.
+      const editButtons = async title => P.locator('.step', {hasText: title}).getByRole('button').count();
+      assert.deepEqual([await editButtons('2. Schedule'), await editButtons('3. Review & register')], [0, 0], 'no Edit on a step not reached');
       await P.getByRole('button', {name: 'Continue'}).click();
-      await A.step('W1', 'invalid', 'register-empty', 'Click "Continue" without a partner handle.', 'The form asks for the partner\'s member handle; nothing is sent.',
+      await A.step('W1', 'invalid', 'register-empty', 'Click "Continue" without a partner handle (steps 2 and 3 show no Edit button: they are not reached yet).',
+        'The form asks for the partner\'s member handle; step 1 stays open; nothing is sent.',
         {expect: ['Enter your partner\'s member handle']});
+      assert.equal(await P.locator('.step.open', {hasText: '1. Team & partner'}).count(), 1);
+      // The captain cannot name herself as partner, however the handle is typed.
+      await P.fill('#partner', ' Inez ');
+      await P.getByRole('button', {name: 'Check member'}).click();
+      await A.waitFor('That is your own handle');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await A.settle();
+      await A.step('W1', 'invalid', 'register-self', 'Type " Inez " (her own handle, with spaces and a capital), click "Check member", then "Continue".',
+        'Step 1 refuses at once: that is your own handle, enter your partner\'s. "Continue" keeps step 1 open; step 2 still has no Edit button; nothing is sent.',
+        {expect: ['That is your own handle.', 'enter your partner\'s member handle']});
+      assert.equal(await P.locator('.step.open', {hasText: '1. Team & partner'}).count(), 1);
+      assert.equal(await editButtons('2. Schedule'), 0);
       await P.fill('#partner', 'zed');
       await P.getByRole('button', {name: 'Check member'}).click();
       await A.waitFor('not a Lantern Table member');
@@ -211,45 +232,95 @@ async function main() {
         {expect: ['That player already plays for another team in this league.']});
       await P.fill('#partner', 'mei');
       await P.getByRole('button', {name: 'Continue'}).click();
-      await A.settle();
+      await P.locator('.step.open', {hasText: '2. Schedule'}).waitFor();
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await A.step('W1', 'invalid', 'register-schedule-required', 'Type "mei" and click "Continue" (the member check runs), then click "Continue" on step 2 without ticking the box.',
+        'Step 2 stays open and says, next to the box, to tick "Both of us can play every round on this schedule"; the box takes focus. Step 1 now shows Edit (it is done); step 3 does not.',
+        {expect: ['Tick "Both of us can play every round on this schedule" to continue.']});
+      assert.equal(await P.evaluate(() => document.activeElement && document.activeElement.id), 'attest', 'the box takes focus');
+      assert.equal(await P.locator('.step.open', {hasText: '2. Schedule'}).count(), 1);
+      assert.deepEqual([await editButtons('1. Team & partner'), await editButtons('3. Review & register')], [1, 0]);
       await P.check('#attest');
+      assert.equal(await P.locator('#schedule-status .alert').count(), 0, 'ticking the box clears the message');
       await P.getByRole('button', {name: 'Continue'}).click();
       await A.settle();
       await P.getByRole('button', {name: 'Review registration'}).click();
       await A.waitFor('no entry consent on file');
-      await A.step('W1', 'refused', 'register-no-consent', 'Type "mei", Continue, tick "Both of us can play every round", Continue, click "Review registration".',
+      await A.step('W1', 'refused', 'register-no-consent', 'Tick the box, click "Continue", then "Review registration".',
         'The preview refuses: the shop has no entry consent on file for Inez and Mei. No dialog opens and nothing is written.',
         {expect: ['Not possible right now', 'no entry consent on file for this pair'], mcp: async () => brief(await teamOf(A))});
+      // Edit on a step already done reopens it with what was entered; the steps after it close until it is done again.
+      await P.locator('.step', {hasText: '2. Schedule'}).getByRole('button', {name: 'Edit'}).click();
+      await A.settle();
+      assert.equal(await P.locator('.step.open', {hasText: '2. Schedule'}).count(), 1);
+      assert.equal(await P.isChecked('#attest'), true, 'Edit keeps the tick');
+      assert.equal(await editButtons('3. Review & register'), 0);
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await P.locator('.step.open', {hasText: '3. Review & register'}).waitFor();
       await P.locator('.step', {hasText: '1. Team & partner'}).getByRole('button', {name: 'Edit'}).click();
       await A.settle();
       await P.fill('#partner', 'bo');
       await P.getByRole('button', {name: 'Continue'}).click();
       await P.locator('.step.open', {hasText: '2. Schedule'}).waitFor();
+      assert.equal(await P.isChecked('#attest'), false, 'a new partner clears the schedule tick given for the old pair');
+      await P.check('#attest');
       await P.getByRole('button', {name: 'Continue'}).click();
       await P.locator('.step.open', {hasText: '3. Review & register'}).waitFor();
       await P.getByRole('button', {name: 'Review registration'}).click();
       await A.dialog().waitFor();
-      await A.step('W1', 'review', 'register-review', 'Edit step 1, change the partner to "bo", Continue twice, click "Review registration".',
-        'Review dialog from entry.preview: team, players Inez & Bo, seat 4 of 4 confirmed on registration, the three round times.',
+      const focused = () => P.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.innerText.trim()));
+      await A.step('W1', 'review', 'register-review', 'Click "Edit" on step 1, change the partner to "bo", "Continue", tick the box again (a new partner clears it), "Continue", click "Review registration".',
+        'Review dialog from entry.preview: team, players Inez & Bo, seat 4 of 4 confirmed on registration, the three round times. Focus is on the dialog heading, not on the confirm button.',
         {expect: ['Register Copper?', 'Inez & Bo', 'Seat 4 of 4', 'Confirm registration']});
-      await A.cancelDialog();
-      await A.step('W1', 'cancelled', 'register-cancel', 'Click "Cancel" in the dialog.', 'The dialog closes; nothing was written (MCP: Copper still not entered, no receipt).',
-        {expect: ['3. Review & register'], mcp: async () => brief(await teamOf(A))});
-      assert.equal(report.steps.at(-1).mcp.standing, 'not_entered');
+      assert.equal(await focused(), 'dialog-title', 'the dialog opens with focus on its heading');
+      await P.keyboard.press('Enter');
+      await P.waitForTimeout(400);
+      assert.equal(await A.dialog().count(), 1, 'Enter on the heading does not confirm');
+      await P.keyboard.press('Tab');
+      assert.equal(await focused(), 'Cancel');
+      await P.keyboard.press('Tab');
+      assert.equal(await focused(), 'Confirm registration');
+      await P.keyboard.press('Shift+Tab');
+      assert.equal(await focused(), 'Cancel');
+      await P.keyboard.press('Escape');
+      await P.waitForFunction(() => !document.querySelector('dialog[open]'));
+      await A.step('W1', 'cancelled', 'register-escape', 'Press Enter (nothing happens: focus is on the heading), Tab to "Cancel", Tab to "Confirm registration", Shift+Tab back to "Cancel", then press Escape.',
+        'The dialog closes and focus returns to "Review registration", the button that opened it. Nothing was written (MCP: Copper not entered, no receipt).',
+        {expect: ['3. Review & register'], mcp: async () => ({...brief(await teamOf(A)), focus: await focused()})});
+      assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.focus], ['not_entered', 'review-entry']);
       await P.getByRole('button', {name: 'Review registration'}).click();
       await A.dialog().waitFor();
-      await A.confirmDialog('Confirm registration');
-      await A.step('W1', 'confirmation', 'registered', 'Click "Review registration" again, then "Confirm registration".',
+      await A.cancelDialog();
+      await A.step('W1', 'cancelled', 'register-cancel', 'Open the review again and click "Cancel" in the dialog.',
+        'The dialog closes and focus is back on "Review registration"; nothing was written (MCP: Copper still not entered, no receipt).',
+        {expect: ['3. Review & register'], mcp: async () => ({...brief(await teamOf(A)), focus: await focused()})});
+      assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.focus], ['not_entered', 'review-entry']);
+      await P.getByRole('button', {name: 'Review registration'}).click();
+      await A.dialog().waitFor();
+      await P.keyboard.press('Tab');
+      await P.keyboard.press('Tab');
+      assert.equal(await focused(), 'Confirm registration');
+      await P.keyboard.press('Enter');
+      await P.waitForFunction(() => !document.querySelector('dialog[open]'));
+      await A.settle();
+      await A.step('W1', 'confirmation', 'registered', 'Click "Review registration" again, press Tab twice to reach "Confirm registration" and press Enter.',
         'My team: "Copper holds seat 4." with the receipt reference; the status card, roster and receipts. MCP (separate Agent connection) reads seat 4, Inez & Bo, the same receipt.',
         {expect: ['Copper holds seat 4.', 'Receipt COPPER-ENTRY-01'], mcp: async () => brief(await teamOf(A))});
       assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.seat], ['seated', 4]);
       await P.getByRole('button', {name: 'Withdraw from league'}).click();
       await A.dialog().waitFor();
-      await A.step('W1', 'review', 'withdraw-review', 'Click "Withdraw from league".', 'Review: seat 4 is released, Inez & Bo are free; re-entering goes to the end of the line.',
-        {expect: ['Withdraw Copper from Lantern Table Doubles League, November 2026?', 'Seat 4 is released']});
+      await A.step('W1', 'review', 'withdraw-review', 'Click "Withdraw from league".', 'Review: seat 4 is released, Inez & Bo (display names, not handles) are free to enter elsewhere; re-entering goes to the end of the line.',
+        {expect: ['Withdraw Copper from Lantern Table Doubles League, November 2026?', 'Seat 4 is released', 'Inez & Bo are free to enter elsewhere']});
+      assert.ok(!/\binez\b/.test(await A.dialog().innerText()), 'no handle in the dialog');
+      await P.keyboard.press('Escape');
+      await P.waitForFunction(() => !document.querySelector('dialog[open]'));
+      assert.equal(await focused(), 'Withdraw from league', 'Escape returns focus to the button that opened the dialog');
+      await P.getByRole('button', {name: 'Withdraw from league'}).click();
+      await A.dialog().waitFor();
       await A.confirmDialog('Withdraw team');
-      await A.step('W1', 'confirmation', 'withdrawn', 'Click "Withdraw team".', 'Copper withdrew from seat 4; the status card offers "Register again". MCP: withdrawn.',
-        {expect: ['Copper withdrew from seat 4.', 'Register again'], mcp: async () => brief(await teamOf(A))});
+      await A.step('W1', 'confirmation', 'withdrawn', 'Press Escape (focus returns to "Withdraw from league"), click it again, then "Withdraw team".',
+        'Copper withdrew from seat 4; the status card says when, with "Register again". MCP: withdrawn.',
+        {expect: ['Copper withdrew from seat 4.', 'Withdrew', 'Wed, Nov 4, 7:30 AM PST', 'Register again'], mcp: async () => brief(await teamOf(A))});
       await A.click('link', 'Register again');
       await P.fill('#partner', 'bo');
       await P.getByRole('button', {name: 'Continue'}).click();
@@ -260,16 +331,29 @@ async function main() {
       await P.getByRole('button', {name: 'Review registration'}).click();
       await A.dialog().waitFor();
       await A.event(E.mossTriesLastSeat);
+      const confirms = [];
+      const countConfirm = request => { if (request.url().endsWith('/api/call') && /"tableround\.entry\.confirm"/.test(request.postData() || '')) confirms.push(request.url()); };
+      P.on('request', countConfirm);
       await A.dialog().getByRole('button', {name: 'Confirm registration', exact: true}).click();
       await A.dialog().getByText('Nothing was saved', {exact: true}).waitFor();
-      await A.step('W1', 'conflict', 'register-stale', 'Register again with Bo and open the review; meanwhile Infra applies moss-tries-last-seat (Moss registers at 8:00 AM); click "Confirm registration".',
-        'Refused as stale: something changed since the review opened; nothing was saved. MCP: seat 4 now belongs to Moss, Copper has no seat.',
-        {expect: ['Nothing was saved', 'Something changed in the league since you opened this review', 'Refresh and review again'],
-          mcp: async () => ({seats: (await A.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id]), copper: brief(await teamOf(A))})});
+      const staleConfirm = A.dialog().getByRole('button', {name: 'Confirm registration', exact: true});
+      assert.equal(await staleConfirm.isDisabled(), true, 'the out-of-date review cannot be confirmed again');
+      await P.waitForTimeout(200);
+      const focusAfterConflict = await focused();
+      await staleConfirm.click({force: true});
+      await P.waitForTimeout(400);
+      P.off('request', countConfirm);
+      await A.step('W1', 'conflict', 'register-stale', 'Register again with Bo and open the review; meanwhile Infra applies moss-tries-last-seat (Moss registers at 8:00 AM); click "Confirm registration", then click it again.',
+        'Refused as stale and explained: something changed since the review opened, all seats are taken; nothing was saved. "Confirm registration" stays disabled, so the second click sends nothing (one confirm request in all); "Refresh and review again" has focus. MCP: seat 4 belongs to Moss, Copper has no seat.',
+        {expect: ['Nothing was saved', 'Something changed in the league since you opened this review.', 'All seats are taken.', 'Refresh and review again'],
+          mcp: async () => ({seats: (await A.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id]), copper: brief(await teamOf(A)),
+            confirm_requests: confirms.length, confirm_disabled: await staleConfirm.isDisabled(), focus: focusAfterConflict})});
+      assert.deepEqual([report.steps.at(-1).mcp.confirm_requests, report.steps.at(-1).mcp.confirm_disabled, report.steps.at(-1).mcp.focus], [1, true, 'Refresh and review again']);
       await A.dialog().getByRole('button', {name: 'Refresh and review again'}).click();
       await A.settle();
-      await A.step('W1', 'full', 'register-full', 'Click "Refresh and review again".', 'The field is full: step 3 becomes "Join the waitlist" (number 1); the entry card shows the waitlist.',
+      await A.step('W1', 'full', 'register-full', 'Click "Refresh and review again".', 'The field is full: step 3 becomes "Join the waitlist" (number 1); the entry card shows the waitlist; focus is back on the review button.',
         {expect: ['All 4 seats are taken.', 'Join the waitlist', 'You would be number 1']});
+      assert.equal(await focused(), 'review-entry');
       await P.getByRole('button', {name: 'Review waitlist entry'}).click();
       await A.dialog().waitFor();
       await A.step('W1', 'review', 'waitlist-review', 'Click "Review waitlist entry".', 'Review: waitlist place number 1, players and schedule.',
@@ -281,11 +365,25 @@ async function main() {
       await P.getByRole('button', {name: 'Leave waitlist'}).click();
       await A.dialog().waitFor();
       await A.confirmDialog('Leave waitlist');
-      await A.step('W1', 'confirmation', 'left-waitlist', 'Click "Leave waitlist", then "Leave waitlist" in the dialog.', 'Copper left the waitlist; receipts list every action newest first. MCP: waitlist_left.',
-        {expect: ['Copper left the waitlist.', 'Left the waitlist'], mcp: async () => brief(await teamOf(A))});
+      const leftCard = async () => (await P.locator('.status-card').innerText()).replace(/\s+/g, ' ');
+      await A.step('W1', 'confirmation', 'left-waitlist', 'Click "Leave waitlist", then "Leave waitlist" in the dialog (8:00 AM; the team had withdrawn from its seat at 7:30 AM).',
+        'The status card says Copper left the waitlist, at 8:00 AM, not that it withdrew from the league at 7:30; receipts list every action newest first. MCP: the waitlist entry ended "left" at 8:00 AM (the App\'s standing field still names the 7:30 withdrawal of the seat).',
+        {expect: ['Copper left the waitlist.', 'Left the waitlist', 'Copper gave up its waitlist place', 'Wed, Nov 4, 8:00 AM PST'],
+          mcp: async () => { const t = await teamOf(A); return {...brief(t), waitlist_history: t.waitlist_history.map(q => [q.status, q.joined_at, q.ended_at]), entries: t.entries.map(e => [e.status, e.ended_at])}; }});
+      assert.ok(!(await leftCard()).includes('withdrew from'), 'the status card does not repeat the earlier withdrawal');
+      const lastQueue = report.steps.at(-1).mcp.waitlist_history.at(-1);
+      assert.deepEqual([lastQueue[0], lastQueue[2]], ['left', '2026-11-04T08:00:00-08:00']);
+      const before = await leftCard();
+      await P.reload();
+      await A.settle();
+      assert.equal(await leftCard(), before, 'a reload shows the same status card');
       await A.click('link', 'Notices for this league');
       await A.step('W1', 'outcome', 'notices', 'Click "Notices for this league".', 'Notifications for the November league, newest first, grouped by day, each with a link to the page to act on.',
         {expect: ['Notifications', 'WED, NOV 4, 2026'], mcp: async () => ({total: (await A.independent('notices.list', {edition_id: N, limit: 1})).total})});
+      await A.go('/league/' + N + '/match/r9');
+      await A.step('W1', 'not-found', 'match-unknown-round-open', 'Open /league/lantern-nov/match/r9 before the field locks (the league has rounds 1 to 3).',
+        'Not found, as for an unknown league: not "Matches are published when the field locks".', {expect: ['Not found', 'This league or match does not exist at Lantern Table.']});
+      assert.ok(!(await P.evaluate(() => document.body.innerText)).includes('Round 9'), 'no page for a round that does not exist');
     }
 
     // ===================================================================== run B: a seat offer from the waitlist (W1)
@@ -314,6 +412,38 @@ async function main() {
         {expect: ['Lark', 'Your team', '1 team on the waitlist']});
     }
 
+    // ===================================================================== run C0: the clock moves, the offer is still open (W1)
+    // A version conflict that is not an expiry must not be reported as one: the page previews again, finds the offer still
+    // open and asks for a fresh review; accepting one second before the exclusive deadline works.
+    {
+      const C = await open('tableround-w1-offer-before-deadline', scenarioSeed('queue-lark-first'), 'tr-claire (Claire, captain of Lark)');
+      const P = C.page;
+      await C.event(E.oakWithdraws);
+      await C.event(E.qAm);
+      await C.advance('2026-11-04T20:58:00-08:00');
+      await C.go('/league/' + N + '/team');
+      await P.getByRole('button', {name: 'Accept seat 2'}).click();
+      await C.dialog().waitFor();
+      await C.advance('2026-11-04T20:59:59-08:00');
+      await C.dialog().getByRole('button', {name: 'Accept seat', exact: true}).click();
+      await C.dialog().getByText('Nothing was saved', {exact: true}).waitFor();
+      await C.step('W1', 'conflict', 'offer-clock-moved', 'Seat 2 is offered; clock 8:58 PM; open My team and click "Accept seat 2". Infra moves the clock to 8:59:59 PM while the dialog is open; click "Accept seat".',
+        'Core\'s version moved, so the old review is refused, but the offer has not expired: the page says only that something changed, keeps "Accept seat" disabled and offers "Refresh and review again". MCP: the offer is still open.',
+        {expect: ['Nothing was saved', 'Something changed in the league since you opened this review.', 'Refresh and review again'],
+          mcp: async () => ({standing: (await teamOf(C)).standing, offers: (await teamOf(C)).offers.map(o => [o.offer_id, o.status, o.expires_at])})});
+      assert.ok(!(await C.dialog().innerText()).includes('expired'), 'not reported as an expiry');
+      assert.equal(await C.dialog().getByRole('button', {name: 'Accept seat', exact: true}).isDisabled(), true);
+      assert.equal(report.steps.at(-1).mcp.offers[0][1], 'open');
+      await C.dialog().getByRole('button', {name: 'Refresh and review again'}).click();
+      await C.settle();
+      await P.getByRole('button', {name: 'Accept seat 2'}).click();
+      await C.dialog().waitFor();
+      await C.confirmDialog('Accept seat');
+      await C.step('W1', 'confirmation', 'offer-accepted-last-second', 'Click "Refresh and review again", "Accept seat 2" and "Accept seat" (still 8:59:59 PM, one second before the deadline).',
+        'Lark holds seat 2. MCP: seated on seat 2, the offer accepted.', {expect: ['Lark holds seat 2.'], mcp: async () => brief(await teamOf(C))});
+      assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.seat], ['seated', 2]);
+    }
+
     // ===================================================================== run C: an offer that expires during review (W1)
     {
       const C = await open('tableround-w1-offer-expiry', scenarioSeed('queue-lark-first'), 'tr-claire (Claire, captain of Lark)');
@@ -328,13 +458,21 @@ async function main() {
         'The offer has 1 min left; the review dialog is open.', {expect: ['Accept seat 2?']});
       await C.advance('2026-11-04T21:00:00-08:00');
       await C.dialog().getByRole('button', {name: 'Accept seat', exact: true}).click();
-      await C.dialog().getByText('Nothing was saved', {exact: true}).waitFor();
+      await C.dialog().getByText('Offer expired', {exact: true}).waitFor();
       await C.step('W1', 'expired', 'expiry-refused', 'Infra advances the clock to 9:00 PM (the exclusive deadline) while the dialog is open; click "Accept seat".',
-        'Refused: the league changed since the review; nothing was saved.', {expect: ['Nothing was saved'], mcp: async () => brief(await teamOf(C))});
-      await C.dialog().getByRole('button', {name: 'Refresh and review again'}).click();
+        'Refused, and the page says why: the offer expired at 9:00 PM, before it was accepted (not that another captain or the desk acted); nothing was saved; "Accept seat" stays disabled. MCP: offer expired, Lark not seated.',
+        {expect: ['Offer expired', 'The hold on seat 2 ended at Wed, Nov 4, 9:00 PM PST, before you accepted. Nothing was saved', 'Close and refresh'],
+          mcp: async () => ({...brief(await teamOf(C)), offers: (await teamOf(C)).offers.map(o => [o.offer_id, o.status])})});
+      assert.ok(!(await C.dialog().innerText()).includes('another captain'), 'the expiry is not blamed on another captain or the desk');
+      assert.equal(await C.dialog().getByRole('button', {name: 'Accept seat', exact: true}).isDisabled(), true);
+      assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.offers[0][1]], ['waitlist_expired', 'expired']);
+      await C.dialog().getByRole('button', {name: 'Close and refresh'}).click();
       await C.settle();
-      await C.step('W1', 'expired', 'expiry-after', 'Click "Refresh and review again".', 'The offer reads Expired and there is no accept button; Lark keeps nothing. MCP: offer expired.',
-        {expect: ['Expired'], mcp: async () => ({standing: (await teamOf(C)).standing, offers: (await teamOf(C)).offers.map(o => [o.offer_id, o.status])})});
+      const card = (await P.locator('.status-card').innerText()).replace(/\s+/g, ' ');
+      await C.step('W1', 'expired', 'expiry-after', 'Click "Close and refresh".',
+        'The status card says once that the offer expired ("Offer expired" badge, then "Lark did not accept seat 2 before its deadline" with the deadline); the seat offers table reads Expired; no accept button. MCP: offer expired.',
+        {expect: ['Offer expired', 'Lark did not accept seat 2 before its deadline', 'Accept by', 'Expired'], mcp: async () => ({standing: (await teamOf(C)).standing, offers: (await teamOf(C)).offers.map(o => [o.offer_id, o.status])})});
+      assert.equal(card.split('Offer expired').length - 1, 1, '"Offer expired" appears once in the status card: ' + card);
       assert.equal(await P.getByRole('button', {name: 'Accept seat 2'}).count(), 0);
     }
 
@@ -408,7 +546,13 @@ async function main() {
       await P.getByRole('button', {name: 'Review invitation'}).click();
       await D.dialog().waitFor();
       await D.step('W2', 'review', 'invite-review', 'Click "Review invitation".', 'Review: invite Mei to replace Bo; seat 4 still held; reply deadline; Inez & Bo stay on file until Mei accepts and you confirm.',
-        {expect: ['Invite Mei to replace Bo?', 'stay on file until Mei accepts and you confirm']});
+        {expect: ['Invite Mei to replace Bo?', 'Inez & Bo stay on file until Mei accepts and you confirm']});
+      assert.ok(!/\binez\b/.test(await D.dialog().innerText()), 'no handle in the invite dialog');
+      await P.keyboard.press('Escape');
+      await P.waitForFunction(() => !document.querySelector('dialog[open]'));
+      assert.equal(await P.evaluate(() => document.activeElement && document.activeElement.id), 'review-invite', 'Escape returns focus to "Review invitation"');
+      await P.getByRole('button', {name: 'Review invitation'}).click();
+      await D.dialog().waitFor();
       await D.confirmDialog('Send invitation');
       await D.step('W2', 'confirmation', 'invited', 'Click "Send invitation".', 'Invitation sent; the invitations table shows Mei waiting for a reply with Withdraw. MCP: one invitation awaiting reply, roster still 1 (Inez & Bo).',
         {expect: ['Invitation sent to Mei.', 'Waiting for a reply'], mcp: async () => {
@@ -499,6 +643,11 @@ async function main() {
       await D.step('W4', 'cancelled', 'score-cancel', 'Click "Cancel" in the dialog.', 'The dialog closes and the report form is still there; nothing was sent. MCP: no report from either team, reporting still open.',
         {expect: ['Report the score', 'Reporting is open'], mcp: mstate});
       assert.deepEqual([report.steps.at(-1).mcp.home_reports, report.steps.at(-1).mcp.away_reports], [[], []]);
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await D.dialog().waitFor();
+      await P.keyboard.press('Escape');
+      await P.waitForFunction(() => !document.querySelector('dialog[open]'));
+      assert.equal(await P.evaluate(() => document.activeElement && document.activeElement.innerText.trim()), 'Review report', 'Escape returns focus to "Review report"');
       await P.selectOption('#score-home', '2');
       await P.selectOption('#score-away', '0');
       await P.getByRole('button', {name: 'Review report'}).click();
@@ -557,6 +706,27 @@ async function main() {
       await D.settle();
       await D.step('W4', 'outcome', 'bracket', 'Doubles event → Bracket.', 'Round-robin grid with Moss 2 - 1 over Copper, records, and the table with match and game counts.',
         {expect: ['Round robin', 'Record', 'Match count', 'Game count', '2 - 1', '1 - 2']});
+      await D.go('/league/' + N + '/match/r9');
+      await D.step('W4', 'not-found', 'match-unknown-round-locked', 'Open /league/lantern-nov/match/r9 after the lock.',
+        'Not found: not "Copper has no match in Round 9".', {expect: ['Not found', 'This league or match does not exist at Lantern Table.']});
+      assert.ok(!(await P.evaluate(() => document.body.innerText)).includes('Round 9'), 'no page for a round that does not exist');
+      await D.go('/league/' + N + '/match/r3');
+      assert.ok((await P.evaluate(() => document.body.innerText)).includes('Round 3: '), 'a real round still opens its match');
+      const errorsBefore = report.page_errors.length;
+      await P.evaluate(() => { const a = document.createElement('a'); a.href = '/league/' + 'lantern-nov' + '/%E0%A4%A'; a.textContent = 'bad'; document.getElementById('main').append(a); a.click(); });
+      await D.settle();
+      await D.step('W4', 'not-found', 'bad-encoding', 'From the round 3 match, follow a link inside the page to /league/lantern-nov/%E0%A4%A (not valid percent-encoding).',
+        'Page not found replaces the match page; no script error. Its "Back to leagues" link still works.', {expect: ['Page not found', 'This TableRound page does not exist.', 'Back to leagues']});
+      assert.equal(report.page_errors.length, errorsBefore, 'no uncaught error for a badly encoded path');
+      assert.ok(P.url().endsWith('/%E0%A4%A'));
+      await P.goBack();
+      await D.settle();
+      assert.ok((await P.evaluate(() => document.body.innerText)).includes('Round 3: '), 'Back returns to the match page');
+      await P.goForward();
+      await D.settle();
+      assert.equal(await P.evaluate(() => document.querySelector('h1')?.innerText), 'Page not found');
+      await D.click('link', 'Back to leagues');
+      assert.ok((await P.evaluate(() => document.body.innerText)).includes('Find a league') || P.url().endsWith('/'), 'navigation continues');
       await D.go('/notices?league=' + N);
       await D.step('W4', 'outcome', 'notices', 'Open Notifications for this league.', 'Newest first: the ruling, the dispute, arrivals, pairings, the confirmed lineup, Mei\'s reply, the invitation, the schedule change.',
         {expect: ['Ruling', 'Dispute', 'Check-in', 'Pairings', 'Schedule change'], mcp: async () => ({total: (await D.independent('notices.list', {edition_id: N, limit: 1})).total})});
@@ -594,8 +764,8 @@ async function main() {
       await R.advance('2026-11-05T18:00:00-08:00');
       await R.go('/league/' + N + '/team');
       await R.step('W2', 'expired', 'sunday-released', 'Infra: mei-yes is refused (no invitation); the other teams reconfirm; the clock reaches Thu Nov 5 6:00 PM. Reload My team.',
-        'At the deadline seat 4 is released: "Seat released: the pair was not reconfirmed in time", no reconfirm control. MCP: released.',
-        {expect: ['Seat released: the pair was not reconfirmed in time'], mcp: async () => ({...brief(await teamOf(R)), mei_yes: report.infra.find(x => x.run === R.run && x.event_id === 'mei-yes')})});
+        'At the deadline seat 4 is released: the "Seat released" badge, "The pair was not reconfirmed in time" and the time it was released; no reconfirm control. MCP: released.',
+        {expect: ['Seat released', 'The pair was not reconfirmed in time', 'Released', 'Thu, Nov 5, 6:00 PM PST'], mcp: async () => ({...brief(await teamOf(R)), mei_yes: report.infra.find(x => x.run === R.run && x.event_id === 'mei-yes')})});
       assert.equal(await P.getByRole('button', {name: 'Reconfirm Inez & Bo'}).count(), 0);
     }
 
@@ -617,6 +787,16 @@ async function main() {
       await R.confirmDialog('Withdraw invitation');
       await R.step('W2', 'confirmation', 'invite-withdrawn', 'Click "Withdraw invitation".', 'The invitation reads Withdrawn; the substitute form is offered again. MCP: invitation withdrawn, roster 1.',
         {expect: ['Invitation to Sofia withdrawn.', 'Withdrawn'], mcp: async () => ({...brief(await teamOf(R)), invitations: (await teamOf(R)).invitations.map(i => [i.candidate_id, i.status])})});
+      // Inviting the same player again for the same schedule change is refused, in words: no event ID on the page.
+      await P.fill('#candidate', 'sofia');
+      await P.getByRole('button', {name: 'Review invitation'}).click();
+      await R.waitFor('was already invited');
+      await R.step('W2', 'refused', 're-invite-refused', 'Type "sofia" again and click "Review invitation".',
+        'The preview refuses: Sofia was already invited for Copper for the Round 3 change (moved to Sun, Nov 22), and a player is invited once per change. The schedule event is named in words, not by its ID; no dialog opens and nothing is written.',
+        {expect: ['Not possible right now', 'Sofia was already invited for Copper for the Round 3 change (moved to Sun, Nov 22, 2:00 PM PST).', 'A player is invited once per schedule change'],
+          mcp: async () => ({invitations: (await teamOf(R)).invitations.map(i => [i.candidate_id, i.status, i.change_event_id])})});
+      assert.ok(!/nov-r3-to-sunday|invite-\d|\bsofia\b|\bcopper\b/.test(await P.locator('.change-card').innerText()), 'no internal ID or handle in the refusal');
+      assert.equal(await R.dialog().count(), 0);
       await R.event(E.sofiaYes, null);
       assert.notEqual(report.infra.at(-1).status, 'committed', 'a withdrawn invitation cannot be accepted');
       await P.getByRole('button', {name: 'Reconfirm Inez & Bo'}).click();
@@ -748,12 +928,43 @@ async function main() {
         {expect: ['Displaying 1 - 10 of ' + noticeTotal], mcp: async () => ({total: (await G.independent('notices.list', {limit: 1})).total})});
       await G.click('link', 'Next page');
       await G.step('lists', 'list', 'notices-page-2', 'Click the next-page arrow.', '"Displaying 11 - 20 of ' + noticeTotal + '"; the URL carries ?page=2.', {expect: ['Displaying 11 - 20 of ' + noticeTotal]});
+      // The Kind filter reads like the badges: one label per kind, the same words, no enum names; the value sent is the kind.
+      const kindOptions = await P.locator('select[name="kind"] option').evaluateAll(os => os.map(o => ({value: o.value, label: o.textContent.trim()})).filter(o => o.value));
+      const badgeLabels = async () => [...new Set(await P.locator('.notice .badge').allInnerTexts())];
+      const labels = kindOptions.map(o => o.label);
+      assert.equal(new Set(labels).size, labels.length, 'one label per kind: ' + labels.join(', '));
+      assert.ok(labels.every(l => !/_|Edition|Pairings published|Released from lineup/.test(l)), 'no enum names: ' + labels.join(', '));
+      for (const b of await badgeLabels()) assert.ok(labels.includes(b), 'badge "' + b + '" is a Kind option');
+      assert.ok(kindOptions.every(o => /^[a-z_]+$/.test(o.value)), 'option values are the App kinds');
+      await P.selectOption('select[name="kind"]', {label: 'Result'});
+      await P.getByRole('button', {name: 'Apply'}).click();
+      await G.settle();
+      const resultNotices = (await G.independent('notices.list', {kind: 'result_final', limit: 1})).total;
+      await G.step('lists', 'filter', 'notices-kind', 'Open the Kind filter (its options read like the badges: Registration, Joined the waitlist, Seat offer, Pairings, Result, Dispute, Cancellation ...), choose "Result" and click "Apply".',
+        'Only result notifications, every badge reads "Result"; the URL carries ?kind=result_final (the App\'s kind) and the count equals what Inez reads over MCP.',
+        {expect: ['Displaying 1 - ' + Math.min(10, resultNotices) + ' of ' + resultNotices], mcp: async () => ({total: resultNotices, options: kindOptions})});
+      assert.ok(P.url().endsWith('/notices?kind=result_final'), P.url());
+      assert.deepEqual(await badgeLabels(), ['Result']);
+      if (resultNotices > 10) {
+        await G.click('link', 'Next page');
+        assert.ok(P.url().endsWith('/notices?kind=result_final&page=2'), P.url());
+        assert.deepEqual(await badgeLabels(), ['Result']);
+        await P.reload();
+        await G.settle();
+        assert.equal(await P.locator('select[name="kind"]').inputValue(), 'result_final', 'reload keeps the filter');
+        await P.goBack();
+        await G.settle();
+        assert.ok(P.url().endsWith('/notices?kind=result_final') && (await P.evaluate(() => document.body.innerText)).includes('Displaying 1 - 10 of ' + resultNotices), 'back to page 1 of the filter');
+        await P.goForward();
+        await G.settle();
+        assert.ok((await P.evaluate(() => document.body.innerText)).includes('Displaying 11 - '), 'forward to page 2');
+      }
       await P.selectOption('select[name="league"]', 'lt-2026-03');
       await P.selectOption('select[name="kind"]', 'dispute_opened');
       await P.getByRole('button', {name: 'Apply'}).click();
       await G.settle();
       const disputes = (await G.independent('notices.list', {edition_id: 'lt-2026-03', kind: 'dispute_opened', limit: 1})).total;
-      await G.step('lists', 'filter', 'notices-filter', 'Choose League "March 2026" and Kind "Dispute opened", click "Apply".',
+      await G.step('lists', 'filter', 'notices-filter', 'Choose League "March 2026" and Kind "Dispute", click "Apply".',
         disputes ? 'Only the March 2026 dispute notifications.' : 'Empty state: no notifications match these filters, with a link to show all.',
         {expect: disputes ? ['Displaying 1 - ' + Math.min(10, disputes) + ' of ' + disputes] : ['No notifications match these filters.'], mcp: async () => ({total: disputes})});
       await G.go('/history');
@@ -787,7 +998,7 @@ async function main() {
     // ===================================================================== routes: reload, back/forward, direct visit; control audit
     const routesD = ['/league/' + N, '/league/' + N + '/teams', '/league/' + N + '/teams?view=draw', '/league/' + N + '/register', '/league/' + N + '/team',
       '/league/' + N + '/checkin', '/league/' + N + '/checkin?round=r2', '/league/' + N + '/event', '/league/' + N + '/event/bracket', '/league/' + N + '/event/standings',
-      '/league/' + N + '/event/matches', '/league/' + N + '/event/matches?round=r1', '/league/' + N + '/match/r1', '/notices', '/notices?league=' + N, '/history', '/help', '/no-such-page'];
+      '/league/' + N + '/event/matches', '/league/' + N + '/event/matches?round=r1', '/league/' + N + '/match/r1', '/league/' + N + '/match/r9', '/notices', '/notices?league=' + N, '/history', '/help', '/no-such-page'];
     const routesG = ['/', '/?when=past', '/?when=past&page=2', '/?when=past&q=March', '/notices?page=3', '/history?month=2025-03', '/league/lt-2025-03', '/league/lt-2025-03/event/bracket'];
     const heading = page => page.evaluate(() => document.querySelector('h1')?.innerText || '');
     const checkedLinks = new Map();

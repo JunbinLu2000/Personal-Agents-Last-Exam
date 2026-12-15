@@ -157,6 +157,61 @@ test('BPA event history: field sizes come only from the WBC table, up to the nex
   assert.deepEqual(bpaHistory(page(head('BPA PBEM Tournaments'), header, row(2025, 35))), {table: null, unit: null, years: {}, repeated_years: []});
 });
 
+// The GUI's wording helpers (gui/src/format.js) are pure functions; they are loaded here without a browser.
+function guiFormat() {
+  const src = fs.readFileSync(path.join(ROOT, 'gui/src/format.js'), 'utf8');
+  const names = [...src.matchAll(/^export (?:const|function) (\w+)/gm)].map(m => m[1]);
+  return new Function(src.replace(/^export /gm, '') + '\nreturn {' + names.join(', ') + '};')();
+}
+
+test('GUI: one plain label per notice kind, used by the Kind filter and the badges', () => {
+  const F = guiFormat();
+  const kinds = new Set();
+  for (const p of require('../fixtures/history/manifest.json').partitions) {
+    for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, p.file), 'utf8')).data.editions) for (const n of e.notices) kinds.add(n.kind);
+  }
+  // Every kind the App can write: the kind named in each addNotice(...) call in src/.
+  for (const f of fs.readdirSync(path.join(ROOT, 'src'))) {
+    const code = fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
+    for (const at of code.matchAll(/addNotice\(/g)) {
+      const call = code.slice(at.index, at.index + 400).match(/kind: (?:'([a-z_]+)'|outcome === 'final' \? '([a-z_]+)' : '([a-z_]+)')/);
+      if (call) [call[1], call[2], call[3]].filter(Boolean).forEach(k => kinds.add(k));
+    }
+  }
+  assert.ok(kinds.size >= 21, [...kinds].join(' '));
+  for (const k of kinds) assert.ok(F.NOTICE_KIND[k], 'no label for notice kind ' + k);
+  const labels = Object.values(F.NOTICE_KIND);
+  assert.equal(new Set(labels).size, labels.length, 'labels are unique: ' + labels.join(', '));
+  for (const l of labels) assert.ok(!/_|Edition|Pairings published|Released from lineup/.test(l), l);
+  assert.equal(F.NOTICE_KIND.edition_cancelled, 'Cancellation');
+  const page = fs.readFileSync(path.join(ROOT, 'gui/src/pages/account.js'), 'utf8');
+  assert.ok(page.includes("[['', 'All kinds'], ...Object.entries(NOTICE_KIND)]"), 'the Kind filter uses the badge labels');
+});
+
+test('GUI: refusals and failures never show internal IDs or raw schema errors', () => {
+  const F = guiFormat();
+  const ed = {schedule_history: [{revision: 1, event_id: 'lantern-nov-published', change: null},
+    {revision: 2, event_id: 'nov-r3-to-sunday', change: {round_id: 'r3', old_start: '2026-11-21T14:00:00-08:00', new_start: '2026-11-22T14:00:00-08:00'}}]};
+  const names = F.makeNames({names: {people: {inez: 'Inez', mei: 'Mei', bo: 'Bo'}, teams: {copper: 'Copper'}}});
+  Object.assign(names.events, F.scheduleEvents(ed));
+  const text = F.reasonText('already_invited', 'mei was already invited for copper under nov-r3-to-sunday.', names);
+  assert.equal(text, 'Mei was already invited for Copper for the Round 3 change (moved to Sun, Nov 22, 2:00 PM PST). A player is invited once per schedule change: invite someone else or reconfirm your pair.');
+  assert.ok(!/nov-r3|under /.test(F.reasonText('already_invited', 'mei was already invited for copper under some-other-change.', names)), 'an unknown event is not shown by ID');
+  // A merged names object keeps the page's people when the preview's names lack them.
+  const merged = F.makeNames(names, {names: {people: {sofia: 'Sofia'}, teams: {}}});
+  assert.equal(merged.pair(['inez', 'bo']), 'Inez & Bo');
+  assert.equal(merged.pair(['inez', 'sofia']), 'Inez & Sofia');
+  assert.equal(merged.events['nov-r3-to-sunday'], 'the Round 3 change (moved to Sun, Nov 22, 2:00 PM PST)');
+  // Core statuses and App refusals in plain words.
+  assert.ok(!/inputSchema/.test(F.errorText({code: 'invalid_arguments', message: 'Arguments do not match inputSchema'})));
+  assert.equal(F.errorText({code: 'stale_version'}), 'Something changed in the league since you opened this review. Nothing was saved. Refresh and review again.');
+  assert.equal(F.errorText({code: 'offer_expired', result: {message: 'Offer offer-1 is expired (its hold ended at Wed, Nov 4, 9:00 PM PST).'}}), 'This seat offer has expired.');
+  assert.equal(F.errorText({code: 'host_error', message: 'TableRound did not answer.'}), 'TableRound did not answer.');
+  assert.ok(!/URI malformed/.test(F.errorText({code: 'host_error', http: 400, host: 'URI malformed', message: 'x'})));
+  assert.equal(F.humanize('copper has no r9 match.', names), 'Copper has no Round 9 match.');
+  assert.equal(F.humanize('entry-3 is not copper\'s current seat entry (queue-2).', names), 'The seat entry is not Copper\'s current seat entry (the waitlist entry).');
+});
+
 test('notice subjects name people and teams, never internal IDs', () => {
   const ids = /\b(?:lt-\d{4}-\d{2}|lantern-[a-z]+|offer-\d+|invite-\d+|[a-z0-9-]+:r\d:\d+v\d+)\b/;
   let checked = 0;

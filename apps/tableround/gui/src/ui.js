@@ -123,32 +123,79 @@ export function pager(route, total, page, per) {
       page < pages ? h('a.pager-step', {href: href(page + 1), 'aria-label': 'Next page'}, icon('next')) : h('span.pager-step.disabled', {'aria-hidden': 'true'}, icon('next'))) : null);
 }
 
+// Focus survives a redraw: a control is found again by its id, or by its kind, text and link target.
+export function focusKey(el) {
+  if (!el || el === document.body || !(el instanceof HTMLElement)) return null;
+  return {id: el.id || null, tag: el.tagName, text: (el.innerText || '').trim(), href: el.getAttribute('href')};
+}
+export function findByKey(key, root = document) {
+  if (!key) return null;
+  if (key.id) return root.querySelector('#' + CSS.escape(key.id));
+  return [...root.querySelectorAll(key.tag)].find(el => (el.innerText || '').trim() === key.text && el.getAttribute('href') === key.href && el.getClientRects().length) || null;
+}
+// Back to the control that opened a dialog; if a redraw replaced it, the same control on the new page; otherwise the
+// page's main region, so focus never falls to the document body.
+export function restoreFocus(el, key) {
+  const target = el && el.isConnected && el.getClientRects().length ? el : findByKey(key) || document.getElementById('main');
+  if (target) target.focus({preventScroll: target.id === 'main'});
+}
+
 // Modal review dialog: shows the server's terms; the action runs only from its confirm button.
+// Keyboard: the dialog opens with focus on its heading (Enter does nothing there; Tab reaches Cancel, then the confirm
+// button), and closing it by Escape, Cancel or after the action returns focus to the control that opened it.
+// onConfirm({status, close, invalidate}) returns false to keep the dialog open. It calls invalidate() when the reviewed
+// terms no longer hold (a version conflict or a refusal): the confirm button then stays disabled, with the reason in the
+// status area, until the captain opens a fresh review. After an unanswered request it stays enabled, because sending
+// again repeats the same request ID and cannot commit twice.
 export function openDialog({title, body, confirmLabel, cancelLabel = 'Cancel', tone = 'primary', onConfirm}) {
   document.querySelector('dialog.review')?.remove();
-  const status = h('div.dialog-status', {'aria-live': 'polite'});
+  const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+  const openerKey = focusKey(opener);
+  const status = h('div.dialog-status#dialog-status', {'aria-live': 'polite'});
+  const heading = h('h2#dialog-title', {tabindex: '-1'}, title);
   const confirmButton = h('button.btn.btn-' + tone, {type: 'button'}, confirmLabel);
   const cancelButton = h('button.btn.btn-plain', {type: 'button'}, cancelLabel);
   const dialog = h('dialog.review', {'aria-labelledby': 'dialog-title'},
-    h('h2#dialog-title', title), h('div.dialog-body', body), status, h('div.dialog-actions', cancelButton, confirmButton));
-  const close = () => { dialog.close(); dialog.remove(); };
+    heading, h('div.dialog-body', body), status, h('div.dialog-actions', cancelButton, confirmButton));
+  let busy = false, stale = false;
+  const close = () => {
+    if (!dialog.isConnected) return;
+    dialog.close();
+    dialog.remove();
+    restoreFocus(opener, openerKey);
+  };
+  const invalidate = () => {
+    stale = true;
+    confirmButton.disabled = true;
+    confirmButton.setAttribute('aria-describedby', 'dialog-status');
+    confirmButton.title = 'These terms are out of date. Review again to continue.';
+  };
   cancelButton.addEventListener('click', close);
-  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); if (!busy) close(); });
   confirmButton.addEventListener('click', async () => {
+    if (busy || stale) return;
+    busy = true;
     confirmButton.disabled = true; cancelButton.disabled = true;
     status.replaceChildren(h('p.muted', 'Sending…'));
     try {
-      const done = await onConfirm({status, close});
+      const done = await onConfirm({status, close, invalidate});
       if (done !== false) close();
-    } catch (error) {
-      status.replaceChildren(alertBox('error', null, h('p', error.message)));
+    } catch {
+      invalidate();
+      status.replaceChildren(alertBox('error', 'Something went wrong', h('p', 'Close this review and check the page before trying again.')));
     } finally {
-      confirmButton.disabled = false; cancelButton.disabled = false;
+      busy = false;
+      cancelButton.disabled = false;
+      confirmButton.disabled = stale;
+      // The buttons were disabled while sending, which drops focus; put it on the next thing to do (a button in the
+      // message, such as "Refresh and review again") or on the heading, never on the confirm button.
+      const now = document.activeElement;
+      if (dialog.isConnected && (!dialog.contains(now) || now === dialog || now.disabled)) (status.querySelector('button') || heading).focus();
     }
   });
   document.body.append(dialog);
   dialog.showModal();
-  confirmButton.focus();
+  heading.focus();
   return dialog;
 }
 

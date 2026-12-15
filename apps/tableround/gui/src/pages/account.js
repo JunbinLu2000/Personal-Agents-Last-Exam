@@ -58,7 +58,8 @@ export async function notices(ctx) {
   }
   const asOf = Date.parse(all.as_of || new Date().toISOString());
   const leagueOptions = [['', 'All leagues'], ...[...all.editions].reverse().map(e => [e.edition_id, e.title])];
-  const kindOptions = [['', 'All kinds'], ...Object.keys(NOTICE_KIND).map(k => [k, k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ' ')])];
+  // The same words as the badges below; the submitted value is the App's kind.
+  const kindOptions = [['', 'All kinds'], ...Object.entries(NOTICE_KIND)];
   const body = h('div.page',
     h('h1.page-title', 'Notifications'),
     h('p.muted', 'Everything TableRound sent you as a captain, newest first, in shop time (' + TZ.replace('_', ' ') + ').'),
@@ -72,7 +73,7 @@ export async function notices(ctx) {
           h('span.notice-icon', icon(n.kind.includes('offer') ? 'pair' : n.kind.includes('invitation') ? 'people' : n.kind.includes('arrival') ? 'door' :
             /result|ruling|dispute|report/.test(n.kind) ? 'trophy' : n.kind.includes('pairings') ? 'grid' : 'bell')),
           h('div.notice-main',
-            h('p.notice-top', badge(NOTICE_KIND[n.kind] || n.kind.replace(/_/g, ' '), n.kind === 'dispute_opened' ? 'red' : 'neutral'),
+            h('p.notice-top', badge(NOTICE_KIND[n.kind] || 'Notification', n.kind === 'dispute_opened' ? 'red' : 'neutral'),
               h('span.muted', time(n.effective_at) + ' · ' + (titles[n.edition_id] || n.edition_id))),
             h('p.notice-text', noticeText(n, names)),
             n.action_deadline ? h('p.notice-deadline', icon('clock', 'icon'), (open ? 'Act by ' : 'Deadline was ') + when(n.action_deadline)) : null),
@@ -100,7 +101,7 @@ function historyText(r, names) {
     case 'offer': return 'Seat ' + s.seat + ' was offered to ' + names.team(r.team_id) + ' after a desk review.';
     case 'invitation_reply': return 'An invited substitute answered “' + s.answer + '” to ' + names.team(r.team_id) + '.';
     case 'arrival': return names.person(s.player_id) + ' checked in for ' + roundLabel(s.round_id) + '.';
-    case 'notice': return 'You were notified: ' + (NOTICE_KIND[s.kind] || s.kind).toLowerCase() + '.';
+    case 'notice': return 'You were notified: ' + (NOTICE_KIND[s.kind] || 'a notification').toLowerCase() + '.';
     case 'public_event': return [s.name, s.city || s.country, s.format, s.field_size ? s.field_size + ' ' + (s.field_unit || 'entrants') : null].filter(Boolean).join(' · ');
     default: return humanize(r.kind, names);
   }

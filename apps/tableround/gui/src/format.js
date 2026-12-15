@@ -68,20 +68,36 @@ export const roundLabel = id => 'Round ' + String(id).replace(/^r/i, '');
 export const score = s => (s ? `${s[0]}–${s[1]}` : '–');
 export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
-// Names come from the App's `names` map (people by person_id, teams by team_id).
+// Names come from the App's `names` map (people by person_id, teams by team_id). `events` words a league's schedule
+// events (publication and each round move) for refusal messages that name them by ID; see scheduleEvents().
+// A result may also be an earlier names object (makeNames(pageNames, preview)), so a page's names fill gaps in a
+// preview's.
 export function makeNames(...results) {
-  const people = {}, teams = {};
+  const people = {}, teams = {}, events = {};
   for (const r of results) {
-    if (!r || !r.names) continue;
-    Object.assign(people, r.names.people);
-    Object.assign(teams, r.names.teams);
+    const n = r && (r.names || (r.person && r));
+    if (!n) continue;
+    Object.assign(people, n.people);
+    Object.assign(teams, n.teams);
+    Object.assign(events, n.events);
   }
   return {
-    people, teams,
+    people, teams, events,
     person: id => people[id] || id,
     team: id => teams[id] || id,
     pair: ids => (ids || []).map(id => people[id] || id).join(' & ')
   };
+}
+
+// "the Round 3 change (moved to Sun, Nov 22, 2:00 PM PST)" for each round move in an edition's schedule history, and
+// "the published schedule" for its first revision, keyed by event ID.
+export function scheduleEvents(ed) {
+  const out = {};
+  for (const s of (ed && ed.schedule_history) || []) {
+    if (!s.event_id) continue;
+    out[s.event_id] = s.change ? `the ${roundLabel(s.change.round_id)} change (moved to ${when(s.change.new_start)})` : 'the published schedule';
+  }
+  return out;
 }
 
 // Plain words for the App's codes.
@@ -115,6 +131,23 @@ export const REASON = {
   no_seat: 'Your team does not hold a seat in this league.',
   not_pending: 'Your seat is not waiting for reconfirmation.',
   invitation_open: 'You already have an open invitation. Withdraw it before inviting someone else.',
+  captain_mismatch: 'The captain registers the pair: name your partner, not yourself.',
+  team_already_entered: 'Your team already holds a seat or a waitlist place in this league.',
+  hold_released: 'Your seat was released at the reconfirmation deadline.',
+  not_captain: 'Only the team captain can do this.',
+  reply_missing: 'The player has not answered the invitation yet.',
+  invitation_stale: 'This invitation was made before a later change to your seat or the schedule. Invite again.',
+  change_mismatch: 'The schedule changed again since this was shown.',
+  unknown_invitation: 'That invitation was not found.',
+  match_final: 'This match already has an official result; it cannot be reported again.',
+  match_unplayed: 'This match was not played (check-in closed without both full lineups), so it cannot be reported.',
+  reporting_not_open: 'Reporting opens when the round starts, once both teams have checked in.',
+  dispute_frozen: 'Both reports are frozen while the desk rules on the dispute.',
+  disputed: 'Both reports are frozen while the desk rules on the dispute.',
+  no_team: 'This account does not captain a team.',
+  team_required: 'This account captains several teams; choose the team first.',
+  unknown_entry: 'That entry was not found.',
+  edition_not_open: 'This league is not open for entries.',
   no_invitation: 'There is no invitation to act on.',
   stale_schedule: 'The schedule changed again since this was offered.',
   stale_schedule_revision: 'The schedule changed since you opened this page.',
@@ -138,21 +171,49 @@ export const REASON = {
 };
 export function reasonText(reason, message, names) {
   if (REASON[reason]) return REASON[reason];
+  // Names the player and the schedule change in words (the App's message names them by ID).
+  if (reason === 'already_invited') return humanize(message, names).replace(/\.?$/, '.') + ' A player is invited once per schedule change: invite someone else or reconfirm your pair.';
   if (reason && reason.startsWith('offer_')) return 'This seat offer is no longer open (' + reason.slice(6).replace(/_/g, ' ') + ').';
   if (reason && reason.startsWith('invitation_')) return 'This invitation is no longer open (' + reason.slice(11).replace(/_/g, ' ') + ').';
   if (reason && /^(reporting|match)_/.test(reason)) return humanize(message || reason.replace(/_/g, ' '), names);
   return humanize(message || 'This action is not available right now.', names);
 }
 
-// Refusal messages (and notices in seeds written before subjects used names) mention people, teams and records by ID;
-// show names and plain references instead. Text that already uses names passes through unchanged.
+// What the page says when a call fails. Never the raw Host or Core message: Core statuses have fixed words here, App
+// refusals go through reasonText, and anything else gets a general sentence that says whether something was saved.
+export const FAILURE = {
+  stale_version: 'Something changed in the league since you opened this review. Nothing was saved. Refresh and review again.',
+  preview_mismatch: 'The terms changed since you reviewed them. Nothing was saved. Review again.',
+  idempotency_conflict: 'This request was already used for a different action. Nothing was saved. Review again.',
+  not_authorized: 'This action is not available for your account.',
+  permission_denied: 'This action is not available for your account.',
+  invalid_arguments: 'TableRound could not read this request: something in the form is missing or not valid. Nothing was saved. Check the form and try again.',
+  invalid_plugin_result: 'TableRound could not finish this request. Nothing was saved. Try again.',
+  internal_error: 'TableRound could not finish this request. Nothing was saved. Try again.',
+  unavailable: 'TableRound is not available right now. Try again in a moment.',
+  not_available: 'This is not available for your account.'
+};
+export function errorText(error, names) {
+  if (!error) return 'Something went wrong.';
+  if (error.code === 'host_error') return error.http ? 'TableRound is not available right now (the shop\'s server answered ' + error.http + '). Try again in a moment.' : error.message;
+  if (FAILURE[error.code]) return FAILURE[error.code];
+  if (error.code) return reasonText(error.code, error.result && error.result.message, names);
+  return 'Something went wrong. Try again.';
+}
+
+// Refusal messages (and notices in seeds written before subjects used names) mention people, teams, schedule events
+// and records by ID; show names and plain references instead. Text that already uses names passes through unchanged.
 export function humanize(text, names) {
   if (!text) return '';
+  const events = (names && names.events) || {};
   return String(text)
     .replace(/\b[a-z0-9-]+:r(\d):\d+v\d+\b/g, (_, r) => `the round ${r} match`)
     .replace(/\boffer-\d+\b/g, 'this seat offer').replace(/\binvite-\d+\b/g, 'the invitation')
+    .replace(/\bentry-\d+\b/g, 'the seat entry').replace(/\bqueue-\d+\b/g, 'the waitlist entry').replace(/\b[a-z]+-seed-entry\b/g, 'the seat entry')
+    .replace(/\bunder ([a-z0-9][a-z0-9-]*[a-z0-9])\b/g, (all, id) => 'for ' + (events[id] || 'this schedule change'))
+    .replace(/\b[a-z0-9]+(?:-[a-z0-9]+)+\b/g, id => events[id] || id)
     .replace(/\b(?:lt-\d{4}-\d{2}|lantern-[a-z]+)\b/g, 'this league')
-    .replace(/\bR(\d)\b/g, 'Round $1')
+    .replace(/\b[Rr](\d)\b/g, 'Round $1')
     .replace(/\b([0-2])-([0-2])\b/g, '$1–$2')
     .replace(/\b[a-z][a-z0-9]*\b/g, word => (names && (names.teams[word] || names.people[word])) || word)
     .replace(/^([a-z])/, c => c.toUpperCase());
@@ -175,12 +236,14 @@ export function noticeText(n, names) {
   }
 }
 
+// One label per notice kind, used both for the badge on each notification and for the Kind filter (whose option
+// values stay the App's kinds), so a filter option reads exactly like the badges it selects.
 export const NOTICE_KIND = {
-  entry_confirmed: 'Registration', waitlist_joined: 'Waitlist', waitlist_left: 'Waitlist', waitlist_closed: 'Waitlist', entry_withdrawn: 'Withdrawal',
-  seat_offer: 'Seat offer', offer_lapsed: 'Seat offer', reconfirmation_required: 'Schedule change', seat_confirmed: 'Seat reconfirmed',
-  invitation_received: 'Invitation', invitation_reply: 'Invitation reply', invitation_withdrawn: 'Invitation', lineup_confirmed: 'Lineup',
-  released_from_lineup: 'Lineup', pairings_published: 'Pairings', arrival_recorded: 'Check-in', opponent_reported: 'Score report',
-  result_final: 'Result', dispute_opened: 'Dispute', ruling_published: 'Ruling', edition_cancelled: 'Cancellation'
+  entry_confirmed: 'Registration', waitlist_joined: 'Joined the waitlist', waitlist_left: 'Left the waitlist', waitlist_closed: 'Waitlist closed',
+  entry_withdrawn: 'Withdrawal', seat_offer: 'Seat offer', offer_lapsed: 'Offer lapsed', reconfirmation_required: 'Schedule change',
+  seat_confirmed: 'Seat reconfirmed', invitation_received: 'Invitation', invitation_reply: 'Invitation reply', invitation_withdrawn: 'Invitation withdrawn',
+  lineup_confirmed: 'Lineup confirmed', released_from_lineup: 'Replaced in a lineup', pairings_published: 'Pairings', arrival_recorded: 'Check-in',
+  opponent_reported: 'Score report', result_final: 'Result', dispute_opened: 'Dispute', ruling_published: 'Ruling', edition_cancelled: 'Cancellation'
 };
 
 export const RECEIPT = {

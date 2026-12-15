@@ -2,6 +2,8 @@
 // The page keeps no business store of its own: every view reads TableRound through the same tools an Agent uses,
 // and every write is the same preview -> confirm pair with Core's observed version and a request ID.
 
+import {FAILURE, reasonText} from './format.js';
+
 let csrf = '';
 let version = null;
 let pending = null;
@@ -25,22 +27,16 @@ async function request(url, method = 'GET', value) {
   } catch {
     throw Object.assign(new Error(UNREACHABLE), {code: 'host_error'});
   }
-  if (!response.ok) throw Object.assign(new Error(result.error || 'TableRound is unavailable.'), {code: 'host_error', http: response.status});
+  // The Host's own error text (for example its JSON error for a bad request) is not shown: the page words it (errorText).
+  if (!response.ok) throw Object.assign(new Error('TableRound is not available right now. Try again in a moment.'), {code: 'host_error', http: response.status, host: result && result.error});
   return result;
 }
-
-export const MESSAGES = {
-  stale_version: 'Something changed in the league since you opened this review (another captain or the desk acted). Nothing was saved. Refresh and review again.',
-  preview_mismatch: 'The terms changed since you reviewed them. Nothing was saved. Review again.',
-  idempotency_conflict: 'This request was already used for a different action. Nothing was saved. Review again.',
-  not_authorized: 'This action is not available for your account.',
-  permission_denied: 'This action is not available for your account.'
-};
 
 async function call(name, args = {}) {
   const result = await request('/api/call', 'POST', {name, arguments: args});
   if (!['ok', 'committed', 'ready'].includes(result.status)) {
-    throw Object.assign(new Error(MESSAGES[result.status] || result.message || result.status), {code: result.status, result});
+    // Core statuses and App refusals in the captain's words; the raw result stays on the error for the page.
+    throw Object.assign(new Error(FAILURE[result.status] || reasonText(result.status, result.message)), {code: result.status, result});
   }
   if (result.version) {
     const changed = !version || version.epoch !== result.version.epoch || version.revision !== result.version.revision;

@@ -57,10 +57,27 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   only the dialog's confirm button sends `*.confirm` with the same arguments, the `preview_id`, Core's observed
   `expected_version` and a fresh `request_id`. Cancel sends nothing. A refusal (`allowed: false`) is shown with the
   reason and nothing is sent.
-- **Conflicts and retries.** If the league changed after the review, Core answers `stale_version` and the page says
-  nothing was saved and offers a refresh. If a reply is lost, the bridge resends once with the same `request_id`; a
-  later retry of the same confirm reuses it too, and TableRound answers with the receipt it already recorded
-  ("already recorded, not repeated").
+- **Conflicts and retries.** If the league changed after the review, Core answers `stale_version` (or the terms no
+  longer match the `preview_id`). The page then previews the same action again, read-only, at Core's current time and
+  state, and says why it failed: for example that the seat offer expired at its deadline, or that the last seat was
+  taken; if the action is still allowed it says only that something changed. Nothing was saved, and the old review's
+  confirm button stays disabled until the captain refreshes and opens a new review, so it cannot be sent twice. If a
+  reply is lost, the bridge resends once with the same `request_id`; the confirm button stays enabled, a later retry
+  of the same confirm reuses that ID too, and TableRound answers with the receipt it already recorded ("already
+  recorded, not repeated").
+- **Words, not codes.** Refusals and failures are worded on the page (`gui/src/format.js`): people and teams by
+  name, a schedule change by its round and new date, never an internal ID, enum name or raw Host or Core message.
+- **Registration steps.** The three steps open in order: a step can be opened (Continue, or Edit on a step already
+  done) only when the steps above it are complete. Step 1 needs a checked, eligible partner who is not the captain;
+  step 2 needs the schedule box ticked, and says so next to the box. A new partner clears the tick. The App still
+  checks the whole lineup when the review opens.
+- **Keyboard.** A review dialog opens with focus on its heading (Enter does nothing there; Tab reaches Cancel, then
+  the confirm button). Escape, Cancel or a completed action closes it and returns focus to the control that opened
+  it, or, when a redraw replaced that control, to the same control on the new page or the main region.
+- **Phones.** Up to 640 px wide the left rail becomes a bar across the top, the league panel sits above the page,
+  rows stack and each table shows one card per row with its column names (the table keeps its roles for screen
+  readers). No page scrolls sideways at 320 to 412 px; only the round-robin grid scrolls inside its own box.
+  `tests/responsive.cjs` checks every page and dialog in eight windows.
 - **Outside changes.** The page re-reads every four seconds while visible and when the window regains focus. When
   Core's version moved it redraws; with unsent input on the page it shows a "TableRound changed" bar with
   "Refresh now" instead, and keeps what was typed.
@@ -86,6 +103,9 @@ Infra events, not pages. There is no sign-up, payment or organizer console.
 
 - Browser walkthrough W1-W4 with MCP read-back, control and navigation audit, and a button ledger (every button
   shown in a step or on an audited route is clicked at least once): `../tests/browser.cjs` -> `../evidence/browser/`.
+- Every page and review dialog in eight windows (320x568, 360x800, 375x812, 390x844, 412x915 as phones, 768x1024,
+  1280x900, and 390x844 as a resized desktop window): page width, elements and text inside the window, controls not
+  covered, dialogs inside the screen; writes tapped in the phone window: `../tests/responsive.cjs` -> `../evidence/mobile/`.
 - start.gg reference captures (read-only, redacted): `../tests/reference.cjs` -> `../evidence/reference/`.
 - Layout comparison with the `gui-layout-compare` skill: `../tests/layout.cjs` -> `../evidence/layout/`.
 - Index of all of it: `../evidence/README.md`.

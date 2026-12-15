@@ -19,6 +19,7 @@ node apps/tableround/examples/replay.cjs --suite history         # load and page
 node apps/tableround/tests/evidence.cjs                          # all of the above, logs, coverage and the evidence index
 node apps/tableround/tests/runtime-suite.cjs                     # full runtime `npm test` on LF exports with and without the App
 node apps/tableround/tests/browser.cjs                            # GUI walkthrough W1-W4 in Chromium (Playwright), MCP read-back
+node apps/tableround/tests/responsive.cjs                         # every page and dialog in 8 windows, 320x568 to 1280x900 (phones too)
 node apps/tableround/tests/reference.cjs                          # read-only start.gg captures (MHTML kept outside the repo)
 LAYOUT_PYTHON=python3 node apps/tableround/tests/layout.cjs       # gui-layout-compare skill on the 8 reference pairs
 ```

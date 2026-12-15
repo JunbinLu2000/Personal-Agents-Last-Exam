@@ -19,6 +19,7 @@
     "runtime-suite": "node tests/runtime-suite.cjs",
     "web": "node examples/web.cjs",
     "gui:browser": "node tests/browser.cjs",
+    "gui:responsive": "node tests/responsive.cjs",
     "gui:reference": "node tests/reference.cjs",
     "gui:layout": "node tests/layout.cjs"
   }

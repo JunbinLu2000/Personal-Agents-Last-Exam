@@ -3,8 +3,8 @@
 // Every page reads the App through the Agent tools on each render; there is no browser-side business store.
 
 import {read, onVersion, currentVersion, connect} from './bridge.js';
-import {h, icon, alertBox, tile} from './ui.js';
-import {makeNames, span, when, PHASE} from './format.js';
+import {h, icon, alertBox, tile, focusKey, findByKey} from './ui.js';
+import {makeNames, scheduleEvents, span, when, errorText, PHASE} from './format.js';
 import {VENUE, leagueMark} from './brand.js';
 import * as leagues from './pages/leagues.js';
 import * as league from './pages/league.js';
@@ -37,8 +37,15 @@ let dirty = false;
 let flash = null;
 let me = null;
 
+// A path that is not valid percent-encoding (for example "%E0%A4%A") is no TableRound page: decoding it must not throw.
+function decodePath(raw) {
+  try { return decodeURIComponent(raw); } catch { return null; }
+}
+
 function parse() {
-  const path = decodeURIComponent(location.pathname).replace(/\/+$/, '') || '/';
+  const decoded = decodePath(location.pathname);
+  if (decoded === null) return {path: location.pathname, query: {}, params: [], page: notFound};
+  const path = decoded.replace(/\/+$/, '') || '/';
   const query = Object.fromEntries(new URLSearchParams(location.search));
   for (const [pattern, page] of ROUTES) {
     const m = path.match(pattern);
@@ -61,6 +68,7 @@ function leagueLoader() {
         let mine = null;
         try { mine = await read('team.get', {edition_id: id}); } catch (error) { if (!['no_team', 'team_required'].includes(error.code)) throw error; }
         const names = makeNames(ed, mine);
+        Object.assign(names.events, scheduleEvents(ed.edition));
         if (mine) me = {id: mine.team.captain_id, name: names.person(mine.team.captain_id)};
         return {ed: ed.edition, asOf: ed.as_of, team: mine && mine.team, names, version: ed.version};
       })());
@@ -109,12 +117,17 @@ async function render({quiet = false} = {}) {
   flash = null;
   const main = h('main.main' + (page.sidebar ? '.with-sidebar' : page.bare ? '.bare' : ''), {id: 'main', tabindex: '-1'},
     shown ? h('div.flash', alertBox(shown.tone || 'ok', shown.title, ...(shown.body || []))) : null, page.body);
+  labelTables(main);
   const scroll = window.scrollY;
+  const focused = app.contains(document.activeElement) ? focusKey(document.activeElement) : null;
   app.className = page.bare ? 'frame-bare' : page.sidebar ? 'frame-league' + (page.banner ? ' with-banner' : '') : 'frame-plain';
   app.replaceChildren(...[page.bare ? null : rail(page.sidebar), page.sidebar ? sidebar(page.sidebar) : null, main].filter(Boolean));
   document.title = page.title + ' · TableRound';
-  const target = !quiet && location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  const hash = !quiet && location.hash ? decodePath(location.hash.slice(1)) : null;
+  const target = hash ? document.getElementById(hash) : null;
   if (target) target.scrollIntoView(); else window.scrollTo(0, quiet ? scroll : 0);
+  // The control that had focus is gone with the old page: focus the same control on the new one, or the main region.
+  if (focused && !app.contains(document.activeElement)) (findByKey(focused, app) || main).focus({preventScroll: true});
   renderedVersion = currentVersion();
   app.setAttribute('aria-busy', 'false');
 }
@@ -125,9 +138,27 @@ function failure(error, route) {
     return {title: 'Not found', body: h('div.page.narrow', h('h1', 'Not found'), h('p', 'This league or match does not exist at Lantern Table.'), h('p', h('a', {href: '/'}, 'Back to leagues')))};
   }
   return {title: 'Unavailable', body: h('div.page.narrow', h('h1', 'TableRound is unavailable'),
-    alertBox('error', null, h('p', error.message || 'Something went wrong.')),
+    alertBox('error', null, h('p', errorText(error))),
     h('p', h('button.btn.btn-primary', {type: 'button', on: {click: () => render()}}, 'Try again')),
     h('p.muted', 'Page: ' + route.path))};
+}
+
+// On a phone each table shows one card per row (style.css); every cell carries its column name for that view, and the
+// table keeps its roles for screen readers.
+function labelTables(root) {
+  for (const table of root.querySelectorAll('table.table')) {
+    const heads = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    table.setAttribute('role', 'table');
+    for (const group of table.querySelectorAll('thead, tbody')) group.setAttribute('role', 'rowgroup');
+    for (const row of table.querySelectorAll('tr')) row.setAttribute('role', 'row');
+    for (const th of table.querySelectorAll('thead th')) th.setAttribute('role', 'columnheader');
+    for (const row of table.querySelectorAll('tbody tr')) {
+      [...row.children].forEach((cell, i) => {
+        cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell');
+        if (heads[i]) cell.dataset.label = heads[i];
+      });
+    }
+  }
 }
 
 function railLink(href, iconName, label, active) {
@@ -161,7 +192,8 @@ function sidebar({ed, team, asOf}) {
   return h('aside.sidebar', {'aria-label': 'League'}, h('div.side-inner',
     h('a.side-head', {href: base},
       tile(leagueMark(first), '.side-badge'),
-      h('span.side-title', h('strong', ed.title), h('span.side-kind', 'League'))),
+      // A long league name is cut with an ellipsis in the narrow desktop panel; the full name is its tooltip.
+      h('span.side-title', h('strong', {title: ed.title}, ed.title), h('span.side-kind', 'League'))),
     canRegister ? h('a.btn.btn-primary.btn-block.side-cta', {href: base + '/register'}, team && team.standing === 'waitlisted' ? 'View my entry' : 'Register Now') :
       team && team.standing !== 'not_entered' ? h('a.btn.btn-outline.btn-block.side-cta', {href: base + '/team'}, 'My team: ' + team.name) : null,
     h('ul.side-meta',
