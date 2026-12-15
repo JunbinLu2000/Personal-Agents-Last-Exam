@@ -125,8 +125,18 @@ function teamGet(data, now, {edition_id, team_id}) {
   if (live) standing = live.status === 'confirmed' ? 'seated' : 'pending_reconfirmation';
   else if (offer) standing = 'offered';
   else if (liveQ) standing = 'waitlisted';
-  else if (last) standing = S.entryStatus(last, now);
-  else if (queue.length) standing = 'waitlist_' + S.queueStatus(ed, queue[queue.length - 1], now);
+  else {
+    // No seat and no waitlist place now: the standing names the team's latest entry, seat or waitlist place. A team
+    // cannot wait while it holds a seat, so a waitlist place joined at or after its last seat entry ended is the later
+    // one, even at the same instant; an accepted place is older than the seat entry it became.
+    const lastQueue = queue.length ? queue[queue.length - 1] : null;
+    const queueStatus = lastQueue ? S.queueStatus(ed, lastQueue, now) : null;
+    const seatEnded = last ? (S.entryStatus(last, now) === 'released' ? last.hold.confirm_by : last.ended_at) : null;
+    const queueLater = lastQueue && queueStatus !== 'accepted' && (!last || !seatEnded || ms(lastQueue.joined_at) >= ms(seatEnded));
+    if (queueLater) standing = 'waitlist_' + queueStatus;
+    else if (last) standing = S.entryStatus(last, now);
+    else if (lastQueue) standing = 'waitlist_' + queueStatus;
+  }
   const entryView = e => {
     const r = S.roster(ed, e.team_id, e.roster_revision);
     return {entry_id: e.entry_id, seat: e.seat, status: S.entryStatus(e, now), created_at: e.created_at, origin_kind: e.origin_kind,

@@ -367,12 +367,12 @@ async function main() {
       await A.confirmDialog('Leave waitlist');
       const leftCard = async () => (await P.locator('.status-card').innerText()).replace(/\s+/g, ' ');
       await A.step('W1', 'confirmation', 'left-waitlist', 'Click "Leave waitlist", then "Leave waitlist" in the dialog (8:00 AM; the team had withdrawn from its seat at 7:30 AM).',
-        'The status card says Copper left the waitlist, at 8:00 AM, not that it withdrew from the league at 7:30; receipts list every action newest first. MCP: the waitlist entry ended "left" at 8:00 AM (the App\'s standing field still names the 7:30 withdrawal of the seat).',
+        'The status card says Copper left the waitlist, at 8:00 AM, not that it withdrew from the league at 7:30; receipts list every action newest first. MCP: standing waitlist_left; the waitlist entry ended "left" at 8:00 AM, after the 7:30 seat withdrawal.',
         {expect: ['Copper left the waitlist.', 'Left the waitlist', 'Copper gave up its waitlist place', 'Wed, Nov 4, 8:00 AM PST'],
           mcp: async () => { const t = await teamOf(A); return {...brief(t), waitlist_history: t.waitlist_history.map(q => [q.status, q.joined_at, q.ended_at]), entries: t.entries.map(e => [e.status, e.ended_at])}; }});
       assert.ok(!(await leftCard()).includes('withdrew from'), 'the status card does not repeat the earlier withdrawal');
       const lastQueue = report.steps.at(-1).mcp.waitlist_history.at(-1);
-      assert.deepEqual([lastQueue[0], lastQueue[2]], ['left', '2026-11-04T08:00:00-08:00']);
+      assert.deepEqual([report.steps.at(-1).mcp.standing, lastQueue[0], lastQueue[2]], ['waitlist_left', 'left', '2026-11-04T08:00:00-08:00'], 'GUI and MCP agree');
       const before = await leftCard();
       await P.reload();
       await A.settle();

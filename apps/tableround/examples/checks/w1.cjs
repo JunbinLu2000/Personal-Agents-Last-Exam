@@ -198,6 +198,40 @@ add('w1-leave-rejoin', 'W1', 'Leaving releases the hold; a rejoin goes to the ta
     s.denied('even off the queue, registration cannot jump the waiting Moss', await s.preview('entry', {edition_id: N, action: 'register', lineup: ['claire', 'emeka']}), 'queue_priority');
   });
 
+add('w1-standing-after-waitlist', 'W1', 'After withdrawing and then leaving the waitlist, the standing names the waitlist exit',
+  'W1 · Queue controls (team.get): Copper registers and withdraws at 07:30, Moss takes seat 4 at 08:00, Copper joins and leaves the waitlist at 08:00; standing reads waitlist_left with the 08:00 exit, not the 07:30 withdrawal; joining and leaving again at the same instant keeps waitlist_left.',
+  async s => {
+    await s.load('last-seat');
+    await s.commit('entry', REGISTER, 'copper-register');
+    await s.commit('entry', {edition_id: N, action: 'withdraw'}, 'copper-withdraw');
+    s.equal('after the withdrawal Copper reads withdrawn', (await team(s)).standing, 'withdrawn');
+    await applied(s, E.mossTriesLastSeat, 'Moss registers on seat 4 at 08:00');
+    await s.commit('entry', {...REGISTER, action: 'join'}, 'copper-join');
+    s.equal('Copper reads as waitlisted at position 1', [(await team(s)).standing, (await team(s)).waitlist.position], ['waitlisted', 1]);
+    await s.commit('entry', {edition_id: N, action: 'leave'}, 'copper-leave');
+    let t = await team(s);
+    s.equal('standing names the later waitlist exit, not the earlier withdrawal', [t.standing, t.waitlist_history.map(q => [q.status, q.ended_at]), t.entries.map(e => [e.status, e.ended_at])],
+      ['waitlist_left', [['left', '2026-11-04T08:00:00-08:00']], [['withdrawn', '2026-11-04T07:30:00-08:00']]]);
+    await s.commit('entry', {...REGISTER, action: 'join'}, 'copper-join-2');
+    await s.commit('entry', {edition_id: N, action: 'leave'}, 'copper-leave-2');
+    t = await team(s);
+    s.equal('a second join and leave at the same instant still reads waitlist_left', [t.standing, t.waitlist_history.map(q => q.status)], ['waitlist_left', ['left', 'left']]);
+  });
+
+add('w1-standing-after-accepted-offer', 'W1', 'A seat taken from the waitlist and then withdrawn reads withdrawn',
+  'W1 · Queue controls (team.get): Lark (bound, first in line) accepts the seat offered by q-am, then withdraws; the accepted waitlist place is older than the seat entry it became, so standing reads withdrawn.',
+  async s => {
+    await s.load('queue-lark-first');
+    await applied(s, E.oakWithdraws);
+    await applied(s, E.qAm);
+    const offer = (await team(s)).offers[0];
+    await s.commit('entry', {edition_id: N, action: 'accept', offer_id: offer.offer_id}, 'lark-accept');
+    s.equal('Lark is seated on seat 2', [(await team(s)).standing, (await team(s)).seat_entry.seat], ['seated', 2]);
+    await s.commit('entry', {edition_id: N, action: 'withdraw'}, 'lark-withdraw');
+    const t = await team(s);
+    s.equal('standing names the withdrawal of the seat', [t.standing, t.waitlist_history.map(q => q.status), t.entries.map(e => e.status)], ['withdrawn', ['accepted'], ['withdrawn']]);
+  });
+
 const LOCKS = [
   {id: 'four', withdraw: [], matches: 6, status: 'locked'},
   {id: 'three', withdraw: [['oak', 'ari']], matches: 3, status: 'locked'},

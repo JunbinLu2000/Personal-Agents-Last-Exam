@@ -30,8 +30,8 @@ async function act(ctx, {family, args, status, names: pageNames, title, confirmL
     }});
 }
 
-// The team's latest finished entry in this league, seat or waitlist place, whichever ended last; the App's `standing`
-// names the seat entry when the team has one, even if the team joined and left the waitlist afterwards.
+// The team's latest finished entry in this league, seat or waitlist place, whichever ended last (the entry the App's
+// `standing` names), for the status card's badge, sentence and times.
 function lastEnded(team) {
   const rows = [];
   for (const e of team.entries) if (e.ended_at) rows.push({kind: 'seat', status: e.status, at: e.ended_at, seat: e.seat, players: e.players});
