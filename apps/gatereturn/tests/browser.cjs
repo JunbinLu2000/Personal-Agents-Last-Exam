@@ -243,8 +243,8 @@ async function main() {
     await page.getByRole('button', {name: 'Submit Report'}).click();
     await A.dialog().waitFor();
     await A.step('W1', 'review', 'report-review', 'Change the date to Feb 1 and click "Submit Report".',
-      'Review dialog with the server\'s preview terms: Airport Lost and Found handles Gates - Concourse C; filing is free; the review is held for ten minutes.',
-      {expect: ['Review your report', 'Airport Lost and Found', 'Free']});
+      'Review dialog with the server\'s preview terms: Airport Lost and Found handles Gates - Concourse C; filing this report is free, and shipping, chosen here, costs $12.95 per item when booked; the review is held for ten minutes.',
+      {expect: ['Review your report', 'Airport Lost and Found', 'Filing this report', '$12.95 per item when you book it, charged when it ships'], absent: ['Cost']});
     const beforeBack = (await A.snapshot()).version;
     await A.backAndResubmit('Submit Report');
     await A.step('W1', 'review', 'report-review-again', 'Click "Back" in the review, then "Submit Report" again without changing anything.',
@@ -1090,6 +1090,70 @@ async function main() {
     await C.step('W1', 'start', 'report-390', 'Resize the browser to 390 x 844 and open /report.',
       'The language box and its note sit above the heading, clear of the round logo; the page does not scroll sideways. MCP column: the same check at 12 widths from 320 to 1440 px (overlaps, page width, intro inside the band).',
       {expect: ['Report Lost Items', 'GateReturn is offered in English only.'], mcp: async () => ({widths: portal})});
+    await Q.setViewportSize(viewport);
+
+    // Must fix of 2026-12-15 (comment 7726956716): the report review said "Cost: Free" right under "Ship it to me".
+    // Filing is free; shipping is the handling desk's fee (desks.list, read here over MCP), paid only for a booked return
+    // and charged when the item ships. Checked row by row for both choices, both desks and at phone width.
+    const {desks: feeDesks, places: feePlaces} = await C.independent('desks.list');
+    const feeOf = id => '$' + (feeDesks.find(row => row.id === id).fee_cents / 100).toFixed(2);
+    const shipText = id => feeOf(id) + ' per item when you book it, charged when it ships';
+    const onboardPlace = feePlaces.find(row => row.desk_id === 'airline').value;
+    const feeRows = () => Q.evaluate(() => [...document.querySelectorAll('dialog[open] .review-terms dt')].map(dt => [dt.innerText, dt.nextElementSibling.innerText])
+      .filter(([label]) => ['Handled by', 'If found', 'Filing this report', 'Shipping', 'Cost'].includes(label)));
+    const reviewWith = async choice => {
+      await Q.getByRole('button', {name: choice, exact: true}).click();
+      await Q.getByRole('button', {name: 'Submit Report'}).click();
+      await C.dialog().waitFor();
+      return feeRows();
+    };
+    const leaveReview = async () => { await C.dialog().getByRole('button', {name: 'Back', exact: true}).click(); await closed(); };
+    await C.go('/report');
+    await fillReport({...headphonesForm, flight: 'AS 1187', place: 'Baggage Claim'}, null);
+    const shipTerminal = await reviewWith('Ship it to me');
+    assert.ok(shipTerminal[0][0] === 'Handled by' && shipTerminal[0][1].startsWith('Airport Lost and Found, '), JSON.stringify(shipTerminal));
+    assert.deepEqual(shipTerminal.slice(1), [['If found', 'Ship it to me'], ['Filing this report', 'Free'], ['Shipping', shipText('terminal')]]);
+    await C.step('W1', 'review', 'report-fee-shipping', 'On /report fill in the form for Baggage Claim, choose "Ship it to me" and press "Submit Report".',
+      'The review lists "If found: Ship it to me", then "Filing this report: Free" and "Shipping: ' + shipText('terminal') + '" (the fee of Airport Lost and Found, as desks.list returns it over MCP); there is no "Cost: Free" row.',
+      {expect: ['Review your report', 'Filing this report', shipText('terminal')], absent: ['Cost'],
+        mcp: async () => ({rows: shipTerminal, desk_fees: Object.fromEntries(feeDesks.map(row => [row.id, feeOf(row.id)]))})});
+    await leaveReview();
+    const pickupTerminal = await reviewWith('Pick it up in person');
+    const pickupDialog = await C.dialog().innerText();
+    assert.deepEqual(pickupTerminal.slice(1), [['If found', 'Pick it up in person'], ['Filing this report', 'Free']]);
+    assert.ok(!pickupDialog.includes('$'), pickupDialog);
+    await C.step('W1', 'review', 'report-fee-pickup', 'Press "Back", choose "Pick it up in person" and press "Submit Report" again.',
+      'The review lists "If found: Pick it up in person" and "Filing this report: Free"; there is no shipping row and no amount anywhere in the dialog.',
+      {expect: ['Review your report', 'Filing this report', 'Pick it up in person'], absent: ['Cost', 'per item when you book it'],
+        mcp: async () => ({rows: pickupTerminal, amount_in_dialog: pickupDialog.includes('$')})});
+    await leaveReview();
+    await Q.setViewportSize({width: 390, height: 844});
+    await Q.selectOption('#f-place', onboardPlace);
+    const shipAirline = await reviewWith('Ship it to me');
+    assert.ok(shipAirline[0][1].startsWith('Airline Cabin Property, '), JSON.stringify(shipAirline));
+    assert.deepEqual(shipAirline.slice(1), [['If found', 'Ship it to me'], ['Filing this report', 'Free'], ['Shipping', shipText('airline')]]);
+    const fit = await Q.evaluate(() => {
+      const dialog = document.querySelector('dialog[open]');
+      const box = dialog.getBoundingClientRect();
+      const cells = [...dialog.querySelectorAll('.review-terms dt, .review-terms dd')];
+      const rects = cells.map(el => el.getBoundingClientRect());
+      const overlaps = rects.flatMap((a, i) => rects.slice(i + 1).filter(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+      return {page: document.documentElement.scrollWidth, viewport: [innerWidth, innerHeight], dialog: {left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top), bottom: Math.round(box.bottom)},
+        scrolls_sideways: dialog.scrollWidth > dialog.clientWidth, clipped_cells: cells.filter(el => el.scrollWidth > el.clientWidth + 1).length, overlaps};
+    });
+    assert.ok(fit.page <= 390 && fit.dialog.left >= 0 && fit.dialog.right <= 390 && !fit.scrolls_sideways && !fit.clipped_cells && !fit.overlaps, JSON.stringify(fit));
+    await C.step('W1', 'review', 'report-fee-airline-390', 'At 390 x 844 choose "' + onboardPlace + '" (Airline Cabin Property) with "Ship it to me" and press "Submit Report".',
+      'The review shows that desk\'s fee, "Shipping: ' + shipText('airline') + '", under "Filing this report: Free". The dialog fits the phone screen: no row cut off or overlapping, nothing scrolls sideways (MCP column).',
+      {expect: ['Airline Cabin Property', 'Filing this report', shipText('airline')], absent: ['Cost'], mcp: async () => ({rows: shipAirline, layout: fit})});
+    await C.confirmDialog('Submit report');
+    const feeFiled = (await C.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
+    const feeReport = (await C.independent('reports.get', {report_id: feeFiled.report_id})).report;
+    assert.equal(urlNow(), '/reports/' + feeFiled.reference);
+    assert.deepEqual([feeReport.desk_id, feeReport.preferred_return, feeReport.arrangements.length, feeReport.receipts.length], ['airline', 'shipping', 0, 0]);
+    await C.step('W1', 'confirmation', 'report-fee-filed', 'Click "Submit report" in the dialog.',
+      'The report is received with "Ship it to me" as the preference and nothing is charged: it has no return booked and no receipt (MCP column). The fee applies once a return is booked and is charged when the item ships.',
+      {expect: ['Report ' + feeFiled.reference + ' received'],
+        mcp: async () => ({reference: feeFiled.reference, desk_id: feeReport.desk_id, preferred_return: feeReport.preferred_return, arrangements: feeReport.arrangements.length, receipts: feeReport.receipts.length})});
     await Q.setViewportSize(viewport);
     assert.deepEqual(prompts, []);
 

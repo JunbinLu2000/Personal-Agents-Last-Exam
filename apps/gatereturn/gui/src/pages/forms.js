@@ -1,6 +1,6 @@
 // W1 forms: file a report (airport form like SEA's Odin page; airline form like Delta's Lost Report), amend, transfer.
 // Every write is reports.preview, a review of the server's terms, then reports.confirm with the preview ID.
-import {h, link, img, field, notice, when, day, clock, localDateInput, localTimeInput, deskInstant, itemTitle, placeText, titleCase, countryName} from '/src/ui.js';
+import {h, link, img, field, notice, when, day, clock, localDateInput, localTimeInput, deskInstant, itemTitle, placeText, titleCase, countryName, money} from '/src/ui.js';
 import {review as reviewDialog, conflictBanner} from '/src/pages/review.js';
 const review = (ctx, app, options) => reviewDialog(app, options);
 
@@ -251,11 +251,14 @@ export async function reportForm(ctx, app) {
     const desk = ctx.desks.find(row => row.id === preview.terms.desk_id);
     // The preview itself commits (it stores the review) and moves GateReturn to a new version. If the traveler goes
     // Back, the form adopts that version, so submitting again does not report a change made by someone else.
+    // Filing is free; shipping is the handling desk's fee, paid only if a return is booked and charged when it ships.
+    const shipping = args.preferred_return === 'shipping';
     if (!await review(ctx, app, {
       title: 'Review your report', preview, confirmLabel: 'Submit report', opener,
       rows: [['Handled by', desk.name + ', ' + desk.office], ['Item', args.item.name], ['Category', titleCase(args.category)],
         ['Where', placeText(args.location)], ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
-        ['Flight', args.flight], ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person'], ['Cost', 'Free']],
+        ['Flight', args.flight], ['If found', shipping ? 'Ship it to me' : 'Pick it up in person'], ['Filing this report', 'Free'],
+        ['Shipping', shipping ? money(desk.fee_cents) + ' per item when you book it, charged when it ships' : null]],
       onConfirmed: result => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference, {flash: 'filed'}); }
     })) draft.observed = preview.version;
   }},
