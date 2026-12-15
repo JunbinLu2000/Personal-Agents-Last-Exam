@@ -4,16 +4,16 @@
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "cc1929c912b496ac63039728d2e9bfd293a5d508"
+    "commit": "d2d513c2729fd750424dfeb870298465682b525b"
   },
   "package": {
-    "files": 108,
-    "sha256": "2427181a68c513524aef8bd6129d8ec3b07df23f27313ec4a70562bdd43f82fa"
+    "files": 110,
+    "sha256": "2cf9a5b207122bebc00dfdfdd7e15734d8fa12fd7fee5e9ea586b167d5320c84"
   },
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nleagues: top bar 151  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 8%  title \"Start Your Search | start.gg\"\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 40px/1 cells  pictures 43%  title \"cardd's basemen... | Details\"\nregister: top bar 73  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"cardd's basemen... | Register\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 194px/5 cells  pictures 0%  title \"cardd's basemen... | Overview\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Curtin Esports ... | Teams\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Curtin Esports PRIME Doubles\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/6 cells  pictures 0%  title \"Curtin Esports ... | Standings\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 141px/1 cells  pictures 0%  title \"Curtin Esports ... | Matches\"\n8 of 8 pages measured -> <repo>\\apps\\tableround\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 8",
     "candidate": {
-      "last-seat": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 25px/1 cells  pictures 18%  title \"Lantern Table Doubles League, November 2026 · TableRound\"\nregister: top bar 77  side rail -  columns 2  cards -x-  rows 53px/2 cells  pictures 4%  title \"Register · Lantern Table Doubles League, November 2026 · Tab\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 275px/6 cells  pictures 0%  title \"Doubles · Lantern Table Doubles League, November 2026 · Tabl\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Teams · Lantern Table Doubles League, November 2026 · TableR\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-last-seat.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0",
+      "last-seat": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 25px/1 cells  pictures 18%  title \"Lantern Table Doubles League, November 2026 · TableRound\"\nregister: top bar 77  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"Register · Lantern Table Doubles League, November 2026 · Tab\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 275px/6 cells  pictures 0%  title \"Doubles · Lantern Table Doubles League, November 2026 · Tabl\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Teams · Lantern Table Doubles League, November 2026 · TableR\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-last-seat.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0",
       "history": "browser: chromium 141.0.7390.37\nopened first: http://127.0.0.1:<port>/\nleagues: top bar 143  side rail -  columns 1  cards -x-  rows 168px/3 cells  pictures 0%  title \"Past leagues · TableRound\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Bracket · Lantern Table Doubles League, November 2026 · Tabl\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/8 cells  pictures 0%  title \"Standings · Lantern Table Doubles League, November 2026 · Ta\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 107px/6 cells  pictures 0%  title \"Matches · Lantern Table Doubles League, November 2026 · Tabl\"\n4 of 4 pages measured -> <repo>\\.artifacts\\tableround-layout-work\\candidate-history.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 0"
     }
   },
@@ -26,7 +26,7 @@
     "reference": 8,
     "candidate": 0
   },
-  "measured_at": "2026-12-12T08:03:30.295Z",
+  "measured_at": "2026-12-15T08:34:44.929Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -107,7 +107,7 @@
     {
       "name": "register",
       "workflow": "W1 main (register)",
-      "score": 0.9344,
+      "score": 0.9939,
       "status": null,
       "candidate": {
         "run": "tableround-layout-last-seat",
@@ -344,7 +344,7 @@
     "pass_mark": 0.5,
     "ceiling": 0.97,
     "scored_pages": 8,
-    "average": 0.86,
+    "average": 0.8675,
     "expected_pairs": 8,
     "unscored_pages": [],
     "complete": true,

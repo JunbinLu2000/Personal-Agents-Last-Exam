@@ -2,13 +2,13 @@
 
 Measured with the `pale-env:gui-layout-compare` skill from `skills/env/skills/gui-layout-compare/` (facts version 9). Open [`report/index.html`](report/index.html) from a checkout to see each page beside its original with the score; GitHub shows HTML as source. This is a layout result, not App acceptance; the GUI walkthrough is in [`../browser/`](../browser/).
 
-**Result:** `average 0.86 over 8 page(s), pass mark 0.50  ->  pass`
+**Result:** `average 0.87 over 8 page(s), pass mark 0.50  ->  pass`
 
 | Pair | Workflow | TableRound page (run) | Original page (measured from MHTML) | Captured (UTC) | Score |
 | --- | --- | --- | --- | --- | --- |
 | `leagues` | W1 entry (find a league) | `/?when=past` (`tableround-layout-history`) | start.gg tournament search, Upcoming: https://www.start.gg/search/tournaments | 2026-12-05T22:56:28.372Z | 0.76 |
 | `league-home` | W1 main (league page, schedule) | `/league/lantern-nov` (`tableround-layout-last-seat`) | start.gg tournament home (cardd's basement '27), registration open: https://www.start.gg/tournament/cardd-s-basement-27/details | 2026-12-05T22:56:36.868Z | 0.91 |
-| `register` | W1 main (register) | `/league/lantern-nov/register` (`tableround-layout-last-seat`) | start.gg tournament registration, step 1 (cardd's basement '27): https://www.start.gg/tournament/cardd-s-basement-27/register | 2026-12-05T22:56:44.679Z | 0.93 |
+| `register` | W1 main (register) | `/league/lantern-nov/register` (`tableround-layout-last-seat`) | start.gg tournament registration, step 1 (cardd's basement '27): https://www.start.gg/tournament/cardd-s-basement-27/register | 2026-12-05T22:56:44.679Z | 0.99 |
 | `event-overview` | W1/W2 (event, schedule, registration close) | `/league/lantern-nov/event` (`tableround-layout-last-seat`) | start.gg event overview (Melee Doubles at cardd's basement '27): https://www.start.gg/tournament/cardd-s-basement-27/event/melee-doubles | 2026-12-05T22:56:51.344Z | 0.92 |
 | `teams` | W1/W3 (who is in the field) | `/league/lantern-nov/teams` (`tableround-layout-last-seat`) | start.gg attendees, Teams tab (Curtin Esports PRIME Doubles): https://www.start.gg/tournament/curtin-esports-prime-doubles/attendees/teams | 2026-12-05T22:56:57.462Z | 0.98 |
 | `bracket` | W4 (round robin) | `/league/lt-2026-11/event/bracket` (`tableround-layout-history`) | start.gg round-robin pool (Curtin Esports PRIME Doubles, Pool 1): https://www.start.gg/tournament/curtin-esports-prime-doubles/event/doubles/brackets/534628/909787 | 2026-12-05T22:57:04.417Z | 0.91 |
@@ -78,13 +78,13 @@ Following the skill, these are left out of both measurement lists and recorded h
 
 ## How it was measured
 
-- App 1.0.0, `cc1929c912b496ac63039728d2e9bfd293a5d508`; package digest `2427181a68c513524aef8bd6129d8ec3b07df23f27313ec4a70562bdd43f82fa` over 108 files (everything but `evidence/`).
+- App 1.0.0, `d2d513c2729fd750424dfeb870298465682b525b`; package digest `2cf9a5b207122bebc00dfdfdd7e15734d8fa12fd7fee5e9ea586b167d5320c84` over 110 files (everything but `evidence/`).
 - Viewport 1280x900, settle time 3000 ms, pass mark 0.5, facts version 9. Browser on both sides: chromium 141.0.7390.37 (Playwright for Python, `--browser chromium`).
 - Host: runtime/web/server.cjs (public Web Host), runtime 1.6.0, profile sandbox, fresh temporary state. Runs: `tableround-layout-last-seat`: fixtures/scenarios/last-seat.json, clock 2026-11-04T07:30:00-08:00, account tr-inez (Inez, captain of Copper); `tableround-layout-history`: fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated), clock 2026-12-31T23:59:59-08:00, account tr-inez (Inez, captain of Copper). Seeds are loaded through a separate Infra MCP connection before measuring; the pages are measured in the session of each run's access URL (`--first`).
 - Read-only originals: the skill's `layout_facts.py` runs unchanged through `tests/layout_facts_readonly.py`, which aborts any request to another host that is not GET or HEAD. Blocked during this run: 0 on the original side, 0 on the TableRound side.
 - Redaction: the pictures of the start.gg originals (8) blur entrant and player names, event names in event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every photograph, avatar and background picture; the blur is applied to the picture only, after the layout facts are measured. TableRound pictures are synthetic data and not blurred.
 - Originals: MHTML files saved by `tests/reference.cjs` (Chromium, `Page.captureSnapshot`) in a live GET-only session: nothing clicked, typed, submitted or signed in; the cookie notice removed from the local copy, not answered. The MHTML files are kept outside the repository (`.artifacts/tableround-originals/`, not committed); their SHA-256 is in `run.json` and `../reference/captures.json`, with redacted first-screen screenshots in `../reference/`.
-- Measured at 2026-12-12T08:03:30.295Z.
+- Measured at 2026-12-15T08:34:44.929Z.
 
 Commands as run (from the repository root; `node apps/tableround/tests/layout.cjs` runs all of them after starting the two Host runs and loading their seeds). `layout_facts_readonly.py` passes its arguments to the skill's `layout_facts.py` unchanged:
 
