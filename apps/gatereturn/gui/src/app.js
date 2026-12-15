@@ -24,9 +24,22 @@ const ROUTES = [
 ];
 
 const root = document.getElementById('app');
-const state = {desks: null, account: null, unread: 0, guard: null, rendering: 0, lastVersion: null};
+const state = {desks: null, account: null, unread: 0, guard: null, rendering: 0, lastVersion: null, flash: null};
+// A whole report reference, as filing assigns it.
+const REFERENCE = /^GR-\d{6}-\d{4}$/;
 
-function navigate(path, {replace = false} = {}) {
+// A page sends the browser to the canonical address of what it shows (an upper-case reference, a page number that
+// exists, a report filter on this account) by throwing a Redirect: the address is replaced, not pushed, so back and
+// forward never return to the address that was corrected.
+class Redirect { constructor(to) { this.to = to; } }
+
+// The leave guard belongs to the page on screen: every render clears it and the page sets its own while it holds
+// unsent input. A page that no longer has a form (the report was withdrawn meanwhile) therefore asks nothing.
+const mayLeave = () => !state.guard?.() || confirm('Leave this page? What you typed has not been sent.');
+
+// flash: a one-time confirmation for the page navigated to (see app.flash).
+function navigate(path, {replace = false, flash = null} = {}) {
+  state.flash = flash ? {path: new URL(path, location.href).pathname, key: flash, stamp: null} : null;
   if (replace) history.replaceState({}, '', path); else history.pushState({}, '', path);
   render();
 }
@@ -38,11 +51,11 @@ document.addEventListener('click', event => {
   if (url.origin !== location.origin || anchor.target || anchor.hasAttribute('download')) return;
   if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
   event.preventDefault();
-  if (state.guard?.() && !confirm('Leave this page? What you typed has not been sent.')) return;
+  if (!mayLeave()) return;
   state.guard = null;
   navigate(url.pathname + url.search + url.hash);
 });
-window.addEventListener('popstate', () => { state.guard = null; render(); });
+window.addEventListener('popstate', () => { state.guard = null; state.flash = null; render(); });
 
 // Reference data shared by every page: desks, places, categories, the account and the virtual clock (as_of).
 async function context() {
@@ -76,12 +89,20 @@ function header(ctx) {
         link('/desks', {'aria-current': active('/desks')}, 'Desks & hours')),
       h('form', {class: 'track', role: 'search', onsubmit: async event => {
         event.preventDefault();
-        const wanted = search.value.trim().toUpperCase();
-        if (!wanted) { search.focus(); return; }
+        // Only a whole reference opens a report (any case; spaces or dashes between its parts are read as hyphens):
+        // a few digits never open one.
+        const typed = search.value.trim();
+        const wanted = typed.toUpperCase().replace(/[\s\-\u2010-\u2015\u2212]+/g, '-');
+        const refuse = message => { search.setCustomValidity(message); search.reportValidity(); search.addEventListener('input', () => search.setCustomValidity(''), {once: true}); };
+        if (!typed) { search.focus(); return; }
+        if (!REFERENCE.test(wanted)) { refuse('Enter the whole reference, for example GR-260422-5420.'); return; }
         const {reports} = await readAll('reports.list', {}, 'reports');
-        const found = reports.find(row => row.reference === wanted || row.reference?.endsWith(wanted));
-        if (found) navigate('/reports/' + found.reference);
-        else { search.setCustomValidity('No report with that reference on your account.'); search.reportValidity(); search.addEventListener('input', () => search.setCustomValidity(''), {once: true}); }
+        const found = reports.find(row => row.reference === wanted);
+        if (!found) { refuse('There is no report ' + wanted + ' on your account. Check the whole reference.'); return; }
+        if (!mayLeave()) return;
+        state.guard = null;
+        search.value = '';
+        navigate('/reports/' + found.reference);
       }}, search, h('button', {type: 'submit', class: 'track-go'}, 'Find'))))
   ];
 }
@@ -107,15 +128,33 @@ function airlineBar() {
 export const app = {
   read, readAll, write, navigate, currentVersion,
   setGuard(fn) { state.guard = fn; },
-  refresh: () => render({keepScroll: true})
+  refresh: () => render({keepScroll: true}),
+  redirect(to) { throw new Redirect(to); },
+  // The one-time confirmation for this page, if the last navigation brought one. stamp describes the record it
+  // confirms; once the record changes (a desk reply, a review), the confirmation is gone for good. It lives in memory
+  // only, so a reload, back/forward or a later visit never shows it again.
+  flash(stamp) {
+    const flash = state.flash;
+    if (!flash || flash.path !== location.pathname) return null;
+    if (flash.stamp === null) flash.stamp = stamp;
+    else if (flash.stamp !== stamp) { state.flash = null; return null; }
+    return flash.key;
+  }
 };
+const safeDecode = text => { try { return decodeURIComponent(text); } catch { return text; } };
 
-async function render({keepScroll = false} = {}) {
+async function render({keepScroll = false} = {}, redirects = 0) {
   const number = ++state.rendering;
+  state.guard = null;
   root.setAttribute('aria-busy', 'true');
-  const path = location.pathname.replace(/\/+$/, '') || '/';
+  let path = location.pathname.replace(/\/+$/, '') || '/';
+  // References are upper case: a lower-case link opens the same report, at its canonical address.
+  const canonical = path.replace(/^\/reports\/([^/]+)/, (all, reference) => '/reports/' + reference.toUpperCase());
+  if (canonical !== path) { history.replaceState(history.state, '', canonical + location.search + location.hash); path = canonical; }
   const route = ROUTES.find(([pattern]) => pattern.test(path));
   const scroll = window.scrollY;
+  // The page's own app: a guard it sets counts only while this render is still the one on screen.
+  const page = {...app, setGuard(fn) { if (number === state.rendering) state.guard = fn; }};
   try {
     await connect();
     const ctx = await context();
@@ -125,7 +164,7 @@ async function render({keepScroll = false} = {}) {
     let content;
     let chrome = route ? route[2] : 'site';
     try {
-      content = route ? await route[1](ctx, app, ...path.match(route[0]).slice(1)) : notFound();
+      content = route ? await route[1](ctx, page, ...path.match(route[0]).slice(1)) : notFound();
     } catch (error) {
       if (!['not_available', 'not_found'].includes(error.code)) throw error;
       content = notFound(error.code === 'not_available' ? 'This report is not on your account.' : null);
@@ -140,10 +179,14 @@ async function render({keepScroll = false} = {}) {
     root.replaceChildren(h('a', {class: 'skip', href: '#main'}, 'Skip to content'), ...body);
     root.setAttribute('aria-busy', 'false');
     if (keepScroll) window.scrollTo(0, scroll);
-    else if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    else if (location.hash) document.getElementById(safeDecode(location.hash.slice(1)))?.scrollIntoView();
     else window.scrollTo(0, 0);
   } catch (error) {
     if (number !== state.rendering) return;
+    if (error instanceof Redirect && redirects < 3) {
+      history.replaceState(history.state, '', error.to);
+      return render({keepScroll}, redirects + 1);
+    }
     root.replaceChildren(h('main', {class: 'site-main'}, h('div', {class: 'wrap'},
       notice('error', 'GateReturn could not load this page.', error.message, h('p', {}, h('button', {type: 'button', class: 'button', onclick: () => render()}, 'Try again'))))));
     root.setAttribute('aria-busy', 'false');

@@ -344,9 +344,15 @@ dialog.review-dialog::backdrop { background: rgba(10, 25, 20, .45); }
 .footer-col p { margin: 0 0 4px; font-size: .9rem; }
 .footer-col a { color: #fff; }
 
+@media (max-width: 1100px) {
+  /* The language picker leaves the band's corner and heads the intro column, so neither the round logo nor the
+     heading can cover it (from 1101 px the corner has room for it). */
+  .lang { position: static; display: flex; flex-direction: column; align-items: flex-end; margin: 0 0 14px; }
+  .portal-band-inner { height: auto; min-height: 398px; }
+}
 @media (max-width: 900px) {
   .two-col, .desk-grid, .grid2, .lf-row, .methods { grid-template-columns: 1fr; }
-  .portal-band-inner { grid-template-columns: 1fr; height: auto; padding: 24px; }
+  .portal-band-inner { grid-template-columns: 1fr; height: auto; min-height: 0; padding: 24px; }
   .portal-logo img { width: 140px; height: 140px; }
   .header-inner { height: auto; min-height: 84px; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; }
   .utility { flex-wrap: wrap; gap: 6px 16px; }

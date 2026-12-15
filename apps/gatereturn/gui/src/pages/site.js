@@ -103,7 +103,8 @@ export async function desks(ctx) {
   const deskText = d => [
     h('p', {}, sentence(d.office)),
     h('p', {}, 'Hours: ' + sentence(openText(d).replace(/^Open/, 'open')) + ' Desk time is UTC−08:00.'),
-    d.next_closures?.length ? h('p', {}, 'Next closed days: ' + listText(d.next_closures.map(row => row.name + ', ' + day(row.date + 'T12:00:00-08:00', {year: true}))) + '.') : null,
+    // Written as on the home page: "Independence Day (Sun, Jul 4, 2027)".
+    d.next_closures?.length ? h('p', {}, 'Next closed days: ' + listText(d.next_closures.map(row => row.name + ' (' + day(row.date + 'T12:00:00-08:00', {year: true}) + ')')) + '.') : null,
     h('p', {}, 'Phone: ' + d.phone),
     h('p', {}, 'Returns: pick up in person, send someone you have authorized, or ship within the United States for ' + money(d.fee_cents) + '. Returns booked before ' + cutoff(d) + ' leave the same day.')];
   return [

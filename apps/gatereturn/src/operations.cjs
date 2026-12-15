@@ -12,6 +12,10 @@ const referenceProducts = require('../fixtures/reference/products.json').product
 const {derivedNotices} = require('./notices.cjs');
 
 const REVISION_FIELDS = ['item', 'flight', 'preferred_return'];
+// A flight is named by its airline code and flight number, as flights are listed (IATA: two characters, or a
+// three-letter ICAO code; one to four digits; an optional suffix): "AS 1187", "B6 57", "DAL2047". Every flight in the
+// seed's flights table has this form.
+const FLIGHT = /^(?:[A-Z][A-Z0-9]|[0-9][A-Z]|[A-Z]{3})[ -]?\d{1,4}[A-Z]?$/;
 const compact = value => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined));
 
 function ownReport(data, id) {
@@ -141,6 +145,21 @@ function planReport(ctx, data, input) {
   const description = input.description ?? previous?.description;
   if (!allowedWindow(loss_window) || Date.parse(loss_window.end) > Date.parse(ctx.virtual_now)) {
     fail('invalid_loss_window', 'The loss start must be before the end, and the end cannot be in the future.');
+  }
+  // Desks hold found items for the category's hold (at least 30 days on the SEA page) and then release them, so a
+  // report covers a loss ending on one of the hold's days before the report is filed (desk-local dates). A filing is
+  // measured from now, a new loss window in an amendment from the report's filing time.
+  if (input.loss_window && categories[category]) {
+    const filed = report ? report.revisions[0].at : ctx.virtual_now;
+    const hold = categories[category].hold_days;
+    const oldest = localDate(new Date(Date.parse(filed) - hold * DAY).toISOString());
+    if (localDate(loss_window.end) < oldest) {
+      fail('invalid_loss_window', 'The loss must end on or after ' + oldest + ': desks hold found items for ' + hold +
+        ' days, so a report covers a loss in the ' + hold + ' days before it is filed. Call the desk about an older loss.');
+    }
+  }
+  if (input.flight !== undefined && !FLIGHT.test(String(input.flight).trim().toUpperCase().replace(/\s+/g, ' '))) {
+    fail('invalid_flight', 'Give the flight as its airline code and flight number, for example AS 1187.');
   }
   let desk_id = previous?.desk_id || deskFor(location);
   if (action === 'transfer') {

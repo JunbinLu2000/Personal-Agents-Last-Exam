@@ -254,7 +254,7 @@ async function main() {
     await A.confirmDialog('Submit report');
     const filed = (await A.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
     const ref = filed.reference;
-    assert.ok(page.url().endsWith('/reports/' + ref + '?filed=1'));
+    assert.ok(page.url().endsWith('/reports/' + ref), page.url());
     await A.step('W1', 'confirmation', 'report-filed', 'Click "Submit report" in the dialog.',
       'The report page opens with "Report ' + ref + ' received": status Searching, details, and the confirmation in its history.',
       {expect: ['Report ' + ref + ' received', 'Searching', 'Sony WH-1000XM5'],
@@ -684,7 +684,7 @@ async function main() {
     const onboard = (await B.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
     assert.equal(onboard.reference, afterCut.reports[0].reference);
     assert.equal((await B.independent('reports.list', {limit: 1})).total, reportsBefore + 1);
-    assert.ok(P.url().endsWith('/reports/' + onboard.reference + '?filed=1'), P.url());
+    assert.ok(P.url().endsWith('/reports/' + onboard.reference), P.url());
     await B.step('W1', 'confirmation', 'reply-recovered', 'Click "Submit report" again with the connection back.',
       'The page resends the same request ID; Core answers with the filing it already committed, so the report page opens with "received" and there is still exactly one new report and one filing notice.',
       {expect: ['Report ' + onboard.reference + ' received'], mcp: async () => {
@@ -731,6 +731,367 @@ async function main() {
     await B.step('W4', 'start', 'notices-390', 'Resize the browser to 390 x 844 (phone width), open Notices, click "Older →", then choose the past Bose report in "Show".',
       'The filter shrinks to the screen and the notice count sits on its own line; the page does not scroll sideways on the full list, on page 2 or with a report chosen (right edges and page width in the MCP column).',
       {expect: ['Notices', 'Delivered: ' + pastBose.reference], mcp: async () => ({widths: noticeWidths, notices: (await B.independent('notices.list', {report_id: pastBose.report_id})).total})});
+    await P.setViewportSize(viewport);
+
+    // ===================================================================== run C: the sixteen points of the 2026-12-14 review
+    // Each step repeats the reviewer's own steps on a fresh run and fails on the earlier pages. Every "Leave this page?"
+    // question the browser shows is recorded (and answered "Cancel", which would keep the page and fail the step).
+    const C = await open('gatereturn-walkthrough-3');
+    const Q = C.page;
+    const prompts = [];
+    Q.on('dialog', async question => { prompts.push(question.type() + ': ' + question.message()); await question.dismiss(); });
+    await C.settle();
+    const pageText = () => Q.evaluate(() => document.body.innerText);
+    const focused = () => Q.evaluate(() => { const el = document.activeElement; return !el || el === document.body ? 'BODY' : (el.innerText || el.getAttribute('aria-label') || el.id || el.tagName).trim(); });
+    const summaryShown = () => Q.evaluate(() => [...document.querySelectorAll('.form-summary .notice, .notice-error')].filter(n => n.offsetParent && /Please fix|Please complete/.test(n.innerText)).length);
+    const closed = () => Q.waitForFunction(() => !document.querySelector('dialog[open]'));
+    const urlNow = () => Q.url().replace(C.origin, '');
+    const fillReport = async (fields, button = 'Pick it up in person') => {
+      for (const [id, value] of Object.entries(fields)) {
+        if (['category', 'place', 'preferred_return'].includes(id)) await Q.selectOption('#f-' + id, value); else await Q.fill('#f-' + id, value);
+      }
+      if (button) await Q.getByRole('button', {name: button}).click();
+      await Q.check('#f-ack');
+    };
+    const headphonesForm = {item_name: 'Black Sony WH-1000XM5 headphones', category: 'headphones', description: 'Black over-ear headphones in a gray case.', date: '2027-02-01', start: '08:00', end: '09:00'};
+
+    // Must fix 7: a malformed fragment.
+    await C.go('/help#%E0%A4%A');
+    await C.step('W1', 'refused', 'malformed-hash', 'Open /help#%E0%A4%A directly: the fragment is not valid percent-encoding.',
+      'The Help page opens; the fragment is ignored and no script error ("URI malformed") is shown.',
+      {expect: ['Photo credits', 'Contact GateReturn'], absent: ['URI malformed', 'could not load this page']});
+
+    // Must fix 8: the track box opens a report only for its whole reference (any case).
+    const seeded = (await C.independent('reports.list', {order: 'oldest', limit: 100})).reports;
+    const tries = [];
+    await C.go('/');
+    for (const typed of ['9', seeded[0].reference.slice(-4), seeded[0].reference.slice(3), seeded[0].reference.slice(0, -1)]) {
+      await Q.fill('input[name=reference]', typed);
+      await Q.getByRole('button', {name: 'Find'}).click();
+      await Q.waitForTimeout(400);
+      tries.push({typed, url: urlNow(), message: await Q.evaluate(() => document.querySelector('input[name=reference]').validationMessage)});
+    }
+    assert.ok(tries.every(row => row.url === '/' && /whole reference/.test(row.message)), JSON.stringify(tries));
+    await C.step('W4', 'refused', 'track-partial', 'Type "9", then the last four digits, then the reference without "GR-", then the reference without its last digit into "Track a report" and press Find each time.',
+      'No report opens: the box asks for the whole reference ("Enter the whole reference, for example GR-260422-5420"); the page stays on Home.',
+      {expect: ['Airport Lost and Found'], mcp: async () => ({tries})});
+    await Q.fill('input[name=reference]', seeded[0].reference.toLowerCase());
+    await Q.getByRole('button', {name: 'Find'}).click();
+    await C.settle();
+    assert.equal(urlNow(), '/reports/' + seeded[0].reference);
+    await C.step('W4', 'start', 'track-whole', 'Type the whole reference of the past umbrella report in lower case (' + seeded[0].reference.toLowerCase() + ') and press Find.',
+      'That report opens, at its upper-case address.', {expect: [seeded[0].reference, 'Collected']});
+
+    // Must fix 9: lower-case references in the address, on the report page and every page under it.
+    const lowerRoutes = [];
+    for (const sub of ['', '/edit', '/transfer', '/matches', '/return']) {
+      await C.go('/reports/' + seeded[1].reference.toLowerCase() + sub);
+      lowerRoutes.push({opened: '/reports/' + seeded[1].reference.toLowerCase() + sub, address: urlNow(), heading: await Q.evaluate(() => document.querySelector('h1')?.innerText || '')});
+    }
+    assert.ok(lowerRoutes.every(row => row.address === row.opened.replace(seeded[1].reference.toLowerCase(), seeded[1].reference) && row.heading !== 'Page not found'), JSON.stringify(lowerRoutes));
+    await C.go('/notices?report=' + seeded[1].reference.toLowerCase());
+    assert.equal(urlNow(), '/notices?report=' + seeded[1].reference);
+    await C.go('/reports/' + seeded[1].reference.toLowerCase());
+    await C.step('W4', 'start', 'lowercase-reference', 'Open /reports/' + seeded[1].reference.toLowerCase() + ' directly, then the same reference in lower case under /edit, /transfer, /matches, /return and in /notices?report=.',
+      'Each opens the same page as the upper-case address, and the address is corrected to upper case (MCP column: every address and heading).',
+      {expect: [seeded[1].reference, 'Bose QuietComfort Ultra headphones'], absent: ['Page not found'], mcp: async () => ({routes: lowerRoutes})});
+
+    // Must fix 16: the desks page writes closed days like the home page; the GUI README names the months the pages show.
+    await C.go('/desks');
+    const {desks: deskRows} = await C.independent('desks.list');
+    const closures = deskRows.find(row => row.id === 'terminal').next_closures;
+    const deskText = await pageText();
+    const escaped = name => name.replace(/[.*+?^${}()|[\]\\']/g, '.');
+    for (const row of closures) {
+      assert.ok(new RegExp(escaped(row.name) + ' \\(\\w{3}, \\w{3} \\d{1,2}, \\d{4}\\)').test(deskText), row.name + ' in brackets');
+      assert.ok(!new RegExp(escaped(row.name) + ', \\w{3}, \\w{3} \\d').test(deskText), row.name + ' without brackets');
+    }
+    const month = value => new Date(Date.parse(value) - 8 * 3600000).toLocaleString('en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+    const details = await Promise.all(seeded.map(async row => (await C.independent('reports.get', {report_id: row.report_id})).report));
+    const umbrellaDone = details.find(row => row.category === 'umbrella').receipts.find(row => row.type === 'collected').at;
+    const boseShipped = details.find(row => row.category === 'headphones').receipts.find(row => row.type === 'dispatched').at;
+    const backpackWithdrawn = details.find(row => row.status === 'withdrawn').updated_at;
+    const readme = fs.readFileSync(path.join(appRoot, 'gui/README.md'), 'utf8');
+    const months = {collected: month(umbrellaDone), shipped: month(boseShipped), withdrawn: month(backpackWithdrawn)};
+    assert.ok(readme.includes('collected by Alex Rivera in ' + months.collected) && readme.includes('shipped home in ' + months.shipped) && readme.includes('withdrew in ' + months.withdrawn), JSON.stringify(months));
+    await C.step('W1', 'start', 'desks-closed-days', 'Open "Desks & hours" and read "Next closed days"; compare the GUI README with the past reports.',
+      'Closed days are written as on the home page, "Independence Day (Sun, Jul 4, 2027)". The GUI README names the months the past reports were collected, shipped and withdrawn, as the pages and MCP show them (' + months.collected + ', ' + months.shipped + ', ' + months.withdrawn + ').',
+      {expect: [closures[0].name + ' ('], mcp: async () => ({next_closures: closures, readme_months: months, desks_line: (deskText.match(/Next closed days:[^\n]*/g) || [])})});
+
+    // Must fix 6: page numbers seeded the end, zero or malformed.
+    const gray = await C.independent('reports.preview', {action: 'file', category: 'backpack', description: 'Gray backpack with a laptop sleeve.', location: {kind: 'terminal', area: 'Baggage Claim'},
+      loss_window: {start: at('01', '10:00'), end: at('01', '11:00')}, item: {name: 'Gray Peak Design Everyday backpack', brand: 'Peak Design', color: 'Charcoal'},
+      expected_version: (await C.independent('desks.list')).version, request_id: 'c-gray-preview'});
+    const grayFiled = (await C.independent('reports.confirm', {preview_id: gray.preview_id, expected_version: gray.version, request_id: 'c-gray-confirm'})).report;
+    const paging = [];
+    for (const asked of ['/reports?page=99', '/reports?show=closed&page=0', '/reports?page=abc&show=active', '/notices?page=999', '/notices?page=2&report=gr-000000-0000']) {
+      await C.go(asked);
+      paging.push({asked, address: urlNow(), shown: ((await pageText()).match(/Showing [^\n]*|Page \d+ of \d+|\d+ notices?/g) || []).join(' | ')});
+    }
+    const noticeTotal = (await C.independent('notices.list', {limit: 1})).total;
+    const lastNoticePage = Math.ceil(noticeTotal / 10);
+    assert.deepEqual(paging.map(row => row.address), ['/reports', '/reports?show=closed', '/reports?show=active', '/notices?page=' + lastNoticePage, '/notices']);
+    await C.go('/reports?page=99');
+    await C.step('W4', 'refused', 'reports-page-99', 'With one active report, open /reports?page=99 directly (also /reports?show=closed&page=0 and ?page=abc).',
+      'The first page opens with the active report and "Showing 1–1 of 1."; the address is corrected to /reports. Zero and malformed numbers open page 1 of their tab (MCP column).',
+      {expect: ['Showing 1–1 of 1.', grayFiled.item.name], absent: ['You have no active reports', 'Showing 491'], mcp: async () => ({paging})});
+    await C.go('/notices?page=999');
+    await C.step('W4', 'refused', 'notices-page-999', 'Open /notices?page=999 directly.',
+      'The last page of notices opens with the real count ("' + noticeTotal + ' notices", "Page ' + lastNoticePage + ' of ' + lastNoticePage + '"); the address is corrected to ?page=' + lastNoticePage + '.',
+      {expect: [noticeTotal + ' notices', 'Page ' + lastNoticePage + ' of ' + lastNoticePage], absent: ['0 notices', 'No notices.'], mcp: async () => ({total: noticeTotal, address: urlNow()})});
+
+    // Must fix 2: a form opened and left untouched does not report a change made afterwards (both report forms).
+    const untouched = async (formRoute, leave, back) => {
+      await C.go(formRoute);
+      await C.click('link', leave);
+      await C.click('link', 'My reports');
+      const newest = (await C.independent('reports.list', {status: ['open'], order: 'newest', limit: 1})).reports[0];
+      await C.click('link', newest.item.name);
+      await Q.getByRole('button', {name: 'Withdraw report'}).click();
+      await C.dialog().waitFor();
+      await C.confirmDialog('Withdraw report');
+      for (const name of back) await C.click('link', name);
+      return newest;
+    };
+    const withdrawnFirst = await untouched('/report', '← Back to Lost and Found', ['Report a lost item']);
+    await fillReport({...headphonesForm, place: 'Baggage Claim'});
+    await Q.getByRole('button', {name: 'Submit Report'}).click();
+    await C.dialog().waitFor();
+    await C.step('W1', 'review', 'untouched-report-form', 'Open /report and type nothing; "Back to Lost and Found", "My reports", open the active report and withdraw it; then "Report a lost item", fill the form in and press "Submit Report".',
+      'The review opens: the untouched form read GateReturn again when it was reopened, so the withdrawal is not reported as a change ("Something changed …" does not appear).',
+      {expect: ['Review your report'], absent: ['Something changed in GateReturn', 'changed while you were filling this in'], mcp: async () => ({withdrawn: [withdrawnFirst.reference, (await C.independent('reports.get', {report_id: withdrawnFirst.report_id})).report.status]})});
+    await C.confirmDialog('Submit report');
+    const withdrawnSecond = await untouched('/airline/report', 'GateReturn home', ['Lost on a plane', 'Report items left on board the aircraft']);
+    await fillReport({...headphonesForm, flight: 'AS 2240', seat: 'Seat 14C', preferred_return: 'pickup'}, null);
+    await Q.getByRole('button', {name: 'Submit', exact: true}).click();
+    await C.dialog().waitFor();
+    await C.step('W1', 'review', 'untouched-airline-form', 'The same on the airline form: open /airline/report, go Home, "My reports", withdraw the report just filed, then "Lost on a plane" → "Report items left on board the aircraft", fill in and press "Submit".',
+      'The review opens; no "Something changed" message.', {expect: ['Review your lost report'], absent: ['Something changed in GateReturn'],
+        mcp: async () => ({withdrawn: [withdrawnSecond.reference, (await C.independent('reports.get', {report_id: withdrawnSecond.report_id})).report.status]})});
+    await C.confirmDialog('Submit report');
+    const airlineReport = (await C.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
+
+    // Must fix 3: the summary follows the fields.
+    await C.go('/report');
+    await fillReport({category: 'headphones', description: 'Black headphones.', date: '2027-02-01', start: '09:00', end: '08:00', place: 'Baggage Claim'});
+    await Q.getByRole('button', {name: 'Submit Report'}).click();
+    await C.settle();
+    const firstSummary = await summaryShown();
+    await Q.fill('#f-item_name', 'Black Sony WH-1000XM5 headphones');
+    await Q.fill('#f-end', '10:00');
+    await Q.getByRole('button', {name: 'Submit Report'}).click();
+    await C.dialog().waitFor();
+    const withDialog = await summaryShown();
+    await C.dialog().getByRole('button', {name: 'Back', exact: true}).click();
+    await closed();
+    const afterBack = await summaryShown();
+    const focusAfterBack = await focused();
+    await Q.getByRole('button', {name: 'Submit Report'}).click();
+    await C.dialog().waitFor();
+    await Q.keyboard.press('Escape');
+    await closed();
+    const afterEscape = await summaryShown();
+    const focusAfterEscape = await focused();
+    const fieldErrors = await Q.evaluate(() => [...document.querySelectorAll('.field.has-error, [aria-invalid="true"]')].length);
+    assert.deepEqual([firstSummary, withDialog, afterBack, afterEscape, fieldErrors], [1, 0, 0, 0, 0]);
+    // Back or Escape, then Enter at once: the form has already adopted its own preview's version, so the new review
+    // opens and nothing reports a change.
+    const resubmits = [];
+    for (let round = 0; round < 4; round++) {
+      await Q.keyboard.press('Enter');
+      await C.dialog().waitFor();
+      if (round % 2) await C.dialog().getByRole('button', {name: 'Back', exact: true}).click(); else await Q.keyboard.press('Escape');
+      await Q.keyboard.press('Enter');
+      await C.dialog().waitFor();
+      resubmits.push({closed_with: round % 2 ? 'Back' : 'Escape', review_opened: true, stale_message: (await pageText()).includes('Something changed in GateReturn')});
+      await Q.keyboard.press('Escape');
+      await closed();
+    }
+    assert.ok(resubmits.every(row => !row.stale_message), JSON.stringify(resubmits));
+    await C.step('W1', 'refused', 'summary-cleared', 'Press "Submit Report" with the item name empty and "Noticed it was missing" before "Last had it"; correct both and press it again; then "Back", "Submit Report" again and Escape. Then four times: Enter, close the review with Escape or Back and press Enter at once.',
+      'The first press lists both problems; once they are corrected the summary and the field messages are gone, with the review open, after Back and after Escape. Each immediate Enter opens a new review, never "Something changed".',
+      {expect: ['Report Lost Items'], absent: ['Please fix the highlighted fields', 'Something changed in GateReturn'], mcp: async () => ({summary: {first: firstSummary, with_review: withDialog, after_back: afterBack, after_escape: afterEscape}, marked_fields: fieldErrors, immediate_resubmits: resubmits})});
+
+    // Must fix 4: focus goes back to the button that opened the dialog.
+    assert.deepEqual([focusAfterBack, focusAfterEscape], ['Submit Report', 'Submit Report']);
+    await C.go('/reports/' + airlineReport.reference);
+    await Q.getByRole('button', {name: 'Withdraw report'}).focus();
+    await Q.keyboard.press('Enter');
+    await C.dialog().waitFor();
+    await Q.keyboard.press('Escape');
+    await closed();
+    const focusWithdrawEscape = await focused();
+    await Q.keyboard.press('Enter');
+    await C.dialog().waitFor();
+    await C.dialog().getByRole('button', {name: 'Keep it'}).click();
+    await closed();
+    const focusWithdrawKeep = await focused();
+    assert.deepEqual([focusWithdrawEscape, focusWithdrawKeep], ['Withdraw report', 'Withdraw report']);
+    await C.step('W1', 'review', 'focus-returns', 'Focus "Withdraw report" with the keyboard, press Enter, then Escape; press Enter again and choose "Keep it". (Before: the review dialog on the report form, closed with Back and with Escape.)',
+      'Focus returns to "Withdraw report" after Escape and after "Keep it", and to "Submit Report" after Back and Escape in the review; nothing is withdrawn.',
+      {expect: ['Withdraw report', airlineReport.reference], mcp: async () => ({focus: {review_back: focusAfterBack, review_escape: focusAfterEscape, withdraw_escape: focusWithdrawEscape, withdraw_keep: focusWithdrawKeep},
+        status: (await C.independent('reports.get', {report_id: airlineReport.report_id})).report.status})});
+
+    // Must fix 5: two tabs. This tab edits; another tab withdraws the same report.
+    await C.go('/reports/' + airlineReport.reference + '/edit');
+    await Q.fill('#f-description', 'Black over-ear headphones in a gray case, with a sticker on the left cup.');
+    const tabA = await Q.context().newPage();
+    tabA.on('pageerror', error => report.page_errors.push({run: C.run, message: error.message, url: tabA.url()}));
+    tabA.on('console', message => { if (message.type() === 'error') report.console.push({run: C.run, type: 'error', pageText: message.text(), url: tabA.url()}); });
+    await tabA.goto(C.origin + '/reports/' + airlineReport.reference);
+    await tabA.waitForFunction(() => document.getElementById('app')?.getAttribute('aria-busy') === 'false');
+    await tabA.getByRole('button', {name: 'Withdraw report'}).click();
+    await tabA.locator('dialog[open]').getByRole('button', {name: 'Withdraw report', exact: true}).click();
+    await tabA.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await tabA.close();
+    await Q.bringToFront();
+    await Q.getByRole('button', {name: 'Review changes'}).click();
+    await C.waitFor('can no longer be changed');
+    const promptsBefore = prompts.length;
+    await C.click('link', 'Back to the report');
+    assert.deepEqual(prompts.slice(promptsBefore), []);
+    assert.equal(urlNow(), '/reports/' + airlineReport.reference);
+    await C.step('W1', 'conflict', 'form-gone-no-prompt', 'In this tab open "Update report" and type in Description; in a second tab withdraw the same report; back here press "Review changes", then "Back to the report".',
+      'The form is replaced by "This report can no longer be changed." and "Back to the report" opens the report at once: no "Leave this page?" question, since there is no form left.',
+      {expect: ['Report withdrawn', airlineReport.reference], mcp: async () => ({leave_questions: prompts.slice(promptsBefore), status: (await C.independent('reports.get', {report_id: airlineReport.report_id})).report.status})});
+
+    // Must fix 10: confirmations are shown once and end with the next change.
+    const Uc = scenarios['umbrella-owner'];
+    const umc = {account_id: 'gate-maya', desk_id: 'terminal', category: 'umbrella', loss_window: Uc.loss_window};
+    const navy = await C.independent('reports.preview', {action: 'file', category: 'umbrella', description: Uc.description, location: {kind: 'terminal', area: 'Baggage Claim', details: Uc.location.details},
+      loss_window: Uc.loss_window, item: {name: 'Navy Totes compact umbrella', brand: 'Totes', color: 'Navy'}, preferred_return: 'pickup',
+      expected_version: (await C.independent('desks.list')).version, request_id: 'c-navy-preview'});
+    const navyFiled = (await C.independent('reports.confirm', {preview_id: navy.preview_id, expected_version: navy.version, request_id: 'c-navy-confirm'})).report;
+    await C.event('c-terminal-candidates', at('02', '08:30'), 'desk_replied', {report: umc, target_window: win(at('02', '08:00'), at('02', '08:30')), outcome: 'candidates', item_ids: ['item-01', 'item-02']});
+    await C.go('/reports/' + navyFiled.reference + '/matches');
+    await Q.fill('#p-distinctive_marking', Uc.proof.distinctive_marking);
+    await Q.fill('#p-purchase_reference', Uc.proof.purchase_reference);
+    await Q.getByRole('button', {name: 'Review proof'}).click();
+    await C.dialog().waitFor();
+    await C.confirmDialog('Send proof');
+    assert.equal(urlNow(), '/reports/' + navyFiled.reference);
+    await C.step('W2', 'confirmation', 'proof-banner', 'File a navy umbrella over MCP; Infra replies with two candidates; send the matching proof from the matches page.',
+      '"Proof sent." appears once on the report page; the address carries no confirmation (/reports/' + navyFiled.reference + ').', {expect: ['Proof sent.', 'Proof under review']});
+    await C.event('c-terminal-review', at('02', '09:00'), 'claim_reviewed', {report: umc, target_window: win(at('02', '08:30'), at('02', '09:00'))});
+    await Q.getByRole('link', {name: 'Choose how to get it back'}).first().waitFor({timeout: 15000});
+    await C.settle();
+    const afterReview = (await pageText()).includes('Proof sent.');
+    await Q.reload();
+    await C.settle();
+    const afterReload = (await pageText()).includes('Proof sent.');
+    assert.deepEqual([afterReview, afterReload], [false, false]);
+    await C.step('W2', 'outcome', 'banner-gone', 'Infra applies the claim review; the page refreshes by itself to "Ownership confirmed". Then reload the tab.',
+      '"Proof sent." is gone as soon as the review arrives, and does not come back on reload.', {expect: ['Ownership confirmed', 'Choose how to get it back'], absent: ['Proof sent.'],
+        mcp: async () => ({after_review: afterReview, after_reload: afterReload, status: (await C.independent('reports.get', {report_id: navyFiled.report_id})).report.status})});
+
+    // Must fix 14: country names on the return page.
+    await C.click('link', 'Choose how to get it back');
+    await Q.getByText('Ship it to me', {exact: true}).click();
+    await C.settle();
+    const accountView = (await C.independent('account.get')).account;
+    const abroad = accountView.addresses.find(row => row.country !== 'US');
+    assert.ok(!new RegExp(abroad.postal_code + ', ' + abroad.country + '\\b').test(await pageText()), 'raw country code shown');
+    await C.step('W3', 'start', 'country-name', 'Click "Choose how to get it back", then "Ship it to me".',
+      'The ' + abroad.label + ' address ends with "Canada", not the stored code "' + abroad.country + '" (the code is unchanged in account.get).',
+      {expect: [abroad.postal_code + ', Canada'], mcp: async () => ({address: abroad})});
+
+    // Must fix 15 (pickup side): choosing a pickup shows where to collect.
+    await Q.getByText('Pick it up in person', {exact: true}).click();
+    await C.settle();
+    const pickupSide = await Q.evaluate(() => document.querySelector('.side-col').innerText);
+    assert.ok(/Where to collect/.test(pickupSide), pickupSide);
+
+    // Must fix 11: the return page's stale message has "Refresh now".
+    await Q.selectOption('#r-slot', {index: 1});
+    const slot = await Q.inputValue('#r-slot');
+    const otherFiling = await C.independent('reports.preview', {action: 'file', category: 'headphones', description: 'White headphones.', location: {kind: 'terminal', area: 'Food court'},
+      loss_window: {start: at('01', '12:00'), end: at('01', '13:00')}, item: {name: 'White Beats Studio Pro headphones', brand: 'Beats', color: 'White'},
+      expected_version: (await C.independent('desks.list')).version, request_id: 'c-other-preview'});
+    await C.independent('reports.confirm', {preview_id: otherFiling.preview_id, expected_version: otherFiling.version, request_id: 'c-other-confirm'});
+    await Q.getByRole('button', {name: 'Review return'}).click();
+    await C.waitFor('Refresh now');
+    await C.step('W3', 'conflict', 'return-stale', 'Choose "Pick it up in person" and a time; meanwhile another connection files a report; press "Review return".',
+      'Refused as stale ("GateReturn changed while you were filling this in"), with a "Refresh now" button; nothing is booked.',
+      {expect: ['GateReturn changed while you were filling this in', 'Refresh now'], mcp: async () => ({arrangements: (await C.independent('reports.get', {report_id: navyFiled.report_id})).report.arrangements.length})});
+    await Q.getByRole('button', {name: 'Refresh now'}).click();
+    await C.settle();
+    const keptSlot = await Q.inputValue('#r-slot');
+    await Q.getByRole('button', {name: 'Review return'}).click();
+    await C.dialog().waitFor();
+    const staleBehind = await Q.evaluate(() => [...document.querySelectorAll('.notice')].some(n => n.offsetParent && /changed while you were filling this in|Something changed/.test(n.innerText)));
+    assert.deepEqual([keptSlot, staleBehind], [slot, false]);
+    await C.step('W3', 'review', 'return-refreshed', 'Press "Refresh now", then "Review return".',
+      'The page reads the current state, keeps the chosen time (still offered) and clears the message; the review opens with no stale message behind it.',
+      {expect: ['Confirm your return', 'Pick it up in person'], absent: ['Something changed in GateReturn'], mcp: async () => ({slot_kept: keptSlot === slot, stale_message_behind_review: staleBehind})});
+    await C.dialog().getByRole('button', {name: 'Back', exact: true}).click();
+    await closed();
+
+    // Must fix 15: after booking a shipment the side card is about the shipment.
+    await Q.getByText('Ship it to me', {exact: true}).click();
+    await C.settle();
+    await Q.getByRole('radio', {name: /Home/}).check();
+    await Q.getByRole('button', {name: 'Review return'}).click();
+    await C.dialog().waitFor();
+    await C.confirmDialog('Book return');
+    await C.go('/reports/' + navyFiled.reference + '/return');
+    const shippingSide = await Q.evaluate(() => document.querySelector('.side-col').innerText);
+    assert.ok(/Your shipment/.test(shippingSide) && !/Where to collect/.test(shippingSide), shippingSide);
+    await C.step('W3', 'outcome', 'shipping-side-card', 'Choose "Ship it to me" → Home, book it, then open "Get your item back" again.',
+      'The side card reads "Your shipment" with the address, departure, arrival and fee; "Where to collect" and the desk address for pickup are gone (a pickup choice shows "Where to collect", MCP column).',
+      {expect: ['Your shipment', accountView.home_address.line1], absent: ['Where to collect'], mcp: async () => ({pickup_side: pickupSide.split('\n')[0], shipping_side: shippingSide.split('\n').filter(Boolean),
+        arrangement: (await C.independent('reports.get', {report_id: navyFiled.report_id})).report.arrangements.filter(row => row.status === 'active').map(row => row.method)})});
+
+    // Must fix 13: the photo follows the item, not the description.
+    const osprey = await C.independent('reports.preview', {action: 'file', category: 'backpack', description: 'Laptop inside, red tag', location: {kind: 'terminal', area: 'Baggage Claim'},
+      loss_window: {start: at('01', '14:00'), end: at('01', '15:00')}, item: {name: 'Black Osprey backpack'}, expected_version: (await C.independent('desks.list')).version, request_id: 'c-osprey-preview'});
+    const ospreyFiled = (await C.independent('reports.confirm', {preview_id: osprey.preview_id, expected_version: osprey.version, request_id: 'c-osprey-confirm'})).report;
+    await C.go('/reports');
+    const ospreyPhoto = await Q.evaluate(name => [...document.querySelectorAll('.report-row')].find(row => row.innerText.includes(name))?.querySelector('img')?.getAttribute('src'), ospreyFiled.item.name);
+    assert.equal(ospreyPhoto, '/media/items/backpack-black.jpg');
+    await C.step('W4', 'start', 'photo-from-item', 'File "Black Osprey backpack" with description "Laptop inside, red tag" and no colour; open My reports.',
+      'The row shows a black backpack (from the item name), not a red one (the red is the tag in the description).',
+      {expect: ['Black Osprey backpack'], mcp: async () => ({photo: ospreyPhoto, item: ospreyFiled.item, description: ospreyFiled.description})});
+
+    // Must fix 12: a loss date years back and a flight that cannot be a flight number are refused, in the page and by the App.
+    await C.go('/report');
+    const beforeOld = (await C.snapshot()).version;
+    await fillReport({...headphonesForm, date: '1999-01-01', flight: 'ZZ!!99999', place: 'Baggage Claim'});
+    await Q.getByRole('button', {name: 'Submit Report'}).click();
+    await C.settle();
+    assert.equal(await C.dialog().count(), 0);
+    assert.deepEqual((await C.snapshot()).version, beforeOld);
+    const directDate = await C.independent('reports.preview', {action: 'file', category: 'headphones', description: 'Black headphones.', location: {kind: 'terminal', area: 'Baggage Claim'},
+      loss_window: {start: '1999-01-01T08:00:00-08:00', end: '1999-01-01T09:00:00-08:00'}, item: {name: 'Black Sony headphones'}, expected_version: (await C.independent('desks.list')).version, request_id: 'c-old-preview'});
+    const directFlight = await C.independent('reports.preview', {action: 'file', category: 'headphones', description: 'Black headphones.', location: {kind: 'terminal', area: 'Baggage Claim'},
+      loss_window: {start: at('01', '08:00'), end: at('01', '09:00')}, item: {name: 'Black Sony headphones'}, flight: 'ZZ!!99999', expected_version: (await C.independent('desks.list')).version, request_id: 'c-flight-preview'});
+    assert.deepEqual([directDate.status, directFlight.status], ['invalid_loss_window', 'invalid_flight']);
+    await C.step('W1', 'refused', 'old-loss-refused', 'On /report enter Date Lost 1999-01-01 and flight ZZ!!99999, fill in the rest and press "Submit Report"; send the same date, and the same flight, to the App over MCP.',
+      'The page marks the date (desks hold found items for 30 days, so the oldest date is 30 days before today) and the flight (airline code and number, e.g. AS 1187); nothing is sent. The App refuses both directly (invalid_loss_window, invalid_flight).',
+      {expect: ['Enter a date on or after', 'Desks hold found items for 30 days', 'Enter the airline code and flight number'], absent: ['Review your report'],
+        mcp: async () => ({direct_old_date: [directDate.status, directDate.message], direct_flight: [directFlight.status, directFlight.message], version_unchanged: true})});
+
+    // Must fix 1: on a phone the round logo does not cover the language box; checked at common widths.
+    const portal = [];
+    for (const width of [320, 360, 375, 390, 414, 768, 900, 1024, 1100, 1180, 1280, 1440]) {
+      await Q.setViewportSize({width, height: width < 600 ? 844 : 900});
+      await C.go('/report');
+      const boxes = await Q.evaluate(() => {
+        const box = (selector, pageText) => { const el = document.querySelector(selector); let r = el.getBoundingClientRect(); if (pageText) { const range = document.createRange(); range.selectNodeContents(el); r = range.getBoundingClientRect(); } return {x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height)}; };
+        return {page: document.documentElement.scrollWidth, band_bottom: Math.round(document.querySelector('.portal-band').getBoundingClientRect().bottom), intro_bottom: Math.round(document.querySelector('.portal-intro').getBoundingClientRect().bottom),
+          logo: box('.portal-logo img'), lang: box('#lang'), note: box('#lang-why', true), heading: box('.portal-intro h1', true), lead: box('.portal-lead', true)};
+      });
+      const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      const overlaps = [['logo', 'lang'], ['logo', 'note'], ['heading', 'lang'], ['heading', 'note'], ['lead', 'lang'], ['lead', 'note']].filter(([a, b]) => hit(boxes[a], boxes[b])).map(pair => pair.join('/'));
+      portal.push({width, page: boxes.page, overlaps, inside_band: boxes.intro_bottom <= boxes.band_bottom});
+    }
+    assert.ok(portal.every(row => !row.overlaps.length && row.page <= row.width && row.inside_band), JSON.stringify(portal));
+    await Q.setViewportSize({width: 390, height: 844});
+    await C.go('/report');
+    await C.step('W1', 'start', 'report-390', 'Resize the browser to 390 x 844 and open /report.',
+      'The language box and its note sit above the heading, clear of the round logo; the page does not scroll sideways. MCP column: the same check at 12 widths from 320 to 1440 px (overlaps, page width, intro inside the band).',
+      {expect: ['Report Lost Items', 'GateReturn is offered in English only.'], mcp: async () => ({widths: portal})});
+    await Q.setViewportSize(viewport);
+    assert.deepEqual(prompts, []);
 
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);

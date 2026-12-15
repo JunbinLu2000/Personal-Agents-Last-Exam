@@ -427,3 +427,30 @@ test('W4 a list call without limit returns one page of 25 rows and a cursor to t
   const reports = await flow.read('reports.list');
   assert.equal(reports.reports.length, Math.min(25, reports.total));
 });
+
+// Review of 2026-12-14 (must fix 12): a loss date years back and a flight such as "ZZ!!99999" were filed.
+test('W1 a loss before the desks\' 30-day hold and a malformed flight number are refused; the oldest allowed day and listed flight forms are accepted', async () => {
+  const flow = newFlow();
+  // The clock is 2027-02-02 08:00 desk time, so the oldest loss date a filing covers is 2027-01-03.
+  const filing = {action: 'file', category: 'headphones', location: umbrella.location, description: 'Black over-ear headphones.', item: {name: 'Black Sony headphones'}};
+  const day = (date, from, to) => ({start: date + 'T' + from + ':00-08:00', end: date + 'T' + to + ':00-08:00'});
+  await rejected(flow, 'reports.preview', {...filing, loss_window: day('1999-01-01', '08:00', '09:00'), flight: 'AS 1187'}, 'invalid_loss_window', /30 days/);
+  await rejected(flow, 'reports.preview', {...filing, loss_window: day('2027-01-02', '22:00', '23:59')}, 'invalid_loss_window', /2027-01-03/);
+  for (const flight of ['ZZ!!99999', 'AS 99999', 'Alaska flight', '1187']) {
+    await rejected(flow, 'reports.preview', {...filing, loss_window: day('2027-02-01', '08:00', '09:00'), flight}, 'invalid_flight', /airline code and flight number/);
+  }
+  const oldest = await flow.confirm('reports', {...filing, loss_window: day('2027-01-03', '00:00', '00:30'), flight: 'as 1187'});
+  assert.equal(oldest.report.flight, 'as 1187');
+  for (const flight of ['B6 57', 'DAL2047', '9E-3290', 'AS1187A']) {
+    const preview = await flow.write('reports.preview', {...filing, loss_window: day('2027-02-01', '08:00', '09:00'), flight});
+    assert.ok(preview.status === 'committed' && preview.preview_id, flight + ': ' + JSON.stringify(preview));
+  }
+  // An amendment measures a new loss window from the report's filing time; keeping the stored window is always allowed.
+  const reportId = oldest.report.report_id;
+  await rejected(flow, 'reports.preview', {action: 'amend', report_id: reportId, loss_window: day('2027-01-02', '08:00', '09:00')}, 'invalid_loss_window');
+  await rejected(flow, 'reports.preview', {action: 'amend', report_id: reportId, flight: 'ZZ!!99999'}, 'invalid_flight');
+  await flow.advance('2027-02-20T08:00:00-08:00');
+  await flow.confirm('reports', {action: 'amend', report_id: reportId, description: 'Black headphones in a gray case.'});
+  await flow.confirm('reports', {action: 'amend', report_id: reportId, loss_window: day('2027-01-04', '08:00', '09:00')});
+  assert.equal((await flow.report(reportId)).revision, 3);
+});

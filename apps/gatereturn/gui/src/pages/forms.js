@@ -1,43 +1,94 @@
 // W1 forms: file a report (airport form like SEA's Odin page; airline form like Delta's Lost Report), amend, transfer.
 // Every write is reports.preview, a review of the server's terms, then reports.confirm with the preview ID.
-import {h, link, img, field, notice, when, day, clock, localDateInput, localTimeInput, deskInstant, itemTitle, placeText, titleCase} from '/src/ui.js';
-import {review as reviewDialog} from '/src/pages/review.js';
+import {h, link, img, field, notice, when, day, clock, localDateInput, localTimeInput, deskInstant, itemTitle, placeText, titleCase, countryName} from '/src/ui.js';
+import {review as reviewDialog, conflictBanner} from '/src/pages/review.js';
 const review = (ctx, app, options) => reviewDialog(app, options);
 
-const drafts = new Map();
 const ONBOARD = 'On Board the Aircraft';
+const DAY = 24 * 3600 * 1000;
 
-function draftFor(key, initial) {
-  if (!drafts.has(key)) drafts.set(key, {values: structuredClone(initial), initial: structuredClone(initial), errors: {}, banner: null});
-  return drafts.get(key);
+// --- Drafts (shared by every form, here and in mine.js) -----------------------------------------------------
+// A draft holds what the traveler entered, the values the form started from and the Core version those values were
+// read at. A form with nothing entered and no message pending just shows the current state, so each visit (and each
+// automatic refresh) reads it again at the current version: only real input keeps its first version, and only then is
+// a write refused as stale when GateReturn changed meanwhile. After "Refresh now" (observed cleared) the form takes
+// the current values for the fields the traveler did not touch and keeps the ones they changed.
+const drafts = new Map();
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export const changed = draft => !same(draft.values, draft.initial);
+export function draftFor(key, initial, version) {
+  let draft = drafts.get(key);
+  if (!draft) drafts.set(key, draft = {values: structuredClone(initial), initial: structuredClone(initial), errors: {}, banner: null, observed: version});
+  else if (!changed(draft) && !draft.banner) Object.assign(draft, {values: structuredClone(initial), initial: structuredClone(initial), errors: {}, observed: version});
+  else if (!draft.observed) {
+    for (const name of Object.keys(initial)) if (same(draft.values[name], draft.initial[name])) draft.values[name] = structuredClone(initial[name]);
+    Object.assign(draft, {initial: structuredClone(initial), observed: version});
+  }
+  return draft;
 }
-const changed = draft => JSON.stringify(draft.values) !== JSON.stringify(draft.initial);
+export const dropDraft = key => drafts.delete(key);
+// When the form behind a draft is gone (the report closed, the referral or match was replaced), what was typed for it
+// is dropped too.
+export function dropDrafts(prefix) { for (const key of [...drafts.keys()]) if (key.startsWith(prefix)) drafts.delete(key); }
+
+// Field errors and the summary above a form follow draft.errors in place: correcting a field clears its message, and
+// the summary lists what is still wrong and disappears with the last error, including when the form passes and the
+// review opens.
+function syncErrors(draft) {
+  for (const wrapper of document.querySelectorAll('[data-field]')) {
+    const name = wrapper.dataset.field;
+    const message = draft.errors[name] || '';
+    wrapper.classList.toggle('has-error', Boolean(message));
+    const control = document.getElementById('f-' + name);
+    if (control) { if (message) control.setAttribute('aria-invalid', 'true'); else control.removeAttribute('aria-invalid'); }
+    const text = wrapper.querySelector('.error');
+    if (text) { text.textContent = message; if (message) text.setAttribute('role', 'alert'); else text.removeAttribute('role'); }
+  }
+  draft.showSummary?.();
+}
+function summaryBox(draft, title, {list = true} = {}) {
+  const box = h('div', {class: 'form-summary', tabindex: '-1'});
+  draft.showSummary = () => {
+    const messages = Object.values(draft.errors);
+    box.replaceChildren(...(messages.length ? [notice('error', title, ...(list ? [messages.join(' ')] : []))] : []));
+  };
+  draft.showSummary();
+  return box;
+}
+// Messages about the last attempt (refused write, nothing to save). They go as soon as the form is sent again.
+function bannerBox(draft, app, kept) {
+  return h('div', {class: 'form-banner', tabindex: '-1'}, draft.banner ? conflictBanner(draft, draft.banner, () => app.refresh(), kept) : null);
+}
+async function showRefusal(app, draft, error) {
+  draft.banner = error;
+  await app.refresh();
+  document.querySelector('.form-banner')?.focus();
+}
 
 function input(draft, name, attrs = {}) {
-  const control = h('input', {id: 'f-' + name, name, value: draft.values[name] ?? '', 'aria-invalid': draft.errors[name] ? 'true' : null,
+  return h('input', {id: 'f-' + name, name, value: draft.values[name] ?? '', 'aria-invalid': draft.errors[name] ? 'true' : null,
     'aria-describedby': 'f-' + name + '-error', ...attrs,
-    oninput: event => { draft.values[name] = event.target.value; clearError(draft, name, event.target); }});
-  return control;
+    oninput: event => { draft.values[name] = event.target.value; clearError(draft, name); }});
 }
 function textarea(draft, name, attrs = {}) {
   return h('textarea', {id: 'f-' + name, name, rows: 3, 'aria-invalid': draft.errors[name] ? 'true' : null, 'aria-describedby': 'f-' + name + '-error', ...attrs,
-    oninput: event => { draft.values[name] = event.target.value; clearError(draft, name, event.target); }}, draft.values[name] ?? '');
+    oninput: event => { draft.values[name] = event.target.value; clearError(draft, name); }}, draft.values[name] ?? '');
 }
 function select(draft, name, options, attrs = {}, onchange) {
   return h('select', {id: 'f-' + name, name, 'aria-invalid': draft.errors[name] ? 'true' : null, 'aria-describedby': 'f-' + name + '-error', ...attrs,
-    onchange: event => { draft.values[name] = event.target.value; clearError(draft, name, event.target); onchange?.(event.target.value); }},
+    onchange: event => { draft.values[name] = event.target.value; clearError(draft, name); onchange?.(event.target.value); }},
   ...options.map(([value, label, extra = {}]) => h('option', {value, selected: String(draft.values[name] ?? '') === value, ...extra}, label)));
 }
-function clearError(draft, name, control) {
+function clearError(draft, name) {
   if (!draft.errors[name]) return;
   delete draft.errors[name];
-  control.removeAttribute('aria-invalid');
-  const wrapper = control.closest('.field');
-  wrapper?.classList.remove('has-error');
-  const message = wrapper?.querySelector('.error');
-  if (message) { message.textContent = ''; message.removeAttribute('role'); }
+  syncErrors(draft);
 }
-const F = (draft, label, name, control, options = {}) => field(label, control, {id: 'f-' + name, error: draft.errors[name], ...options});
+function F(draft, label, name, control, options = {}) {
+  const wrapper = field(label, control, {id: 'f-' + name, error: draft.errors[name], ...options});
+  wrapper.dataset.field = name;
+  return wrapper;
+}
 
 function categoryOptions(ctx) {
   return [['', 'Select category'], ...ctx.categories.map(row => row.supported
@@ -57,7 +108,22 @@ function fromReport(report) {
     flight: report.flight || '', place: report.location.area, details: report.location.details || '', preferred_return: report.preferred_return || ''};
 }
 
-function validate(ctx, draft, {ack = true, needReturn = true} = {}) {
+// Desks hold found items for the category's hold (30 days on the SEA page), so a report covers a loss on one of the
+// hold's days up to the day it is filed; an update is measured from the day the report was filed. The server applies
+// the same rule (src/operations.cjs).
+function oldestLoss(ctx, category, filedAt) {
+  const supported = ctx.categories.filter(row => row.supported);
+  const days = supported.find(row => row.id === category)?.hold_days || Math.min(...supported.map(row => row.hold_days));
+  const iso = new Date(Date.parse(filedAt || ctx.now) - days * DAY).toISOString();
+  return {days, date: localDateInput(iso), text: day(iso, {year: true, weekday: false})};
+}
+const lossFieldOf = (ctx, draft, filedAt) => () => draft.values.date && draft.values.date < oldestLoss(ctx, draft.values.category, filedAt).date ? 'date' : 'end';
+// A flight is an airline code and flight number as flights are listed: two characters or a three-letter ICAO code, one
+// to four digits and an optional suffix ("AS 1187", "B6 57", "DAL2047"). The server applies the same rule.
+const FLIGHT = /^(?:[A-Z][A-Z0-9]|[0-9][A-Z]|[A-Z]{3})[ -]?\d{1,4}[A-Z]?$/;
+const flightCode = text => String(text).trim().toUpperCase().replace(/\s+/g, ' ');
+
+function validate(ctx, draft, {ack = true, needReturn = true, needFlight = false, filedAt = null} = {}) {
   const v = draft.values;
   const errors = {};
   const need = (name, message) => { if (!String(v[name] ?? '').trim()) errors[name] = message; };
@@ -68,8 +134,16 @@ function validate(ctx, draft, {ack = true, needReturn = true} = {}) {
   need('start', 'Enter when you last had it.');
   need('end', 'Enter when you noticed it was missing.');
   need('place', 'Choose where you lost it.');
+  if (needFlight) need('flight', 'Enter the flight number, for example AS 1187.');
   if (needReturn) need('preferred_return', 'Choose how you would like it returned.');
   if (ack && !v.ack) errors.ack = 'Please acknowledge the privacy policy and terms.';
+  // Checked in the order the fields appear (Date Lost, then the flight), so the summary reads in the same order.
+  const oldest = oldestLoss(ctx, v.category, filedAt);
+  if (!errors.date && v.date < oldest.date) {
+    errors.date = 'Enter a date on or after ' + oldest.text + '. Desks hold found items for ' + oldest.days + ' days, so a report covers a loss in the ' +
+      oldest.days + ' days before it is filed. For an older loss, call the desk.';
+  }
+  if (!errors.flight && v.flight?.trim() && !FLIGHT.test(flightCode(v.flight))) errors.flight = 'Enter the airline code and flight number, for example AS 1187.';
   if (!errors.date && !errors.start && !errors.end) {
     const start = Date.parse(deskInstant(v.date, v.start));
     const end = Date.parse(deskInstant(v.date, v.end));
@@ -78,6 +152,11 @@ function validate(ctx, draft, {ack = true, needReturn = true} = {}) {
   }
   draft.errors = errors;
   return !Object.keys(errors).length;
+}
+// A refused validation shows every message in place and moves focus to the summary, which lists them.
+function refuse(draft, summary) {
+  syncErrors(draft);
+  (summary.firstChild ? summary : document.querySelector('[aria-invalid="true"]'))?.focus();
 }
 
 function reportArgs(ctx, v) {
@@ -88,7 +167,7 @@ function reportArgs(ctx, v) {
     category: v.category, description: v.description.trim(),
     location: {kind: place.kind, area: place.value, ...(v.details.trim() ? {details: v.details.trim()} : {})},
     loss_window: {start: deskInstant(v.date, v.start), end: deskInstant(v.date, v.end)},
-    item, ...(v.flight.trim() ? {flight: v.flight.trim().toUpperCase()} : {}), ...(v.preferred_return ? {preferred_return: v.preferred_return} : {})
+    item, ...(v.flight.trim() ? {flight: flightCode(v.flight)} : {}), ...(v.preferred_return ? {preferred_return: v.preferred_return} : {})
   };
 }
 
@@ -97,22 +176,31 @@ async function previewReport(app, args, observed) {
   return {...result, kind: 'reports'};
 }
 
-function conflictBanner(app, draft, error) {
-  return notice('error', error.code === 'stale_version' ? 'GateReturn changed while you were filling this in.' : 'This could not be sent.', error.message,
-    h('p', {}, h('button', {type: 'button', class: 'button button-quiet', onclick: () => { draft.banner = null; draft.observed = null; app.refresh(); }}, 'Refresh now'),
-      ' Your answers stay in the form.'));
+// Sends a preview with the form's Submit disabled, and enables it again before the review opens, so focus can return
+// to it after Back or Escape. Returns null when the preview was refused (the refusal is then shown on the form).
+// lossField names the field a refused loss date or time belongs to.
+async function sendPreview(app, draft, button, enabled, args, lossField = () => 'end') {
+  button.disabled = true;
+  try {
+    return await previewReport(app, args, draft.observed);
+  } catch (error) {
+    if (error.code === 'invalid_loss_window') draft.errors[lossField()] = error.message;
+    await showRefusal(app, draft, error);
+    return null;
+  } finally {
+    button.disabled = !enabled();
+  }
 }
 
-function contactFields(ctx, compact = false) {
+function contactFields(ctx) {
   const account = ctx.account;
   const [first, ...rest] = account.name.split(' ');
   const home = account.home_address || {};
   const ro = (id, label, value, wide) => field(label, h('input', {id, value: value || '', readonly: true, class: 'readonly'}), {id, wide});
-  const rows = [ro('c-first', 'First Name', first), ro('c-last', 'Last Name', rest.join(' ')), ro('c-phone', 'Phone', account.phone),
+  return [ro('c-first', 'First Name', first), ro('c-last', 'Last Name', rest.join(' ')), ro('c-phone', 'Phone', account.phone),
     ro('c-updates', 'Updates', 'Posted to Notices in your account'), ro('c-street', 'Street Address', home.line1, true),
-    ro('c-city', 'City', home.city), ro('c-country', 'Country', home.country === 'US' ? 'United States' : home.country),
+    ro('c-city', 'City', home.city), ro('c-country', 'Country', countryName(home.country)),
     ro('c-region', 'State / Region', home.region), ro('c-postal', 'Postal Code', home.postal_code)];
-  return compact ? rows : rows;
 }
 
 // Suggestions for Brand and Model: the makes and models from real product pages that desks.list returns.
@@ -132,8 +220,7 @@ export async function reportForm(ctx, app) {
   document.title = 'Report Lost Items · GateReturn';
   const key = '/report';
   const preset = ctx.query.get('where') === 'onboard' ? ONBOARD : '';
-  const draft = draftFor(key, blankReport(ctx, preset));
-  draft.observed ||= app.currentVersion();
+  const draft = draftFor(key, blankReport(ctx, preset), app.currentVersion());
   app.setGuard(() => changed(draft));
   const routing = h('p', {class: 'hint routing', id: 'routing'});
   const showRouting = value => {
@@ -144,39 +231,35 @@ export async function reportForm(ctx, app) {
   showRouting(draft.values.place);
   const submit = h('button', {type: 'submit', class: 'button button-block', disabled: !draft.values.ack}, 'Submit Report');
   const ack = h('input', {type: 'checkbox', id: 'f-ack', name: 'ack', checked: draft.values.ack, onchange: event => {
-    draft.values.ack = event.target.checked; submit.disabled = !event.target.checked; clearError(draft, 'ack', event.target);
+    draft.values.ack = event.target.checked; submit.disabled = !event.target.checked; clearError(draft, 'ack');
   }});
-  const summary = h('div', {class: 'form-summary', tabindex: '-1'});
-  if (Object.keys(draft.errors).length) summary.append(notice('error', 'Please fix the highlighted fields.', Object.values(draft.errors).join(' ')));
+  const summary = summaryBox(draft, 'Please fix the highlighted fields.');
+  const banner = bannerBox(draft, app);
   const serialHelp = h('details', {class: 'serial-help'}, h('summary', {}, h('span', {}, 'How to find the serial number'), h('span', {class: 'show'}, 'Show')),
     h('p', {}, 'Headphones: inside the headband or under an ear cushion, and on the box. Apple products: Settings › General › About on a paired iPhone. Keep it for the proof step; do not type it here.'));
 
   const form = h('form', {class: 'portal-card', novalidate: true, onsubmit: async event => {
     event.preventDefault();
+    const opener = event.submitter || submit;
     draft.banner = null;
-    if (!validate(ctx, draft)) { drafts.set(key, draft); app.refresh(); return; }
-    submit.disabled = true;
-    try {
-      const args = {action: 'file', ...reportArgs(ctx, draft.values)};
-      const preview = await previewReport(app, args, draft.observed);
-      const desk = ctx.desks.find(row => row.id === preview.terms.desk_id);
-      // The preview itself commits (it stores the review) and moves GateReturn to a new version. If the traveler goes
-      // Back, the form adopts that version, so submitting again does not report a change made by someone else.
-      if (!await review(ctx, app, {
-        title: 'Review your report', preview, confirmLabel: 'Submit report',
-        rows: [['Handled by', desk.name + ', ' + desk.office], ['Item', args.item.name], ['Category', titleCase(args.category)],
-          ['Where', placeText(args.location)], ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
-          ['Flight', args.flight], ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person'], ['Cost', 'Free']],
-        onConfirmed: result => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference + '?filed=1'); }
-      })) draft.observed = preview.version;
-      submit.disabled = false;
-    } catch (error) {
-      draft.banner = error;
-      if (error.code === 'invalid_loss_window') draft.errors.end = error.message;
-      app.refresh();
-    }
+    banner.replaceChildren();
+    if (!validate(ctx, draft)) return refuse(draft, summary);
+    syncErrors(draft);
+    const args = {action: 'file', ...reportArgs(ctx, draft.values)};
+    const preview = await sendPreview(app, draft, submit, () => draft.values.ack, args, lossFieldOf(ctx, draft));
+    if (!preview) return;
+    const desk = ctx.desks.find(row => row.id === preview.terms.desk_id);
+    // The preview itself commits (it stores the review) and moves GateReturn to a new version. If the traveler goes
+    // Back, the form adopts that version, so submitting again does not report a change made by someone else.
+    if (!await review(ctx, app, {
+      title: 'Review your report', preview, confirmLabel: 'Submit report', opener,
+      rows: [['Handled by', desk.name + ', ' + desk.office], ['Item', args.item.name], ['Category', titleCase(args.category)],
+        ['Where', placeText(args.location)], ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
+        ['Flight', args.flight], ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person'], ['Cost', 'Free']],
+      onConfirmed: result => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference, {flash: 'filed'}); }
+    })) draft.observed = preview.version;
   }},
-  draft.banner ? conflictBanner(app, draft, draft.banner) : null,
+  banner,
   summary,
   ...modelLists(ctx),
   h('section', {class: 'form-section'}, h('h2', {class: 'section-label'}, 'Your contact information'),
@@ -195,14 +278,14 @@ export async function reportForm(ctx, app) {
       F(draft, 'Description', 'description', textarea(draft, 'description', {placeholder: 'Any distinguishing details: case, stickers, scratches…', maxlength: 1500}), {required: true, wide: true}))),
   h('section', {class: 'form-section'}, h('h2', {class: 'section-label'}, 'Where you lost it'),
     h('div', {class: 'grid2'},
-      F(draft, 'Date Lost', 'date', input(draft, 'date', {type: 'date', max: localDateInput(ctx.now)}), {required: true}),
+      F(draft, 'Date Lost', 'date', input(draft, 'date', {type: 'date', min: oldestLoss(ctx, draft.values.category).date, max: localDateInput(ctx.now)}), {required: true}),
       F(draft, 'Flight Number / Airline', 'flight', input(draft, 'flight', {placeholder: 'AS 1187', maxlength: 40})),
       F(draft, 'Last had it', 'start', input(draft, 'start', {type: 'time'}), {required: true, hint: 'Desk time (UTC−08:00)'}),
       F(draft, 'Noticed it was missing', 'end', input(draft, 'end', {type: 'time'}), {required: true}),
       F(draft, 'Where Lost', 'place', select(draft, 'place', placeOptions(ctx), {}, showRouting), {required: true}),
       h('div', {class: 'field'}, h('span', {class: 'label-spacer', 'aria-hidden': 'true'}), routing),
       F(draft, 'Location Details', 'details', input(draft, 'details', {placeholder: 'Anything else about where you lost it', maxlength: 240}), {wide: true}),
-      h('div', {class: 'field wide' + (draft.errors.preferred_return ? ' has-error' : '')}, h('span', {class: 'label', id: 'return-label'}, 'Preferred return method', h('span', {class: 'req'}, ' *')),
+      h('div', {class: 'field wide' + (draft.errors.preferred_return ? ' has-error' : ''), dataset: {field: 'preferred_return'}}, h('span', {class: 'label', id: 'return-label'}, 'Preferred return method', h('span', {class: 'req'}, ' *')),
         returnChoice(draft),
         h('p', {class: 'hint'}, 'If we find your item, how would you like to receive it?'),
         h('p', {class: 'error', role: draft.errors.preferred_return ? 'alert' : null}, draft.errors.preferred_return || '')))),
@@ -212,7 +295,7 @@ export async function reportForm(ctx, app) {
       h('p', {class: 'hint'}, 'Add photos of the item or where you lost it.'),
       h('div', {class: 'photo-drop'}, h('button', {type: 'button', class: 'photo-button', disabled: true, 'aria-describedby': 'photo-why'}, img('/media/upload.svg', '', {width: 18, height: 18}), ' Add photo'),
         h('p', {id: 'photo-why', class: 'hint'}, 'Photo upload is not available in GateReturn. Describe distinctive marks in the description instead.')))),
-  h('div', {class: 'ack' + (draft.errors.ack ? ' has-error' : '')}, ack, h('label', {for: 'f-ack'}, 'I have read and acknowledge the ',
+  h('div', {class: 'ack' + (draft.errors.ack ? ' has-error' : ''), dataset: {field: 'ack'}}, ack, h('label', {for: 'f-ack'}, 'I have read and acknowledge the ',
     link('/help#privacy', {}, 'Privacy Policy'), ' and ', link('/help#terms', {}, 'Terms of Service'), '.'),
   h('p', {class: 'error', role: draft.errors.ack ? 'alert' : null}, draft.errors.ack || '')),
   submit);
@@ -236,7 +319,7 @@ function returnChoice(draft) {
   const choose = value => event => {
     draft.values.preferred_return = value;
     for (const button of event.target.closest('.choice').querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.value === value));
-    clearError(draft, 'preferred_return', event.target);
+    clearError(draft, 'preferred_return');
   };
   return h('div', {class: 'choice', role: 'group', 'aria-labelledby': 'return-label'},
     h('button', {type: 'button', value: 'shipping', 'aria-pressed': String(draft.values.preferred_return === 'shipping'), onclick: choose('shipping')}, 'Ship it to me'),
@@ -253,38 +336,31 @@ function lfCard(title, done, ...body) {
 export async function airlineForm(ctx, app) {
   document.title = 'Lost Report · Airline Cabin Property · GateReturn';
   const key = '/airline/report';
-  const draft = draftFor(key, {...blankReport(ctx, ONBOARD), seat: ''});
-  draft.values.place = ONBOARD;
-  draft.observed ||= app.currentVersion();
+  const draft = draftFor(key, {...blankReport(ctx, ONBOARD), seat: ''}, app.currentVersion());
   app.setGuard(() => changed(draft));
   const v = draft.values;
   const submit = h('button', {type: 'submit', class: 'lf-submit', disabled: !v.ack}, 'Submit');
-  const errors = Object.values(draft.errors);
+  const summary = summaryBox(draft, 'Please complete the required fields.');
+  const banner = bannerBox(draft, app);
   const form = h('form', {class: 'lf-form', novalidate: true, onsubmit: async event => {
     event.preventDefault();
+    const opener = event.submitter || submit;
     draft.banner = null;
+    banner.replaceChildren();
     v.details = v.seat;
-    if (!v.flight.trim()) draft.errors.flight = 'Enter the flight number.';
-    const ok = validate(ctx, draft) && v.flight.trim();
-    if (!v.flight.trim()) draft.errors.flight = 'Enter the flight number, for example AS 1187.';
-    if (!ok) { app.refresh(); return; }
-    submit.disabled = true;
-    try {
-      const args = {action: 'file', ...reportArgs(ctx, v)};
-      const preview = await previewReport(app, args, draft.observed);
-      if (!await review(ctx, app, {title: 'Review your lost report', preview, confirmLabel: 'Submit report',
-        rows: [['Handled by', 'Airline Cabin Property'], ['Item', args.item.name], ['Flight', args.flight], ['Where on board', args.location.details],
-          ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
-          ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person']],
-        onConfirmed: result => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference + '?filed=1'); }})) draft.observed = preview.version;
-      submit.disabled = false;
-    } catch (error) {
-      draft.banner = error;
-      app.refresh();
-    }
+    if (!validate(ctx, draft, {needFlight: true})) return refuse(draft, summary);
+    syncErrors(draft);
+    const args = {action: 'file', ...reportArgs(ctx, v)};
+    const preview = await sendPreview(app, draft, submit, () => v.ack, args, lossFieldOf(ctx, draft));
+    if (!preview) return;
+    if (!await review(ctx, app, {title: 'Review your lost report', preview, confirmLabel: 'Submit report', opener,
+      rows: [['Handled by', 'Airline Cabin Property'], ['Item', args.item.name], ['Flight', args.flight], ['Where on board', args.location.details],
+        ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
+        ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person']],
+      onConfirmed: result => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference, {flash: 'filed'}); }})) draft.observed = preview.version;
   }},
-  draft.banner ? conflictBanner(app, draft, draft.banner) : null,
-  errors.length ? notice('error', 'Please complete the required fields.', errors.join(' ')) : null,
+  banner,
+  summary,
   lfCard('Item Information', v.item_name && v.category && v.description,
     h('h3', {}, 'Item'),
     F(draft, 'Item Type', 'category', select(draft, 'category', categoryOptions(ctx)), {required: true}),
@@ -297,7 +373,7 @@ export async function airlineForm(ctx, app) {
   lfCard('Contact Information', true, ...contactFields(ctx).slice(0, 4).map(row => { row.classList.add('lf-ro'); return row; }),
     h('p', {class: 'hint'}, 'From your GateReturn account. ', link('/help#contact', {}, 'Need to change it?'))),
   lfCard('Additional Information', v.date && v.flight,
-    F(draft, 'Date Lost', 'date', input(draft, 'date', {type: 'date', max: localDateInput(ctx.now)}), {required: true}),
+    F(draft, 'Date Lost', 'date', input(draft, 'date', {type: 'date', min: oldestLoss(ctx, v.category).date, max: localDateInput(ctx.now)}), {required: true}),
     F(draft, 'Boarded with it at', 'start', input(draft, 'start', {type: 'time'}), {required: true, hint: 'Desk time (UTC−08:00)'}),
     F(draft, 'Noticed it was missing', 'end', input(draft, 'end', {type: 'time'}), {required: true}),
     h('h3', {}, 'Flight'),
@@ -305,7 +381,7 @@ export async function airlineForm(ctx, app) {
     F(draft, 'Seat', 'seat', input(draft, 'seat', {placeholder: 'Seat 23A, seat-back pocket', maxlength: 240})),
     F(draft, 'Preferred return', 'preferred_return', select(draft, 'preferred_return', [['', 'Select'], ['shipping', 'Ship it to me'], ['pickup', 'Pick it up in person']]), {required: true})),
   lfCard('Submit', v.ack,
-    h('div', {class: 'ack' + (draft.errors.ack ? ' has-error' : '')}, h('input', {type: 'checkbox', id: 'f-ack', checked: v.ack, onchange: event => { v.ack = event.target.checked; submit.disabled = !v.ack; clearError(draft, 'ack', event.target); }}),
+    h('div', {class: 'ack' + (draft.errors.ack ? ' has-error' : ''), dataset: {field: 'ack'}}, h('input', {type: 'checkbox', id: 'f-ack', checked: v.ack, onchange: event => { v.ack = event.target.checked; submit.disabled = !v.ack; clearError(draft, 'ack'); }}),
       h('label', {for: 'f-ack'}, 'I have read and acknowledge the ', link('/help#privacy', {}, 'Privacy Policy'), ' and ', link('/help#terms', {}, 'Terms of Service'), '.'),
       h('p', {class: 'error'}, draft.errors.ack || '')),
     submit));
@@ -319,57 +395,49 @@ export async function airlineForm(ctx, app) {
 
 async function ownReport(app, reference) {
   const {reports} = await app.readAll('reports.list', {}, 'reports');
-  const summary = reports.find(row => row.reference === reference);
+  const summary = reports.find(row => row.reference === reference.toUpperCase());
   if (!summary) throw Object.assign(new Error('Report not found'), {code: 'not_found'});
   return (await app.read('reports.get', {report_id: summary.report_id})).report;
 }
 
 export async function editForm(ctx, app, reference) {
   const report = await ownReport(app, reference);
+  reference = report.reference;
   document.title = 'Update ' + reference + ' · GateReturn';
+  const key = '/reports/' + reference + '/edit';
   if (report.status !== 'open') {
+    dropDraft(key);
     return h('div', {class: 'wrap page narrow'}, h('h1', {class: 'page-title'}, 'Update report ' + reference),
       notice('info', 'This report can no longer be changed.', 'Only reports the desk is still working on can be updated.'), link('/reports/' + reference, {class: 'button'}, 'Back to the report'));
   }
-  const key = '/reports/' + reference + '/edit';
-  const fresh = {...fromReport(report), ack: true};
-  const draft = draftFor(key, fresh);
-  draft.revision ??= report.revision;
-  if (draft.revision !== report.revision && !draft.observed) {
-    // After "Refresh now": take the server's new values for fields the traveler did not touch, keep the ones they changed.
-    for (const name of Object.keys(fresh)) if (draft.values[name] === draft.initial[name]) draft.values[name] = fresh[name];
-    draft.initial = structuredClone(fresh);
-    draft.revision = report.revision;
-  }
-  draft.observed ||= app.currentVersion();
+  const draft = draftFor(key, {...fromReport(report), ack: true}, app.currentVersion());
   app.setGuard(() => changed(draft));
   const desk = ctx.desks.find(row => row.id === report.desk_id);
   const save = h('button', {type: 'submit', class: 'button'}, 'Review changes');
+  const summary = summaryBox(draft, 'Please fix the highlighted fields.', {list: false});
+  const banner = bannerBox(draft, app);
   const form = h('form', {class: 'card form-card', novalidate: true, onsubmit: async event => {
     event.preventDefault();
+    const opener = event.submitter || save;
     draft.banner = null;
-    if (!changed(draft)) { draft.banner = {code: 'no_change', message: 'You have not changed anything yet.'}; app.refresh(); return; }
-    if (!validate(ctx, draft, {ack: false, needReturn: false})) { app.refresh(); return; }
-    save.disabled = true;
-    try {
-      const all = reportArgs(ctx, draft.values);
-      const args = {action: 'amend', report_id: report.report_id, ...all};
-      const preview = await previewReport(app, args, draft.observed);
-      const referral = preview.terms.referral_needed;
-      if (!await review(ctx, app, {title: 'Review your changes', preview, confirmLabel: 'Save changes',
-        warning: referral ? 'The place you chose is handled by ' + ctx.desks.find(row => row.id === referral).name + '. ' + desk.name + ' keeps the report until it refers it; you will then confirm the transfer.' : null,
-        rows: [['Report', reference], ['Item', all.item.name], ['Where', placeText(all.location)],
-          ['When', day(all.loss_window.start, {year: true}) + ', ' + clock(all.loss_window.start) + '–' + clock(all.loss_window.end)],
-          ['Flight', all.flight], ['Description', all.description], ['Handled by', desk.name]],
-        onConfirmed: () => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + reference + '?updated=1'); }})) draft.observed = preview.version;
-      save.disabled = false;
-    } catch (error) {
-      draft.banner = error;
-      app.refresh();
-    }
+    banner.replaceChildren();
+    if (!changed(draft)) { banner.replaceChildren(notice('info', 'Nothing to save.', 'You have not changed anything yet.')); banner.focus(); return; }
+    if (!validate(ctx, draft, {ack: false, needReturn: false, filedAt: report.filed_at})) return refuse(draft, summary);
+    syncErrors(draft);
+    const all = reportArgs(ctx, draft.values);
+    const args = {action: 'amend', report_id: report.report_id, ...all};
+    const preview = await sendPreview(app, draft, save, () => true, args, lossFieldOf(ctx, draft, report.filed_at));
+    if (!preview) return;
+    const referral = preview.terms.referral_needed;
+    if (!await review(ctx, app, {title: 'Review your changes', preview, confirmLabel: 'Save changes', opener,
+      warning: referral ? 'The place you chose is handled by ' + ctx.desks.find(row => row.id === referral).name + '. ' + desk.name + ' keeps the report until it refers it; you will then confirm the transfer.' : null,
+      rows: [['Report', reference], ['Item', all.item.name], ['Where', placeText(all.location)],
+        ['When', day(all.loss_window.start, {year: true}) + ', ' + clock(all.loss_window.start) + '–' + clock(all.loss_window.end)],
+        ['Flight', all.flight], ['Description', all.description], ['Handled by', desk.name]],
+      onConfirmed: () => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + reference, {flash: 'updated'}); }})) draft.observed = preview.version;
   }},
-  draft.banner ? (draft.banner.code === 'no_change' ? notice('info', 'Nothing to save.', draft.banner.message) : conflictBanner(app, draft, draft.banner)) : null,
-  Object.keys(draft.errors).length ? notice('error', 'Please fix the highlighted fields.') : null,
+  banner,
+  summary,
   h('div', {class: 'grid2'},
     F(draft, 'Item Name', 'item_name', input(draft, 'item_name', {maxlength: 120}), {required: true, wide: true}),
     F(draft, 'Category', 'category', select(draft, 'category', categoryOptions(ctx)), {required: true}),
@@ -377,14 +445,14 @@ export async function editForm(ctx, app, reference) {
     F(draft, 'Brand', 'brand', input(draft, 'brand', {maxlength: 80})),
     F(draft, 'Model', 'model', input(draft, 'model', {maxlength: 80})),
     F(draft, 'Description', 'description', textarea(draft, 'description', {maxlength: 1500}), {required: true, wide: true}),
-    F(draft, 'Date Lost', 'date', input(draft, 'date', {type: 'date', max: localDateInput(ctx.now)}), {required: true}),
+    F(draft, 'Date Lost', 'date', input(draft, 'date', {type: 'date', min: oldestLoss(ctx, draft.values.category, report.filed_at).date, max: localDateInput(ctx.now)}), {required: true}),
     F(draft, 'Flight Number / Airline', 'flight', input(draft, 'flight', {maxlength: 40})),
     F(draft, 'Last had it', 'start', input(draft, 'start', {type: 'time'}), {required: true}),
     F(draft, 'Noticed it was missing', 'end', input(draft, 'end', {type: 'time'}), {required: true}),
     F(draft, 'Where Lost', 'place', select(draft, 'place', placeOptions(ctx)), {required: true}),
     F(draft, 'Location Details', 'details', input(draft, 'details', {maxlength: 240})),
     F(draft, 'Preferred return', 'preferred_return', select(draft, 'preferred_return', [['', 'Not specified'], ['shipping', 'Ship it to me'], ['pickup', 'Pick it up in person']]))),
-  h('div', {class: 'form-actions'}, link('/reports/' + reference, {class: 'button button-quiet', onclick: () => { drafts.delete(key); app.setGuard(null); }}, 'Cancel'), save));
+  h('div', {class: 'form-actions'}, link('/reports/' + reference, {class: 'button button-quiet', onclick: () => { dropDraft(key); app.setGuard(null); }}, 'Cancel'), save));
   return h('div', {class: 'wrap page narrow'},
     h('nav', {class: 'crumbs', 'aria-label': 'Breadcrumb'}, h('ol', {}, h('li', {}, link('/reports', {}, 'My reports')), h('li', {}, link('/reports/' + reference, {}, reference)), h('li', {}, h('span', {'aria-current': 'page'}, 'Update')))),
     h('h1', {class: 'page-title'}, 'Update report ' + reference),
@@ -396,43 +464,44 @@ export async function editForm(ctx, app, reference) {
 
 export async function transferForm(ctx, app, reference) {
   const report = await ownReport(app, reference);
+  reference = report.reference;
   document.title = 'Transfer ' + reference + ' · GateReturn';
   const reply = report.latest_response;
+  const base = '/reports/' + reference + '/transfer';
   if (report.status !== 'open' || reply?.outcome !== 'referral') {
+    dropDrafts(base);
     return h('div', {class: 'lf-page'}, h('h1', {}, 'Transfer report'),
       notice('info', 'There is no referral to act on.', 'A report moves to another desk only after its current desk refers it.'), link('/reports/' + reference, {class: 'lf-submit'}, 'Back to the report'));
   }
   const from = ctx.desks.find(row => row.id === report.desk_id);
   const to = ctx.desks.find(row => row.id === reply.destination_desk_id);
-  const key = '/reports/' + reference + '/transfer@' + report.revision;
+  const key = base + '@' + report.revision;
   const toOnboard = reply.destination_desk_id === 'airline';
-  const draft = draftFor(key, {place: toOnboard ? ONBOARD : '', details: '', flight: report.flight || ''});
-  draft.observed ||= app.currentVersion();
+  const draft = draftFor(key, {place: toOnboard ? ONBOARD : '', details: '', flight: report.flight || ''}, app.currentVersion());
   app.setGuard(() => changed(draft));
   const go = h('button', {type: 'submit', class: 'lf-submit'}, 'Review transfer');
+  const banner = bannerBox(draft, app);
   const placeChoices = ctx.places.filter(row => row.desk_id === reply.destination_desk_id);
   const form = h('form', {class: 'lf-form', novalidate: true, onsubmit: async event => {
     event.preventDefault();
-    draft.errors = {};
+    const opener = event.submitter || go;
     draft.banner = null;
+    banner.replaceChildren();
+    draft.errors = {};
     if (!draft.values.place) draft.errors.place = 'Choose where you lost it.';
-    if (Object.keys(draft.errors).length) { app.refresh(); return; }
-    go.disabled = true;
-    try {
-      const place = ctx.places.find(row => row.value === draft.values.place);
-      const location = {kind: place.kind, area: place.value, ...(draft.values.details.trim() ? {details: draft.values.details.trim()} : {})};
-      const args = {action: 'transfer', report_id: report.report_id, location, ...(draft.values.flight.trim() ? {flight: draft.values.flight.trim().toUpperCase()} : {})};
-      const preview = await previewReport(app, args, draft.observed);
-      if (!await review(ctx, app, {title: 'Transfer to ' + to.name, preview, confirmLabel: 'Transfer report',
-        rows: [['Report', reference + ' (the reference stays the same)'], ['From', from.name], ['To', to.name + ', ' + to.office], ['Where', placeText(location)], ['Flight', args.flight]],
-        onConfirmed: () => { drafts.delete(key); app.setGuard(null); app.navigate('/reports/' + reference + '?transferred=1'); }})) draft.observed = preview.version;
-      go.disabled = false;
-    } catch (error) {
-      draft.banner = error;
-      app.refresh();
-    }
+    if (!draft.errors.place && draft.values.flight.trim() && !FLIGHT.test(flightCode(draft.values.flight))) draft.errors.flight = 'Enter the airline code and flight number, for example AS 1187.';
+    syncErrors(draft);
+    if (Object.keys(draft.errors).length) { document.querySelector('[aria-invalid="true"]')?.focus(); return; }
+    const place = ctx.places.find(row => row.value === draft.values.place);
+    const location = {kind: place.kind, area: place.value, ...(draft.values.details.trim() ? {details: draft.values.details.trim()} : {})};
+    const args = {action: 'transfer', report_id: report.report_id, location, ...(draft.values.flight.trim() ? {flight: flightCode(draft.values.flight)} : {})};
+    const preview = await sendPreview(app, draft, go, () => true, args);
+    if (!preview) return;
+    if (!await review(ctx, app, {title: 'Transfer to ' + to.name, preview, confirmLabel: 'Transfer report', opener,
+      rows: [['Report', reference + ' (the reference stays the same)'], ['From', from.name], ['To', to.name + ', ' + to.office], ['Where', placeText(location)], ['Flight', args.flight]],
+      onConfirmed: () => { dropDrafts(base); app.setGuard(null); app.navigate('/reports/' + reference, {flash: 'transferred'}); }})) draft.observed = preview.version;
   }},
-  draft.banner ? conflictBanner(app, draft, draft.banner) : null,
+  banner,
   lfCard('Referral', true, h('p', {}, from.name + ' referred report ' + reference + ' to ' + to.name + ' on ' + when(reply.at) + '.'),
     h('p', {}, 'Your item: ' + itemTitle(report) + '. Lost ' + day(report.loss_window.start, {year: true}) + '.'),
     report.claims.some(row => row.status === 'pending') ? notice('warn', null, 'Proof you sent to ' + from.name + ' is not passed on. You can send it to ' + to.name + ' if it finds a match.') : null),

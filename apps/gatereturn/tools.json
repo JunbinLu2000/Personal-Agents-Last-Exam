@@ -360,7 +360,7 @@
   },
   {
     "name": "gatereturn.reports.preview",
-    "description": "Preview filing, amending, transferring an active referral (with a location the new desk serves) or withdrawing an open report.",
+    "description": "Preview filing, amending, transferring an active referral (with a location the new desk serves) or withdrawing an open report. The loss must end on one of the category's 30 hold days before filing (desk-local dates) and not in the future; a flight is an airline code and flight number such as AS 1187.",
     "read_only": false,
     "scope": "gatereturn.reports.preview",
     "resource_target": "bound traveler account",

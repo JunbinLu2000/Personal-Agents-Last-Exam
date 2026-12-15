@@ -67,6 +67,15 @@ export const sentence = text => /[.!?]$/.test(String(text).trim()) ? String(text
 // Plural item labels for running text ("headphones", "umbrellas", "backpacks").
 export const PLURAL = {headphones: 'headphones', umbrella: 'umbrellas', backpack: 'backpacks'};
 export const money = cents => '$' + (cents / 100).toFixed(2);
+// Country names for the ISO codes saved addresses carry ("CA" → "Canada"); the stored code is unchanged.
+const REGIONS = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['en'], {type: 'region'}) : null;
+export function countryName(code) {
+  try { return (code && REGIONS?.of(code)) || code || ''; } catch { return code || ''; }
+}
+// One line of a saved address. Desks ship within the United States, so a US address needs no country; any other
+// address ends with its country written out.
+export const addressText = address => [address.line1, address.city, [address.region, address.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', ') +
+  (address.country && address.country !== 'US' ? ', ' + countryName(address.country) : '');
 export const sameYear = (a, b) => shift(a).getUTCFullYear() === shift(b).getUTCFullYear();
 export function relativeDay(value, now) {
   const days = Math.round((Date.parse(now) - Date.parse(value)) / 86400000);
@@ -137,16 +146,21 @@ const PHOTOS = {
     ['red', 'backpack-red'], ['rose', 'backpack-red']]
 };
 const FALLBACK = {headphones: 'headphones-black', umbrella: 'umbrella-navy', backpack: 'backpack-gray'};
+// A colour or maker counts only at the start of a word: "red" matches "Red" and "reddish", not "covered" or "tired".
+const atWordStart = (text, word) => new RegExp('(?:^|[^\\p{L}\\p{N}])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'u').test(text);
 export function itemPhoto(category, color = '', brand = '') {
   const text = String(color).toLowerCase();
   const maker = String(brand).toLowerCase();
   const match = PHOTOS[category].find(([key]) => {
     const [want, shade] = key.includes('|') ? key.split('|') : [null, key];
-    return (!want || maker.includes(want)) && text.includes(shade);
+    return (!want || atWordStart(maker, want)) && atWordStart(text, shade);
   });
   return '/media/items/' + (match ? match[1] : FALLBACK[category]) + '.jpg';
 }
-export const reportPhoto = report => itemPhoto(report.category, report.item?.color || report.description, report.item?.brand || report.description);
+// The photo follows what the report says about the item itself: its colour (else its name, "Black Osprey backpack")
+// and its brand (else its name). The description is never used: it mentions tags, contents and other things whose
+// colour or maker is not the item's ("Laptop inside, red tag").
+export const reportPhoto = report => itemPhoto(report.category, report.item?.color || report.item?.name || '', report.item?.brand || report.item?.name || '');
 
 export function field(label, control, {required = false, hint = null, error = null, wide = false, id} = {}) {
   const forId = id || control.id;
