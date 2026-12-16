@@ -1,14 +1,14 @@
 # TableRound on phones, tablets and desktops
 
-Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-15T08:51:18.260Z.
+Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-16T06:44:13.439Z.
 
-App 1.0.0, commit `a2e9748a3136818c07974745fb1e5c8bfd5a3ae6`; package sha256 `52d4a229c7e0b54a5e58a751e869584e8dc7c6a7c860dc3664ea9a6f645742fa` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
+App 1.0.0, commit `414f0ad47cfd9901967b8a75339bd711d41956a3`; package sha256 `1567bccb563ea5a42846bdaec1f5860215a7a858db28ef4ad8e2df6e806e4ad7` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh sandbox run and loads its seed through a separate Infra MCP connection; the desk and other captains act only through Infra events, and every write below was made by tapping the page's own controls in the 390x844 phone window. In each state every page and review dialog is opened in eight windows: `320x568` (phone: touch, meta viewport), `360x800` (phone: touch, meta viewport), `375x812` (phone: touch, meta viewport), `390x844` (phone: touch, meta viewport), `412x915` (phone: touch, meta viewport), `768x1024`, `1280x900`, `390x844-window` (desktop window at phone width, the reviewer's check).
 
-Checked in the page, in every window: the document is not wider than the window (no sideways page scroll); every visible element and every line of text lies inside the window, except inside the round-robin grid (`.rr-wrap`), which scrolls inside its own box and itself fits; no other box scrolls sideways; no text is clipped by a box that hides its overflow, except that in a window wider than 640 px a name may end in an ellipsis when its full text is its tooltip (listed below); text hidden for screen readers only is not measured; every visible link, button and field is inside the window and, scrolled into view, is the topmost element at its centre (not covered); each dialog lies inside the window and its buttons are reachable.
+Checked in the page, in every window: the document is not wider than the window (no sideways page scroll); every visible element and every line of text lies inside the window, except inside the round-robin grid (`.rr-wrap`), which scrolls inside its own box and itself fits; no other box scrolls sideways; no text is clipped by a box that hides its overflow, except that in a window wider than 640 px a name may end in an ellipsis when its full text is its tooltip (listed below); no word is broken across lines (every word of every visible text, split at spaces, dashes and slashes, lies on one line), and each round-robin record, score cell, row header and the Record header keeps its text on one line (`.rr-grid thead th:last-child`, `.rr-grid tbody th`, `.rr-grid td.rr-cell`, `.rr-grid td.rr-none`, `.rr-grid .rr-record strong`, `.rr-grid .rr-record small`); text hidden for screen readers only is not measured; every visible link, button and field is inside the window and, scrolled into view, is the topmost element at its centre (not covered); each dialog lies inside the window and its buttons are reachable.
 
-Summary: 75 page states and 10 dialogs, 680 measurements, 11120 control checks; 0 failing; widest page in the 390x844 phone window: 390 px. Writes from the phone window: 7. Console errors 0, page errors 0, failed requests 0.
+Summary: 83 page states and 11 dialogs, 752 measurements, 12304 control checks; 0 failing; widest page in the 390x844 phone window: 390 px; words broken across lines: 0; single-line text on several lines: 0. Writes from the phone window: 8. Console errors 0, page errors 0, failed requests 0.
 
 ## Page width in each window (px)
 
@@ -91,6 +91,14 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `history` | history | `/league/lt-2026-11/checkin` | Check-in | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [083-history-checkin.png](083-history-checkin.png) |
 | `history` | history | `/league/lt-2026-11/match/r1` | Round 1: Birch v Copper | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [084-history-match-r1.png](084-history-match-r1.png) |
 | `history` | history | `/help` | Help and rules | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [085-history-help.png](085-history-help.png) |
+| `history` | history | `/league/lt-2026-12/event/standings` | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [086-history-event-standings.png](086-history-event-standings.png) |
+| `history` | history | `/league/lt-2026-07/event/bracket` | Doubles / Round robin | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [087-history-event-bracket.png](087-history-event-bracket.png) |
+| `checkin-closed` | checkin-open | `/league/lantern-nov/checkin?round=r1` | Check-in | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [089-checkin-open-checkin-round-r1.png](089-checkin-open-checkin-round-r1.png) |
+| `checkin-closed` | checkin-closed | `/league/lantern-nov/checkin?round=r1` | Check-in | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [090-checkin-closed-checkin-round-r1.png](090-checkin-closed-checkin-round-r1.png) |
+| `checkin-closed` | checkin-closed | `/league/lantern-nov/match/r1` | Round 1: Copper v Moss | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [091-checkin-closed-match-r1.png](091-checkin-closed-match-r1.png) |
+| `checkin-closed` | checkin-closed | `/league/lantern-nov/checkin?round=r2` | Check-in | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [092-checkin-closed-checkin-round-r2.png](092-checkin-closed-checkin-round-r2.png) |
+| `checkin-closed` | opponent-missed | `/league/lantern-nov/checkin?round=r2` | Check-in | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [093-opponent-missed-checkin-round-r2.png](093-opponent-missed-checkin-round-r2.png) |
+| `checkin-closed` | opponent-missed | `/league/lantern-nov/match/r2` | Round 2: Copper v Fern | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [094-opponent-missed-match-r2.png](094-opponent-missed-match-r2.png) |
 | `last-seat` | open | dialog **register-review** on `/league/lantern-nov/register` | Register Copper? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [020-open-dialog-register-review.png](020-open-dialog-register-review.png) |
 | `last-seat` | seated | dialog **withdraw** on `/league/lantern-nov/team` | Withdraw Copper from Lantern Table Doubles League, November 2026? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [022-seated-dialog-withdraw.png](022-seated-dialog-withdraw.png) |
 | `last-seat` | full | dialog **waitlist-review** on `/league/lantern-nov/register` | Join the waitlist? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [026-full-dialog-waitlist-review.png](026-full-dialog-waitlist-review.png) |
@@ -101,6 +109,18 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `november` | invited | dialog **withdraw-invitation** on `/league/lantern-nov/team` | Withdraw the invitation to Mei? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [044-invited-dialog-withdraw-invitation.png](044-invited-dialog-withdraw-invitation.png) |
 | `november` | mei-accepted | dialog **confirm-substitute** on `/league/lantern-nov/team` | Confirm Mei in place of Bo? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [046-mei-accepted-dialog-confirm-substitute.png](046-mei-accepted-dialog-confirm-substitute.png) |
 | `november` | locked | dialog **score-report** on `/league/lantern-nov/match/r1` | Report Copper 2–1 Moss? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [060-locked-dialog-score-report.png](060-locked-dialog-score-report.png) |
+| `checkin-closed` | reschedule | dialog **reconfirm** on `/league/lantern-nov/team` | Reconfirm Inez & Bo? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [088-reschedule-dialog-reconfirm.png](088-reschedule-dialog-reconfirm.png) |
+
+## Round-robin grid
+
+For each page with the grid: how many lines the Record header takes, then the grid width against the width of its scroll box (px). Every record ("2 - 1" and its games), score cell and row header is also checked to keep to one line (see above); a grid wider than its box scrolls sideways inside it, never the page.
+
+| Run | State | Page | 320x568 | 360x800 | 375x812 | 390x844 | 412x915 | 768x1024 | 1280x900 | 390x844-window | Screenshot (390x844) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `november` | locked | `/league/lantern-nov/event/bracket` | 1 line; 467/288 (scrolls in its box) | 1 line; 467/328 (scrolls in its box) | 1 line; 467/343 (scrolls in its box) | 1 line; 467/358 (scrolls in its box) | 1 line; 467/380 (scrolls in its box) | 1 line; 632/632 | 1 line; 872/872 | 1 line; 467/358 (scrolls in its box) | [053-locked-event-bracket.png](053-locked-event-bracket.png) |
+| `november` | ruled | `/league/lantern-nov/event/bracket` | 1 line; 409/288 (scrolls in its box) | 1 line; 409/328 (scrolls in its box) | 1 line; 409/343 (scrolls in its box) | 1 line; 409/358 (scrolls in its box) | 1 line; 409/380 (scrolls in its box) | 1 line; 632/632 | 1 line; 872/872 | 1 line; 409/358 (scrolls in its box) | [064-ruled-event-bracket.png](064-ruled-event-bracket.png) |
+| `history` | history | `/league/lt-2026-11/event/bracket` | 1 line; 329/288 (scrolls in its box) | 1 line; 329/328 (scrolls in its box) | 1 line; 343/343 | 1 line; 358/358 | 1 line; 380/380 | 1 line; 632/632 | 1 line; 872/872 | 1 line; 358/358 | [079-history-event-bracket.png](079-history-event-bracket.png) |
+| `history` | history | `/league/lt-2026-07/event/bracket` | 1 line; 288/288 | 1 line; 328/328 | 1 line; 343/343 | 1 line; 358/358 | 1 line; 380/380 | 1 line; 632/632 | 1 line; 872/872 | 1 line; 358/358 | [087-history-event-bracket.png](087-history-event-bracket.png) |
 
 ## Writes made from the phone window
 
@@ -113,6 +133,7 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `november` | reschedule | invite | Send invitation | Invitation sent to Mei. Inez & Bo stay on file until you confirm. | 2.3 |
 | `november` | mei-accepted | confirm-substitute | Confirm substitute | Copper confirmed Inez & Mei on seat 4. | 2.5 |
 | `november` | locked | score-report | Send report | Report sent: Copper 2–1 Moss (Awaiting opponent). | 2.16 |
+| `checkin-closed` | reschedule | reconfirm | Reconfirm pair | Copper keeps seat 4 with Inez & Bo. | 2.2 |
 
 ## Dialogs in the 390x844 phone window
 
@@ -128,6 +149,7 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | withdraw-invitation | 12, 378, 337, 507 | true | Cancel yes; Withdraw invitation yes | h2#dialog-title "Withdraw the invitation to Mei?" |
 | confirm-substitute | 12, 378, 308, 536 | true | Cancel yes; Confirm substitute yes | h2#dialog-title "Confirm Mei in place of Bo?" |
 | score-report | 12, 378, 297, 547 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 2–1 Moss?" |
+| reconfirm | 12, 378, 262, 582 | true | Cancel yes; Reconfirm pair yes | h2#dialog-title "Reconfirm Inez & Bo?" |
 
 ## Infra events applied
 
@@ -152,6 +174,17 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `november` | `advance_time` | 2026-11-07T14:00:00-08:00 | committed |
 | `november` | `moss-score` | 2026-11-07T15:05:00-08:00 | committed |
 | `november` | `nov-ruling` | 2026-11-07T15:15:00-08:00 | committed |
+| `checkin-closed` | `nov-r3-to-sunday` | 2026-11-02T09:00:00-08:00 | committed |
+| `checkin-closed` | `moss-keeps-pair` | 2026-11-04T15:00:00-08:00 | committed |
+| `checkin-closed` | `fern-keeps-pair` | 2026-11-04T15:05:00-08:00 | committed |
+| `checkin-closed` | `oak-keeps-pair` | 2026-11-04T15:10:00-08:00 | committed |
+| `checkin-closed` | `nov-lock` | 2026-11-06T18:00:00-08:00 | committed |
+| `checkin-closed` | `sam-at-door` | 2026-11-07T13:35:00-08:00 | committed |
+| `checkin-closed` | `rio-at-door` | 2026-11-07T13:38:00-08:00 | committed |
+| `checkin-closed` | `advance_time` | 2026-11-07T15:00:00-08:00 | committed |
+| `checkin-closed` | `inez-r2-door` | 2026-11-14T13:31:00-08:00 | committed |
+| `checkin-closed` | `bo-r2-door` | 2026-11-14T13:32:00-08:00 | committed |
+| `checkin-closed` | `advance_time` | 2026-11-14T15:00:00-08:00 | committed |
 
 ## Names ending in an ellipsis (wide windows only)
 
@@ -159,3 +192,5 @@ Each has its full text as its tooltip (`title`); none in a window 640 px wide or
 
 - 1280x900: strong "Lantern Table Doubles League, November 2026"
 - 1280x900: strong "Lantern Table Doubles League, March 2026"
+- 1280x900: strong "Lantern Table Doubles League, December 2026"
+- 1280x900: strong "Lantern Table Doubles League, July 2026"

@@ -188,7 +188,7 @@
   "facts_version": 9,
   "url": "http://127.0.0.1:<port>/league/lt-2026-11/event/bracket",
   "viewport": 1280,
-  "scroll_h": 927,
+  "scroll_h": 900,
   "top": {
    "h": 0,
    "bg": null
