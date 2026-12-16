@@ -4,7 +4,7 @@
 
 import {read, onVersion, currentVersion, connect} from './bridge.js';
 import {h, icon, alertBox, tile, focusKey, findByKey} from './ui.js';
-import {makeNames, scheduleEvents, span, when, errorText, PHASE} from './format.js';
+import {makeNames, scheduleEvents, span, when, errorText, finalResult, PHASE} from './format.js';
 import {VENUE, leagueMark} from './brand.js';
 import * as leagues from './pages/leagues.js';
 import * as league from './pages/league.js';
@@ -58,7 +58,8 @@ async function notFound() {
   return {title: 'Page not found', body: h('div.page.narrow', h('h1', 'Page not found'), h('p', 'This TableRound page does not exist.'), h('p', h('a', {href: '/'}, 'Back to leagues')))};
 }
 
-// League data shared by the sidebar and the page during one render.
+// League data shared by the sidebar and the page during one render. Once the field is locked this includes the
+// official standings (standings.get), read once: the sidebar's 1st place and the event pages use the same table.
 function leagueLoader() {
   const cache = new Map();
   return id => {
@@ -67,10 +68,12 @@ function leagueLoader() {
         const ed = await read('editions.get', {edition_id: id});
         let mine = null;
         try { mine = await read('team.get', {edition_id: id}); } catch (error) { if (!['no_team', 'team_required'].includes(error.code)) throw error; }
+        const locked = ed.edition.field && ed.edition.field.status === 'locked';
+        const standings = locked ? (await read('standings.get', {edition_id: id})).standings : null;
         const names = makeNames(ed, mine);
         Object.assign(names.events, scheduleEvents(ed.edition));
         if (mine) me = {id: mine.team.captain_id, name: names.person(mine.team.captain_id)};
-        return {ed: ed.edition, asOf: ed.as_of, team: mine && mine.team, names, version: ed.version};
+        return {ed: ed.edition, asOf: ed.as_of, team: mine && mine.team, standings, names, version: ed.version};
       })());
     }
     return cache.get(id);
@@ -181,14 +184,15 @@ function rail(context) {
       h('span.rail-avatar', me ? me.name.slice(0, 1) : '·'), h('span.sr-only', me ? 'Signed in as ' + me.name : 'Signed in'))));
 }
 
-function sidebar({ed, team, asOf}) {
+function sidebar({ed, team, asOf, standings}) {
   const base = '/league/' + ed.edition_id;
   const path = location.pathname;
   const first = ed.rounds[0].start, last = ed.rounds[ed.rounds.length - 1].start;
   const seated = ed.seats.filter(s => s.status === 'confirmed' || s.status === 'pending_reconfirmation').length;
   const canRegister = ed.phase === 'open' && (!team || ['not_entered', 'withdrawn', 'released', 'waitlist_left', 'waitlist_cancelled', 'waitlist_expired'].includes(team.standing));
   const nav = (href, iconName, label, extra) => h('a.side-link' + (path === href || (href !== base && path.startsWith(href + '/')) ? '.active' : ''), {href}, icon(iconName), h('span', label), extra || null);
-  const winner = ed.field && ed.field.status === 'locked' && ed.matches.length && ed.matches.every(m => m.status === 'final');
+  // The same rule and the same table as Past leagues and the Standings tab: rank 1 of standings.get once it is final.
+  const result = finalResult(standings);
   return h('aside.sidebar', {'aria-label': 'League'}, h('div.side-inner',
     h('a.side-head', {href: base},
       tile(leagueMark(first), '.side-badge'),
@@ -210,19 +214,8 @@ function sidebar({ed, team, asOf}) {
       h('h3.caps', 'Events'),
       h('a.side-event' + (path.startsWith(base + '/event') ? '.active' : ''), {href: base + '/event'},
         h('span', 'Doubles'),
-        h('small', winner ? '1st place: ' + winnerName(ed) : PHASE[ed.phase] + ' · ' + span(first, first)))),
+        h('small', result ? (result.first ? '1st place: ' + result.first.name : 'No official results') : PHASE[ed.phase] + ' · ' + span(first, first)))),
     h('p.side-clock', icon('clock', 'icon'), 'Shop time ', h('time', {datetime: asOf}, when(asOf)))));
-}
-
-function winnerName(ed) {
-  const wins = new Map();
-  for (const m of ed.matches) if (m.result) {
-    const w = m.result[0] > m.result[1] ? m.home_team : m.away_team;
-    wins.set(w, (wins.get(w) || 0) + 1);
-  }
-  const top = [...wins].sort((a, b) => b[1] - a[1])[0];
-  const pos = top && ed.field.positions.find(p => p.team_id === top[0]);
-  return pos ? pos.team_name : '';
 }
 
 // Same-origin links and GET filter forms navigate inside the page; every URL change (path or query) renders again.

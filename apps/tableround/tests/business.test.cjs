@@ -212,6 +212,46 @@ test('GUI: refusals and failures never show internal IDs or raw schema errors', 
   assert.equal(F.humanize('entry-3 is not copper\'s current seat entry (queue-2).', names), 'The seat entry is not Copper\'s current seat entry (the waitlist entry).');
 });
 
+test('GUI: the 1st place of a finished league is rank 1 of standings.get, in the sidebar and on Past leagues', () => {
+  const F = guiFormat();
+  const parts = require('../fixtures/history/manifest.json').partitions.map(p => JSON.parse(fs.readFileSync(path.join(ROOT, p.file), 'utf8')));
+  const last = parts[parts.length - 1];
+  const h = createHarness({data: {...last.data, editions: parts.flatMap(p => p.data.editions), public_events: parts.flatMap(p => p.data.public_events)},
+    binding: last.binding, virtual_now: last.as_of});
+  const call = (name, args) => h.execute('agent', 'tableround.' + name, args);
+  const past = call('editions.list', {scope: 'past'}).editions;
+  assert.equal(past.length, 24);
+  let winsWouldDiffer = 0;
+  for (const e of past) {
+    const st = call('standings.get', {edition_id: e.edition_id}).standings;
+    const top = F.finalResult(st).first;
+    assert.equal(top.team_id, st.rows[0].team_id, e.edition_id);
+    for (const r of st.rows.slice(1)) assert.ok(r.points < top.points || (r.points === top.points && r.game_diff <= top.game_diff), e.edition_id + ' ' + r.team_id);
+    // Counting match wins alone (and taking the first of a tie), as the sidebar once did, names another team here.
+    const wins = new Map();
+    for (const m of call('editions.get', {edition_id: e.edition_id}).edition.matches) {
+      if (m.result) { const w = m.result[0] > m.result[1] ? m.home_team : m.away_team; wins.set(w, (wins.get(w) || 0) + 1); }
+    }
+    if ([...wins].sort((a, b) => b[1] - a[1])[0][0] !== top.team_id) winsWouldDiffer++;
+  }
+  assert.ok(winsWouldDiffer > 0, 'the history has leagues where counting wins names another team');
+  assert.equal(F.finalResult(call('standings.get', {edition_id: 'lt-2026-12'}).standings).first.name, 'Copper');
+  // Not final while a match can still change the table; no 1st place without an official result; none before the lock.
+  const st = {field_status: 'locked', rows: [{rank: 1, team_id: 'a', name: 'A'}, {rank: 2, team_id: 'b', name: 'B'}], counted_matches: 1, match_statuses: {final: 1}};
+  assert.deepEqual(F.finalResult(st), {first: st.rows[0]});
+  for (const k of ['scheduled', 'open', 'pending', 'disputed']) assert.equal(F.finalResult({...st, match_statuses: {final: 1, [k]: 1}}), null, k);
+  assert.deepEqual(F.finalResult({...st, match_statuses: {final: 1, unplayed: 2}}), {first: st.rows[0]});
+  assert.deepEqual(F.finalResult({...st, counted_matches: 0, match_statuses: {unplayed: 6}}), {first: null});
+  assert.equal(F.finalResult({...st, field_status: 'cancelled', rows: [], counted_matches: 0}), null);
+  assert.equal(F.finalResult({field_status: 'open', rows: [], counted_matches: 0, match_statuses: {}}), null);
+  assert.equal(F.finalResult(null), null);
+  // The sidebar and Past leagues use this function on the standings.get result; nothing else ranks teams.
+  const app = fs.readFileSync(path.join(ROOT, 'gui/src/app.js'), 'utf8');
+  const list = fs.readFileSync(path.join(ROOT, 'gui/src/pages/leagues.js'), 'utf8');
+  assert.ok(app.includes("read('standings.get'") && app.includes('finalResult(standings)') && !/winnerName|wins\.set/.test(app));
+  assert.ok(list.includes("finalResult((await read('standings.get'"));
+});
+
 test('notice subjects name people and teams, never internal IDs', () => {
   const ids = /\b(?:lt-\d{4}-\d{2}|lantern-[a-z]+|offer-\d+|invite-\d+|[a-z0-9-]+:r\d:\d+v\d+)\b/;
   let checked = 0;

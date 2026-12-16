@@ -42,7 +42,8 @@ button, input, select { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 .block { display: block; }
-small.block { color: var(--muted); font-size: 12px; margin-top: 2px; }
+/* margin in full: the page-section class .block (below) shares the name and would add 32px under each line */
+small.block { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 .center { text-align: center; }
 .right { text-align: right; }
 .nowrap { white-space: nowrap; }
@@ -320,9 +321,12 @@ dl.rules dd { margin: 0; }
 .schedule li, .round-list li { display: grid; grid-template-columns: 80px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--soft); }
 .schedule small, .round-list small { color: var(--muted); }
 
+/* The grid never breaks a word or a record ("Record", "2 - 1", "5 - 3"): every header and cell stays on one line, and
+   when the grid is wider than the screen it scrolls sideways inside .rr-wrap, not the page. */
 .rr-wrap { overflow-x: auto; margin-bottom: 16px; }
-.rr-grid { border-collapse: separate; border-spacing: 4px; }
-.rr-grid thead th { font-size: 14px; font-weight: 600; text-align: center; vertical-align: bottom; padding: 0 4px 4px; max-width: 96px; }
+.rr-grid { border-collapse: separate; border-spacing: 4px; overflow-wrap: normal; word-break: normal; }
+.rr-grid th, .rr-grid td { white-space: nowrap; }
+.rr-grid thead th { font-size: 14px; font-weight: 600; text-align: center; vertical-align: bottom; padding: 0 4px 4px; }
 .rr-grid tbody th { text-align: left; font-size: 14px; font-weight: 600; padding-right: 32px; white-space: nowrap; }
 .rr-seed { color: var(--muted); font-weight: 400; }
 .rr-grid td { width: 90px; height: 46px; text-align: center; font-weight: 600; border: 2px solid transparent; }
@@ -398,8 +402,10 @@ dl.rules dd { margin: 0; }
 .reg-cart-line { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .reg-cart-line.head { font-size: 16px; padding-bottom: 8px; border-bottom: 1px solid #d9dde3; margin-bottom: 6px; }
 .reg-cart-line span:last-child { font-weight: 600; text-align: right; }
-.reg-cart-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding-top: 12px; border-top: 1px solid #d9dde3; }
-.reg-cart-total strong { color: var(--green); font-size: 16px; }
+.reg-cart-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid #d9dde3; }
+/* The label keeps its width; on a narrow phone the value wraps instead of breaking the label's word. */
+.reg-cart-total .caps { flex: none; }
+.reg-cart-total strong { color: var(--green); font-size: 16px; text-align: right; }
 
 /* ---------------------------------------------------------------- my team, check-in, match */
 .team-head { display: flex; gap: 16px; align-items: center; margin: 0 -40px 24px; padding: 20px 40px; background: #fff; border-bottom: 1px solid var(--line); max-width: none !important; }
@@ -422,6 +428,8 @@ dl.rules dd { margin: 0; }
 .ready-state { display: flex; gap: 12px; align-items: flex-start; }
 .ready-icon { width: 28px; height: 28px; color: var(--muted); }
 .is-ready .ready-icon { color: var(--green); }
+.ready-card.is-missed { border-left-color: #e6b422; }
+.is-missed .ready-icon { color: #9a6700; }
 .ready-state strong { font-size: 16px; }
 .ready-card > p { margin: 12px 0 0; }
 .ok-text { color: var(--green); font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
@@ -602,6 +610,7 @@ dialog.review h2 { font-size: 19px; margin-bottom: 12px; }
   .schedule li, .round-list li { grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; }
   .schedule li > :nth-child(n+3), .round-list li > :nth-child(n+3) { grid-column: 2; justify-self: start; }
   .rr-grid tbody th { padding-right: 12px; }
+  .rr-grid thead .rr-seed { display: block; }
   .set-card { gap: 12px; padding: 16px; }
   .set-teams { padding: 0 0 12px; border-right: 0; border-bottom: 2px solid var(--line); }
   .set-status { flex-direction: row; flex-wrap: wrap; align-items: center; }

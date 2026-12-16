@@ -1,7 +1,7 @@
 // The doubles event of a league: Overview, Bracket (round robin), Standings and Matches, laid out like start.gg's
-// event pages. Results and the table come from official results only (standings.get).
+// event pages. Results and the table come from official results only (standings.get, read once per render together
+// with the league by app.js leagueLoader, so the sidebar's 1st place and these pages show the same table).
 
-import {read} from '../bridge.js';
 import {h, icon, avatar, tile, badge, section, empty, alertBox, pager} from '../ui.js';
 import {dayLong, when, time, date, roundLabel, plural, score, MATCH, PHASE} from '../format.js';
 import {GAME, EVENT_MARK} from '../brand.js';
@@ -40,7 +40,7 @@ export async function overview(ctx, id) {
   const first = ed.rounds[0];
   const [state, tone] = bracketState(ed);
   const locked = ed.field && ed.field.status === 'locked';
-  const standing = locked ? (await read('standings.get', {edition_id: id})).standings : null;
+  const standing = L.standings;
   const canRegister = ed.phase === 'open' && team && ['not_entered', 'withdrawn', 'released', 'waitlist_left', 'waitlist_cancelled', 'waitlist_expired'].includes(team.standing);
   const moved = ed.schedule_history.slice(1);
   const seated = ed.seats.filter(live);
@@ -104,7 +104,7 @@ export async function bracket(ctx, id) {
       ed.field ? empty('This league was cancelled: fewer than two teams confirmed.') :
         empty('The draw is made when the field locks after entry closes (' + when(ed.entry_close) + '). Each pair of teams then meets once over ' + plural(ed.rounds.length, 'round') + '.')))};
   }
-  const st = (await read('standings.get', {edition_id: id})).standings;
+  const st = L.standings;
   const pos = ed.field.positions;
   const cell = (a, b) => {
     if (a === b) return h('td.rr-self', {'aria-label': 'Same team'});
@@ -148,8 +148,7 @@ export async function standings(ctx, id) {
   const L = await ctx.league(id);
   const {ed, team, names} = L;
   const base = '/league/' + id;
-  const locked = ed.field && ed.field.status === 'locked';
-  const st = locked ? (await read('standings.get', {edition_id: id})).standings : null;
+  const st = L.standings;
   const body = h('div.event-page', header(base, 'standings'), h('div.event-body',
     st ? [h('p.count', `Displaying 1 - ${st.rows.length} of ${st.rows.length} teams · ${plural(st.counted_matches, 'official result')} counted`),
       standingsTable(st, team, names), uncounted(st)]

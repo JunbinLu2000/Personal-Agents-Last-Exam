@@ -34,21 +34,23 @@ export async function checkin(ctx, id) {
     content = empty(team.name + ' is not in this league\'s field, so there is no check-in for your team.',
       h('p', h('a', {href: base + '/teams'}, 'See the teams that played')));
   } else {
-    const side = c.side, opp = match ? match[side === 'home' ? 'away' : 'home'] : null;
+    const opp = match[c.side === 'home' ? 'away' : 'home'];
+    const s = readiness(c, match, team, names);
+    const closed = c.window.state === 'closed';
     content = [
-      h('div.card.ready-card' + (c.ready ? '.is-ready' : ''),
-        h('div.ready-state', icon(c.ready ? 'check' : 'clock', 'icon ready-icon'),
-          h('div', h('strong', c.ready ? team.name + ' is ready' : team.name + ' is not ready yet'),
-            h('p', c.ready ? 'Both players on the locked lineup checked in.' : plural(c.missing.length, 'player') + ' still to check in: ' + names.pair(c.missing) + '.'))),
-        match ? h('p.muted', roundLabel(round) + ' match: ' + match.home.name + ' (home) v ' + match.away.name + ' (away), ' + when(match.start) +
-          (opp ? ' · ' + opp.name + ': ' + opp.arrivals + ' of 2 checked in' + (opp.ready ? ', ready' : '') : '')) : null),
+      h('div.card.ready-card' + (s.tone === 'ok' ? '.is-ready' : s.tone === 'missed' ? '.is-missed' : ''),
+        h('div.ready-state', icon(s.icon, 'icon ready-icon'), h('div', h('strong', s.title), h('p', s.text))),
+        h('p.muted', roundLabel(round) + ' match: ' + match.home.name + ' (home) v ' + match.away.name + ' (away), ' + when(match.start) +
+          ' · ' + opp.name + ': ' + opp.arrivals + ' of ' + opp.players.length + ' checked in' + (opp.ready ? ', ready' : '')),
+        closed ? h('p', h('a', {href: base + '/match/' + round}, 'Go to the ' + roundLabel(round) + ' match')) : null),
       h('h2.section-title', 'Locked lineup'),
       h('table.table',
         h('thead', h('tr', h('th', {scope: 'col'}, 'Player'), h('th', {scope: 'col'}, 'Lineup'), h('th', {scope: 'col'}, 'Checked in'))),
         h('tbody', c.lineup.players.map(p => {
           const a = arrived.get(p);
           return h('tr', h('td', h('span.team-cell', h('span.avatar.letter.avatar-sm', {'aria-hidden': 'true'}, names.person(p).slice(0, 1)), h('strong', names.person(p)))),
-            h('td', 'Lineup ' + c.lineup.roster_revision), h('td', a ? h('span.ok-text', icon('check', 'icon'), time(a.arrived_at)) : h('span.muted', 'Not yet')));
+            h('td', 'Lineup ' + c.lineup.roster_revision),
+            h('td', a ? h('span.ok-text', icon('check', 'icon'), time(a.arrived_at)) : h('span.muted', closed ? 'Did not check in' : 'Not yet')));
         })))
     ];
   }
@@ -61,6 +63,43 @@ export async function checkin(ctx, id) {
       badge(label, tone)),
     content);
   return {title: 'Check-in · ' + ed.title, sidebar: L, body};
+}
+
+// The team's check-in in words, from the App's state only: the window (checkin.get: not open, open or closed), the
+// locked lineup's arrivals, and once the window has closed (at the round start) the match status from match.get: the
+// match went ahead (open, pending, disputed, final) or was not played (unplayed: a lineup was not checked in in full).
+function readiness(c, m, team, names) {
+  const closes = time(c.window.closes_at);
+  if (c.window.state === 'not_open') {
+    return {tone: 'wait', icon: 'clock', title: 'Check-in opens ' + when(c.window.opens_at),
+      text: names.pair(c.lineup.players) + ' check in at the desk between ' + time(c.window.opens_at) + ' and ' + closes + ', when ' + roundLabel(c.round_id) + ' starts.'};
+  }
+  if (c.window.state === 'open') {
+    return c.ready ? {tone: 'ok', icon: 'check', title: team.name + ' is ready', text: 'Both players on the locked lineup checked in.'}
+      : {tone: 'wait', icon: 'clock', title: team.name + ' is not ready yet',
+        text: plural(c.missing.length, 'player') + ' still to check in: ' + names.pair(c.missing) + '. Check-in closes at ' + closes + ', when the round starts.'};
+  }
+  // The same title and sentence as the match page.
+  if (m.status === 'unplayed') return {tone: 'missed', icon: 'alert', title: 'Not played', text: notPlayedText(m)};
+  return m.home.ready && m.away.ready
+    ? {tone: 'ok', icon: 'check', title: team.name + ' checked in', text: 'Both teams checked in before check-in closed at ' + closes + ', so the match went ahead.'}
+    : {tone: 'ok', icon: 'check', title: 'Check-in is closed', text: 'The match went ahead: its result is on the match page.'};
+}
+
+// Who kept an unplayed match from being played, for the check-in and match pages alike: each side whose locked lineup
+// was not checked in in full when check-in closed at the round start, with how many of its players arrived.
+function missedText(m) {
+  const sides = ['home', 'away'].filter(s => !m[s].ready).map(s => m[s]);
+  if (sides.length === 2) {
+    return sides.every(t => !t.arrivals) ? 'Neither ' + sides[0].name + ' nor ' + sides[1].name + ' checked in'
+      : 'Neither team had both players checked in (' + sides.map(t => t.name + ' ' + t.arrivals + ' of ' + t.players.length).join(', ') + ')';
+  }
+  const t = sides[0];
+  return t.arrivals ? 'Only ' + t.arrivals + ' of ' + t.name + '\'s ' + t.players.length + ' players checked in' : t.name + ' did not check in';
+}
+
+function notPlayedText(m) {
+  return missedText(m) + ' before check-in closed at ' + time(m.start) + ', so the match was not played. It cannot be reported and counts for nothing in the standings.';
 }
 
 function defaultRound(ed, asOf) {
@@ -116,7 +155,7 @@ export async function match(ctx, id, roundId) {
     h('tbody', ['home', 'away'].flatMap(s => m[s].reports.map(r => h('tr', h('td', m[s].name), h('td', r.revision > 1 ? 'Correction ' + (r.revision - 1) : 'First report'), h('td', score(r.score)), h('td', when(r.submitted_at)))))));
   let state;
   if (m.status === 'scheduled') state = alertBox('info', 'Scheduled', h('p', 'Reporting opens when the round starts at ' + when(m.start) + ', once both teams have checked in.'));
-  else if (m.status === 'unplayed') state = alertBox('warn', 'Not played', h('p', 'Check-in closed without both full lineups, so the match was not played and cannot be reported. It counts for nothing.'));
+  else if (m.status === 'unplayed') state = alertBox('warn', 'Not played', h('p', notPlayedText(m)));
   else if (m.status === 'pending') state = alertBox('info', latestOwn && !latestOpp ? 'Waiting for ' + m[other].name : 'Waiting for your report',
     h('p', latestOwn && !latestOpp ? 'Your report says ' + m.home.name + ' ' + score(latestOwn.score) + ' ' + m.away.name + '. The result becomes official when ' + m[other].name + ' reports the same score. Until then it counts for nothing.'
       : m[other].name + ' reported ' + m.home.name + ' ' + score(latestOpp.score) + ' ' + m.away.name + '. Report the score too: the same score makes it official.'));

@@ -2,7 +2,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, tile, badge, empty, pager} from '../ui.js';
-import {day, span, roundLabel, plural, left} from '../format.js';
+import {day, span, roundLabel, plural, left, finalResult} from '../format.js';
 import {VENUE, leagueMark} from '../brand.js';
 
 const PER = 8;
@@ -16,9 +16,9 @@ function status(ed, asOf) {
   return 'Completed • ' + span(first, last);
 }
 
-function tag(ed, asOf, winner) {
+function tag(ed, asOf, result) {
   if (ed.phase === 'cancelled') return badge('Cancelled', 'neutral');
-  if (winner) return badge('1st place: ' + winner, 'gold');
+  if (result) return result.first ? badge('1st place: ' + result.first.name, 'gold') : badge('No official results', 'neutral');
   if (ed.phase === 'open') {
     const soon = left(asOf, ed.entry_close);
     if (ed.seats_free === 0 && ed.seats_held === 0) return badge('Waitlist Open', 'blue');
@@ -40,11 +40,10 @@ export async function list(ctx) {
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   const page = Math.min(Math.max(1, Number(query.page) || 1), pages);
   const shown = rows.slice((page - 1) * PER, page * PER);
-  const winners = {};
+  const results = {};
   if (past) {
     await Promise.all(shown.filter(ed => ed.field_status === 'locked').map(async ed => {
-      const st = (await read('standings.get', {edition_id: ed.edition_id})).standings;
-      if (st.rows.length && st.counted_matches) winners[ed.edition_id] = st.rows[0].name;
+      results[ed.edition_id] = finalResult((await read('standings.get', {edition_id: ed.edition_id})).standings);
     }));
   }
   const chip = (label, href, active) => h('a.chip' + (active ? '.active' : ''), {href, 'aria-current': active ? 'true' : null}, label);
@@ -81,7 +80,7 @@ export async function list(ctx) {
             h('p.result-meta', icon('user'), ed.phase === 'open'
               ? `${ed.seats_taken} of ${ed.capacity} seats taken` + (ed.waitlist_length ? ' · ' + plural(ed.waitlist_length, 'team') + ' waiting' : '')
               : plural(ed.seats_taken || 0, 'team'))),
-          h('div.result-tag', tag(ed, res.as_of, winners[ed.edition_id])));
+          h('div.result-tag', tag(ed, res.as_of, results[ed.edition_id])));
       })) : empty(q ? `No ${past ? 'past ' : ''}leagues match “${q}”.` : past ? 'No past leagues yet.' : 'No upcoming leagues right now.',
         h('p', h('a', {href: past ? '/' : '/?when=past'}, past ? 'See upcoming leagues' : 'See past leagues'))),
       rows.length > PER ? pager(ctx.route, rows.length, page, PER) : null));

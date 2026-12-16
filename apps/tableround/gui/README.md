@@ -33,12 +33,12 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 
 | Route | Page | Workflow | Reads / writes (TableRound Agent tools) | start.gg counterpart |
 | --- | --- | --- | --- | --- |
-| `/` (`?when=past`, `?q=`, `&page=`) | Find a league: upcoming or past leagues, 8 per page | W1 entry | `editions.list`, `standings.get` | Tournament search |
-| `/league/:id` | League home: banner, dates, venue, schedule, seats left, teams, rules; sidebar with Register Now / My team | W1 | `editions.get`, `team.get` | Tournament home |
+| `/` (`?when=past`, `?q=`, `&page=`) | Find a league: upcoming or past leagues, 8 per page; a finished league shows its 1st place (rank 1 of the standings) | W1 entry | `editions.list`, `standings.get` | Tournament search |
+| `/league/:id` | League home: banner, dates, venue, schedule, seats left, teams, rules; sidebar with Register Now / My team and, once every match is decided, the 1st place | W1 | `editions.get`, `team.get`, `standings.get` (after the lock) | Tournament home |
 | `/league/:id/register` | Register in three steps (team & partner, schedule, review); joins the waitlist when full | W1 | `eligibility.get`, `entry.preview` / `entry.confirm` (`register`, `join`) | Tournament registration |
 | `/league/:id/teams` (`?view=draw`) | The four seats and their status; after the lock, the draw positions | W1 / W3 | `editions.get` | Attendees, Teams tab |
 | `/league/:id/team` | My team: seat or queue place, seat offer with its expiry, withdraw / leave / accept, roster after a schedule change (reconfirm, invite, withdraw invitation, confirm substitute), receipts | W1, W2 | `team.get`, `eligibility.get`, `entry.*`, `roster.*` | none public (signed-in registrant) |
-| `/league/:id/checkin` (`?round=`) | Check-in window per round, locked lineup, arrival times, ready, bye; read-only (the desk records arrivals) | W3 | `checkin.get` | none public (live event) |
+| `/league/:id/checkin` (`?round=`) | Check-in window per round, locked lineup, arrival times, ready, bye; once the window has closed, who did not check in and whether the match went ahead, in the match page's words; read-only (the desk records arrivals) | W3 | `checkin.get`, `match.get` | none public (live event) |
 | `/league/:id/event` | Doubles event overview: summary, round-robin rounds, teams | W1 / W2 | `editions.get` | Event overview |
 | `/league/:id/event/bracket` | Round-robin grid with records, then the pool table | W4 | `standings.get` | Bracket / pool |
 | `/league/:id/event/standings` | Standings from official results only; lists what is not counted yet | W4 | `standings.get` | Event standings |
@@ -74,10 +74,15 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 - **Keyboard.** A review dialog opens with focus on its heading (Enter does nothing there; Tab reaches Cancel, then
   the confirm button). Escape, Cancel or a completed action closes it and returns focus to the control that opened
   it, or, when a redraw replaced that control, to the same control on the new page or the main region.
+- **One table for results.** The 1st place in the league sidebar, the Past leagues badge and the Standings tab all
+  come from `standings.get` (points, then games won minus games lost), read once per page with the league. A league
+  has a 1st place only when no match can still change the table (every match final or not played); with no official
+  result it says "No official results".
 - **Phones.** Up to 640 px wide the left rail becomes a bar across the top, the league panel sits above the page,
   rows stack and each table shows one card per row with its column names (the table keeps its roles for screen
-  readers). No page scrolls sideways at 320 to 412 px; only the round-robin grid scrolls inside its own box.
-  `tests/responsive.cjs` checks every page and dialog in eight windows.
+  readers). No page scrolls sideways at 320 to 412 px; only the round-robin grid scrolls inside its own box, and it
+  never breaks a word or a record. `tests/responsive.cjs` checks every page and dialog in eight windows, including
+  that no word is broken across lines.
 - **Outside changes.** The page re-reads every four seconds while visible and when the window regains focus. When
   Core's version moved it redraws; with unsent input on the page it shows a "TableRound changed" bar with
   "Refresh now" instead, and keeps what was typed.

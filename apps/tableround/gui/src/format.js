@@ -100,6 +100,17 @@ export function scheduleEvents(ed) {
   return out;
 }
 
+// The final result of a league, read from its official standings (standings.get) and nothing else, so the league
+// sidebar, Past leagues and the Standings tab always name the same team: null while a match can still change the table
+// (scheduled, open, pending or disputed) or before the field locks; otherwise {first}, the standings' rank 1 (points,
+// then games won minus games lost, as the App ranks), or first: null when no official result counted.
+export function finalResult(st) {
+  if (!st || st.field_status !== 'locked' || !st.rows.length) return null;
+  const statuses = st.match_statuses || {};
+  if (['scheduled', 'open', 'pending', 'disputed'].some(k => statuses[k])) return null;
+  return {first: st.counted_matches ? st.rows[0] : null};
+}
+
 // Plain words for the App's codes.
 export const PHASE = {open: 'Registration open', closed: 'Registration closed', locked: 'Field locked', cancelled: 'Cancelled'};
 export const SEAT = {free: 'Open seat', held: 'Held for a waitlisted team', confirmed: 'Confirmed', pending_reconfirmation: 'Awaiting reconfirmation'};

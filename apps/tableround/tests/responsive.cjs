@@ -13,7 +13,9 @@
 //    full text is the tooltip; these are listed as truncated); text hidden for screen readers only is not measured;
 //  - every visible control (link, button, field) is inside the window and, scrolled into view, is the topmost element at
 //    its centre (not covered by another element);
-//  - each review dialog lies inside the window, and its buttons are inside the dialog's visible area once scrolled to.
+//  - each review dialog lies inside the window, and its buttons are inside the dialog's visible area once scrolled to;
+//  - no word is broken across lines (a squeezed column must not put one letter per line, as the round-robin grid's
+//    "Record" header did at 390 px), and each round-robin record, score and the Record header keeps to one line.
 // Screenshots of every page and dialog in the 390x844 phone window (rendered at 2x, saved at 1 px per CSS px) go to evidence/mobile/, the measurements to
 // evidence/mobile/responsive.json.
 // Usage: node apps/tableround/tests/responsive.cjs [output-dir]
@@ -44,13 +46,16 @@ const VIEWPORTS = [
 ];
 // Boxes that are meant to scroll sideways inside the page: the round-robin grid (a matrix of every pair of teams).
 const SCROLLERS = ['.rr-wrap'];
+// Text that must keep to one line: each round-robin record ("2 - 1" and its games "5 - 3"), score cell, row header and
+// the Record header. (A column header may put the team's seed number above its name on a phone.)
+const SINGLE_LINE = ['.rr-grid thead th:last-child', '.rr-grid tbody th', '.rr-grid td.rr-cell', '.rr-grid td.rr-none', '.rr-grid .rr-record strong', '.rr-grid .rr-record small'];
 
 // A window that is not being measured waits on a blank page, so only one page at a time polls the run (each open page
 // re-reads TableRound every four seconds).
 const park = page => page.goto('about:blank');
 
 // Runs in the page: page width, elements outside the window, clipped text, controls outside or covered.
-function measure({width, scrollers}) {
+function measure({width, scrollers, singleLine}) {
   const inScroller = el => scrollers.some(s => el.closest(s));
   // Visually hidden on purpose (for screen readers only): .sr-only, or a box clipped to at most 1 px, as the table head
   // of a phone table card is.
@@ -110,10 +115,53 @@ function measure({width, scrollers}) {
     const r = el.getBoundingClientRect();
     if (r.right > width + 0.5 || r.left < -0.5) outside.push({el: describe(el), left: Math.round(r.left), right: Math.round(r.right)});
   }
+  // Words broken across lines: every word of every visible text (split at spaces, dashes and slashes) lies on one line;
+  // each element listed in singleLine keeps its whole text on one line. Lines are told apart by the top of their boxes.
+  const lineCount = rects => rects.filter(r => r.width > 0).reduce((tops, r) => (tops.some(t => Math.abs(t - r.top) < 3) ? tops : [...tops, r.top]), []).length;
+  const brokenWords = [];
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = words.nextNode(); n; n = words.nextNode()) {
+    if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement)) continue;
+    for (const m of n.textContent.matchAll(/[^\s\-\u2013\u2014/]{2,}/g)) {
+      const range = document.createRange();
+      range.setStart(n, m.index);
+      range.setEnd(n, m.index + m[0].length);
+      const lines = lineCount([...range.getClientRects()]);
+      if (lines > 1) brokenWords.push({word: m[0].slice(0, 30), lines, el: describe(n.parentElement)});
+    }
+  }
+  const multiline = [];
+  for (const el of document.querySelectorAll(singleLine.join(', '))) {
+    if (!visible(el)) continue;
+    const rects = [];
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      rects.push(...range.getClientRects());
+    }
+    const lines = lineCount(rects);
+    if (lines > 1) multiline.push({el: describe(el), lines});
+  }
+  // The round-robin grid, when the page has one: lines of the Record header, how many records and scores were checked,
+  // and the width of the grid against its scroll box (wider means it scrolls sideways inside the box).
+  const grid = document.querySelector('.rr-grid');
+  let roundRobin = null;
+  if (grid && visible(grid)) {
+    const head = grid.querySelector('thead th:last-child'), range = document.createRange();
+    range.selectNodeContents(head);
+    const wrap = grid.closest('.rr-wrap');
+    roundRobin = {record_header: head.innerText.trim(), record_header_lines: lineCount([...range.getClientRects()]),
+      single_line_checked: grid.querySelectorAll(singleLine.join(', ')).length, box_width: wrap.clientWidth, grid_width: wrap.scrollWidth};
+  }
   const dialog = document.querySelector('dialog[open]');
   const controls = [...(dialog || document.body).querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary')].filter(visible);
   const controlsOutside = [], covered = [];
   const startY = window.scrollY;
+  // Scrolling a control into view also scrolls the grid's own box; put it back afterwards, so the screenshot shows the
+  // page as it opens.
+  const boxes = scrollers.flatMap(sel => [...document.querySelectorAll(sel)]).map(el => [el, el.scrollLeft]);
   for (const el of controls) {
     el.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
     // A link that wraps onto two lines has two boxes; its centre can fall between them, so test its first box.
@@ -125,6 +173,7 @@ function measure({width, scrollers}) {
     if (!ok) covered.push({el: describe(el), by: hit ? describe(hit) : null});
   }
   window.scrollTo(0, startY);
+  for (const [el, left] of boxes) el.scrollLeft = left;
   let box = null;
   if (dialog) {
     const r = dialog.getBoundingClientRect();
@@ -137,10 +186,12 @@ function measure({width, scrollers}) {
       inside: r.left >= -0.5 && r.right <= width + 0.5 && r.top >= -0.5 && r.bottom <= window.innerHeight + 0.5, buttons, focused: document.activeElement ? describe(document.activeElement) : null};
   }
   return {...page, heading: (document.querySelector('dialog[open] h2') || document.querySelector('h1'))?.innerText || '', elements: all.length, controls: controls.length,
-    outside: outside.slice(0, 12), outside_count: outside.length, scrolling, clipped, truncated, controls_outside: controlsOutside, covered, dialog: box};
+    outside: outside.slice(0, 12), outside_count: outside.length, scrolling, clipped, truncated, broken_words: brokenWords.slice(0, 12), broken_words_count: brokenWords.length,
+    multiline, round_robin: roundRobin, controls_outside: controlsOutside, covered, dialog: box};
 }
 
-const verdict = (m, width) => m.scroll_width <= width && !m.outside_count && !m.scrolling.length && !m.clipped.length && !m.controls_outside.length && !m.covered.length &&
+const verdict = (m, width) => m.scroll_width <= width && !m.outside_count && !m.scrolling.length && !m.clipped.length && !m.broken_words_count && !m.multiline.length &&
+  !m.controls_outside.length && !m.covered.length &&
   (!m.dialog || (m.dialog.inside && m.dialog.buttons.every(b => b.inside)));
 
 async function main() {
@@ -152,7 +203,7 @@ async function main() {
     runtime_version: require(path.join(runtime, 'package.json')).version, host: 'runtime/web/server.cjs',
     playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
     browser: null, node: process.version, os: process.platform, locale: 'en-US', timezone: 'America/Los_Angeles',
-    viewports: VIEWPORTS, scrollers: SCROLLERS, runs: [], infra: [], writes: [], pages: [], dialogs: [], console: [], page_errors: [], failed_requests: [], aborted_on_navigation: []};
+    viewports: VIEWPORTS, scrollers: SCROLLERS, single_line: SINGLE_LINE, runs: [], infra: [], writes: [], pages: [], dialogs: [], console: [], page_errors: [], failed_requests: [], aborted_on_navigation: []};
   const hosts = [], clients = [];
   let browser, shot = 0;
   try {
@@ -213,7 +264,7 @@ async function main() {
               const page = pages[vp.id];
               await R.go(page, route);
               if (prepare) { await prepare(page); await settle(page); }
-              const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS});
+              const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS, singleLine: SINGLE_LINE});
               m.ok = verdict(m, vp.width);
               row.viewports[vp.id] = m;
               if (vp.driver) {
@@ -235,7 +286,7 @@ async function main() {
             await R.go(page, route);
             await openIt(page);
             await page.locator('dialog[open]').waitFor();
-            const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS});
+            const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS, singleLine: SINGLE_LINE});
             m.ok = verdict(m, vp.width);
             row.viewports[vp.id] = m;
             if (vp.driver) {
@@ -371,13 +422,32 @@ async function main() {
       await R.visit('history', ['/', '/?when=past', '/?when=past&page=3', '/?when=past&q=March', '/notices', '/notices?page=2', '/notices?league=lt-2026-03&kind=dispute_opened',
         '/history', '/history?month=2025-07&kind=public_event', '/history?month=2025-03&kind=match_result', '/league/lt-2026-11', '/league/lt-2026-11/teams?view=draw',
         '/league/lt-2026-11/event', '/league/lt-2026-11/event/bracket', '/league/lt-2026-11/event/standings', '/league/lt-2026-11/event/matches', '/league/lt-2026-11/team',
-        '/league/lt-2026-11/checkin', '/league/lt-2026-11/match/r1', '/help']);
+        '/league/lt-2026-11/checkin', '/league/lt-2026-11/match/r1', '/help', '/league/lt-2026-12/event/standings', '/league/lt-2026-07/event/bracket']);
+    }
+
+    // ============================================================ check-in closes without full lineups (W3): Inez, captain of Copper
+    // The 2026-12-16 review's steps: reschedule, reconfirm on My team (tapped in the phone window), Moss, Fern and Oak keep
+    // their pairs, lock, only Moss checks in for round 1, clock 3:00 PM. Then Copper checks in for round 2 and Fern does not.
+    {
+      const R = await open('tableround-mobile-checkin-closed', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const base = '/league/' + N;
+      await R.event(E.reschedule);
+      await R.dialog('reschedule', 'reconfirm', base + '/team', page => tapButton(page, 'Reconfirm Inez & Bo'), {confirm: 'Reconfirm pair', expect: ['Reconfirm Inez & Bo?']});
+      for (const e of [E.mossKeeps, E.fernKeeps, E.oakKeeps, E.lock, E.samAtDoor, E.rioAtDoor]) await R.event(e);
+      await R.visit('checkin-open', [base + '/checkin?round=r1']);
+      await R.advance('2026-11-07T15:00:00-08:00');
+      await R.visit('checkin-closed', [base + '/checkin?round=r1', base + '/match/r1', base + '/checkin?round=r2']);
+      for (const e of E.doors('copper', ['inez', 'bo'], 'r2', '2026-11-14T13:3')) await R.event(e);
+      await R.advance('2026-11-14T15:00:00-08:00');
+      await R.visit('opponent-missed', [base + '/checkin?round=r2', base + '/match/r2']);
     }
 
     const bad = [...report.pages, ...report.dialogs].flatMap(row => Object.entries(row.viewports).filter(([, m]) => !m.ok)
       .map(([vp, m]) => `${row.run} ${row.state} ${row.route}${row.dialog ? ' dialog ' + row.dialog : ''} @${vp}: width ${m.scroll_width}` +
         (m.outside_count ? `, ${m.outside_count} outside (${m.outside.slice(0, 3).map(o => o.el + ' ' + o.left + '..' + o.right).join('; ')})` : '') +
         (m.scrolling.length ? ', scrolls: ' + m.scrolling.map(s => s.el).join('; ') : '') + (m.clipped.length ? ', clipped: ' + m.clipped.map(c => c.el).join('; ') : '') +
+        (m.broken_words_count ? `, ${m.broken_words_count} broken words (${m.broken_words.slice(0, 3).map(b => '"' + b.word + '" ' + b.lines + ' lines in ' + b.el).join('; ')})` : '') +
+        (m.multiline.length ? ', on several lines: ' + m.multiline.slice(0, 3).map(x => x.el + ' (' + x.lines + ')').join('; ') : '') +
         (m.controls_outside.length ? ', controls outside: ' + m.controls_outside.map(c => c.el).join('; ') : '') + (m.covered.length ? ', covered: ' + m.covered.map(c => c.el + ' by ' + c.by).join('; ') : '') +
         (m.dialog && !(m.dialog.inside && m.dialog.buttons.every(b => b.inside)) ? ', dialog ' + JSON.stringify(m.dialog) : '')));
     report.problems = bad;
@@ -395,16 +465,19 @@ async function main() {
       measurements: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.keys(row.viewports).length, 0),
       failing: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).filter(m => !m.ok).length, 0),
       widest_at_390: [...report.pages, ...report.dialogs].reduce((a, row) => Math.max(a, row.viewports['390x844']?.scroll_width || 0), 0),
-      controls_checked: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + m.controls, 0), 0)
+      controls_checked: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + m.controls, 0), 0),
+      broken_words: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + (m.broken_words_count || 0), 0), 0),
+      multiline: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + (m.multiline || []).length, 0), 0),
+      round_robin_grids: [...report.pages, ...report.dialogs].filter(row => /\/event\/bracket$/.test(row.route) && Object.values(row.viewports).some(m => m.round_robin)).length
     };
     fs.writeFileSync(path.join(dir, 'responsive.json'), JSON.stringify(report, null, 2) + '\n');
     fs.rmSync(stateDir, {recursive: true, force: true});
   }
   console.log(`TableRound responsive check: ${report.summary.pages} page states and ${report.summary.dialogs} dialogs in ${report.summary.windows} windows ` +
     `(${report.summary.measurements} measurements, ${report.summary.controls_checked} control checks); failing ${report.summary.failing}; widest page at 390 px ${report.summary.widest_at_390} px; ` +
-    `${report.writes.length} writes from the phone window; console errors ${report.console.filter(r => r.type === 'error').length}, page errors ${report.page_errors.length}, ` +
+    `broken words ${report.summary.broken_words}, text on several lines ${report.summary.multiline} (${report.summary.round_robin_grids} round-robin grid pages); ${report.writes.length} writes from the phone window; console errors ${report.console.filter(r => r.type === 'error').length}, page errors ${report.page_errors.length}, ` +
     `failed requests ${report.failed_requests.length}; passed ${report.passed}`);
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = {measure, verdict, VIEWPORTS, SCROLLERS};
+module.exports = {measure, verdict, VIEWPORTS, SCROLLERS, SINGLE_LINE};

@@ -13,6 +13,9 @@
 // Tab/Shift+Tab move between Cancel and the confirm button, Escape returns focus to the opener; after a version
 // conflict the old review cannot be confirmed again and the page says why (an expired offer, a seat taken); dialogs and
 // refusals show names, never handles or event IDs; an unknown round and a badly encoded path show Not found.
+// Results: in every finished league the sidebar's 1st place, the Past leagues badge and rank 1 of the Standings tab are
+// rank 1 of standings.get; once check-in has closed the check-in page no longer says a player can still check in, and it
+// and the match page say the same thing: who did not check in and that the match was not played, or that it went ahead.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -31,6 +34,8 @@ const dir = path.resolve(process.argv[2] || path.join(appRoot, 'evidence/browser
 const registry = path.join(appRoot, 'registry.json');
 const viewport = {width: 1280, height: 900};
 const N = 'lantern-nov';
+// Words that tell a captain a player can still check in: wrong once the window has closed.
+const STILL_OPEN = /is not ready yet|still to check in|\bNot yet\b/;
 
 // Button ledger: a button is identified by its route pattern and its visible label, e.g. "/league/:id/team · Withdraw".
 const routeKey = pathname => pathname.replace(/^\/league\/[^/]+/, '/league/:id').replace(/\/match\/[^/]+$/, '/match/:round');
@@ -611,6 +616,16 @@ async function main() {
 
       // W4: report in home/away order, correct, dispute, ruling.
       await D.advance('2026-11-07T14:00:00-08:00');
+      await D.side('Check-in');
+      await D.step('W3', 'outcome', 'checkin-closed-played', 'Clock 2:00 PM: round 1 starts and its check-in closes. Click "Check-in" in the sidebar.',
+        'Window closed: "Copper checked in"; both teams checked in before check-in closed at 2:00 PM, so the match went ahead; a link to the match. Nothing says a player can still check in.',
+        {expect: ['Closed', 'Copper checked in', 'Both teams checked in before check-in closed at 2:00 PM, so the match went ahead.', 'Go to the Round 1 match'], mcp: async () => {
+          const c = (await D.independent('checkin.get', {edition_id: N, round_id: 'r1'})).checkin;
+          const m = (await D.independent('match.get', {edition_id: N, round_id: 'r1'})).match;
+          return {window: c.window.state, ready: c.ready, match_status: m.status, home_ready: m.home.ready, away_ready: m.away.ready};
+        }});
+      assert.deepEqual([report.steps.at(-1).mcp.window, report.steps.at(-1).mcp.match_status], ['closed', 'open']);
+      assert.ok(!STILL_OPEN.test(await P.locator('main').innerText()), 'nothing says a player can still check in');
       await D.side('Doubles event');
       await P.locator('.event-tabs a', {hasText: 'Matches'}).click();
       await D.settle();
@@ -868,6 +883,90 @@ async function main() {
       assert.equal(report.steps.at(-1).mcp.counted, 1);
     }
 
+    // ===================================================================== run H: check-in closes without full lineups (W3-W4)
+    // The 2026-12-16 review's steps: reschedule, reconfirm on My team, Moss, Fern and Oak keep their pairs, lock, only Moss
+    // checks in for round 1, clock 3:00 PM. Rounds 2 and 3 then close with the opponent, and with both teams, short of a
+    // full lineup; with no match played the league has no 1st place.
+    {
+      const R = await open('tableround-w3-checkin-closed', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      const round = async id => {
+        const c = (await R.independent('checkin.get', {edition_id: N, round_id: id})).checkin;
+        const m = (await R.independent('match.get', {edition_id: N, round_id: id})).match;
+        const side = x => ({team: m[x].team_id, arrivals: m[x].arrivals, ready: m[x].ready});
+        return {window: c.window.state, ready: c.ready, arrivals: c.arrivals.map(a => [a.player_id, a.arrived_at]), missing: c.missing, match_status: m.status, home: side('home'), away: side('away')};
+      };
+      const opponent = async id => { const m = (await R.independent('match.get', {edition_id: N, round_id: id})).match; return m[m.own_side === 'home' ? 'away' : 'home'].name; };
+      const mainText = () => P.locator('main').innerText();
+      await R.event(E.reschedule);
+      await R.go('/league/' + N + '/team');
+      await P.getByRole('button', {name: 'Reconfirm Inez & Bo'}).click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Reconfirm pair');
+      for (const e of [E.mossKeeps, E.fernKeeps, E.oakKeeps, E.lock]) await R.event(e);
+      await R.go('/league/' + N + '/checkin?round=r1');
+      await R.step('W3', 'start', 'checkin-not-open', 'Infra: nov-r3-to-sunday; on My team Inez clicks "Reconfirm Inez & Bo", then "Reconfirm pair"; Infra: Moss, Fern and Oak keep their pairs and the desk locks the field (Fri Nov 6 6:00 PM). Open Check-in, Round 1.',
+        'Window not open yet: "Check-in opens Sat, Nov 7, 1:30 PM PST"; Inez & Bo check in at the desk between 1:30 PM and 2:00 PM; each player "Not yet".',
+        {expect: ['Not open yet', 'Check-in opens Sat, Nov 7, 1:30 PM PST', 'Inez & Bo check in at the desk between 1:30 PM and 2:00 PM, when Round 1 starts.', 'Not yet'], mcp: () => round('r1')});
+      assert.equal(report.steps.at(-1).mcp.window, 'not_open');
+      await R.event(E.samAtDoor);
+      await R.event(E.rioAtDoor);
+      await R.waitFor('Moss: 2 of 2 checked in, ready');
+      await R.step('W3', 'arrival', 'checkin-open-missing', 'Infra (desk): Sam 1:35 PM and Rio 1:38 PM check in for Moss; nobody for Copper. The page refreshes by itself.',
+        'Window open: Copper is not ready yet, 2 players still to check in (Inez & Bo), check-in closes at 2:00 PM; Moss 2 of 2 checked in, ready.',
+        {expect: ['Open now', 'Copper is not ready yet', '2 players still to check in: Inez & Bo.', 'Check-in closes at 2:00 PM', 'Moss: 2 of 2 checked in, ready'], mcp: () => round('r1')});
+      await R.advance('2026-11-07T15:00:00-08:00');
+      await R.waitFor('Not played');
+      await R.step('W3', 'outcome', 'checkin-closed-missing', 'Clock 3:00 PM, the review\'s state (check-in closed at 2:00 PM). The page refreshes by itself.',
+        'Window closed: "Not played": Copper did not check in before check-in closed at 2:00 PM, so the match was not played and counts for nothing; Inez and Bo each "Did not check in"; a link to the match. Nothing says a player can still check in. MCP: window closed, Copper not ready, Moss ready, match unplayed.',
+        {expect: ['Closed', 'Not played', 'Copper did not check in before check-in closed at 2:00 PM, so the match was not played.', 'Did not check in', 'Go to the Round 1 match'], mcp: () => round('r1')});
+      const r1 = report.steps.at(-1).mcp;
+      assert.deepEqual([r1.window, r1.ready, r1.match_status, r1.home.ready, r1.away.ready], ['closed', false, 'unplayed', false, true]);
+      assert.ok(!STILL_OPEN.test(await mainText()), 'nothing says Copper can still check in');
+      const checkinSentence = (await P.locator('.ready-card .ready-state p').innerText()).trim();
+      await P.getByRole('link', {name: 'Go to the Round 1 match'}).click();
+      await R.settle();
+      await R.step('W4', 'outcome', 'match-not-played', 'Click "Go to the Round 1 match".',
+        'Match page: "Not played" with the same sentence as the check-in page; Copper 0 of 2 checked in, Moss Ready; no report form.',
+        {expect: ['Round 1: Copper v Moss', 'Not played', checkinSentence, '0 of 2 checked in'], mcp: () => round('r1')});
+      assert.equal(await P.locator('form.report-form').count(), 0, 'an unplayed match has no report form');
+      assert.ok(!STILL_OPEN.test(await mainText()));
+      // Round 2: Copper checks in, its opponent does not.
+      const opp2 = await opponent('r2');
+      for (const e of E.doors('copper', ['inez', 'bo'], 'r2', '2026-11-14T13:3')) await R.event(e);
+      await R.advance('2026-11-14T15:00:00-08:00');
+      await R.go('/league/' + N + '/checkin?round=r2');
+      await R.step('W3', 'outcome', 'checkin-closed-opponent', `Infra (desk): Inez 1:31 PM and Bo 1:32 PM check in for round 2; nobody for ${opp2}. Clock Sat Nov 14 3:00 PM; open Check-in, Round 2.`,
+        `Window closed: "Not played": ${opp2} did not check in before check-in closed at 2:00 PM, so the match was not played; Inez 1:31 PM and Bo 1:32 PM checked in.`,
+        {expect: ['Closed', 'Not played', opp2 + ' did not check in before check-in closed at 2:00 PM, so the match was not played.', '1:31 PM', '1:32 PM'], mcp: () => round('r2')});
+      assert.deepEqual([report.steps.at(-1).mcp.ready, report.steps.at(-1).mcp.match_status], [true, 'unplayed']);
+      assert.ok(!STILL_OPEN.test(await mainText()));
+      // Round 3: only Inez checks in, the opponent nobody.
+      const opp3 = await opponent('r3');
+      await R.event(E.doors('copper', ['inez', 'bo'], 'r3', '2026-11-22T13:3')[0]);
+      await R.advance('2026-11-22T15:00:00-08:00');
+      await R.go('/league/' + N + '/checkin?round=r3');
+      const m3 = (await R.independent('match.get', {edition_id: N, round_id: 'r3'})).match;
+      const both = 'Neither team had both players checked in (' + ['home', 'away'].map(x => m3[x].name + ' ' + m3[x].arrivals + ' of ' + m3[x].players.length).join(', ') + ') before check-in closed at 2:00 PM, so the match was not played.';
+      await R.step('W3', 'outcome', 'checkin-closed-both', `Infra (desk): only Inez checks in for round 3 (1:31 PM), nobody for ${opp3}. Clock Sun Nov 22 3:00 PM; open Check-in, Round 3.`,
+        `Window closed: "Not played": neither team had both players checked in (Copper 1 of 2, ${opp3} 0 of 2), so the match was not played; Inez 1:31 PM, Bo "Did not check in".`,
+        {expect: ['Not played', both, '1:31 PM', 'Did not check in'], mcp: () => round('r3')});
+      assert.deepEqual([report.steps.at(-1).mcp.ready, report.steps.at(-1).mcp.missing, report.steps.at(-1).mcp.match_status], [false, ['bo'], 'unplayed']);
+      assert.ok(!STILL_OPEN.test(await mainText()));
+      // No match was played: the league has no 1st place in the sidebar, the Standings tab or Past leagues.
+      await R.go('/league/' + N + '/event/standings');
+      const standing = async () => { const st = (await R.independent('standings.get', {edition_id: N})).standings; return {counted: st.counted_matches, statuses: st.match_statuses, rank1: st.rows[0].name}; };
+      await R.step('W4', 'outcome', 'no-official-results', 'Open Doubles event, then Standings.',
+        'Every match of the league was not played: 0 official results counted, "Not counted yet: 6 not played matches"; the sidebar says "No official results" instead of a 1st place.',
+        {expect: ['0 official results counted', 'Not counted yet: 6 not played matches', 'No official results'], mcp: standing});
+      assert.equal(await P.locator('.side-event small').innerText(), 'No official results');
+      await R.advance('2026-11-24T09:00:00-08:00');
+      await R.go('/?when=past');
+      await R.step('lists', 'outcome', 'past-no-results', 'Clock Tue Nov 24 9:00 AM (the league is past). Open Find a league → Past leagues.',
+        'The November league is listed as completed with the badge "No official results", not a 1st place.', {expect: ['Lantern Table Doubles League, November 2026', 'Completed •', 'No official results'], mcp: standing});
+      assert.ok(!(await mainText()).includes('1st place'), 'no 1st place without an official result');
+    }
+
     // ===================================================================== run G: two years of history (lists and pagination)
     const G = await open('tableround-history', historySeed(), 'tr-inez (Inez, captain of Copper)');
     {
@@ -893,6 +992,32 @@ async function main() {
       await P.getByRole('button', {name: 'Search'}).click();
       await G.settle();
       await G.step('lists', 'empty', 'past-search-empty', 'Search "Halloween".', 'Empty state: no past leagues match.', {expect: ['No past leagues match “Halloween”.']});
+      // Every finished league: the sidebar's 1st place, the Past leagues badge and rank 1 of the Standings tab against rank 1
+      // of standings.get read over MCP.
+      const pastEditions = (await G.independent('editions.list', {scope: 'past'})).editions;
+      const pastTags = {};
+      for (let pg = 1; pg <= Math.ceil(pastEditions.length / 8); pg++) {
+        await G.go('/?when=past&page=' + pg);
+        const cards = await P.locator('.result-card').evaluateAll(list => list.map(c => ({title: c.querySelector('.result-title').innerText.trim(), tag: (c.querySelector('.result-tag')?.innerText || '').trim()})));
+        for (const c of cards) pastTags[c.title] = c.tag;
+      }
+      const firstPlaces = [];
+      for (const ed of pastEditions) {
+        const st = (await G.independent('standings.get', {edition_id: ed.edition_id})).standings;
+        await G.go('/league/' + ed.edition_id + '/event/standings');
+        firstPlaces.push({edition_id: ed.edition_id, standings_get: st.rows[0].name, sidebar: (await P.locator('.side-event small').innerText()).trim(),
+          standings_tab: (await P.locator('table.standings tbody tr').first().locator('strong').first().innerText()).trim(), past_leagues: pastTags[ed.title]});
+      }
+      const disagree = firstPlaces.filter(r => r.sidebar !== '1st place: ' + r.standings_get || r.standings_tab !== r.standings_get || r.past_leagues !== '1st place: ' + r.standings_get);
+      const december = firstPlaces.find(r => r.edition_id === 'lt-2026-12');
+      await G.go('/league/lt-2026-12/event/standings');
+      await G.step('lists', 'outcome', 'first-place-every-league', `Open the Standings tab of each of the ${pastEditions.length} finished leagues and the Past leagues pages; the screenshot shows December 2026.`,
+        'In every finished league the sidebar\'s "1st place", the Past leagues badge and rank 1 of the Standings tab name the same team as rank 1 of standings.get (points, then games won minus games lost). December 2026: ' + december.standings_get + ' first, also in the sidebar.',
+        {expect: ['1st place: ' + december.standings_get], mcp: async () => ({leagues: firstPlaces.length, disagree: disagree.length,
+          first_places: firstPlaces.map(r => [r.edition_id, r.standings_get, r.sidebar, r.standings_tab, r.past_leagues])})});
+      assert.equal(firstPlaces.length, 24);
+      assert.deepEqual(disagree, [], 'first place differs: ' + JSON.stringify(disagree));
+      assert.equal(december.standings_get, 'Copper', 'the review\'s example: Copper (5-3, +2) ranks above Fern (5-4, +1)');
       await G.go('/league/lt-2026-11/event/standings');
       await G.step('lists', 'list', 'past-standings', 'Open a completed league (November 2026) → Doubles event → Standings.',
         'Final table from official results only, with played/won/lost/games/points.', {expect: ['Standings', 'POINTS'],
