@@ -251,14 +251,11 @@ export async function reportForm(ctx, app) {
     const desk = ctx.desks.find(row => row.id === preview.terms.desk_id);
     // The preview itself commits (it stores the review) and moves GateReturn to a new version. If the traveler goes
     // Back, the form adopts that version, so submitting again does not report a change made by someone else.
-    // Filing is free; shipping is the handling desk's fee, paid only if a return is booked and charged when it ships.
-    const shipping = args.preferred_return === 'shipping';
     if (!await review(ctx, app, {
       title: 'Review your report', preview, confirmLabel: 'Submit report', opener,
       rows: [['Handled by', desk.name + ', ' + desk.office], ['Item', args.item.name], ['Category', titleCase(args.category)],
         ['Where', placeText(args.location)], ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
-        ['Flight', args.flight], ['If found', shipping ? 'Ship it to me' : 'Pick it up in person'], ['Filing this report', 'Free'],
-        ['Shipping', shipping ? money(desk.fee_cents) + ' per item when you book it, charged when it ships' : null]],
+        ['Flight', args.flight], ...returnRows(desk, args.preferred_return)],
       onConfirmed: result => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference, {flash: 'filed'}); }
     })) draft.observed = preview.version;
   }},
@@ -318,6 +315,14 @@ export async function reportForm(ctx, app) {
     h('main', {id: 'main', class: 'portal-body'}, form));
 }
 
+// The last rows of both report reviews. Filing is free; shipping is the fee of the desk that handles the report
+// (desks.list), paid only if a return is booked and charged when it ships. A pickup shows no shipping row.
+function returnRows(desk, preferred) {
+  const shipping = preferred === 'shipping';
+  return [['If found', shipping ? 'Ship it to me' : 'Pick it up in person'], ['Filing this report', 'Free'],
+    ['Shipping', shipping ? money(desk.fee_cents) + ' per item when you book it, charged when it ships' : null]];
+}
+
 function returnChoice(draft) {
   const choose = value => event => {
     draft.values.preferred_return = value;
@@ -356,10 +361,11 @@ export async function airlineForm(ctx, app) {
     const args = {action: 'file', ...reportArgs(ctx, v)};
     const preview = await sendPreview(app, draft, submit, () => v.ack, args, lossFieldOf(ctx, draft));
     if (!preview) return;
+    const desk = ctx.desks.find(row => row.id === preview.terms.desk_id);
     if (!await review(ctx, app, {title: 'Review your lost report', preview, confirmLabel: 'Submit report', opener,
       rows: [['Handled by', 'Airline Cabin Property'], ['Item', args.item.name], ['Flight', args.flight], ['Where on board', args.location.details],
         ['When', day(args.loss_window.start, {year: true}) + ', ' + clock(args.loss_window.start) + '–' + clock(args.loss_window.end)],
-        ['If found', args.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person']],
+        ...returnRows(desk, args.preferred_return)],
       onConfirmed: result => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + result.report.reference, {flash: 'filed'}); }})) draft.observed = preview.version;
   }},
   banner,

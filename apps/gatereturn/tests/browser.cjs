@@ -135,9 +135,11 @@ async function main() {
       const confirmDialog = async name => { await dialog().getByRole('button', {name, exact: true}).click(); await page.waitForFunction(() => !document.querySelector('dialog[open]')); await settle(); };
       // Wait for the page's own refresh (focus or the 4 s poll) to show an Infra change, without reloading.
       const waitFor = async text => { await page.getByText(text, {exact: false}).first().waitFor({timeout: 15000}); await settle(); };
-      async function step(workflow, kind, name, action, expected, {expect = [], absent = [], mcp = null} = {}) {
+      // A step is captured as the full page, or with screen: true as the window the traveler sees (a review dialog as it
+      // sits on the screen; in a full-page capture the open dialog and its backdrop stay where the window was).
+      async function step(workflow, kind, name, action, expected, {expect = [], absent = [], mcp = null, screen = false} = {}) {
         const file = String(++shot).padStart(2, '0') + '-' + workflow + '-' + name + '.png';
-        await page.screenshot({path: path.join(dir, file), fullPage: true});
+        await page.screenshot({path: path.join(dir, file), fullPage: !screen});
         const visible = await page.evaluate(() => document.body.innerText);
         for (const text of expect) assert.ok(visible.includes(text), name + ': missing "' + text + '" (see ' + file + ')');
         for (const text of absent) assert.ok(!visible.includes(text), name + ': unexpected "' + text + '" (see ' + file + ')');
@@ -149,6 +151,7 @@ async function main() {
         const row = {n: shot, workflow, kind, name, run, url: page.url().replace(origin, ''), action, expected, checked_text: expect,
           screenshot: file, sha256: sha(path.join(dir, file)), version: state.version, virtual_now: state.snapshot.virtual_now,
           last_receipt: Object.values(state.snapshot.receipts || {}).at(-1)?.output?.event_id || null};
+        if (screen) row.capture = 'window ' + page.viewportSize().width + 'x' + page.viewportSize().height;
         if (mcp) row.mcp = await mcp();
         if (absent.length) row.absent_text = absent;
         report.steps.push(row);
@@ -1132,7 +1135,7 @@ async function main() {
     const shipAirline = await reviewWith('Ship it to me');
     assert.ok(shipAirline[0][1].startsWith('Airline Cabin Property, '), JSON.stringify(shipAirline));
     assert.deepEqual(shipAirline.slice(1), [['If found', 'Ship it to me'], ['Filing this report', 'Free'], ['Shipping', shipText('airline')]]);
-    const fit = await Q.evaluate(() => {
+    const dialogFit = () => Q.evaluate(() => {
       const dialog = document.querySelector('dialog[open]');
       const box = dialog.getBoundingClientRect();
       const cells = [...dialog.querySelectorAll('.review-terms dt, .review-terms dd')];
@@ -1141,6 +1144,7 @@ async function main() {
       return {page: document.documentElement.scrollWidth, viewport: [innerWidth, innerHeight], dialog: {left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top), bottom: Math.round(box.bottom)},
         scrolls_sideways: dialog.scrollWidth > dialog.clientWidth, clipped_cells: cells.filter(el => el.scrollWidth > el.clientWidth + 1).length, overlaps};
     });
+    const fit = await dialogFit();
     assert.ok(fit.page <= 390 && fit.dialog.left >= 0 && fit.dialog.right <= 390 && !fit.scrolls_sideways && !fit.clipped_cells && !fit.overlaps, JSON.stringify(fit));
     await C.step('W1', 'review', 'report-fee-airline-390', 'At 390 x 844 choose "' + onboardPlace + '" (Airline Cabin Property) with "Ship it to me" and press "Submit Report".',
       'The review shows that desk\'s fee, "Shipping: ' + shipText('airline') + '", under "Filing this report: Free". The dialog fits the phone screen: no row cut off or overlapping, nothing scrolls sideways (MCP column).',
@@ -1154,6 +1158,111 @@ async function main() {
       'The report is received with "Ship it to me" as the preference and nothing is charged: it has no return booked and no receipt (MCP column). The fee applies once a return is booked and is charged when the item ships.',
       {expect: ['Report ' + feeFiled.reference + ' received'],
         mcp: async () => ({reference: feeFiled.reference, desk_id: feeReport.desk_id, preferred_return: feeReport.preferred_return, arrangements: feeReport.arrangements.length, receipts: feeReport.receipts.length})});
+    await Q.setViewportSize(viewport);
+
+    // Must fix of 2026-12-16 (comment 7760131218): the airline form's review ("Review your lost report") listed only
+    // "If found". It now ends like the /report review, with the fee of the desk that handles the report (Airline Cabin
+    // Property in desks.list, not Airport Lost and Found). Checked on /airline/report itself: both choices, switching
+    // each way, Back, Escape and the keyboard, the form kept between reviews, 1280 and 390 px, and one report filed.
+    const onScreen = f => f.page <= f.viewport[0] && f.dialog.left >= 0 && f.dialog.right <= f.viewport[0] && f.dialog.top >= 0 && f.dialog.bottom <= f.viewport[1] &&
+      !f.scrolls_sideways && !f.clipped_cells && !f.overlaps;
+    const rawWords = /\b(shipping|pickup|airline|terminal|onboard|desk_id|fee_cents|preferred_return)\b|\b1595\b|GR-\d{6}-\d{4}/;
+    const lostForm = {category: 'headphones', item_name: 'Bose QuietComfort Ultra headphones', color: 'White', brand: 'Bose', model: 'QuietComfort Ultra',
+      description: 'White over-ear headphones in a black case.', date: '2027-02-01', start: '08:00', end: '09:00', flight: 'AS 2240', seat: 'Seat 14C'};
+    const lostValues = () => Q.evaluate(ids => ({...Object.fromEntries(ids.map(id => [id, document.getElementById('f-' + id).value])), ack: document.getElementById('f-ack').checked}),
+      [...Object.keys(lostForm), 'preferred_return']);
+    const lostReview = async () => {
+      await Q.getByRole('button', {name: 'Submit', exact: true}).click();
+      await C.dialog().waitFor();
+      const rows = await Q.evaluate(() => [...document.querySelectorAll('dialog[open] .review-terms dt')].map(dt => [dt.innerText, dt.nextElementSibling.innerText]));
+      return {rows, text: await C.dialog().innerText(), focus: await focused(), fit: await dialogFit()};
+    };
+    const lostLabels = ['Handled by', 'Item', 'Flight', 'Where on board', 'When', 'If found', 'Filing this report'];
+    const shipRows = [['If found', 'Ship it to me'], ['Filing this report', 'Free'], ['Shipping', shipText('airline')]];
+    const pickRows = [['If found', 'Pick it up in person'], ['Filing this report', 'Free']];
+    const shipChecks = view => {
+      assert.deepEqual(view.rows.map(([label]) => label), [...lostLabels, 'Shipping'], JSON.stringify(view.rows));
+      assert.deepEqual(view.rows[0], ['Handled by', 'Airline Cabin Property']);
+      assert.deepEqual(view.rows.slice(-3), shipRows);
+      assert.ok(!view.text.includes(feeOf('terminal')) && !/\bCost\b/.test(view.text) && !rawWords.test(view.text), view.text);
+      assert.equal(view.focus, 'Back');
+      assert.ok(onScreen(view.fit), JSON.stringify(view.fit));
+    };
+    assert.notEqual(feeOf('airline'), feeOf('terminal'));
+    await C.go('/airline/report');
+    const totalBefore = (await C.independent('reports.list', {limit: 1})).total;
+    await fillReport({...lostForm, preferred_return: 'shipping'}, null);
+    const filledIn = await lostValues();
+    const lostShip = await lostReview();
+    shipChecks(lostShip);
+    await C.step('W1', 'review', 'airline-fee-shipping', 'Open /airline/report, fill it in, choose "Ship it to me" under Preferred return and click "Submit".',
+      'The review "Review your lost report" ends with "If found: Ship it to me", "Filing this report: Free" and "Shipping: ' + shipText('airline') + '": the fee of Airline Cabin Property as desks.list returns it over MCP, not the ' + feeOf('terminal') + ' of Airport Lost and Found. There is no "Cost" row; focus is on "Back".',
+      {expect: ['Review your lost report', 'Filing this report', shipText('airline')], absent: ['Cost', feeOf('terminal')],
+        mcp: async () => ({rows: lostShip.rows, desk_fees: Object.fromEntries(feeDesks.map(row => [row.id, feeOf(row.id)])), focus_on_open: lostShip.focus, layout: lostShip.fit}), screen: true});
+    await C.dialog().getByRole('button', {name: 'Back', exact: true}).click();
+    await closed();
+    const backFocus = await focused();
+    const backValues = await lostValues();
+    assert.deepEqual([backFocus, backValues], ['Submit', filledIn]);
+    await Q.selectOption('#f-preferred_return', 'pickup');
+    const lostPick = await lostReview();
+    assert.deepEqual(lostPick.rows.map(([label]) => label), lostLabels, JSON.stringify(lostPick.rows));
+    assert.deepEqual(lostPick.rows.slice(-2), pickRows);
+    assert.ok(!lostPick.text.includes('$') && !/Shipping|per item|charged when it ships|\bCost\b/.test(lostPick.text) && !rawWords.test(lostPick.text), lostPick.text);
+    assert.ok(onScreen(lostPick.fit), JSON.stringify(lostPick.fit));
+    await C.step('W1', 'review', 'airline-fee-pickup', 'Click "Back" (the form keeps every field), choose "Pick it up in person" and click "Submit" again.',
+      'The review ends with "If found: Pick it up in person" and "Filing this report: Free"; no shipping row and no amount anywhere in the dialog. After "Back" focus was on "Submit" and every field still held what was typed (MCP column).',
+      {expect: ['Review your lost report', 'Filing this report', 'Pick it up in person'], absent: ['Cost', 'per item when you book it', 'charged when it ships'],
+        mcp: async () => ({rows: lostPick.rows, amount_in_dialog: lostPick.text.includes('$'), after_back: {focus: backFocus, form_kept: true}}), screen: true});
+    await Q.keyboard.press('Tab');
+    const tabbed = await focused();
+    await Q.keyboard.press('Escape');
+    await closed();
+    const escapeFocus = await focused();
+    const escapeValues = await lostValues();
+    assert.deepEqual([tabbed, escapeFocus, escapeValues], ['Submit report', 'Submit', {...filledIn, preferred_return: 'pickup'}]);
+    await Q.selectOption('#f-preferred_return', 'shipping');
+    const lostShipAgain = await lostReview();
+    shipChecks(lostShipAgain);
+    assert.deepEqual(lostShipAgain.rows, lostShip.rows);
+    const totalReviewing = (await C.independent('reports.list', {limit: 1})).total;
+    assert.equal(totalReviewing, totalBefore);
+    await C.step('W1', 'review', 'airline-fee-shipping-again', 'In the review press Tab, then Escape; choose "Ship it to me" again and click "Submit".',
+      'Tab moves from "Back" to "Submit report"; Escape closes the review, focus returns to "Submit" and the form is unchanged. The new review shows the shipping row again, the same as the first time, and nothing reports a change. Three reviews, no report filed yet (MCP column).',
+      {expect: ['Review your lost report', shipText('airline')], absent: ['Cost', 'Something changed in GateReturn', 'changed while you were filling this in'],
+        mcp: async () => ({rows: lostShipAgain.rows, keyboard: {tab_in_review: tabbed, after_escape: escapeFocus}, form_kept: true, reports_total: {before: totalBefore, after_three_reviews: totalReviewing}}), screen: true});
+    await Q.keyboard.press('Escape');
+    await closed();
+    await Q.setViewportSize({width: 390, height: 844});
+    const lostPhone = await lostReview();
+    shipChecks(lostPhone);
+    const shippingLines = await Q.evaluate(() => {
+      const dd = [...document.querySelectorAll('dialog[open] .review-terms dt')].find(dt => dt.innerText === 'Shipping').nextElementSibling;
+      const range = document.createRange();
+      range.selectNodeContents(dd);
+      return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+    });
+    assert.ok(shippingLines > 1, 'shipping text on one line at 390 px');
+    await C.step('W1', 'review', 'airline-fee-390', 'Close the review with Escape, resize the browser to 390 x 844 and click "Submit".',
+      'The whole review fits the phone screen; "' + shipText('airline') + '" wraps over ' + shippingLines + ' lines in its column with nothing cut off or overlapping, and nothing scrolls sideways (MCP column).',
+      {expect: ['Review your lost report', 'Filing this report', shipText('airline')], absent: ['Cost'], mcp: async () => ({rows: lostPhone.rows, shipping_lines: shippingLines, layout: lostPhone.fit}), screen: true});
+    await C.dialog().getByRole('button', {name: 'Submit report', exact: true}).dblclick();
+    await closed();
+    await C.settle();
+    const lostFiled = (await C.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
+    const lostReport = (await C.independent('reports.get', {report_id: lostFiled.report_id})).report;
+    const totalAfter = (await C.independent('reports.list', {limit: 1})).total;
+    const feesAfter = (await C.independent('desks.list')).desks.map(row => [row.id, row.fee_cents]);
+    assert.equal(urlNow(), '/reports/' + lostFiled.reference);
+    assert.equal(totalAfter, totalBefore + 1);
+    assert.deepEqual([lostReport.desk_id, lostReport.preferred_return, lostReport.flight, lostReport.location.details, lostReport.item.name, lostReport.arrangements.length, lostReport.receipts.length],
+      ['airline', 'shipping', lostForm.flight, lostForm.seat, lostForm.item_name, 0, 0]);
+    assert.deepEqual(feesAfter, feeDesks.map(row => [row.id, row.fee_cents]));
+    await C.step('W1', 'confirmation', 'airline-fee-filed', 'Double-click "Submit report" in the review.',
+      'One report is filed (' + lostFiled.reference + ', received) with Airline Cabin Property and "Ship it to me"; nothing is charged: no return booked, no receipt. The desks\' fees are unchanged (MCP column).',
+      {expect: ['Report ' + lostFiled.reference + ' received'],
+        mcp: async () => ({reference: lostFiled.reference, reports_total: {before: totalBefore, after: totalAfter}, desk_id: lostReport.desk_id, preferred_return: lostReport.preferred_return,
+          arrangements: lostReport.arrangements.length, receipts: lostReport.receipts.length, desk_fee_cents_after: Object.fromEntries(feesAfter)})});
     await Q.setViewportSize(viewport);
     assert.deepEqual(prompts, []);
 
