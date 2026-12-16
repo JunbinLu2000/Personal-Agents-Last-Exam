@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-15T09:31:41.678Z",
+  "captured_at": "2026-12-16T07:40:46.741Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "5e302f08f9a2d8fbf32c4a112c9fee0134bbcc6b"
+    "commit": "dad085ca601bd3fec454f06ed958afe954aaef64"
   },
   "package": {
     "files": 122,
-    "sha256": "25d39f5e293ab85ff1732447dff7aaff1a9f0c9e476c5782065d7cd0354d3baf"
+    "sha256": "8fc46a9b5022f34feffeec080878be4d24cd74be4469b5f43e89cf60e005114b"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,21 +26,21 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:49904",
+      "origin": "http://127.0.0.1:61818",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:58362",
+      "origin": "http://127.0.0.1:55552",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-3",
-      "origin": "http://127.0.0.1:53605",
+      "origin": "http://127.0.0.1:59636",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -1516,7 +1516,7 @@
         "without repeating it"
       ],
       "screenshot": "56-W1-reply-lost.png",
-      "sha256": "f7c745c890109e16b3ca64b1ee13afff999b319eee613cd6ce517142b49d14eb",
+      "sha256": "20185d7f2542e701b2c60c0bea0b6f4fc6a4dab776f9215ec0c562d3fe55d925",
       "version": {
         "epoch": 1,
         "revision": 26
@@ -1662,7 +1662,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "61-W4-track-partial.png",
-      "sha256": "2fe41feb3778589db25f3fdd5b60185b0f581bb813158751e6ab9350e0af94cb",
+      "sha256": "d5264db4386592940d8b92ae406c64721f0c4257058e72887f59a1e7ecacddba",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1944,7 +1944,7 @@
         "Review your lost report"
       ],
       "screenshot": "68-W1-untouched-airline-form.png",
-      "sha256": "9085cf8dd98dd3dfdeeba84fcce085b7ff3664bac58f2bd197927e762f34a84a",
+      "sha256": "3401021038b5eb921a0ac8544babcaf2797fc51950c87e570cb6c3610e017123",
       "version": {
         "epoch": 1,
         "revision": 9
@@ -2598,6 +2598,346 @@
         "arrangements": 0,
         "receipts": 0
       }
+    },
+    {
+      "n": 85,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "airline-fee-shipping",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/airline/report",
+      "action": "Open /airline/report, fill it in, choose \"Ship it to me\" under Preferred return and click \"Submit\".",
+      "expected": "The review \"Review your lost report\" ends with \"If found: Ship it to me\", \"Filing this report: Free\" and \"Shipping: $15.95 per item when you book it, charged when it ships\": the fee of Airline Cabin Property as desks.list returns it over MCP, not the $12.95 of Airport Lost and Found. There is no \"Cost\" row; focus is on \"Back\".",
+      "checked_text": [
+        "Review your lost report",
+        "Filing this report",
+        "$15.95 per item when you book it, charged when it ships"
+      ],
+      "screenshot": "85-W1-airline-fee-shipping.png",
+      "sha256": "3b039168152c7a715d0281d4fd028221188f6a7aacde3bb73e650b764e12df4a",
+      "version": {
+        "epoch": 1,
+        "revision": 40
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "rows": [
+          [
+            "Handled by",
+            "Airline Cabin Property"
+          ],
+          [
+            "Item",
+            "Bose QuietComfort Ultra headphones"
+          ],
+          [
+            "Flight",
+            "AS 2240"
+          ],
+          [
+            "Where on board",
+            "Seat 14C"
+          ],
+          [
+            "When",
+            "Mon, Feb 1, 2027, 8:00 AM–9:00 AM"
+          ],
+          [
+            "If found",
+            "Ship it to me"
+          ],
+          [
+            "Filing this report",
+            "Free"
+          ],
+          [
+            "Shipping",
+            "$15.95 per item when you book it, charged when it ships"
+          ]
+        ],
+        "desk_fees": {
+          "terminal": "$12.95",
+          "airline": "$15.95"
+        },
+        "focus_on_open": "Back",
+        "layout": {
+          "page": 1280,
+          "viewport": [
+            1280,
+            900
+          ],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 226,
+            "bottom": 674
+          },
+          "scrolls_sideways": false,
+          "clipped_cells": 0,
+          "overlaps": 0
+        }
+      },
+      "absent_text": [
+        "Cost",
+        "$12.95"
+      ]
+    },
+    {
+      "n": 86,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "airline-fee-pickup",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/airline/report",
+      "action": "Click \"Back\" (the form keeps every field), choose \"Pick it up in person\" and click \"Submit\" again.",
+      "expected": "The review ends with \"If found: Pick it up in person\" and \"Filing this report: Free\"; no shipping row and no amount anywhere in the dialog. After \"Back\" focus was on \"Submit\" and every field still held what was typed (MCP column).",
+      "checked_text": [
+        "Review your lost report",
+        "Filing this report",
+        "Pick it up in person"
+      ],
+      "screenshot": "86-W1-airline-fee-pickup.png",
+      "sha256": "8375ff2d8e390f5ee3d3ae0bbb2e797cf80cce752459b37771cb4c83ada656c1",
+      "version": {
+        "epoch": 1,
+        "revision": 41
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "rows": [
+          [
+            "Handled by",
+            "Airline Cabin Property"
+          ],
+          [
+            "Item",
+            "Bose QuietComfort Ultra headphones"
+          ],
+          [
+            "Flight",
+            "AS 2240"
+          ],
+          [
+            "Where on board",
+            "Seat 14C"
+          ],
+          [
+            "When",
+            "Mon, Feb 1, 2027, 8:00 AM–9:00 AM"
+          ],
+          [
+            "If found",
+            "Pick it up in person"
+          ],
+          [
+            "Filing this report",
+            "Free"
+          ]
+        ],
+        "amount_in_dialog": false,
+        "after_back": {
+          "focus": "Submit",
+          "form_kept": true
+        }
+      },
+      "absent_text": [
+        "Cost",
+        "per item when you book it",
+        "charged when it ships"
+      ]
+    },
+    {
+      "n": 87,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "airline-fee-shipping-again",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/airline/report",
+      "action": "In the review press Tab, then Escape; choose \"Ship it to me\" again and click \"Submit\".",
+      "expected": "Tab moves from \"Back\" to \"Submit report\"; Escape closes the review, focus returns to \"Submit\" and the form is unchanged. The new review shows the shipping row again, the same as the first time, and nothing reports a change. Three reviews, no report filed yet (MCP column).",
+      "checked_text": [
+        "Review your lost report",
+        "$15.95 per item when you book it, charged when it ships"
+      ],
+      "screenshot": "87-W1-airline-fee-shipping-again.png",
+      "sha256": "bc4c5742a4c3df5ccc15b659c22d1ad1189325e87669c872ed9c47a119418579",
+      "version": {
+        "epoch": 1,
+        "revision": 42
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "rows": [
+          [
+            "Handled by",
+            "Airline Cabin Property"
+          ],
+          [
+            "Item",
+            "Bose QuietComfort Ultra headphones"
+          ],
+          [
+            "Flight",
+            "AS 2240"
+          ],
+          [
+            "Where on board",
+            "Seat 14C"
+          ],
+          [
+            "When",
+            "Mon, Feb 1, 2027, 8:00 AM–9:00 AM"
+          ],
+          [
+            "If found",
+            "Ship it to me"
+          ],
+          [
+            "Filing this report",
+            "Free"
+          ],
+          [
+            "Shipping",
+            "$15.95 per item when you book it, charged when it ships"
+          ]
+        ],
+        "keyboard": {
+          "tab_in_review": "Submit report",
+          "after_escape": "Submit"
+        },
+        "form_kept": true,
+        "reports_total": {
+          "before": 10,
+          "after_three_reviews": 10
+        }
+      },
+      "absent_text": [
+        "Cost",
+        "Something changed in GateReturn",
+        "changed while you were filling this in"
+      ]
+    },
+    {
+      "n": 88,
+      "workflow": "W1",
+      "kind": "review",
+      "name": "airline-fee-390",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/airline/report",
+      "action": "Close the review with Escape, resize the browser to 390 x 844 and click \"Submit\".",
+      "expected": "The whole review fits the phone screen; \"$15.95 per item when you book it, charged when it ships\" wraps over 4 lines in its column with nothing cut off or overlapping, and nothing scrolls sideways (MCP column).",
+      "checked_text": [
+        "Review your lost report",
+        "Filing this report",
+        "$15.95 per item when you book it, charged when it ships"
+      ],
+      "screenshot": "88-W1-airline-fee-390.png",
+      "sha256": "16bb349596d5c204c0b3aa96482d533821b61d1e6494f7bff1e3240eacfc1646",
+      "version": {
+        "epoch": 1,
+        "revision": 43
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 390x844",
+      "mcp": {
+        "rows": [
+          [
+            "Handled by",
+            "Airline Cabin Property"
+          ],
+          [
+            "Item",
+            "Bose QuietComfort Ultra headphones"
+          ],
+          [
+            "Flight",
+            "AS 2240"
+          ],
+          [
+            "Where on board",
+            "Seat 14C"
+          ],
+          [
+            "When",
+            "Mon, Feb 1, 2027, 8:00 AM–9:00 AM"
+          ],
+          [
+            "If found",
+            "Ship it to me"
+          ],
+          [
+            "Filing this report",
+            "Free"
+          ],
+          [
+            "Shipping",
+            "$15.95 per item when you book it, charged when it ships"
+          ]
+        ],
+        "shipping_lines": 4,
+        "layout": {
+          "page": 390,
+          "viewport": [
+            390,
+            844
+          ],
+          "dialog": {
+            "left": 19,
+            "right": 371,
+            "top": 126,
+            "bottom": 718
+          },
+          "scrolls_sideways": false,
+          "clipped_cells": 0,
+          "overlaps": 0
+        }
+      },
+      "absent_text": [
+        "Cost"
+      ]
+    },
+    {
+      "n": 89,
+      "workflow": "W1",
+      "kind": "confirmation",
+      "name": "airline-fee-filed",
+      "run": "gatereturn-walkthrough-3",
+      "url": "/reports/GR-270202-9947",
+      "action": "Double-click \"Submit report\" in the review.",
+      "expected": "One report is filed (GR-270202-9947, received) with Airline Cabin Property and \"Ship it to me\"; nothing is charged: no return booked, no receipt. The desks' fees are unchanged (MCP column).",
+      "checked_text": [
+        "Report GR-270202-9947 received"
+      ],
+      "screenshot": "89-W1-airline-fee-filed.png",
+      "sha256": "813f9ac2db7a80787141b06ff696f37ad7e4125eba6d24848daa8493244fcf32",
+      "version": {
+        "epoch": 1,
+        "revision": 44
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "reference": "GR-270202-9947",
+        "reports_total": {
+          "before": 10,
+          "after": 11
+        },
+        "desk_id": "airline",
+        "preferred_return": "shipping",
+        "arrangements": 0,
+        "receipts": 0,
+        "desk_fee_cents_after": {
+          "terminal": 1295,
+          "airline": 1595
+        }
+      }
     }
   ],
   "navigation": [
@@ -2925,100 +3265,111 @@
   ],
   "console": [],
   "failed_requests": [],
-  "aborted_on_navigation": [],
+  "aborted_on_navigation": [
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:61818/media/photos/baggage-claim.jpg",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough-3",
+      "url": "http://127.0.0.1:59636/api/call",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
   "page_errors": [],
   "probe_console": [
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:49904/"
+      "url": "http://127.0.0.1:61818/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:49904/"
+      "url": "http://127.0.0.1:61818/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:49904/"
+      "url": "http://127.0.0.1:61818/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:49904/"
+      "url": "http://127.0.0.1:61818/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:49904/"
+      "url": "http://127.0.0.1:61818/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:49904/"
+      "url": "http://127.0.0.1:61818/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:49904/api/call",
+      "url": "http://127.0.0.1:61818/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:49904/api/call",
+      "url": "http://127.0.0.1:61818/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:49904/api/call",
+      "url": "http://127.0.0.1:61818/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:49904/fixtures/minimal.json",
+      "url": "http://127.0.0.1:61818/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:49904/contribution/dataset.json",
+      "url": "http://127.0.0.1:61818/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:49904/fixtures/minimal.json",
+      "url": "http://127.0.0.1:61818/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:58362/api/call",
+      "url": "http://127.0.0.1:55552/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:58362/airline/report"
+      "url": "http://127.0.0.1:55552/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:58362/api/call",
+      "url": "http://127.0.0.1:55552/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:58362/airline/report"
+      "url": "http://127.0.0.1:55552/airline/report"
     }
   ]
 }
