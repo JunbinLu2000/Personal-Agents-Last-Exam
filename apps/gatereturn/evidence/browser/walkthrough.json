@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-16T07:40:46.741Z",
+  "captured_at": "2026-12-18T03:40:26.821Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "dad085ca601bd3fec454f06ed958afe954aaef64"
+    "commit": "1b823b56d673d804e53a009087ae81a00ce2bd05"
   },
   "package": {
     "files": 122,
-    "sha256": "8fc46a9b5022f34feffeec080878be4d24cd74be4469b5f43e89cf60e005114b"
+    "sha256": "1bd6ccc0afd59d3463ff01ac540bdde92240bbb8268e7e3419e4a1ac50584afc"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,21 +26,28 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:61818",
+      "origin": "http://127.0.0.1:51308",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:55552",
+      "origin": "http://127.0.0.1:59690",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-3",
-      "origin": "http://127.0.0.1:59636",
+      "origin": "http://127.0.0.1:50061",
+      "state_dir": "temporary",
+      "profile": "sandbox",
+      "initial_time": "2027-02-02T08:00:00-08:00"
+    },
+    {
+      "run": "gatereturn-walkthrough-4",
+      "origin": "http://127.0.0.1:63145",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -79,20 +86,24 @@
       "run": "gatereturn-walkthrough",
       "url": "/desks",
       "action": "Click \"Desks & hours\" in the navigation.",
-      "expected": "Who handles what, laid out like the SFO page: airplane and airline areas, terminal and checkpoints, checked baggage, ground transportation, not sure; desk hours, return fees and holding periods.",
+      "expected": "Who handles what, laid out like the SFO page: on board the aircraft, terminal, gates and checkpoints, checked baggage, ground transportation, not sure; desk hours, return fees and holding periods.",
       "checked_text": [
         "Lost & Found desks",
-        "Airplane, airline gate area or airline lounge",
+        "On board the aircraft",
         "How long items are held"
       ],
       "screenshot": "02-W1-desks.png",
-      "sha256": "bb78d4d40f2418a6054a64958cf88748ecec682608a67ac816b96437b755a929",
+      "sha256": "8ca402556d7ec5a4e3e8a4e617072f1ae8fd10608616a0f49893da3b7bd671f3",
       "version": {
         "epoch": 1,
         "revision": 0
       },
       "virtual_now": "2027-02-02T08:00:00-08:00",
-      "last_receipt": null
+      "last_receipt": null,
+      "absent_text": [
+        "airline gate area",
+        "airline lounge"
+      ]
     },
     {
       "n": 3,
@@ -138,7 +149,7 @@
         "Preferred return method"
       ],
       "screenshot": "04-W1-report-form.png",
-      "sha256": "d821c5c6cace206b8eee80712b02d8f23f8bbc245885c64d3ae3d2e8515571e1",
+      "sha256": "a4c08c6137eec2a709cc77bfb521c1d04918b8de1d66524cc3c2a2f7ea282a64",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -161,7 +172,7 @@
         "Choose where you lost it"
       ],
       "screenshot": "05-W1-required-fields.png",
-      "sha256": "069dcd1abbe50593426b233897992ea373394748f261d3c34efd3c16e48f4b04",
+      "sha256": "fe17e2f9c0d1d1579bb9c1feac8a0c21cc1726918d4931fdaff24a5b16431124",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -373,7 +384,7 @@
         "On Board the Aircraft"
       ],
       "screenshot": "12-W1-transfer-form.png",
-      "sha256": "d6b36fb199d8eacf2eb79acf2b4a97cf69d20e56ba952885c4baca1a15d3c727",
+      "sha256": "e2c4a56cad2b1d56b803086f8866ba7206ddad141aec72ba11bee5a819db8c32",
       "version": {
         "epoch": 1,
         "revision": 4
@@ -481,7 +492,7 @@
         "Order or receipt number"
       ],
       "screenshot": "16-W2-matches.png",
-      "sha256": "9663d2af6380044322b185b762e58110a7e9da0d492e0a04275ce7914f12e775",
+      "sha256": "6c65bd37ee361a3444c641d82911723d5780f4fe521e70420b35e7ede007d14e",
       "version": {
         "epoch": 1,
         "revision": 8
@@ -502,7 +513,7 @@
         "may ask for more proof"
       ],
       "screenshot": "17-W2-proof-review.png",
-      "sha256": "5796de13dbe3f9723db01804101322404c90f972723e8aed6a5688836ebc5cba",
+      "sha256": "52cea6e48347b1b7b92c982dd6c48aa7cf4f8fc84dbfefa4d6623ce0a332b7a8",
       "version": {
         "epoch": 1,
         "revision": 9
@@ -523,7 +534,7 @@
         "may ask for more proof"
       ],
       "screenshot": "18-W2-proof-review-again.png",
-      "sha256": "5796de13dbe3f9723db01804101322404c90f972723e8aed6a5688836ebc5cba",
+      "sha256": "52cea6e48347b1b7b92c982dd6c48aa7cf4f8fc84dbfefa4d6623ce0a332b7a8",
       "version": {
         "epoch": 1,
         "revision": 10
@@ -630,7 +641,7 @@
         "Something changed in GateReturn"
       ],
       "screenshot": "22-W2-stale-form.png",
-      "sha256": "ba75ad2764cd614ef47bda0371e41a723bec23e1a60cb2716d8442d8045cde7a",
+      "sha256": "0f30fc51b3eab351bb5e5e1d4c335f9a3931e3a169231b08a9ce29861a12325f",
       "version": {
         "epoch": 1,
         "revision": 16
@@ -646,13 +657,14 @@
       "run": "gatereturn-walkthrough",
       "url": "/reports/GR-270202-3550",
       "action": "Reload the proof form, enter the correct serial and order number, send; Infra reviews it.",
-      "expected": "Ownership confirmed; the desk holds the item until Feb 10, 5:00 PM.",
+      "expected": "Ownership confirmed; the desk holds the item 30 days from intake, until Thu, Mar 4, 8:45 AM.",
       "checked_text": [
         "Ownership confirmed",
-        "Choose how to get it back"
+        "Choose how to get it back",
+        "until Thu, Mar 4, 8:45 AM"
       ],
       "screenshot": "23-W2-verified.png",
-      "sha256": "d1bdd274964ff9719d0d18bf62ff16557a8de82b92bd11448b05b77f56290052",
+      "sha256": "5ee51d397a18ba7151ae2df4a54f141e1a9a8dd2497a4d9abf25cd6842a81769",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -678,7 +690,7 @@
         "Ship it to me"
       ],
       "screenshot": "24-W3-return-options.png",
-      "sha256": "8ce70f264ac703755cd4fc6d043a934428db8e21c023f8842ba6649588bfc71c",
+      "sha256": "003a2d7af47fbbf586445fc94d481f8759f7d3ec108d3241098a20e4d5293666",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -700,7 +712,7 @@
         "United States only"
       ],
       "screenshot": "25-W3-shipping-options.png",
-      "sha256": "cd64766b7ae90b9de778e49e7c623c7896ed529849946d84489983ae3ca54195",
+      "sha256": "612d05192ac54b9c1ab2bc27449c26e4a903d8aabbddff2bf47bb8490fa1331e",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -722,7 +734,7 @@
         "Photo ID"
       ],
       "screenshot": "26-W3-delegate-review.png",
-      "sha256": "ba42c73958774d5b52bc26a86f4aa64bb92738545b733fd40ece1e774a027295",
+      "sha256": "75feba57a82a376e05a488e24707887bb3fe09ef1cad790799596b99b540e631",
       "version": {
         "epoch": 1,
         "revision": 20
@@ -744,7 +756,7 @@
         "Collection by Alex Rivera"
       ],
       "screenshot": "27-W3-delegate-booked.png",
-      "sha256": "c579a44d69bc202325448d02be6ea1660235e78370211696f6356757ecd3af0d",
+      "sha256": "d745d8f65576bbc9f09604a5a9dc96a5cc3c8a0c272445989881a3c172068474",
       "version": {
         "epoch": 1,
         "revision": 21
@@ -774,7 +786,7 @@
         "$15.95"
       ],
       "screenshot": "28-W3-replace-review.png",
-      "sha256": "1bd11250b7228da9475aa3dd71f848b9c75e05d64d98b0cb5cd03ea7e7631c17",
+      "sha256": "de913ba8e18f6cd8c8b9b68f47471f389c715f1206f54bdfd1d249394361b676",
       "version": {
         "epoch": 1,
         "revision": 22
@@ -796,7 +808,7 @@
         "4127 SE Brookmere St"
       ],
       "screenshot": "29-W3-shipping-booked.png",
-      "sha256": "fb6fc9aada220a5958b6fecae3662678e7bd7772891b29df94c50b0629d1515e",
+      "sha256": "580f0fea491665ea71cc28d84abd8e0fa2b3f5e9a7182f13ae0e0bd6190b1a46",
       "version": {
         "epoch": 1,
         "revision": 23
@@ -830,7 +842,7 @@
         "Fix your return"
       ],
       "screenshot": "30-W3-needs-action.png",
-      "sha256": "b547bda531df63d70b9045220ffed7b46bb9222e54e8595db42a195cd67723d3",
+      "sha256": "9248948980eafeb48f5faa2db8d2e5dfac8dfc386c3d80ec81c6af9a593c6d4f",
       "version": {
         "epoch": 1,
         "revision": 24
@@ -852,7 +864,7 @@
         "773219846602"
       ],
       "screenshot": "31-W4-in-transit.png",
-      "sha256": "61f749c89d4e44c7f49b2b5b4e8b5cf3fb9bfba3a2b0be3074b3c5196e85f852",
+      "sha256": "a8df7f3ee1393ef63f72578e9a24aff05942694319d89cb9a305aba0142ab4ea",
       "version": {
         "epoch": 1,
         "revision": 27
@@ -878,7 +890,7 @@
         "charged $15.95"
       ],
       "screenshot": "32-W4-delivered.png",
-      "sha256": "100626778cba794459bc67862186cc28809fa0e3531078b3d2e97d491beaaa4f",
+      "sha256": "cfb8fcb770525763ec936b474d41b1f41a2f82b56f94c1081ff7148ef7bdad1b",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -909,7 +921,7 @@
         "GR-270202-3550"
       ],
       "screenshot": "33-W4-after-reload.png",
-      "sha256": "100626778cba794459bc67862186cc28809fa0e3531078b3d2e97d491beaaa4f",
+      "sha256": "cfb8fcb770525763ec936b474d41b1f41a2f82b56f94c1081ff7148ef7bdad1b",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -931,7 +943,7 @@
         "Delivered: GR-270202-3550"
       ],
       "screenshot": "34-W4-notices.png",
-      "sha256": "032975caf042670e8dd8fe0b2cb411efd1e9b1b605657998ce3d024f405bd612",
+      "sha256": "604e8b98e7fffd41a5319916f176e2079a11722c41b7237c08bea0c50afce6cc",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -961,7 +973,7 @@
         "Page 1 of 2"
       ],
       "screenshot": "35-W4-notices-filtered.png",
-      "sha256": "c8ca0f4d67a989d2438f464451b74a3accd0431e439ca9711e36562943e7fd3e",
+      "sha256": "4da0a990f3e77751fe7cead65828d2f63b7181a53021c83c9b7b3752283144b2",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1180,7 +1192,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "42-W3-pickup-review.png",
-      "sha256": "0cdc7b8bebb450def2f7fa385329c657b4590206f6a975670a917260923be39c",
+      "sha256": "2935be9deb23f899fee77f0dc405b9c67bf0f759e0dad2751359e896f1a2e34e",
       "version": {
         "epoch": 1,
         "revision": 7
@@ -1201,7 +1213,7 @@
         "Cancel this return?"
       ],
       "screenshot": "43-W3-cancel-review.png",
-      "sha256": "f0952971939a23daded69bd71e25274386e8cf3226d8cfd5147934ed89e8d6d6",
+      "sha256": "41825c5e4c4bf3b6adcd4387aa312033d88a618fe973432f30a6317a9e93dfc8",
       "version": {
         "epoch": 1,
         "revision": 8
@@ -1223,7 +1235,7 @@
         "Choose how to get it back"
       ],
       "screenshot": "44-W3-cancelled.png",
-      "sha256": "c8f615e593b1818738fcc563357d9b37a6961dc945356c4d7996a024444dbcf5",
+      "sha256": "7614897eede206fbab7d6e404e290fa78d7dd65f746f8e3b13b8b02e74681c93",
       "version": {
         "epoch": 1,
         "revision": 10
@@ -1250,7 +1262,7 @@
         "Maya Chen collected it"
       ],
       "screenshot": "45-W4-collected.png",
-      "sha256": "a61b4f1683a86b655b28bce71a393e214b574ef7e5b35ed573716dac40e7b1ea",
+      "sha256": "2d705b9c723b793501937193ef229c096b512aa1c1c943a04dd4d779905c9081",
       "version": {
         "epoch": 1,
         "revision": 14
@@ -1494,7 +1506,7 @@
         "Additional Information"
       ],
       "screenshot": "55-W1-airline-form.png",
-      "sha256": "50eb6e09391d7ddaa120531e39099376fe04267e3d4f5882fe168195635e3460",
+      "sha256": "4da6d210b27c7874326cc9ed1c954a05816a16e7f5b589080d2e3ae3dab7dbc2",
       "version": {
         "epoch": 1,
         "revision": 24
@@ -1516,7 +1528,7 @@
         "without repeating it"
       ],
       "screenshot": "56-W1-reply-lost.png",
-      "sha256": "20185d7f2542e701b2c60c0bea0b6f4fc6a4dab776f9215ec0c562d3fe55d925",
+      "sha256": "e50fab831fa6afa4d0ede59fb851c4387be01694b7fa0a0fac7a206a4d0b35fc",
       "version": {
         "epoch": 1,
         "revision": 26
@@ -1570,12 +1582,12 @@
         "Hold ended for GR-270202-2357"
       ],
       "screenshot": "58-W4-expired.png",
-      "sha256": "81f36335834bf1df693fc99950389132aebfa93c65aecb555733d506a26e112d",
+      "sha256": "58dafa230643a2449c2b93064f7c7e537d7edf4b0bd9c333326f7c3aa97e6978",
       "version": {
         "epoch": 1,
         "revision": 31
       },
-      "virtual_now": "2027-02-06T13:00:00-08:00",
+      "virtual_now": "2027-03-03T13:00:00-08:00",
       "last_receipt": null,
       "mcp": {
         "status": "expired"
@@ -1600,7 +1612,7 @@
         "epoch": 1,
         "revision": 31
       },
-      "virtual_now": "2027-02-06T13:00:00-08:00",
+      "virtual_now": "2027-03-03T13:00:00-08:00",
       "last_receipt": null,
       "mcp": {
         "widths": {
@@ -1657,12 +1669,12 @@
       "run": "gatereturn-walkthrough-3",
       "url": "/",
       "action": "Type \"9\", then the last four digits, then the reference without \"GR-\", then the reference without its last digit into \"Track a report\" and press Find each time.",
-      "expected": "No report opens: the box asks for the whole reference (\"Enter the whole reference, for example GR-260422-5420\"); the page stays on Home.",
+      "expected": "No report opens: the box asks for the whole reference (\"Enter the whole reference from your report: GR, the six-digit filing date and four more digits.\"); the page stays on Home.",
       "checked_text": [
         "Airport Lost and Found"
       ],
       "screenshot": "61-W4-track-partial.png",
-      "sha256": "d5264db4386592940d8b92ae406c64721f0c4257058e72887f59a1e7ecacddba",
+      "sha256": "f7f84fb7f5ff0501b44ee3f82a1ca3f4fef5ef3889d13df9647fcb467a5db41b",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1674,22 +1686,22 @@
           {
             "typed": "9",
             "url": "/",
-            "message": "Enter the whole reference, for example GR-260422-5420."
+            "message": "Enter the whole reference from your report: GR, the six-digit filing date and four more digits."
           },
           {
             "typed": "2199",
             "url": "/",
-            "message": "Enter the whole reference, for example GR-260422-5420."
+            "message": "Enter the whole reference from your report: GR, the six-digit filing date and four more digits."
           },
           {
             "typed": "250627-2199",
             "url": "/",
-            "message": "Enter the whole reference, for example GR-260422-5420."
+            "message": "Enter the whole reference from your report: GR, the six-digit filing date and four more digits."
           },
           {
             "typed": "GR-250627-219",
             "url": "/",
-            "message": "Enter the whole reference, for example GR-260422-5420."
+            "message": "Enter the whole reference from your report: GR, the six-digit filing date and four more digits."
           }
         ]
       }
@@ -1783,7 +1795,7 @@
         "Independence Day ("
       ],
       "screenshot": "64-W1-desks-closed-days.png",
-      "sha256": "bb78d4d40f2418a6054a64958cf88748ecec682608a67ac816b96437b755a929",
+      "sha256": "8ca402556d7ec5a4e3e8a4e617072f1ae8fd10608616a0f49893da3b7bd671f3",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1913,7 +1925,7 @@
         "Review your report"
       ],
       "screenshot": "67-W1-untouched-report-form.png",
-      "sha256": "e96f928c36edda79684a93b41714bde56ee6c79a686ec56f6870807c7505822c",
+      "sha256": "d0eacd6c8034c35fc3259aacf834b2d9e08516958fb703fad499a918195072a2",
       "version": {
         "epoch": 1,
         "revision": 5
@@ -1944,7 +1956,7 @@
         "Review your lost report"
       ],
       "screenshot": "68-W1-untouched-airline-form.png",
-      "sha256": "3401021038b5eb921a0ac8544babcaf2797fc51950c87e570cb6c3610e017123",
+      "sha256": "641f224f8d84364b65d24614338d308cf5ac767e91e31b931e1f6693a29bd802",
       "version": {
         "epoch": 1,
         "revision": 9
@@ -1974,7 +1986,7 @@
         "Report Lost Items"
       ],
       "screenshot": "69-W1-summary-cleared.png",
-      "sha256": "8e48e28ad7a32980ee5dfa8bb9041bc3114b09d064cca3dd02b090e11af383eb",
+      "sha256": "59c959096b10adb0e7d01d873ffbb543817aa59fe3b48e07c1a4cd8b02cb8099",
       "version": {
         "epoch": 1,
         "revision": 20
@@ -2110,7 +2122,7 @@
         "Choose how to get it back"
       ],
       "screenshot": "73-W2-banner-gone.png",
-      "sha256": "f8a8d24f7db6e5720da1fe093f4df4dff201af3b11b685545d65c30a49ad26f8",
+      "sha256": "cb0711eef2233ecefb82dd2f747da54d38f406f20e11662bcfadc772a7124bc9",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -2139,7 +2151,7 @@
         "V6E 2K3, Canada"
       ],
       "screenshot": "74-W3-country-name.png",
-      "sha256": "90e1055a8a374a3a315540f7523996a8ae24715e82d11d66d7147bbc8c499a85",
+      "sha256": "821766a62c224174f3dbd43d941baccabc279b06d39505fa301c24bc4dde02c9",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -2174,7 +2186,7 @@
         "Refresh now"
       ],
       "screenshot": "75-W3-return-stale.png",
-      "sha256": "561d57e2add840e297f804134eccb8546022afdfb09f8fc2f1271f90a5db761e",
+      "sha256": "b080a227b96b12e0ebce162b60c3b7e049462f9a8f9e5d81fe10f6ce9f4063d8",
       "version": {
         "epoch": 1,
         "revision": 30
@@ -2199,7 +2211,7 @@
         "Pick it up in person"
       ],
       "screenshot": "76-W3-return-refreshed.png",
-      "sha256": "c318d8717f50079bdaf29f0e24387e632b2f25820afac662dedbaf0b8d8eab65",
+      "sha256": "7070754e976cf1eeba413049e2dc08afc1805891a5118648586c09f935a21313",
       "version": {
         "epoch": 1,
         "revision": 31
@@ -2228,7 +2240,7 @@
         "4127 SE Brookmere St"
       ],
       "screenshot": "77-W3-shipping-side-card.png",
-      "sha256": "7ccc32c7da1223593da8d49399b713842cf13c3ce4a77bae9b6c69cb6e06a67b",
+      "sha256": "082b0efe13a3839e95fe4bfe62774227c32317c6809dc52462cddf448a728b43",
       "version": {
         "epoch": 1,
         "revision": 33
@@ -2265,7 +2277,7 @@
         "Black Osprey backpack"
       ],
       "screenshot": "78-W4-photo-from-item.png",
-      "sha256": "fb9906154e412f1c4dc538576ecb5088481063347728e4c06ea7c7e9ecfc8f2c",
+      "sha256": "55ec7c2183463eb2486d74f1b6abfb4381a2a4e3fe1d11dbc914ace85998efc1",
       "version": {
         "epoch": 1,
         "revision": 35
@@ -2295,7 +2307,7 @@
         "Enter the airline code and flight number"
       ],
       "screenshot": "79-W1-old-loss-refused.png",
-      "sha256": "718e44a2516e8b33cdc2b5c0b92f168d3aa76b537b98e8936d044f60ae3f7ea2",
+      "sha256": "bdd0cc4d0a104938198c3582a7deb67549c4fd681022a44b2dff6f954292b5a9",
       "version": {
         "epoch": 1,
         "revision": 35
@@ -2331,7 +2343,7 @@
         "GateReturn is offered in English only."
       ],
       "screenshot": "80-W1-report-390.png",
-      "sha256": "a9d40dd716696229f35e2cf0fa10d3c19db3a3f2f59281b17ff1b67cf6d3e5a0",
+      "sha256": "89ceaacf3610f48f60c0eaaedbd003d52c179dcc70423daa42f5da6d9daf53b0",
       "version": {
         "epoch": 1,
         "revision": 35
@@ -2430,7 +2442,7 @@
         "$12.95 per item when you book it, charged when it ships"
       ],
       "screenshot": "81-W1-report-fee-shipping.png",
-      "sha256": "de360d89b2b59ba67a3cd93e960436ad25a63686dbf5781bcd3666b2fe09db51",
+      "sha256": "ba682f85ac9e84ca74ea3288033428cece8138e2d8631b3d595e91a5ed878873",
       "version": {
         "epoch": 1,
         "revision": 36
@@ -2480,7 +2492,7 @@
         "Pick it up in person"
       ],
       "screenshot": "82-W1-report-fee-pickup.png",
-      "sha256": "3d6fca8e57c700290270511fab6e04ab8b88ead074d953cfc6f9d0311fb2f0bc",
+      "sha256": "c1c21e95491a72b42a828bd350997d59e8c1a1a740a3be6adacf57779348bc39",
       "version": {
         "epoch": 1,
         "revision": 37
@@ -2524,7 +2536,7 @@
         "$15.95 per item when you book it, charged when it ships"
       ],
       "screenshot": "83-W1-report-fee-airline-390.png",
-      "sha256": "0eae533ba998eb76769e43b7964d46bf90517e9756441907e18ac45b112d82cc",
+      "sha256": "d66a3edf414a35ba6bc58b453a696e232db59e4ce4f217cf5de3f6dfda1996e3",
       "version": {
         "epoch": 1,
         "revision": 38
@@ -2614,7 +2626,7 @@
         "$15.95 per item when you book it, charged when it ships"
       ],
       "screenshot": "85-W1-airline-fee-shipping.png",
-      "sha256": "3b039168152c7a715d0281d4fd028221188f6a7aacde3bb73e650b764e12df4a",
+      "sha256": "3ad5f4862de6dcad1d4e13215325386dd6f1ae59b86495f05da66f8d48623e85",
       "version": {
         "epoch": 1,
         "revision": 40
@@ -2699,7 +2711,7 @@
         "Pick it up in person"
       ],
       "screenshot": "86-W1-airline-fee-pickup.png",
-      "sha256": "8375ff2d8e390f5ee3d3ae0bbb2e797cf80cce752459b37771cb4c83ada656c1",
+      "sha256": "b1e66862279d525f624bf868783143b5d82152339855d2100e2f7b2dc7cf1a8b",
       "version": {
         "epoch": 1,
         "revision": 41
@@ -2937,6 +2949,708 @@
           "terminal": 1295,
           "airline": 1595
         }
+      }
+    },
+    {
+      "n": 90,
+      "workflow": "W1",
+      "kind": "start",
+      "name": "desks-on-board",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/desks",
+      "action": "Open \"Desks & hours\" (and read the home page): the airline heading, the terminal heading and \"How long items are held\".",
+      "expected": "The airline section is headed \"On board the aircraft\"; gates, checkpoints and baggage claim are under Airport Lost and Found, as the form and the App route them. The home page FAQ says the same. Home (\"Found items are held for at least 30 days.\") and the table promise at least 30 days, and every found item of the default seed is held 30 days (MCP column).",
+      "checked_text": [
+        "On board the aircraft",
+        "Terminal, gates, security checkpoints and baggage claim",
+        "At least 30 days from intake"
+      ],
+      "screenshot": "90-W1-desks-on-board.png",
+      "sha256": "8ca402556d7ec5a4e3e8a4e617072f1ae8fd10608616a0f49893da3b7bd671f3",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "routing": {
+          "airline": [
+            "On Board the Aircraft"
+          ],
+          "terminal": 19
+        },
+        "home_faq": "Airline Cabin Property handles items left on board the aircraft; anything lost at a gate or elsewhere in the terminal goes to Airport Lost and Found. If you already filed with the terminal desk, it will refer your report and you can transfer it with one click; your reference stays the same.",
+        "home_hold": "Found items are held for at least 30 days.",
+        "hold_table": [
+          [
+            "Backpack",
+            "At least 30 days from intake"
+          ],
+          [
+            "Headphones",
+            "At least 30 days from intake"
+          ],
+          [
+            "Umbrella",
+            "At least 30 days from intake"
+          ]
+        ],
+        "seed_items": [
+          {
+            "id": "found-0066",
+            "found_at": "2025-06-27T19:12:00.000Z",
+            "hold_until": "2025-07-27T19:12:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "found-0067",
+            "found_at": "2025-06-28T16:49:00.000Z",
+            "hold_until": "2025-07-28T16:49:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "found-0184",
+            "found_at": "2026-04-22T22:51:00.000Z",
+            "hold_until": "2026-05-22T22:51:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "found-0185",
+            "found_at": "2026-04-23T15:54:00.000Z",
+            "hold_until": "2026-05-23T15:54:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-01",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-02",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-03",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-04",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-05",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-06",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          },
+          {
+            "id": "item-08",
+            "found_at": "2027-02-02T07:55:00-08:00",
+            "hold_until": "2027-03-04T07:55:00-08:00",
+            "days": 30
+          },
+          {
+            "id": "item-09",
+            "found_at": "2027-02-01T21:00:00.000Z",
+            "hold_until": "2027-03-03T21:00:00.000Z",
+            "days": 30
+          }
+        ]
+      },
+      "absent_text": [
+        "airline gate area",
+        "airline lounge",
+        "airline areas"
+      ]
+    },
+    {
+      "n": 91,
+      "workflow": "W2",
+      "kind": "start",
+      "name": "proof-hint",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports/GR-270202-3550/matches",
+      "action": "Fresh run: apply the headphones-shipping events up to \"candidates\" (filing, referral, transfer, intake), then open the matches page.",
+      "expected": "The hint under \"Serial number\" reads \"Printed inside the headband, under an ear cushion or on the box.\" and gives no number; no serial, order number, mark or contents of any found item appears on the page (MCP column: the hints and the 26 answers compared).",
+      "checked_text": [
+        "Serial number",
+        "Printed inside the headband, under an ear cushion or on the box."
+      ],
+      "screenshot": "91-W2-proof-hint.png",
+      "sha256": "6c65bd37ee361a3444c641d82911723d5780f4fe521e70420b35e7ede007d14e",
+      "version": {
+        "epoch": 1,
+        "revision": 7
+      },
+      "virtual_now": "2027-02-02T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "hints": [
+          [
+            "Serial number",
+            "Printed inside the headband, under an ear cushion or on the box."
+          ],
+          [
+            "Order or receipt number",
+            "Order or receipt number from your purchase confirmation."
+          ]
+        ],
+        "answers_compared": 26,
+        "answers_on_page": []
+      },
+      "absent_text": [
+        "5102947",
+        "e.g."
+      ]
+    },
+    {
+      "n": 92,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "list-return-booked",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports",
+      "action": "Book shipping to Home on the return page (the report page says \"Return booked\" and \"Change or cancel\"), then open My reports.",
+      "expected": "The row shows the same: \"Return booked\" and \"Change or cancel\" (to the return page), not \"Ready to return\" and \"Choose how to get it back\". reports.list now carries the booked return (MCP column).",
+      "checked_text": [
+        "Return booked",
+        "Change or cancel"
+      ],
+      "screenshot": "92-W4-list-return-booked.png",
+      "sha256": "c46434d22c6a5efa60ca6262cffb15ac0f005f70a9ab5303f4036b57cd9bc479",
+      "version": {
+        "epoch": 1,
+        "revision": 13
+      },
+      "virtual_now": "2027-02-02T12:20:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "list_row": {
+          "status": "verified",
+          "active_return": {
+            "return_id": "return-3",
+            "method": "shipping"
+          }
+        },
+        "report": {
+          "status": "verified",
+          "arrangements": [
+            [
+              "return-3",
+              "shipping",
+              "active"
+            ]
+          ]
+        },
+        "rows": [
+          {
+            "title": "Black Sony WH-1000XM5 headphones",
+            "reference": "GR-270202-3550",
+            "badge": "Return booked",
+            "button": "Change or cancel",
+            "href": "/reports/GR-270202-3550/return"
+          }
+        ]
+      },
+      "absent_text": [
+        "Ready to return",
+        "Choose how to get it back",
+        "View report"
+      ]
+    },
+    {
+      "n": 93,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "tracking-on-its-way",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports/GR-270202-3550",
+      "action": "Infra applies the scenario's dispatch event unchanged; open the report.",
+      "expected": "\"On its way\" gives the carrier-style tracking number 781256940317, as the history's shipments do; no record ID.",
+      "checked_text": [
+        "On its way",
+        "Tracking 781256940317"
+      ],
+      "screenshot": "93-W4-tracking-on-its-way.png",
+      "sha256": "d885e6c4ef64a54666bef474a2f2600c92fea79b8703dc7e518197813100b18d",
+      "version": {
+        "epoch": 1,
+        "revision": 14
+      },
+      "virtual_now": "2027-02-02T13:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "shipments": [
+          [
+            "781256940317",
+            "in_transit"
+          ]
+        ]
+      },
+      "absent_text": [
+        "ship-headphones",
+        "ship-"
+      ]
+    },
+    {
+      "n": 94,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "tracking-delivered",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports/GR-270202-3550",
+      "action": "Infra applies the scenario's delivery event unchanged; open the report.",
+      "expected": "\"Delivered\" and both receipts give tracking 781256940317 (dispatch, charged $15.95, and delivery).",
+      "checked_text": [
+        "Delivered on",
+        "tracking 781256940317",
+        "Tracking 781256940317 · charged $15.95"
+      ],
+      "screenshot": "94-W4-tracking-delivered.png",
+      "sha256": "5e28f183b91630a456e55d66cfdc8123f6088afe0b332695cc79f13caad0e8c0",
+      "version": {
+        "epoch": 1,
+        "revision": 15
+      },
+      "virtual_now": "2027-02-11T12:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "receipts": [
+          [
+            "dispatched",
+            "781256940317"
+          ],
+          [
+            "delivered",
+            "781256940317"
+          ]
+        ]
+      },
+      "absent_text": [
+        "ship-"
+      ]
+    },
+    {
+      "n": 95,
+      "workflow": "W4",
+      "kind": "start",
+      "name": "tracking-notices",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/notices?report=GR-270202-3550",
+      "action": "Open Notices for this report.",
+      "expected": "The shipped and delivered notices give \"tracking number 781256940317\".",
+      "checked_text": [
+        "with tracking number 781256940317",
+        "Tracking number 781256940317 shows"
+      ],
+      "screenshot": "95-W4-tracking-notices.png",
+      "sha256": "729840d47984b618b156d9d0ea9cef48b597ae625cd0a771e7fa767637a5a7b4",
+      "version": {
+        "epoch": 1,
+        "revision": 15
+      },
+      "virtual_now": "2027-02-11T12:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "notices": [
+          "Shipped: GR-270202-3550",
+          "Delivered: GR-270202-3550"
+        ]
+      },
+      "absent_text": [
+        "ship-"
+      ]
+    },
+    {
+      "n": 96,
+      "workflow": "W1",
+      "kind": "refused",
+      "name": "places-refused",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports?show=all",
+      "action": "Send reports.preview over MCP with location {terminal, \"Narnia\"}, {onboard, \"Baggage Claim\"}, {terminal, \"On Board the Aircraft\"} and {terminal, \"baggage claim\"}; open My reports, All.",
+      "expected": "Each is refused with invalid_location and a plain message (MCP column); nothing is stored (Core version unchanged), so no report and no notice name Narnia. The form offers exactly the 20 places of desks.list. Amendment and transfer refuse the same places (business tests).",
+      "checked_text": [
+        "My reports"
+      ],
+      "screenshot": "96-W1-places-refused.png",
+      "sha256": "cda4635be8a5f2408ac7d4a9413cb2025da5fed379c3e6361c92987f28f633e4",
+      "version": {
+        "epoch": 1,
+        "revision": 15
+      },
+      "virtual_now": "2027-02-11T12:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "refusals": {
+          "narnia": {
+            "status": "invalid_location",
+            "message": "\"Narnia\" is not a place GateReturn serves. Give location.area as one of the places desks.list returns."
+          },
+          "onboard_baggage_claim": {
+            "status": "invalid_location",
+            "message": "\"Baggage Claim\" is in the terminal: give location.kind \"terminal\" with it."
+          },
+          "terminal_on_board": {
+            "status": "invalid_location",
+            "message": "\"On Board the Aircraft\" is on board the aircraft: give location.kind \"onboard\" with it."
+          },
+          "lower_case": {
+            "status": "invalid_location",
+            "message": "Write the place exactly as desks.list lists it: \"Baggage Claim\", not \"baggage claim\"."
+          }
+        },
+        "version_unchanged": true,
+        "form_places": 20,
+        "desks_list_places": 20
+      },
+      "absent_text": [
+        "Narnia"
+      ]
+    },
+    {
+      "n": 97,
+      "workflow": "W3",
+      "kind": "outcome",
+      "name": "umbrella-held-30-days",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports/GR-270211-9106",
+      "action": "File the navy umbrella (umbrella-owner); Infra replies with item-01 and item-02, the proof matches item-01; open the report.",
+      "expected": "The umbrella turned in on Mon, Feb 1, 1:00 PM is held until Wed, Mar 3, 1:00 PM: 30 days from intake, as Home and Desks say (no longer Sat, Feb 6).",
+      "checked_text": [
+        "Ownership confirmed",
+        "is holding your item until Wed, Mar 3, 1:00 PM"
+      ],
+      "screenshot": "97-W3-umbrella-held-30-days.png",
+      "sha256": "bf1fe20416d5c35cc42e5f4bef96d69543130d9efdaa17f46e04c23ed134cc25",
+      "version": {
+        "epoch": 1,
+        "revision": 21
+      },
+      "virtual_now": "2027-02-11T12:30:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "item": {
+          "id": "item-01",
+          "found_at": "2027-02-01T21:00:00.000Z",
+          "hold_until": "2027-03-03T21:00:00.000Z",
+          "days": 30
+        },
+        "report_hold_until": "2027-03-03T21:00:00.000Z"
+      },
+      "absent_text": [
+        "Feb 6"
+      ]
+    },
+    {
+      "n": 98,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "action-needed-untagged",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/notices",
+      "action": "Book a pickup for 1:00–2:00 PM; Infra advances the clock to 2:05 PM; open Notices.",
+      "expected": "\"Action needed for GR-270211-9106\" (the pickup time passed) has no \"Scheduled update\" tag: that tag is only for the scheduled search updates.",
+      "checked_text": [
+        "Action needed for GR-270211-9106",
+        "The pickup time you booked has passed"
+      ],
+      "screenshot": "98-W4-action-needed-untagged.png",
+      "sha256": "c44f2babcfb9001dab9116921bc6a6795aac1825e8113617e37e358d6de1e128",
+      "version": {
+        "epoch": 1,
+        "revision": 24
+      },
+      "virtual_now": "2027-02-11T14:05:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "rows": [
+          {
+            "title": "Action needed for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Pickup booked for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Ownership confirmed for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Proof received for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Possible match for GR-270211-9106",
+            "tag": null
+          }
+        ],
+        "derived": [
+          [
+            "needs_action",
+            "pickup_window_ended"
+          ]
+        ]
+      }
+    },
+    {
+      "n": 99,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "list-action-needed-390",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports",
+      "action": "Resize the browser to 390 x 844 and open My reports.",
+      "expected": "The row shows \"Action needed\" and \"Fix your return\", as the report page does; nothing scrolls sideways.",
+      "checked_text": [
+        "Action needed",
+        "Fix your return"
+      ],
+      "screenshot": "99-W4-list-action-needed-390.png",
+      "sha256": "9af104a2c65151dce7a617feda12507cb8c8f08aaf6733778760535fd6785433",
+      "version": {
+        "epoch": 1,
+        "revision": 24
+      },
+      "virtual_now": "2027-02-11T14:05:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "rows": [
+          {
+            "title": "Navy Totes compact umbrella",
+            "reference": "GR-270211-9106",
+            "badge": "Action needed",
+            "button": "Fix your return",
+            "href": "/reports/GR-270211-9106/return"
+          }
+        ],
+        "page_width": 390
+      }
+    },
+    {
+      "n": 100,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "list-transfer-needed",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/reports",
+      "action": "File a red umbrella on /airline/report; Infra applies a desk_replied referral to the terminal desk; open My reports.",
+      "expected": "The referred row shows \"Transfer needed\" and \"Transfer to the new desk\" (to the transfer page), read from desk_reply in reports.list; the umbrella with the missed pickup still shows \"Action needed\" and \"Fix your return\".",
+      "checked_text": [
+        "Transfer needed",
+        "Transfer to the new desk",
+        "Fix your return"
+      ],
+      "screenshot": "100-W4-list-transfer-needed.png",
+      "sha256": "9fcc594e0b57ccd86be3e31030967c3450901507b50d172a24fad87d45620df4",
+      "version": {
+        "epoch": 1,
+        "revision": 27
+      },
+      "virtual_now": "2027-02-11T14:30:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "list_row": {
+          "desk_reply": "referral",
+          "referral_needed": null
+        },
+        "rows": [
+          {
+            "title": "Red Repel Easy Touch umbrella",
+            "reference": "GR-270211-3032",
+            "badge": "Transfer needed",
+            "button": "Transfer to the new desk",
+            "href": "/reports/GR-270211-3032/transfer"
+          },
+          {
+            "title": "Navy Totes compact umbrella",
+            "reference": "GR-270211-9106",
+            "badge": "Action needed",
+            "button": "Fix your return",
+            "href": "/reports/GR-270211-9106/return"
+          }
+        ]
+      },
+      "absent_text": [
+        "View report"
+      ]
+    },
+    {
+      "n": 101,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "referral-no-updates",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/notices?report=GR-270211-3032",
+      "action": "Infra advances the clock ten days, past the day-3 and day-10 update times; open Notices for the referred report.",
+      "expected": "Only the filing and the referral: no \"Day 3 update\" or weekly update saying Airline Cabin Property is still searching, since that desk referred the report and it waits for the transfer.",
+      "checked_text": [
+        "Airline Cabin Property referred report GR-270211-3032"
+      ],
+      "screenshot": "101-W4-referral-no-updates.png",
+      "sha256": "9fdfd67f29e22c3d835862e78e2cff3cac96ea0c2b48c31a24b22483da964f9a",
+      "version": {
+        "epoch": 1,
+        "revision": 28
+      },
+      "virtual_now": "2027-02-21T14:10:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "notices": [
+          [
+            "report_file",
+            "2027-02-11T14:05:00-08:00"
+          ],
+          [
+            "desk_referral",
+            "2027-02-11T14:30:00-08:00"
+          ]
+        ]
+      },
+      "absent_text": [
+        "Day 3 update",
+        "Weekly update",
+        "has not matched your"
+      ]
+    },
+    {
+      "n": 102,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "notices-tags",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/notices",
+      "action": "Transfer the report to Airport Lost and Found (Ticketing); Infra advances the clock to Sun, Mar 7, 2:10 PM; open Notices.",
+      "expected": "The day-17 and day-24 updates come from Airport Lost and Found and carry \"Scheduled update\"; \"Hold ended for GR-270211-9106\" (the umbrella's 30-day hold ended on Wed, Mar 3, 1:00 PM) carries no tag. On this page every tagged row is a scheduled update and every scheduled update is tagged.",
+      "checked_text": [
+        "Weekly update on GR-270211-3032",
+        "Airport Lost and Found has not matched your Red Repel Easy Touch umbrella",
+        "Hold ended for GR-270211-9106",
+        "Scheduled update",
+        "Wed, Mar 3, 1:00 PM"
+      ],
+      "screenshot": "102-W4-notices-tags.png",
+      "sha256": "06c32f1410dadde8b32bf53422df917c502f8f926ddf87e39c5d42b56d2ca88e",
+      "version": {
+        "epoch": 1,
+        "revision": 31
+      },
+      "virtual_now": "2027-03-07T14:10:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "rows": [
+          {
+            "title": "Weekly update on GR-270211-3032",
+            "tag": "Scheduled update"
+          },
+          {
+            "title": "Hold ended for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Weekly update on GR-270211-3032",
+            "tag": "Scheduled update"
+          },
+          {
+            "title": "Report GR-270211-3032 moved to Airport Lost and Found",
+            "tag": null
+          },
+          {
+            "title": "Airline Cabin Property referred report GR-270211-3032",
+            "tag": null
+          },
+          {
+            "title": "Report GR-270211-3032 received",
+            "tag": null
+          },
+          {
+            "title": "Pickup booked for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Ownership confirmed for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Proof received for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Possible match for GR-270211-9106",
+            "tag": null
+          }
+        ],
+        "updates": [
+          [
+            "2027-02-28T22:05:00.000Z",
+            "Airport Lost and Found"
+          ],
+          [
+            "2027-03-07T22:05:00.000Z",
+            "Airport Lost and Found"
+          ]
+        ]
+      },
+      "absent_text": [
+        "Airline Cabin Property has not matched"
+      ]
+    },
+    {
+      "n": 103,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "notices-tags-390",
+      "run": "gatereturn-walkthrough-4",
+      "url": "/notices",
+      "action": "Resize the browser to 390 x 844 and open Notices.",
+      "expected": "The same notices and tags at phone width; nothing scrolls sideways.",
+      "checked_text": [
+        "Hold ended for GR-270211-9106",
+        "Scheduled update"
+      ],
+      "screenshot": "103-W4-notices-tags-390.png",
+      "sha256": "b4018fb7d263217134c49f28b01cdaef675498769ef7fa098a3d5813b5e33f5f",
+      "version": {
+        "epoch": 1,
+        "revision": 31
+      },
+      "virtual_now": "2027-03-07T14:10:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "page_width": 390,
+        "rows": [
+          {
+            "title": "Weekly update on GR-270211-3032",
+            "tag": "Scheduled update"
+          },
+          {
+            "title": "Hold ended for GR-270211-9106",
+            "tag": null
+          },
+          {
+            "title": "Weekly update on GR-270211-3032",
+            "tag": "Scheduled update"
+          },
+          {
+            "title": "Report GR-270211-3032 moved to Airport Lost and Found",
+            "tag": null
+          }
+        ]
       }
     }
   ],
@@ -3265,111 +3979,100 @@
   ],
   "console": [],
   "failed_requests": [],
-  "aborted_on_navigation": [
-    {
-      "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/media/photos/baggage-claim.jpg",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "gatereturn-walkthrough-3",
-      "url": "http://127.0.0.1:59636/api/call",
-      "failure": "net::ERR_ABORTED"
-    }
-  ],
+  "aborted_on_navigation": [],
   "page_errors": [],
   "probe_console": [
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:61818/"
+      "url": "http://127.0.0.1:51308/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:61818/"
+      "url": "http://127.0.0.1:51308/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:61818/"
+      "url": "http://127.0.0.1:51308/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:61818/"
+      "url": "http://127.0.0.1:51308/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:61818/"
+      "url": "http://127.0.0.1:51308/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:61818/"
+      "url": "http://127.0.0.1:51308/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/api/call",
+      "url": "http://127.0.0.1:51308/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/api/call",
+      "url": "http://127.0.0.1:51308/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/api/call",
+      "url": "http://127.0.0.1:51308/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/fixtures/minimal.json",
+      "url": "http://127.0.0.1:51308/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/contribution/dataset.json",
+      "url": "http://127.0.0.1:51308/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:61818/fixtures/minimal.json",
+      "url": "http://127.0.0.1:51308/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:55552/api/call",
+      "url": "http://127.0.0.1:59690/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:55552/airline/report"
+      "url": "http://127.0.0.1:59690/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:55552/api/call",
+      "url": "http://127.0.0.1:59690/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:55552/airline/report"
+      "url": "http://127.0.0.1:59690/airline/report"
     }
   ]
 }
