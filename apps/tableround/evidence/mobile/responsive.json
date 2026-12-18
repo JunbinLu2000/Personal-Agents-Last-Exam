@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-16T06:44:13.439Z",
+  "captured_at": "2026-12-18T08:31:18.642Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "414f0ad47cfd9901967b8a75339bd711d41956a3"
+    "commit": "4229046101d5b2c22d5c269d87cdf3b509c76041"
   },
   "package": {
     "files": 110,
-    "sha256": "1567bccb563ea5a42846bdaec1f5860215a7a858db28ef4ad8e2df6e806e4ad7"
+    "sha256": "09593af2395ffb553b96a1dd98986d36538ecc94ded0f37b30454b3c052cd25e"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -134,6 +134,11 @@
       "event_id": "moss-tries-last-seat",
       "at": "2026-11-04T08:00:00-08:00",
       "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-last-seat",
+      "advance_to": "2026-11-06T18:30:00-08:00",
       "status": "committed"
     },
     {
@@ -3506,7 +3511,7 @@
           "ok": true
         }
       },
-      "sha256": "82c85a23542ef69607e6584946ba2072c9a08a70fae0208484df797cda8f1898"
+      "sha256": "f6e5b5e69814463b6cee44d6748d56e5a5431cad8e1959ea0681eba885180d3a"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -3685,7 +3690,7 @@
           "ok": true
         }
       },
-      "sha256": "b785d142d9eeded9ff02e7455e4f8b246fb341394f8e1103e079c52cea582643"
+      "sha256": "e90fd7b474bba8e8e8bceaccaa9039e07964968eb1d2f5d0f6bc98252524cd32"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -5149,11 +5154,190 @@
       "sha256": "89617d94c3c8b45c79413a7c4e693b8037d74995a1b5f1daacea04b83cad0563"
     },
     {
+      "run": "tableround-mobile-last-seat",
+      "state": "entry-closed-bar",
+      "route": "/league/lantern-nov/register",
+      "view": "register-entry-closed",
+      "heading": "Register for Lantern Table Doubles League, November 2026",
+      "screenshot": "031-entry-closed-bar-register-entry-closed.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 47,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "a5103454a64dc86ffa244260a92968846da01ea8d191f914281a7249b46d0429"
+    },
+    {
       "run": "tableround-mobile-offer",
       "state": "queued",
       "route": "/",
       "heading": "Find a league at Lantern Table",
-      "screenshot": "031-queued-home.png",
+      "screenshot": "032-queued-home.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -5331,7 +5515,7 @@
       "state": "queued",
       "route": "/league/lantern-nov/team",
       "heading": "Lark",
-      "screenshot": "032-queued-team.png",
+      "screenshot": "033-queued-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -5515,7 +5699,7 @@
       "state": "offered",
       "route": "/league/lantern-nov",
       "heading": "Lantern Table Doubles League, November 2026",
-      "screenshot": "033-offered-home.png",
+      "screenshot": "034-offered-home.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -5699,7 +5883,7 @@
       "state": "offered",
       "route": "/league/lantern-nov/team",
       "heading": "Lark",
-      "screenshot": "034-offered-team.png",
+      "screenshot": "035-offered-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -5883,7 +6067,7 @@
       "state": "offered",
       "route": "/league/lantern-nov/event",
       "heading": "Doubles",
-      "screenshot": "035-offered-event.png",
+      "screenshot": "036-offered-event.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -6067,7 +6251,7 @@
       "state": "offer-expired",
       "route": "/league/lantern-nov/team",
       "heading": "Lark",
-      "screenshot": "037-offer-expired-team.png",
+      "screenshot": "038-offer-expired-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -6251,7 +6435,7 @@
       "state": "reschedule",
       "route": "/league/lantern-nov",
       "heading": "Lantern Table Doubles League, November 2026",
-      "screenshot": "038-reschedule-home.png",
+      "screenshot": "039-reschedule-home.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -6435,7 +6619,7 @@
       "state": "reschedule",
       "route": "/league/lantern-nov/team",
       "heading": "Copper",
-      "screenshot": "039-reschedule-team.png",
+      "screenshot": "040-reschedule-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -6619,7 +6803,7 @@
       "state": "reschedule",
       "route": "/league/lantern-nov/event",
       "heading": "Doubles",
-      "screenshot": "040-reschedule-event.png",
+      "screenshot": "041-reschedule-event.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -6803,7 +6987,7 @@
       "state": "invited",
       "route": "/league/lantern-nov/team",
       "heading": "Copper",
-      "screenshot": "043-invited-team.png",
+      "screenshot": "044-invited-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -6987,7 +7171,7 @@
       "state": "mei-accepted",
       "route": "/league/lantern-nov/team",
       "heading": "Copper",
-      "screenshot": "045-mei-accepted-team.png",
+      "screenshot": "046-mei-accepted-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -7171,7 +7355,7 @@
       "state": "locked",
       "route": "/league/lantern-nov",
       "heading": "Lantern Table Doubles League, November 2026",
-      "screenshot": "047-locked-home.png",
+      "screenshot": "048-locked-home.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -7348,14 +7532,14 @@
           "ok": true
         }
       },
-      "sha256": "8606713590222d160337189489e098c05ad5c5c2f34e9e986484ab6ee1a86fab"
+      "sha256": "6bbc31b3fb7eb56eb258db579054fc5b1c7a9841fba4bb21199c4acd25dd9695"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/teams?view=draw",
       "heading": "Teams",
-      "screenshot": "048-locked-teams-view-draw.png",
+      "screenshot": "049-locked-teams-view-draw.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -7532,14 +7716,14 @@
           "ok": true
         }
       },
-      "sha256": "c13ae63a31d49d788ef9b02a3f330899189cfd324a9d7bd955cb400bf0f4ad7c"
+      "sha256": "035e8d6d092fa37ac21aca360147c7c1b24d971df1f4ea161c7b7e1d50ab5832"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/team",
       "heading": "Copper",
-      "screenshot": "049-locked-team.png",
+      "screenshot": "050-locked-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -7716,14 +7900,14 @@
           "ok": true
         }
       },
-      "sha256": "1a28a2cdec39f42c7a2ee20bd0a5f1d85c168e50ca0149c227176f2f5cd7be12"
+      "sha256": "1fb41013951cb139bff9c978d38407dc65d7a9fd58538c722827f2b4375bad1d"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/checkin",
       "heading": "Check-in",
-      "screenshot": "050-locked-checkin.png",
+      "screenshot": "051-locked-checkin.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -7900,14 +8084,14 @@
           "ok": true
         }
       },
-      "sha256": "5f738e027d4908db873ad454a0d00ce36ea1fd66220e742a55503011fe3fbf5e"
+      "sha256": "0061d227b0fff52852fad5761189baef8cc807b1c006326db4dd4a89929d6d86"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/checkin?round=r2",
       "heading": "Check-in",
-      "screenshot": "051-locked-checkin-round-r2.png",
+      "screenshot": "052-locked-checkin-round-r2.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -8084,14 +8268,14 @@
           "ok": true
         }
       },
-      "sha256": "5851fa47ceb5ab5a51d4497930a49e59718758c31368336678326b30a077ad7c"
+      "sha256": "aece16b5e761ad28db1ff7880ea4fd65a1a3e47b01b1d410d2d453f4c256818a"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/event",
       "heading": "Doubles",
-      "screenshot": "052-locked-event.png",
+      "screenshot": "053-locked-event.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -8268,14 +8452,14 @@
           "ok": true
         }
       },
-      "sha256": "744daacfd9108511e88a5e374c59e2af28c5c2cf707c6cff6369d64dc166d482"
+      "sha256": "be9e7ba6aa5ebeaa7d48d07cb7d360c36884e24c75170c9915daed97f45d58da"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/event/bracket",
       "heading": "Doubles\n/\nRound robin",
-      "screenshot": "053-locked-event-bracket.png",
+      "screenshot": "054-locked-event-bracket.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -8500,14 +8684,14 @@
           "ok": true
         }
       },
-      "sha256": "68ef71e70cab8b3c541bc9b1ab9ddf8af4e57f83f836e8cf86c30177806c4002"
+      "sha256": "ee4b69152c09fd7d16e15ae423d8f50ecdf68ee2ed23c3be9fd3806f600dd81a"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/event/standings",
       "heading": "Doubles",
-      "screenshot": "054-locked-event-standings.png",
+      "screenshot": "055-locked-event-standings.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -8684,14 +8868,14 @@
           "ok": true
         }
       },
-      "sha256": "35b3a1beff86b0eddd2188de8dac8dce0a9c662616f45460c3f158815c21a0e3"
+      "sha256": "0442067e2bafff8b4a5dec5b85659d363c7228d4701c369b7fb338cc6bbb27cb"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/event/matches",
       "heading": "Doubles",
-      "screenshot": "055-locked-event-matches.png",
+      "screenshot": "056-locked-event-matches.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -8868,14 +9052,14 @@
           "ok": true
         }
       },
-      "sha256": "c254703f2da61d0daa209acc1000f1a93c5a26f98ff2e89201809ed92c9dc236"
+      "sha256": "7ff1c215f6e97d904c82b61ac119a2f24b940ebd3af8ac60e190a556b934f2cf"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/event/matches?round=r1",
       "heading": "Doubles",
-      "screenshot": "056-locked-event-matches-round-r1.png",
+      "screenshot": "057-locked-event-matches-round-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -9052,14 +9236,14 @@
           "ok": true
         }
       },
-      "sha256": "564c0b97ea41c3eea1e1b6ff526ed0b25f884fca519bc215b3ab51189a383318"
+      "sha256": "c635858d416fc2d200438407bd8c0e6a60b9966a7dae33e99bbe309e57aefd50"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/match/r1",
       "heading": "Round 1: Copper v Moss",
-      "screenshot": "057-locked-match-r1.png",
+      "screenshot": "058-locked-match-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -9236,14 +9420,14 @@
           "ok": true
         }
       },
-      "sha256": "49e9697d051771b684e6e4d3ea1655fbeb0d90b18679a48842c4b39bd9068fa6"
+      "sha256": "4a5cdf0c379adbb5bf2b4b6023a9a8cbe91d2d72f369f31f7e03c58fd2a0c1fe"
     },
     {
       "run": "tableround-mobile-november",
       "state": "locked",
       "route": "/league/lantern-nov/match/r9",
       "heading": "Not found",
-      "screenshot": "058-locked-match-r9.png",
+      "screenshot": "059-locked-match-r9.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -9421,7 +9605,7 @@
       "state": "locked",
       "route": "/notices?league=lantern-nov",
       "heading": "Notifications",
-      "screenshot": "059-locked-notices-league-lantern-nov.png",
+      "screenshot": "060-locked-notices-league-lantern-nov.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -9598,14 +9782,14 @@
           "ok": true
         }
       },
-      "sha256": "5ee710ce90a180ba4a31ece9cb83f8df08ce84d48eae0a629eae6d83c0459ab0"
+      "sha256": "46c315dcbde594686e7b1a392b54255225ce9a0bddd8c321badecb5435d6cf16"
     },
     {
       "run": "tableround-mobile-november",
       "state": "disputed",
       "route": "/league/lantern-nov/match/r1",
       "heading": "Round 1: Copper v Moss",
-      "screenshot": "061-disputed-match-r1.png",
+      "screenshot": "062-disputed-match-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -9782,14 +9966,14 @@
           "ok": true
         }
       },
-      "sha256": "0690373d32eb99f428c141036a0c0148748a82da235723f040a072311ae7d44d"
+      "sha256": "5637cd4d52328b5e21c781f7238f899aa2201e5f2f9bfd87ca1d73a7a584304d"
     },
     {
       "run": "tableround-mobile-november",
       "state": "disputed",
       "route": "/league/lantern-nov/event/standings",
       "heading": "Doubles",
-      "screenshot": "062-disputed-event-standings.png",
+      "screenshot": "063-disputed-event-standings.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -9966,14 +10150,14 @@
           "ok": true
         }
       },
-      "sha256": "5a92bb4743fa55d778fc969107d2b78cebbd583dfd95bb2d3a5a7adcdfcd537a"
+      "sha256": "784be879b2e9ab43ed0eb2f1c7c1875343ff9505cd5eda80f0c2903cec3e7a58"
     },
     {
       "run": "tableround-mobile-november",
       "state": "ruled",
       "route": "/league/lantern-nov/match/r1",
       "heading": "Round 1: Copper v Moss",
-      "screenshot": "063-ruled-match-r1.png",
+      "screenshot": "064-ruled-match-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -10150,14 +10334,14 @@
           "ok": true
         }
       },
-      "sha256": "6eb3d9f4381f60431db0129c36e2a4c96792f9f823d2285783c061838f93d8ef"
+      "sha256": "a1610a49d12477221aed2e6c552cf0b9b9b35f07f0caf1f239eb5d0d9784c21f"
     },
     {
       "run": "tableround-mobile-november",
       "state": "ruled",
       "route": "/league/lantern-nov/event/bracket",
       "heading": "Doubles\n/\nRound robin",
-      "screenshot": "064-ruled-event-bracket.png",
+      "screenshot": "065-ruled-event-bracket.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -10382,14 +10566,14 @@
           "ok": true
         }
       },
-      "sha256": "ba1352765238ac84283cd5dc67d8a7a6586a4e639630ab2443db29af40322569"
+      "sha256": "f8cffc6a6cdaa7c4d1fe20fb083710667b52df589cb413e762cfd82f22b415ca"
     },
     {
       "run": "tableround-mobile-november",
       "state": "ruled",
       "route": "/league/lantern-nov/event/standings",
       "heading": "Doubles",
-      "screenshot": "065-ruled-event-standings.png",
+      "screenshot": "066-ruled-event-standings.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -10566,14 +10750,14 @@
           "ok": true
         }
       },
-      "sha256": "15aaac6c92c61cca8411daf31674215db19cc145696d7b59965a1ca0c569338e"
+      "sha256": "0fc9c668de89e9f21dc2212399e095b88b6e8dc748fe7e0372dd997e1607761f"
     },
     {
       "run": "tableround-mobile-history",
       "state": "history",
       "route": "/",
       "heading": "Find a league at Lantern Table",
-      "screenshot": "066-history-home.png",
+      "screenshot": "067-history-home.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -10751,7 +10935,7 @@
       "state": "history",
       "route": "/?when=past",
       "heading": "Past leagues at Lantern Table",
-      "screenshot": "067-history-when-past.png",
+      "screenshot": "068-history-when-past.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -10929,7 +11113,7 @@
       "state": "history",
       "route": "/?when=past&page=3",
       "heading": "Past leagues at Lantern Table",
-      "screenshot": "068-history-when-past-page-3.png",
+      "screenshot": "069-history-when-past-page-3.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -11107,7 +11291,7 @@
       "state": "history",
       "route": "/?when=past&q=March",
       "heading": "Past leagues at Lantern Table",
-      "screenshot": "069-history-when-past-q-March.png",
+      "screenshot": "070-history-when-past-q-March.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -11285,7 +11469,7 @@
       "state": "history",
       "route": "/notices",
       "heading": "Notifications",
-      "screenshot": "070-history-notices.png",
+      "screenshot": "071-history-notices.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -11463,7 +11647,7 @@
       "state": "history",
       "route": "/notices?page=2",
       "heading": "Notifications",
-      "screenshot": "071-history-notices-page-2.png",
+      "screenshot": "072-history-notices-page-2.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -11641,7 +11825,7 @@
       "state": "history",
       "route": "/notices?league=lt-2026-03&kind=dispute_opened",
       "heading": "Notifications",
-      "screenshot": "072-history-notices-league-lt-2026-03-kind-dispute-opened.png",
+      "screenshot": "073-history-notices-league-lt-2026-03-kind-dispute-opened.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -11825,7 +12009,7 @@
       "state": "history",
       "route": "/history",
       "heading": "History",
-      "screenshot": "073-history-history.png",
+      "screenshot": "074-history-history.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -12003,7 +12187,7 @@
       "state": "history",
       "route": "/history?month=2025-07&kind=public_event",
       "heading": "History",
-      "screenshot": "074-history-history-month-2025-07-kind-public-event.png",
+      "screenshot": "075-history-history-month-2025-07-kind-public-event.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -12181,7 +12365,7 @@
       "state": "history",
       "route": "/history?month=2025-03&kind=match_result",
       "heading": "History",
-      "screenshot": "075-history-history-month-2025-03-kind-match-result.png",
+      "screenshot": "076-history-history-month-2025-03-kind-match-result.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -12359,7 +12543,7 @@
       "state": "history",
       "route": "/league/lt-2026-11",
       "heading": "Lantern Table Doubles League, November 2026",
-      "screenshot": "076-history-home.png",
+      "screenshot": "077-history-home.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -12536,14 +12720,14 @@
           "ok": true
         }
       },
-      "sha256": "fddb541bd5d5e037140a7d613a53b3fa349a008dbbb7573b8a4b6e7dfaa76424"
+      "sha256": "1a68801b8d5d975774d82affa313f0efa1b456ec28f226fae1c900906b9e224c"
     },
     {
       "run": "tableround-mobile-history",
       "state": "history",
       "route": "/league/lt-2026-11/teams?view=draw",
       "heading": "Teams",
-      "screenshot": "077-history-teams-view-draw.png",
+      "screenshot": "078-history-teams-view-draw.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -12727,7 +12911,7 @@
       "state": "history",
       "route": "/league/lt-2026-11/event",
       "heading": "Doubles",
-      "screenshot": "078-history-event.png",
+      "screenshot": "079-history-event.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -12904,14 +13088,14 @@
           "ok": true
         }
       },
-      "sha256": "971a5ffeb0ccc783f9a46e127c8e4cdbaa6bce415700581a7048bc14197e6f54"
+      "sha256": "7fe5bfda671a2f217f4f5f4b61d6cbc2cf7d5bd3ee2f29d41c1fe48646e6e6bb"
     },
     {
       "run": "tableround-mobile-history",
       "state": "history",
       "route": "/league/lt-2026-11/event/bracket",
       "heading": "Doubles\n/\nRound robin",
-      "screenshot": "079-history-event-bracket.png",
+      "screenshot": "080-history-event-bracket.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -13143,7 +13327,7 @@
       "state": "history",
       "route": "/league/lt-2026-11/event/standings",
       "heading": "Doubles",
-      "screenshot": "080-history-event-standings.png",
+      "screenshot": "081-history-event-standings.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -13327,7 +13511,7 @@
       "state": "history",
       "route": "/league/lt-2026-11/event/matches",
       "heading": "Doubles",
-      "screenshot": "081-history-event-matches.png",
+      "screenshot": "082-history-event-matches.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -13511,14 +13695,14 @@
       "state": "history",
       "route": "/league/lt-2026-11/team",
       "heading": "Copper",
-      "screenshot": "082-history-team.png",
+      "screenshot": "083-history-team.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
           "client_width": 320,
           "inner_width": 320,
           "heading": "Copper",
-          "elements": 109,
+          "elements": 112,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13539,7 +13723,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Copper",
-          "elements": 109,
+          "elements": 112,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13560,7 +13744,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Copper",
-          "elements": 109,
+          "elements": 112,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13581,7 +13765,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 109,
+          "elements": 112,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13602,7 +13786,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Copper",
-          "elements": 109,
+          "elements": 112,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13623,7 +13807,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Copper",
-          "elements": 120,
+          "elements": 123,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13644,7 +13828,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Copper",
-          "elements": 120,
+          "elements": 123,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13671,7 +13855,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 109,
+          "elements": 112,
           "controls": 15,
           "outside": [],
           "outside_count": 0,
@@ -13688,14 +13872,14 @@
           "ok": true
         }
       },
-      "sha256": "629e56d62e9ad856d4a8ed92fc066b24ff0166c1da03455dd64f350c48ecc401"
+      "sha256": "605e0c64bc3ed3a502b1425e6befe35e42ae908e96934a78a7dd5ed31c41ab86"
     },
     {
       "run": "tableround-mobile-history",
       "state": "history",
       "route": "/league/lt-2026-11/checkin",
       "heading": "Check-in",
-      "screenshot": "083-history-checkin.png",
+      "screenshot": "084-history-checkin.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -13879,7 +14063,7 @@
       "state": "history",
       "route": "/league/lt-2026-11/match/r1",
       "heading": "Round 1: Birch v Copper",
-      "screenshot": "084-history-match-r1.png",
+      "screenshot": "085-history-match-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -14063,7 +14247,7 @@
       "state": "history",
       "route": "/help",
       "heading": "Help and rules",
-      "screenshot": "085-history-help.png",
+      "screenshot": "086-history-help.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -14241,7 +14425,7 @@
       "state": "history",
       "route": "/league/lt-2026-12/event/standings",
       "heading": "Doubles",
-      "screenshot": "086-history-event-standings.png",
+      "screenshot": "087-history-event-standings.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -14425,7 +14609,7 @@
       "state": "history",
       "route": "/league/lt-2026-07/event/bracket",
       "heading": "Doubles\n/\nRound robin",
-      "screenshot": "087-history-event-bracket.png",
+      "screenshot": "088-history-event-bracket.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -14653,11 +14837,563 @@
       "sha256": "596d3e789bd514498060059a76c3e46d83edbf788fc540e45566afe33eeca337"
     },
     {
+      "run": "tableround-mobile-history",
+      "state": "history",
+      "route": "/league/lt-2026-12",
+      "heading": "Lantern Table Doubles League, December 2026",
+      "screenshot": "089-history-home.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, December 2026\"",
+              "scroll_width": 352,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Lantern Table Doubles League, December 2026",
+          "elements": 152,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "3234949af4dee10f4ffb53ac5bb61d3b236b9d8ee95e310911432c41cf7269b6"
+    },
+    {
+      "run": "tableround-mobile-history",
+      "state": "history",
+      "route": "/league/lt-2026-12/event",
+      "heading": "Doubles",
+      "screenshot": "090-history-event.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 170,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 170,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 170,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 170,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 170,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 180,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 180,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, December 2026\"",
+              "scroll_width": 352,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 170,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "2170d299021a0e3aefd729a6bdc597e43e3d69f53d45301347c9be22c94eda76"
+    },
+    {
+      "run": "tableround-mobile-history",
+      "state": "history",
+      "route": "/league/lt-2026-12/team",
+      "heading": "Copper",
+      "screenshot": "091-history-team.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 112,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 112,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 112,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 112,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 112,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 123,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 123,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, December 2026\"",
+              "scroll_width": 352,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 112,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "8fe738b10de982b6af2212b7e3012c0cb35142afc0fc4f7a02e5fcdf4236313f"
+    },
+    {
       "run": "tableround-mobile-checkin-closed",
       "state": "checkin-open",
       "route": "/league/lantern-nov/checkin?round=r1",
       "heading": "Check-in",
-      "screenshot": "089-checkin-open-checkin-round-r1.png",
+      "screenshot": "093-checkin-open-checkin-round-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -14841,7 +15577,7 @@
       "state": "checkin-closed",
       "route": "/league/lantern-nov/checkin?round=r1",
       "heading": "Check-in",
-      "screenshot": "090-checkin-closed-checkin-round-r1.png",
+      "screenshot": "094-checkin-closed-checkin-round-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -15018,14 +15754,14 @@
           "ok": true
         }
       },
-      "sha256": "5bccacd2e4a7660564be0fe55d1e500362e25c58e58076854eec6ff3e2c0afb8"
+      "sha256": "b73763710bd14f5479b409db0f260dc75552511a452abf066de975b6635eab92"
     },
     {
       "run": "tableround-mobile-checkin-closed",
       "state": "checkin-closed",
       "route": "/league/lantern-nov/match/r1",
       "heading": "Round 1: Copper v Moss",
-      "screenshot": "091-checkin-closed-match-r1.png",
+      "screenshot": "095-checkin-closed-match-r1.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -15202,14 +15938,14 @@
           "ok": true
         }
       },
-      "sha256": "f2000fd80daf4313af906ec2bcfd1e559bcb1129fac1070e095252a22354cce5"
+      "sha256": "4b47ca961ea6440a6e5616980b59dbf02cbc6238acc086fd28ec2040f1fd5b31"
     },
     {
       "run": "tableround-mobile-checkin-closed",
       "state": "checkin-closed",
       "route": "/league/lantern-nov/checkin?round=r2",
       "heading": "Check-in",
-      "screenshot": "092-checkin-closed-checkin-round-r2.png",
+      "screenshot": "096-checkin-closed-checkin-round-r2.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -15386,14 +16122,14 @@
           "ok": true
         }
       },
-      "sha256": "e0895725bcbd3267f2d684a60d1b5055f00cf01470a1de4e217af0fa5f6e6236"
+      "sha256": "2ae64e170610b0ce2fb10f376f7404b4cb6207ee7cdf8fa6f566f95d570a15a4"
     },
     {
       "run": "tableround-mobile-checkin-closed",
       "state": "opponent-missed",
       "route": "/league/lantern-nov/checkin?round=r2",
       "heading": "Check-in",
-      "screenshot": "093-opponent-missed-checkin-round-r2.png",
+      "screenshot": "097-opponent-missed-checkin-round-r2.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -15570,14 +16306,14 @@
           "ok": true
         }
       },
-      "sha256": "ab5100bf4207fd19754e908120e6b9de7abf57e1c5f57bc7d37e7c73b68feabd"
+      "sha256": "9ed169c331be3a38487ec80741ef8f5ebdc1719fcd095d4dbf9299c144cbdb0e"
     },
     {
       "run": "tableround-mobile-checkin-closed",
       "state": "opponent-missed",
       "route": "/league/lantern-nov/match/r2",
       "heading": "Round 2: Copper v Fern",
-      "screenshot": "094-opponent-missed-match-r2.png",
+      "screenshot": "098-opponent-missed-match-r2.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -15754,7 +16490,7 @@
           "ok": true
         }
       },
-      "sha256": "ff0d5df5b0748740a85b21d886b35b1d69611dc46d976425cb4dd8db4411b6c2"
+      "sha256": "4a507334811654a98ff7f11f5abebe94efe73744cb5842dc579fe83075638913"
     }
   ],
   "dialogs": [
@@ -16087,7 +16823,7 @@
           "ok": true
         }
       },
-      "sha256": "e28b8bc37fda68fcad0d75e85ae4f5e884339cb1f3ad9efc757e57ab31a1c053"
+      "sha256": "b8b6640773cf313600c04713d4efff0f0f02917ed9427b9d874bcea2c93a318f"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -16424,7 +17160,7 @@
           "ok": true
         }
       },
-      "sha256": "783a17624555592a3a7d63949a0952ebb495d82736ef0c5d0209fe8465eaf465"
+      "sha256": "862d30d46d41c1985578d0137064f158987758e0ecdadf8bd30e073484661a5c"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -16755,7 +17491,7 @@
           "ok": true
         }
       },
-      "sha256": "074f6ded9a36f23a86fbe2a5bceba76633b7d726dc5ffc31c8defb3dc7ce30f6"
+      "sha256": "8fa0c41e1c1adb84ce693e5aabc5eb8657e8cf778413284c8829e319b174004b"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -17092,7 +17828,7 @@
           "ok": true
         }
       },
-      "sha256": "62708b7222b306258f75252e00a5694974260f7965dd2288c819b922e9a40b5b"
+      "sha256": "5d25ba62760e86b35e11012f378e5a4bdfe426481e2f2c5dae91f07630d08157"
     },
     {
       "run": "tableround-mobile-offer",
@@ -17100,7 +17836,7 @@
       "dialog": "accept-seat",
       "route": "/league/lantern-nov/team",
       "heading": "Accept seat 2?",
-      "screenshot": "036-offered-dialog-accept-seat.png",
+      "screenshot": "037-offered-dialog-accept-seat.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -17429,7 +18165,7 @@
           "ok": true
         }
       },
-      "sha256": "39dd252770a6231837ff40e7d4b8a35ecdc67f319e3a2583f83766073d0ab447"
+      "sha256": "fcb4b902ff31b97cf3db1f83ce0dc1f15f1e282ff3b70d0105d4dc2ff16a470f"
     },
     {
       "run": "tableround-mobile-november",
@@ -17437,7 +18173,7 @@
       "dialog": "reconfirm",
       "route": "/league/lantern-nov/team",
       "heading": "Reconfirm Inez & Bo?",
-      "screenshot": "041-reschedule-dialog-reconfirm.png",
+      "screenshot": "042-reschedule-dialog-reconfirm.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -17766,7 +18502,7 @@
           "ok": true
         }
       },
-      "sha256": "958e689a7538a0f69c154f84890303e832749f977a9bb4592408d9dbc2c86379"
+      "sha256": "6a3d34382ed1dbe8ee3a6fe2b982ac262201ea03cddd67beac951890fdd425c9"
     },
     {
       "run": "tableround-mobile-november",
@@ -17774,7 +18510,7 @@
       "dialog": "invite",
       "route": "/league/lantern-nov/team",
       "heading": "Invite Mei to replace Bo?",
-      "screenshot": "042-reschedule-dialog-invite.png",
+      "screenshot": "043-reschedule-dialog-invite.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -18111,7 +18847,7 @@
       "dialog": "withdraw-invitation",
       "route": "/league/lantern-nov/team",
       "heading": "Withdraw the invitation to Mei?",
-      "screenshot": "044-invited-dialog-withdraw-invitation.png",
+      "screenshot": "045-invited-dialog-withdraw-invitation.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -18440,7 +19176,7 @@
           "ok": true
         }
       },
-      "sha256": "bda8d1d3ab628bcd585a81ec47742a6540968e1030c6db096b66a13a6c944808"
+      "sha256": "d1a14014dd66e85dfe684833430421c92d4d162b97394da810fa188ceab68b72"
     },
     {
       "run": "tableround-mobile-november",
@@ -18448,7 +19184,7 @@
       "dialog": "confirm-substitute",
       "route": "/league/lantern-nov/team",
       "heading": "Confirm Mei in place of Bo?",
-      "screenshot": "046-mei-accepted-dialog-confirm-substitute.png",
+      "screenshot": "047-mei-accepted-dialog-confirm-substitute.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -18777,7 +19513,7 @@
           "ok": true
         }
       },
-      "sha256": "03e96e2c27356e05533e44cac956641de797ca831e47f1ce9869989a354ca58e"
+      "sha256": "bac627cac31741a14f7fd74875f197435a0a51aa5bf1ca63464ba6be774ba598"
     },
     {
       "run": "tableround-mobile-november",
@@ -18785,7 +19521,7 @@
       "dialog": "score-report",
       "route": "/league/lantern-nov/match/r1",
       "heading": "Report Copper 2–1 Moss?",
-      "screenshot": "060-locked-dialog-score-report.png",
+      "screenshot": "061-locked-dialog-score-report.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -19114,7 +19850,7 @@
           "ok": true
         }
       },
-      "sha256": "ab2521d8bebac322b8e4777c41ad6004e9f6a23ea31c72441b131c5d12fa36af"
+      "sha256": "7232dc33a8e47c4baa66267099e9290373f85636741734c137df53c4c0ae7244"
     },
     {
       "run": "tableround-mobile-checkin-closed",
@@ -19122,7 +19858,7 @@
       "dialog": "reconfirm",
       "route": "/league/lantern-nov/team",
       "heading": "Reconfirm Inez & Bo?",
-      "screenshot": "088-reschedule-dialog-reconfirm.png",
+      "screenshot": "092-reschedule-dialog-reconfirm.png",
       "viewports": {
         "320x568": {
           "scroll_width": 320,
@@ -19451,29 +20187,22 @@
           "ok": true
         }
       },
-      "sha256": "987ff8f72515df3714fa5de758d53ca42e5edec420c19d83a52bf7ac13bf3b8c"
+      "sha256": "9187b56a69b3d77498b01db2a36876f6b16030420659e648487ef916cd45c32d"
     }
   ],
   "console": [],
   "page_errors": [],
   "failed_requests": [],
-  "aborted_on_navigation": [
-    {
-      "run": "tableround-mobile-history",
-      "viewport": "390x844-window",
-      "url": "http://127.0.0.1:59117/api/call",
-      "failure": "net::ERR_ABORTED"
-    }
-  ],
+  "aborted_on_navigation": [],
   "problems": [],
   "summary": {
-    "pages": 83,
+    "pages": 87,
     "dialogs": 11,
     "windows": 8,
-    "measurements": 752,
+    "measurements": 784,
     "failing": 0,
     "widest_at_390": 390,
-    "controls_checked": 12304,
+    "controls_checked": 12784,
     "broken_words": 0,
     "multiline": 0,
     "round_robin_grids": 4
