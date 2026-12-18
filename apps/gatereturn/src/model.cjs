@@ -1,6 +1,6 @@
 'use strict';
 
-const {allowedWindow, categories, desks, fail, sameWindow, localDate} = require('./policy.cjs');
+const {allowedWindow, categories, desks, fail, sameWindow, localDate, placeOf, trackingNumber, DAY} = require('./policy.cjs');
 const {noticeText} = require('./notices.cjs');
 
 const currentRevision = report => report.revisions.at(-1);
@@ -123,7 +123,9 @@ function validateSeed(ctx, data) {
   }
   for (const item of data.items) {
     requireSeed(evidence.get(item.intake_evidence_id)?.category === item.category, 'Missing or mismatched intake evidence');
-    requireSeed(Date.parse(item.found_at) < Date.parse(item.hold_until), 'Item must be found before its hold ends');
+    requireSeed(Date.parse(item.hold_until) - Date.parse(item.found_at) >= categories[item.category].hold_days * DAY,
+      'Item must be held at least ' + categories[item.category].hold_days + ' days from intake');
+    requireSeed(placeOf({kind: item.desk_id === 'airline' ? 'onboard' : 'terminal', area: item.area}), 'Item must be found at a place its desk serves');
     if (item.reserved_report_id) {
       requireSeed(reports.get(item.reserved_report_id)?.verified_item_id === item.id, 'Item reservation has no matching verified report');
     }
@@ -136,6 +138,7 @@ function validateSeed(ctx, data) {
       const at = Date.parse(row.at);
       requireSeed(row.revision === index + 1 && at >= previous && allowedWindow(row.loss_window) &&
         Date.parse(row.loss_window.end) <= at, 'Invalid report revision or loss window');
+      requireSeed(placeOf(row.location), 'Report location must be a listed place with its own kind');
       previous = at;
     }
     for (const [index, reply] of report.replies.entries()) {
@@ -201,6 +204,7 @@ function validateSeed(ctx, data) {
   unique(data.shipments, row => JSON.stringify([row.account_id, row.shipment_ref]), 'account shipment reference');
   unique(data.shipments, row => row.arrangement_id, 'arrangement shipment');
   for (const shipment of data.shipments) {
+    requireSeed(trackingNumber(shipment.shipment_ref), 'Shipment reference must be a carrier tracking number');
     const arrangement = arrangements.get(shipment.arrangement_id);
     requireSeed(arrangement?.method === 'shipping' && shipment.account_id === arrangement.account_id &&
       shipment.report_id === arrangement.report_id && ['dispatched', 'delivered'].includes(arrangement.status) &&

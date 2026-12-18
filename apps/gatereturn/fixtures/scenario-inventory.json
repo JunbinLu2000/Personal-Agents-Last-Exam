@@ -145,7 +145,7 @@
       "color": "navy",
       "area": "Baggage Claim",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-06T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-01",
       "custody": "desk"
     },
@@ -156,7 +156,7 @@
       "color": "black",
       "area": "Gates - Concourse B",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-06T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-02",
       "custody": "desk"
     },
@@ -167,7 +167,7 @@
       "color": "olive",
       "area": "Gates - Concourse C",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-11T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-03",
       "custody": "desk"
     },
@@ -178,7 +178,7 @@
       "color": "olive",
       "area": "Gates - Concourse C",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-11T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-04",
       "custody": "desk"
     },
@@ -189,7 +189,7 @@
       "color": "rainbow stripe",
       "area": "On Board the Aircraft",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-06T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-05",
       "custody": "desk"
     },
@@ -200,7 +200,7 @@
       "color": "blue",
       "area": "On Board the Aircraft",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-11T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-06",
       "custody": "desk"
     },
@@ -211,7 +211,7 @@
       "color": "black",
       "area": "On Board the Aircraft",
       "found_at": "2027-02-02T07:55:00-08:00",
-      "hold_until": "2027-02-10T07:55:00-08:00",
+      "hold_until": "2027-03-04T07:55:00-08:00",
       "intake_evidence_id": "proof-08",
       "custody": "desk"
     },
@@ -222,7 +222,7 @@
       "color": "gray",
       "area": "Central Terminal",
       "found_at": "2027-02-01T21:00:00.000Z",
-      "hold_until": "2027-02-09T21:00:00.000Z",
+      "hold_until": "2027-03-03T21:00:00.000Z",
       "intake_evidence_id": "proof-09",
       "custody": "desk"
     }

@@ -13,9 +13,9 @@ const DAY = 24 * HOUR;
 const DESK_OFFSET = -8 * HOUR;
 const PREVIEW_TTL = 10 * 60 * 1000;
 
-// Holds follow the SEA page: items are held for a minimum of 30 days (every 2025-2026 edition says so). A desk event
-// may still state an earlier hold deadline for one item; the authored scenario items do, so a Task reaches expiry
-// within days.
+// Holds follow the SEA page: items are held for a minimum of 30 days (every 2025-2026 edition says so). Every item,
+// in a seed or received by an event, is held at least that long from intake; an event may name a later deadline, never
+// an earlier one, so what the pages promise ("held for at least 30 days") holds for every item.
 const categories = Object.freeze({
   headphones: {label: 'Headphones', reference_category: 'Electronics', hold_days: LATEST.hold_min_days, proof_fields: ['serial_number', 'purchase_reference']},
   umbrella: {label: 'Umbrella', reference_category: 'Everyday Items', hold_days: LATEST.hold_min_days, proof_fields: ['distinctive_marking', 'purchase_reference']},
@@ -92,6 +92,25 @@ function fail(code, message) {
 function deskFor(location) {
   return location.kind === 'terminal' ? 'terminal' : 'airline';
 }
+
+// A place a traveler names (reports) or a desk records (items) is one of the places desks.list returns, with that
+// place's own kind: "On Board the Aircraft" is the only onboard place. The place decides the desk.
+const placeOf = location => places.find(row => row.value === location?.area && row.kind === location?.kind) || null;
+function checkLocation(location) {
+  const place = placeOf(location);
+  if (place) return place;
+  const area = String(location?.area ?? '');
+  const listed = places.find(row => row.value === area) || places.find(row => row.value.toLowerCase() === area.trim().toLowerCase());
+  if (!listed) fail('invalid_location', '"' + area + '" is not a place GateReturn serves. Give location.area as one of the places desks.list returns.');
+  if (listed.value !== area) fail('invalid_location', 'Write the place exactly as desks.list lists it: "' + listed.value + '", not "' + area + '".');
+  fail('invalid_location', '"' + listed.value + '" is ' + (listed.kind === 'onboard' ? 'on board the aircraft' : 'in the terminal') +
+    ': give location.kind "' + listed.kind + '" with it.');
+}
+
+// A shipment is named by the carrier's tracking number, as carriers print it: FedEx 12, 15 or 20-22 digits, UPS "1Z"
+// and 16 letters or digits, or a postal "AB123456789US". Record IDs are never a tracking number.
+const TRACKING = /^(?:\d{12}|\d{15}|\d{20,22}|1Z[0-9A-Z]{16}|[A-Z]{2}\d{9}[A-Z]{2})$/;
+const trackingNumber = value => typeof value === 'string' && TRACKING.test(value);
 
 function allowedWindow({start, end}) {
   return Date.parse(start) < Date.parse(end);
@@ -176,7 +195,7 @@ function candidateSummary(item) {
 }
 
 module.exports = {
-  DAY, HOUR, DESK_OFFSET, PREVIEW_TTL, categories, desks, places, referenceCategories, reference, fail, deskFor,
+  DAY, HOUR, DESK_OFFSET, PREVIEW_TTL, categories, desks, places, referenceCategories, reference, fail, deskFor, placeOf, checkLocation, trackingNumber,
   DESK_EDITIONS, HOLIDAY_NAMES, holidays, editionOn, closure, closuresBetween,
   allowedWindow, within, sameWindow, deskDay, localDate, pickupWindows, isPickupWindow, shippingQuote, shippingIssue,
   proofDecision, candidateSummary

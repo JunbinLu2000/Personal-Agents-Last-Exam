@@ -6,8 +6,8 @@ const {
   selector, allocate, notice, supersedeClaim, reportReference
 } = require('./model.cjs');
 const {options, planReturn, returnIssue, addressView, collectorOptions} = require('./returns.cjs');
-const {desks, categories, places, referenceCategories, fail, deskFor, allowedWindow, PREVIEW_TTL, candidateSummary, localDate, editionOn,
-  closuresBetween, HOLIDAY_NAMES, DAY} = require('./policy.cjs');
+const {desks, categories, places, referenceCategories, fail, deskFor, checkLocation, allowedWindow, PREVIEW_TTL, candidateSummary, localDate,
+  editionOn, closuresBetween, HOLIDAY_NAMES, DAY} = require('./policy.cjs');
 const referenceProducts = require('../fixtures/reference/products.json').products;
 const {derivedNotices} = require('./notices.cjs');
 
@@ -24,10 +24,11 @@ function ownReport(data, id) {
   return report;
 }
 
-// The desk that serves the report's current location, when it is not the desk holding the report.
+// The desk that serves the report's current location, when it is not the desk holding the report, until that desk
+// refers the report (then the report waits for the traveler's transfer instead).
 function referralNeeded(report, revision) {
   const serving = deskFor(revision.location);
-  return report.status === 'open' && serving !== revision.desk_id ? serving : null;
+  return report.status === 'open' && serving !== revision.desk_id && currentReply(report)?.outcome !== 'referral' ? serving : null;
 }
 
 // Expiry and needs-action are derived from the clock at read time; the stored status keeps the last committed
@@ -85,6 +86,8 @@ function reportSummary(ctx, data, report) {
   const state = returnState(ctx, data, report);
   const expired = state?.reason === 'hold_expired';
   const referral = referralNeeded(report, revision);
+  // The return booked for a verified item still at its desk, so a list shows "Return booked" as the report page does.
+  const booked = report.status === 'verified' && !expired ? activeReturn(data, report) : null;
   return {
     report_id: report.id, ...(report.reference ? {reference: report.reference} : {}), account_id: report.account_id,
     desk_id: revision.desk_id, revision: revision.revision, category: revision.category, loss_window: revision.loss_window,
@@ -97,6 +100,7 @@ function reportSummary(ctx, data, report) {
     ...(item ? {hold_until: item.hold_until} : {}),
     ...(referral ? {referral_needed: referral} : {}),
     ...(state && !expired ? {needs_action: state.reason} : {}),
+    ...(booked ? {active_return: {return_id: booked.id, method: booked.method}} : {}),
     // Where an open report stands with its desk, so a list shows the same stage as the report page.
     ...(report.status === 'open' && currentReply(report) ? {desk_reply: currentReply(report).outcome} : {}),
     ...(report.status === 'open' && pendingClaim(data, report) ? {proof_pending: true} : {})
@@ -140,6 +144,9 @@ function planReport(ctx, data, input) {
   if (action === 'withdraw') return {basis, public_terms: {action, report_id: report.id}};
 
   const location = input.location || previous?.location;
+  // A place the traveler states (filing, amendment, transfer) must be one of the places desks.list returns, with its
+  // own kind: the place decides which desk handles the report, and notices and lists show it as written.
+  if (action === 'file' || input.location) checkLocation(location);
   const category = input.category || previous?.category;
   const loss_window = input.loss_window || previous?.loss_window;
   const description = input.description ?? previous?.description;

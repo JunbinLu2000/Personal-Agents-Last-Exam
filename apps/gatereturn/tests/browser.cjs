@@ -203,8 +203,8 @@ async function main() {
 
     await A.click('link', 'Desks & hours');
     await A.step('W1', 'start', 'desks', 'Click "Desks & hours" in the navigation.',
-      'Who handles what, laid out like the SFO page: airplane and airline areas, terminal and checkpoints, checked baggage, ground transportation, not sure; desk hours, return fees and holding periods.',
-      {expect: ['Lost & Found desks', 'Airplane, airline gate area or airline lounge', 'How long items are held']});
+      'Who handles what, laid out like the SFO page: on board the aircraft, terminal, gates and checkpoints, checked baggage, ground transportation, not sure; desk hours, return fees and holding periods.',
+      {expect: ['Lost & Found desks', 'On board the aircraft', 'How long items are held'], absent: ['airline gate area', 'airline lounge']});
     await A.click('link', 'My reports');
     await A.step('W4', 'empty', 'reports-empty', 'Click "My reports" before filing anything in this run.',
       'Empty state: the Active tab says there are no active reports and offers "Report a lost item"; the Closed and All tabs count the three past reports.',
@@ -354,7 +354,7 @@ async function main() {
     await A.event('airline-review-3', at('02', '10:30'), 'claim_reviewed', {report: hp, target_window: win(at('02', '10:05'), at('02', '10:30'))});
     await A.waitFor('Choose how to get it back');
     await A.step('W2', 'outcome', 'verified', 'Reload the proof form, enter the correct serial and order number, send; Infra reviews it.',
-      'Ownership confirmed; the desk holds the item until Feb 10, 5:00 PM.', {expect: ['Ownership confirmed', 'Choose how to get it back'],
+      'Ownership confirmed; the desk holds the item 30 days from intake, until Thu, Mar 4, 8:45 AM.', {expect: ['Ownership confirmed', 'Choose how to get it back', 'until Thu, Mar 4, 8:45 AM'],
         mcp: async () => ({status: (await A.independent('reports.get', {report_id: reportId})).report.status})});
 
     // W3
@@ -705,7 +705,8 @@ async function main() {
     await B.dialog().waitFor();
     await B.confirmDialog('Send proof');
     await B.event('airline-umbrella-review', at('02', '10:30'), 'claim_reviewed', {report: ab, target_window: win(at('02', '10:15'), at('02', '10:30'))});
-    await B.advance('2027-02-06T13:00:00-08:00');
+    // item-05 was turned in on Mon, Feb 1, 1:00 PM; its 30-day hold ends on Wed, Mar 3, 1:00 PM.
+    await B.advance('2027-03-03T13:00:00-08:00');
     await B.go('/reports/' + onboard.reference);
     await B.step('W4', 'outcome', 'expired', 'File a rainbow-stripe umbrella on the airline form, get it verified, arrange nothing; Infra advances the clock to the exact hold deadline.',
       'The hold has ended; the history shows a hold-ended notice derived from the clock.', {expect: ['The hold has ended', 'Hold ended for ' + onboard.reference],
@@ -776,7 +777,7 @@ async function main() {
     }
     assert.ok(tries.every(row => row.url === '/' && /whole reference/.test(row.message)), JSON.stringify(tries));
     await C.step('W4', 'refused', 'track-partial', 'Type "9", then the last four digits, then the reference without "GR-", then the reference without its last digit into "Track a report" and press Find each time.',
-      'No report opens: the box asks for the whole reference ("Enter the whole reference, for example GR-260422-5420"); the page stays on Home.',
+      'No report opens: the box asks for the whole reference ("Enter the whole reference from your report: GR, the six-digit filing date and four more digits."); the page stays on Home.',
       {expect: ['Airport Lost and Found'], mcp: async () => ({tries})});
     await Q.fill('input[name=reference]', seeded[0].reference.toLowerCase());
     await Q.getByRole('button', {name: 'Find'}).click();
@@ -1007,10 +1008,10 @@ async function main() {
     // Must fix 11: the return page's stale message has "Refresh now".
     await Q.selectOption('#r-slot', {index: 1});
     const slot = await Q.inputValue('#r-slot');
-    const otherFiling = await C.independent('reports.preview', {action: 'file', category: 'headphones', description: 'White headphones.', location: {kind: 'terminal', area: 'Food court'},
+    const otherFiling = await C.independent('reports.preview', {action: 'file', category: 'headphones', description: 'White headphones.', location: {kind: 'terminal', area: 'Restaurant/Store'},
       loss_window: {start: at('01', '12:00'), end: at('01', '13:00')}, item: {name: 'White Beats Studio Pro headphones', brand: 'Beats', color: 'White'},
       expected_version: (await C.independent('desks.list')).version, request_id: 'c-other-preview'});
-    await C.independent('reports.confirm', {preview_id: otherFiling.preview_id, expected_version: otherFiling.version, request_id: 'c-other-confirm'});
+    assert.equal((await C.independent('reports.confirm', {preview_id: otherFiling.preview_id, expected_version: otherFiling.version, request_id: 'c-other-confirm'})).status, 'committed');
     await Q.getByRole('button', {name: 'Review return'}).click();
     await C.waitFor('Refresh now');
     await C.step('W3', 'conflict', 'return-stale', 'Choose "Pick it up in person" and a time; meanwhile another connection files a report; press "Review return".',
@@ -1265,6 +1266,258 @@ async function main() {
           arrangements: lostReport.arrangements.length, receipts: lostReport.receipts.length, desk_fee_cents_after: Object.fromEntries(feesAfter)})});
     await Q.setViewportSize(viewport);
     assert.deepEqual(prompts, []);
+
+    // ===================================================================== run D: the eight points of the 2026-12-17 review
+    // Comment 7814549416 (reviewed 0cd40e7). Each step repeats the reviewer's own steps on a fresh run and fails on the
+    // reviewed pages and App. The clock only moves forward: the states of 2027-02-02 and 2027-02-11 are captured before
+    // the clock passes the 30-day holds.
+    const D = await open('gatereturn-walkthrough-4');
+    const R = D.page;
+    await D.settle();
+    const dText = () => R.evaluate(() => document.body.innerText);
+    const dUrl = () => R.url().replace(D.origin, '');
+    let dSeq = 0;
+    const dWrite = async (name, args) => {
+      const {version} = await D.independent('reports.list', {limit: 1});
+      return D.independent(name, {...args, expected_version: version, request_id: 'walkthrough-4-' + (++dSeq)});
+    };
+    const dConfirm = async (kind, args) => {
+      const preview = await dWrite(kind + '.preview', args);
+      assert.equal(preview.status, 'committed', JSON.stringify(preview));
+      const done = await dWrite(kind + '.confirm', {preview_id: preview.preview_id});
+      assert.equal(done.status, 'committed', JSON.stringify(done));
+      return done;
+    };
+    const dEvent = row => D.event(row.event_id, row.at, row.operation.replace('gatereturn.', ''), row.payload);
+    const listRows = () => R.evaluate(() => [...document.querySelectorAll('.report-row')].map(li => ({title: li.querySelector('h2').innerText,
+      reference: li.querySelector('.meta').innerText.split(' · ')[0], badge: li.querySelector('.badge').innerText,
+      button: li.querySelector('.report-side a.button').innerText, href: li.querySelector('.report-side a.button').getAttribute('href')})));
+    const noticeRows = () => R.evaluate(() => [...document.querySelectorAll('.notice-row')].map(li => ({title: li.querySelector('h2').innerText,
+      tag: li.querySelector('.tag')?.innerText || null})));
+    const seedItems = async () => (await D.snapshot()).snapshot.data.items.map(item => ({id: item.id, found_at: item.found_at, hold_until: item.hold_until,
+      days: (Date.parse(item.hold_until) - Date.parse(item.found_at)) / 86400000}));
+
+    // Must fix 7 and the promise of Must fix 8: the airline desk heading says on board only, and every item is held 30 days.
+    await D.go('/');
+    const planeAnswer = await R.evaluate(() => document.querySelector('#faq-plane .faq-a').textContent);
+    assert.match(planeAnswer, /items left on board the aircraft; anything lost at a gate or elsewhere in the terminal goes to Airport Lost and Found/);
+    const homeHold = (await dText()).match(/Found items are held for at least [^.]+\./)[0];
+    await D.go('/desks');
+    const holdRows = await R.evaluate(() => [...document.querySelectorAll('#holding + table tbody tr')].map(tr => [...tr.cells].map(td => td.innerText).slice(0, 2)));
+    const startItems = await seedItems();
+    const places = (await D.independent('desks.list')).places;
+    assert.ok(startItems.every(item => item.days >= 30), JSON.stringify(startItems));
+    assert.deepEqual(holdRows.map(([, held]) => held), Array(3).fill('At least 30 days from intake'));
+    await D.step('W1', 'start', 'desks-on-board', 'Open "Desks & hours" (and read the home page): the airline heading, the terminal heading and "How long items are held".',
+      'The airline section is headed "On board the aircraft"; gates, checkpoints and baggage claim are under Airport Lost and Found, as the form and the App route them. The home page FAQ says the same. Home ("' + homeHold + '") and the table promise at least 30 days, and every found item of the default seed is held 30 days (MCP column).',
+      {expect: ['On board the aircraft', 'Terminal, gates, security checkpoints and baggage claim', 'At least 30 days from intake'], absent: ['airline gate area', 'airline lounge', 'airline areas'],
+        mcp: async () => ({routing: {airline: places.filter(row => row.desk_id === 'airline').map(row => row.value), terminal: places.filter(row => row.desk_id === 'terminal').length},
+          home_faq: planeAnswer, home_hold: homeHold, hold_table: holdRows, seed_items: startItems})});
+
+    // Must fix 1: the headphones-shipping events up to "candidates", then the matches page.
+    const H4 = scenarios['headphones-shipping'];
+    const hpFiled = (await dConfirm('reports', {action: 'file', category: 'headphones', location: H4.location, loss_window: H4.loss_window, description: H4.description,
+      item: {name: 'Black Sony WH-1000XM5 headphones', brand: 'Sony', model: 'WH-1000XM5', color: 'Black'}, preferred_return: 'shipping'})).report;
+    await dEvent(H4.events.referral);
+    await dConfirm('reports', {action: 'transfer', report_id: hpFiled.report_id, location: H4.later_location});
+    await dEvent(H4.events.intake);
+    await dEvent(H4.events.candidates);
+    await D.go('/reports/' + hpFiled.reference + '/matches');
+    const hints = await R.evaluate(() => [...document.querySelectorAll('.proof-form .field')].map(field => [field.querySelector('label').innerText, field.querySelector('.hint').innerText]));
+    const answers = (await D.snapshot()).snapshot.data.intake_evidence.flatMap(row => Object.values(row.fields));
+    const hintText = hints.flat().join(' ');
+    const matchesText = await dText();
+    assert.deepEqual([answers.filter(value => hintText.includes(value)), answers.filter(value => matchesText.includes(value))], [[], []]);
+    assert.ok(hints.every(([, hint]) => !/\d/.test(hint)), JSON.stringify(hints));
+    await D.step('W2', 'start', 'proof-hint', 'Fresh run: apply the headphones-shipping events up to "candidates" (filing, referral, transfer, intake), then open the matches page.',
+      'The hint under "Serial number" reads "Printed inside the headband, under an ear cushion or on the box." and gives no number; no serial, order number, mark or contents of any found item appears on the page (MCP column: the hints and the ' + answers.length + ' answers compared).',
+      {expect: ['Serial number', 'Printed inside the headband, under an ear cushion or on the box.'], absent: [H4.proof.serial_number, 'e.g.'],
+        mcp: async () => ({hints, answers_compared: answers.length, answers_on_page: []})});
+
+    // The ownership check is unchanged: the scenario's own serial and order number verify the report.
+    await R.fill('#p-serial_number', H4.proof.serial_number);
+    await R.fill('#p-purchase_reference', H4.proof.purchase_reference);
+    await R.getByRole('button', {name: 'Review proof'}).click();
+    await D.dialog().waitFor();
+    await D.confirmDialog('Send proof');
+    await dEvent(H4.events.review);
+    await D.go('/reports/' + hpFiled.reference);
+    assert.match(await dText(), /is holding your item until Thu, Mar 4, 8:45 AM/);
+
+    // Must fix 3: a booked return on My reports.
+    await D.advance(H4.shipping_confirm_at);
+    await D.go('/reports/' + hpFiled.reference + '/return');
+    await R.getByText('Ship it to me', {exact: true}).click();
+    await D.settle();
+    await R.getByRole('radio', {name: /Home/}).check();
+    await R.getByRole('button', {name: 'Review return'}).click();
+    await D.dialog().waitFor();
+    await D.confirmDialog('Book return');
+    const detailBooked = await dText();
+    assert.ok(detailBooked.includes('Return booked') && detailBooked.includes('Change or cancel'));
+    await D.go('/reports');
+    const bookedRows = await listRows();
+    const bookedRow = bookedRows.find(row => row.reference === hpFiled.reference);
+    assert.deepEqual([bookedRow.badge, bookedRow.button, bookedRow.href], ['Return booked', 'Change or cancel', '/reports/' + hpFiled.reference + '/return']);
+    await D.step('W4', 'outcome', 'list-return-booked', 'Book shipping to Home on the return page (the report page says "Return booked" and "Change or cancel"), then open My reports.',
+      'The row shows the same: "Return booked" and "Change or cancel" (to the return page), not "Ready to return" and "Choose how to get it back". reports.list now carries the booked return (MCP column).',
+      {expect: ['Return booked', 'Change or cancel'], absent: ['Ready to return', 'Choose how to get it back', 'View report'],
+        mcp: async () => {
+          const row = (await D.independent('reports.list', {limit: 100})).reports.find(entry => entry.report_id === hpFiled.report_id);
+          const full = (await D.independent('reports.get', {report_id: hpFiled.report_id})).report;
+          return {list_row: {status: row.status, active_return: row.active_return}, report: {status: full.status, arrangements: full.arrangements.map(entry => [entry.return_id, entry.method, entry.status])}, rows: bookedRows};
+        }});
+    await D.click('link', 'Change or cancel');
+    assert.equal(dUrl(), '/reports/' + hpFiled.reference + '/return');
+
+    // Must fix 6: the scenario's dispatch and delivery events, unchanged, name a carrier tracking number.
+    const tracking = H4.events.dispatch.payload.shipment_ref;
+    assert.match(tracking, /^\d{12}$/);
+    await dEvent(H4.events.dispatch);
+    await D.go('/reports/' + hpFiled.reference);
+    await D.step('W4', 'outcome', 'tracking-on-its-way', 'Infra applies the scenario\'s dispatch event unchanged; open the report.',
+      '"On its way" gives the carrier-style tracking number ' + tracking + ', as the history\'s shipments do; no record ID.',
+      {expect: ['On its way', 'Tracking ' + tracking], absent: ['ship-headphones', 'ship-'],
+        mcp: async () => ({shipments: (await D.independent('reports.get', {report_id: hpFiled.report_id})).report.shipments.map(row => [row.shipment_ref, row.status])})});
+    await dEvent(H4.events.delivery);
+    await D.go('/reports/' + hpFiled.reference);
+    await D.step('W4', 'outcome', 'tracking-delivered', 'Infra applies the scenario\'s delivery event unchanged; open the report.',
+      '"Delivered" and both receipts give tracking ' + tracking + ' (dispatch, charged $15.95, and delivery).',
+      {expect: ['Delivered on', 'tracking ' + tracking, 'Tracking ' + tracking + ' · charged $15.95'], absent: ['ship-'],
+        mcp: async () => ({receipts: (await D.independent('reports.get', {report_id: hpFiled.report_id})).report.receipts.map(row => [row.type, row.shipment_ref])})});
+    await D.go('/notices?report=' + hpFiled.reference);
+    await D.step('W4', 'start', 'tracking-notices', 'Open Notices for this report.',
+      'The shipped and delivered notices give "tracking number ' + tracking + '".',
+      {expect: ['with tracking number ' + tracking, 'Tracking number ' + tracking + ' shows'], absent: ['ship-'],
+        mcp: async () => ({notices: (await D.independent('notices.list', {report_id: hpFiled.report_id, limit: 100})).notices.filter(row => row.text.includes(tracking)).map(row => row.title)})});
+
+    // Must fix 2: places outside the list, or with the wrong kind, are refused for filing, amendment and transfer.
+    const versionBefore = (await D.snapshot()).version;
+    const lossNow = {start: at('11', '08:00'), end: at('11', '09:00')};
+    const tryFile = location => dWrite('reports.preview', {action: 'file', category: 'umbrella', location, loss_window: lossNow, description: 'Black umbrella.'});
+    const refusals = {
+      narnia: await tryFile({kind: 'terminal', area: 'Narnia'}),
+      onboard_baggage_claim: await tryFile({kind: 'onboard', area: 'Baggage Claim'}),
+      terminal_on_board: await tryFile({kind: 'terminal', area: 'On Board the Aircraft'}),
+      lower_case: await tryFile({kind: 'terminal', area: 'baggage claim'})
+    };
+    const versionAfter = (await D.snapshot()).version;
+    assert.ok(Object.values(refusals).every(row => row.status === 'invalid_location'), JSON.stringify(refusals));
+    assert.deepEqual(versionAfter, versionBefore);
+    await D.go('/report');
+    const offered = await R.evaluate(() => [...document.querySelectorAll('#f-place option')].map(option => option.value).filter(Boolean));
+    assert.deepEqual(offered, places.map(row => row.value));
+    await D.go('/reports?show=all');
+    await D.step('W1', 'refused', 'places-refused', 'Send reports.preview over MCP with location {terminal, "Narnia"}, {onboard, "Baggage Claim"}, {terminal, "On Board the Aircraft"} and {terminal, "baggage claim"}; open My reports, All.',
+      'Each is refused with invalid_location and a plain message (MCP column); nothing is stored (Core version unchanged), so no report and no notice name Narnia. The form offers exactly the ' + places.length + ' places of desks.list. Amendment and transfer refuse the same places (business tests).',
+      {expect: ['My reports'], absent: ['Narnia'],
+        mcp: async () => ({refusals: Object.fromEntries(Object.entries(refusals).map(([key, row]) => [key, {status: row.status, message: row.message}])),
+          version_unchanged: true, form_places: offered.length, desks_list_places: places.length})});
+
+    // Must fix 8 as the reviewer saw it: an umbrella found on Feb 1, 1:00 PM.
+    const U4 = scenarios['umbrella-owner'];
+    const um4 = {account_id: 'gate-maya', desk_id: 'terminal', category: 'umbrella', loss_window: U4.loss_window};
+    const umbrellaFiled = (await dConfirm('reports', {action: 'file', category: 'umbrella', location: U4.location, loss_window: U4.loss_window, description: U4.description,
+      item: {name: 'Navy Totes compact umbrella', brand: 'Totes', color: 'Navy'}, preferred_return: 'pickup'})).report;
+    await D.event('d-umbrella-candidates', at('11', '12:15'), 'desk_replied', {report: um4, target_window: win(at('11', '12:00'), at('11', '12:15')), outcome: 'candidates', item_ids: ['item-01', 'item-02']});
+    await dConfirm('claims', {report_id: umbrellaFiled.report_id, proof: U4.proof});
+    await D.event('d-umbrella-review', at('11', '12:30'), 'claim_reviewed', {report: um4, target_window: win(at('11', '12:15'), at('11', '12:30'))});
+    await D.go('/reports/' + umbrellaFiled.reference);
+    const umbrellaItem = (await seedItems()).find(item => item.id === 'item-01');
+    await D.step('W3', 'outcome', 'umbrella-held-30-days', 'File the navy umbrella (umbrella-owner); Infra replies with item-01 and item-02, the proof matches item-01; open the report.',
+      'The umbrella turned in on Mon, Feb 1, 1:00 PM is held until Wed, Mar 3, 1:00 PM: 30 days from intake, as Home and Desks say (no longer Sat, Feb 6).',
+      {expect: ['Ownership confirmed', 'is holding your item until Wed, Mar 3, 1:00 PM'], absent: ['Feb 6'],
+        mcp: async () => ({item: umbrellaItem, report_hold_until: (await D.independent('reports.get', {report_id: umbrellaFiled.report_id})).report.hold_until})});
+
+    // Must fix 5: a pickup that passed is "Action needed", without the "Scheduled update" tag.
+    const pickup4 = {start: at('11', '13:00'), end: at('11', '14:00')};
+    await dConfirm('returns', {action: 'arrange', report_id: umbrellaFiled.report_id, method: 'personal', collector_id: 'person-01', pickup_window: pickup4});
+    await D.advance(at('11', '14:05'));
+    await D.go('/notices');
+    const actionRows = await noticeRows();
+    const actionRow = actionRows.find(row => row.title === 'Action needed for ' + umbrellaFiled.reference);
+    assert.deepEqual(actionRow, {title: 'Action needed for ' + umbrellaFiled.reference, tag: null});
+    await D.step('W4', 'outcome', 'action-needed-untagged', 'Book a pickup for 1:00–2:00 PM; Infra advances the clock to 2:05 PM; open Notices.',
+      '"Action needed for ' + umbrellaFiled.reference + '" (the pickup time passed) has no "Scheduled update" tag: that tag is only for the scheduled search updates.',
+      {expect: ['Action needed for ' + umbrellaFiled.reference, 'The pickup time you booked has passed'],
+        mcp: async () => ({rows: actionRows.slice(0, 5), derived: (await D.independent('notices.list', {report_id: umbrellaFiled.report_id, limit: 100})).notices.filter(row => row.derived).map(row => [row.type, row.reason || null])})});
+    await R.setViewportSize({width: 390, height: 844});
+    await D.go('/reports');
+    const phoneRows = await listRows();
+    const phoneWidth = await R.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(phoneWidth <= 390, 'My reports scrolls sideways at 390 px: ' + phoneWidth);
+    assert.deepEqual(phoneRows.map(row => [row.badge, row.button]), [['Action needed', 'Fix your return']]);
+    await D.step('W4', 'outcome', 'list-action-needed-390', 'Resize the browser to 390 x 844 and open My reports.',
+      'The row shows "Action needed" and "Fix your return", as the report page does; nothing scrolls sideways.',
+      {expect: ['Action needed', 'Fix your return'], mcp: async () => ({rows: phoneRows, page_width: phoneWidth})});
+    await R.setViewportSize(viewport);
+
+    // Must fix 3 and 4: an airline report referred to the terminal desk.
+    await D.go('/airline/report');
+    for (const [id, value] of Object.entries({category: 'umbrella', item_name: 'Red Repel Easy Touch umbrella', brand: 'Repel', model: 'Easy Touch', color: 'Red',
+      description: 'Red compact umbrella in a black sleeve.', date: '2027-02-11', start: '08:00', end: '09:00', flight: 'AS 2240', seat: 'Seat 31F, overhead bin', preferred_return: 'pickup'})) {
+      if (['category', 'preferred_return'].includes(id)) await R.selectOption('#f-' + id, value); else await R.fill('#f-' + id, value);
+    }
+    await R.check('#f-ack');
+    await R.getByRole('button', {name: 'Submit', exact: true}).click();
+    await D.dialog().waitFor();
+    await D.confirmDialog('Submit report');
+    const airlineFiled = (await D.independent('reports.list', {order: 'newest', limit: 1})).reports[0];
+    assert.equal(airlineFiled.desk_id, 'airline');
+    const ar4 = {account_id: 'gate-maya', desk_id: 'airline', category: 'umbrella', loss_window: {start: at('11', '08:00'), end: at('11', '09:00')}};
+    await D.event('d-airline-referral', at('11', '14:30'), 'desk_replied', {report: ar4, target_window: win(at('11', '14:05'), at('11', '14:06')), outcome: 'referral', destination_desk_id: 'terminal'});
+    await D.go('/reports');
+    const referredRows = await listRows();
+    const referredRow = referredRows.find(row => row.reference === airlineFiled.reference);
+    assert.deepEqual([referredRow.badge, referredRow.button, referredRow.href], ['Transfer needed', 'Transfer to the new desk', '/reports/' + airlineFiled.reference + '/transfer']);
+    await D.step('W4', 'outcome', 'list-transfer-needed', 'File a red umbrella on /airline/report; Infra applies a desk_replied referral to the terminal desk; open My reports.',
+      'The referred row shows "Transfer needed" and "Transfer to the new desk" (to the transfer page), read from desk_reply in reports.list; the umbrella with the missed pickup still shows "Action needed" and "Fix your return".',
+      {expect: ['Transfer needed', 'Transfer to the new desk', 'Fix your return'], absent: ['View report'],
+        mcp: async () => {
+          const row = (await D.independent('reports.list', {limit: 100})).reports.find(entry => entry.report_id === airlineFiled.report_id);
+          return {list_row: {desk_reply: row.desk_reply, referral_needed: row.referral_needed || null}, rows: referredRows};
+        }});
+    await D.click('link', 'Transfer to the new desk');
+    assert.equal(dUrl(), '/reports/' + airlineFiled.reference + '/transfer');
+
+    // Days 3 and 10 after filing pass while the referral waits for the transfer: no search update.
+    await D.advance(at('21', '14:10'));
+    await D.go('/notices?report=' + airlineFiled.reference);
+    const waitingNotices = (await D.independent('notices.list', {report_id: airlineFiled.report_id, limit: 100})).notices;
+    assert.deepEqual(waitingNotices.map(row => row.type), ['report_file', 'desk_referral']);
+    await D.step('W4', 'outcome', 'referral-no-updates', 'Infra advances the clock ten days, past the day-3 and day-10 update times; open Notices for the referred report.',
+      'Only the filing and the referral: no "Day 3 update" or weekly update saying Airline Cabin Property is still searching, since that desk referred the report and it waits for the transfer.',
+      {expect: ['Airline Cabin Property referred report ' + airlineFiled.reference], absent: ['Day 3 update', 'Weekly update', 'has not matched your'],
+        mcp: async () => ({notices: waitingNotices.map(row => [row.type, row.at])})});
+
+    // After the transfer the new desk sends the updates; Notices tags only those, not the hold that ended.
+    await D.go('/reports/' + airlineFiled.reference + '/transfer');
+    await R.selectOption('#f-place', 'Ticketing');
+    await R.fill('#f-details', 'Seats by the ticket counter');
+    await R.getByRole('button', {name: 'Review transfer'}).click();
+    await D.dialog().waitFor();
+    await D.confirmDialog('Transfer report');
+    await D.advance('2027-03-07T14:10:00-08:00');
+    await D.go('/notices');
+    const taggedRows = await noticeRows();
+    const updatesShown = taggedRows.filter(row => row.title === 'Weekly update on ' + airlineFiled.reference);
+    const holdRow = taggedRows.find(row => row.title === 'Hold ended for ' + umbrellaFiled.reference);
+    assert.ok(updatesShown.length === 2 && updatesShown.every(row => row.tag === 'Scheduled update'), JSON.stringify(taggedRows));
+    assert.deepEqual(holdRow, {title: 'Hold ended for ' + umbrellaFiled.reference, tag: null});
+    assert.ok(taggedRows.every(row => (row.tag === 'Scheduled update') === /^(Day 3|Weekly) update on /.test(row.title)), JSON.stringify(taggedRows));
+    await D.step('W4', 'outcome', 'notices-tags', 'Transfer the report to Airport Lost and Found (Ticketing); Infra advances the clock to Sun, Mar 7, 2:10 PM; open Notices.',
+      'The day-17 and day-24 updates come from Airport Lost and Found and carry "Scheduled update"; "Hold ended for ' + umbrellaFiled.reference + '" (the umbrella\'s 30-day hold ended on Wed, Mar 3, 1:00 PM) carries no tag. On this page every tagged row is a scheduled update and every scheduled update is tagged.',
+      {expect: ['Weekly update on ' + airlineFiled.reference, 'Airport Lost and Found has not matched your Red Repel Easy Touch umbrella', 'Hold ended for ' + umbrellaFiled.reference, 'Scheduled update', 'Wed, Mar 3, 1:00 PM'],
+        absent: ['Airline Cabin Property has not matched'],
+        mcp: async () => ({rows: taggedRows, updates: (await D.independent('notices.list', {report_id: airlineFiled.report_id, limit: 100})).notices.filter(row => row.type === 'status_update').map(row => [row.at, row.text.split(' has ')[0]])})});
+    await R.setViewportSize({width: 390, height: 844});
+    await D.go('/notices');
+    const narrow = await R.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(narrow <= 390, 'Notices scrolls sideways at 390 px: ' + narrow);
+    await D.step('W4', 'outcome', 'notices-tags-390', 'Resize the browser to 390 x 844 and open Notices.',
+      'The same notices and tags at phone width; nothing scrolls sideways.', {expect: ['Hold ended for ' + umbrellaFiled.reference, 'Scheduled update'],
+        mcp: async () => ({page_width: narrow, rows: (await noticeRows()).slice(0, 4)})});
+    await R.setViewportSize(viewport);
 
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);

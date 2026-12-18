@@ -93,16 +93,34 @@ export const STATUS = {
   withdrawn: ['Withdrawn', 'muted'],
   expired: ['Hold ended', 'warn']
 };
+// A report row of reports.list and a report of reports.get name the same facts differently: the desk's current answer
+// is desk_reply in a row and latest_response in a report, a pending proof is proof_pending or a pending claim, and the
+// booked return is active_return or an active arrangement. The badge and the next step read both, so My reports, the
+// home page and the report page always agree.
+const deskReply = report => report.status === 'open' ? report.desk_reply || report.latest_response?.outcome || null : null;
+const proofPending = report => Boolean(report.proof_pending || report.claims?.some(row => row.status === 'pending'));
+const returnBooked = report => Boolean(report.active_return || report.arrangements?.some(row => ['active', 'needs_action'].includes(row.status)));
 export function statusOf(report) {
   if (report.status === 'open' && report.referral_needed) return ['Referral pending', 'warn'];
   // Same stage as the report page's progress bar ("Desk reply", "Proof review").
-  const reply = report.desk_reply || report.latest_response?.outcome;
-  if (report.status === 'open' && (report.proof_pending || report.claims?.some(row => row.status === 'pending'))) return ['Proof under review', 'info'];
-  if (report.status === 'open' && reply === 'candidates') return ['Possible matches', 'ok'];
-  if (report.status === 'open' && reply === 'referral') return ['Transfer needed', 'warn'];
+  const reply = deskReply(report);
+  if (report.status === 'open' && proofPending(report)) return ['Proof under review', 'info'];
+  if (reply === 'candidates') return ['Possible matches', 'ok'];
+  if (reply === 'referral') return ['Transfer needed', 'warn'];
   if (report.needs_action) return ['Action needed', 'warn'];
+  if (report.status === 'verified' && returnBooked(report)) return ['Return booked', 'ok'];
   if (report.status === 'closed') return [report.resolution === 'delivered' ? 'Delivered' : 'Collected', 'done'];
   return STATUS[report.status] || [report.status, 'info'];
+}
+// The button a report offers next, as [label, address under /reports/<reference>], or null when the traveler has
+// nothing to do.
+export function nextStep(report) {
+  const reply = deskReply(report);
+  if (report.status === 'open' && !report.referral_needed && reply === 'referral') return ['Transfer to the new desk', '/transfer'];
+  if (reply === 'candidates' && !proofPending(report)) return ['Review matches and send proof', '/matches'];
+  if (report.status !== 'verified') return null;
+  if (report.needs_action) return ['Fix your return', '/return'];
+  return returnBooked(report) ? ['Change or cancel', '/return'] : ['Choose how to get it back', '/return'];
 }
 export const badge = report => { const [label, tone] = statusOf(report); return h('span', {class: 'badge badge-' + tone}, label); };
 

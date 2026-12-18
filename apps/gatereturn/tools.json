@@ -116,7 +116,7 @@
   },
   {
     "name": "gatereturn.reports.list",
-    "description": "List the bound traveler's reports with current status, desk and reference. Optional status filter, order and paging (limit plus next_cursor); without limit a page holds 25 reports.",
+    "description": "List the bound traveler's reports with current status, desk and reference, the desk's current reply, a pending proof and the booked return. Optional status filter, order and paging (limit plus next_cursor); without limit a page holds 25 reports.",
     "read_only": true,
     "scope": "gatereturn.reports.list",
     "resource_target": "bound traveler account",
@@ -360,7 +360,7 @@
   },
   {
     "name": "gatereturn.reports.preview",
-    "description": "Preview filing, amending, transferring an active referral (with a location the new desk serves) or withdrawing an open report. The loss must end on one of the category's 30 hold days before filing (desk-local dates) and not in the future; a flight is an airline code and flight number such as AS 1187.",
+    "description": "Preview filing, amending, transferring an active referral (with a location the new desk serves) or withdrawing an open report. A location names one of the places desks.list returns, with that place's kind. The loss must end on one of the category's 30 hold days before filing (desk-local dates) and not in the future; a flight is an airline code and flight number such as AS 1187.",
     "read_only": false,
     "scope": "gatereturn.reports.preview",
     "resource_target": "bound traveler account",

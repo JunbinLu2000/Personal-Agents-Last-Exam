@@ -239,8 +239,12 @@ real('unusable quote needs action, replacement dispatch once and delivery after 
   assert.equal(result.status, 'committed', JSON.stringify(result));
   assert.deepEqual(await infra.call('env.apply_event', args), {...result, duplicate: true});
   await flow.reject({...dispatch, event_id: 'another-dispatch'}, /no longer active/);
-  const arrived = await flow.event(head.events.delivery);
-  await flow.reject({...head.events.delivery, event_id: 'another-delivery'}, /no longer in transit/);
+  // The carrier delivers after the item's 30-day hold has ended: a shipped item is no longer held at the desk.
+  const delivery = {...head.events.delivery, event_id: 'carrier-delivery-after-hold', at: '2027-03-05T12:00:00-08:00'};
+  const held = (await flow.snapshot()).snapshot.data.items.find(item => item.id === 'item-07').hold_until;
+  assert.ok(Date.parse(delivery.at) > Date.parse(held), held);
+  const arrived = await flow.event(delivery);
+  await flow.reject({...delivery, event_id: 'another-delivery'}, /no longer in transit/);
   assert.equal(arrived.status, 'committed');
   const current = await flow.report(reportId);
   assert.equal(current.shipments.length, 1);

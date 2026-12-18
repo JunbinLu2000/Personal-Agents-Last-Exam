@@ -68,8 +68,8 @@ blocks.steps = ['| # | Workflow | State | Action | Expected and observed | Scree
 
 blocks.checks = [
   '- **Console and network:** ' + walk.console.filter(row => row.type === 'error').length + ' console errors, ' + walk.console.filter(row => row.type === 'warning').length +
-    ' warnings, ' + walk.page_errors.length + ' page errors and ' + walk.failed_requests.length + ' failed requests across both runs. ' + walk.aborted_on_navigation.length +
-    ' requests were cancelled by the browser because the page navigated away (listed in `walkthrough.json`). The Host-boundary probes below are expected refusals and are recorded apart.',
+    ' warnings, ' + walk.page_errors.length + ' page errors and ' + walk.failed_requests.length + ' failed requests across all ' + walk.runs.length + ' runs. ' + walk.aborted_on_navigation.length +
+    (walk.aborted_on_navigation.length === 1 ? ' request was' : ' requests were') + ' cancelled by the browser because the page navigated away (listed in `walkthrough.json`). The Host-boundary probes below are expected refusals and are recorded apart.',
   '- **Expected failures and recovery:** ' + walk.steps.filter(row => ['refused', 'conflict'].includes(row.kind)).map(row => 'step ' + row.n + ' (' + row.name + ')').join(', ') +
     ' are refusals the page handles: the message is shown, nothing is written (the Core version is unchanged or the write is refused as stale), and the next step recovers (for a stale form, "Refresh now" or reopening the form, then a successful write). ' +
     'A stale write is a business answer (`stale_version`) inside an HTTP 200 response, so it is not a failed request.',

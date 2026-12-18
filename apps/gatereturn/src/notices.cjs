@@ -1,6 +1,6 @@
 'use strict';
 
-const {DAY, DESK_OFFSET, categories, desks} = require('./policy.cjs');
+const {DAY, DESK_OFFSET, categories, desks, deskFor} = require('./policy.cjs');
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -118,13 +118,20 @@ const ACTION_TEXT = {
   dispatch_after_hold: 'The next dispatch is after the hold ends. Choose pickup instead.'
 };
 
+// The report as it stood at a time: the revision in force and the desk's reply to that revision, if any.
+function standing(report, time) {
+  const revision = report.revisions.filter(row => Date.parse(row.at) <= time).at(-1) || report.revisions[0];
+  const reply = report.replies.filter(row => row.report_revision === revision.revision && Date.parse(row.at) <= time).at(-1);
+  return {revision, reply};
+}
+
 // Notices the clock implies but nothing writes: scheduled search updates (day 3, then weekly for a month, as the
 // reference service sends), and needs-action or hold-ended states. They are derived on every read and never stored.
+// Each update speaks for the desk that held the report on its date. None is sent while the report waits to move to the
+// other desk (the holding desk referred it, or the place in an update belongs to the other desk): no desk is searching
+// for the item then. After the transfer the updates go on, from the new desk.
 function derivedNotices(data, report, now, issue) {
-  const revision = report.revisions.at(-1);
   const ref = report.reference || report.id;
-  const desk = desks[revision.desk_id].name;
-  const item = itemName(revision);
   const out = [];
   const filed = Date.parse(report.revisions[0].at);
   const stops = [Date.parse(now) + 1];
@@ -139,15 +146,25 @@ function derivedNotices(data, report, now, issue) {
   [3, 10, 17, 24, 31].forEach((offset, index) => {
     const at = filed + offset * DAY;
     if (at >= stop) return;
+    const {revision, reply} = standing(report, at);
+    if (reply?.outcome === 'referral' || deskFor(revision.location) !== revision.desk_id) return;
+    const desk = desks[revision.desk_id].name;
+    const item = itemName(revision);
+    // When the report moved to this desk, the month of searching started at another desk.
+    const moved = revision.desk_id !== report.revisions[0].desk_id && report.revisions.find(row => row.desk_id === revision.desk_id);
     const last = index === 4;
     out.push({id: report.id + '-update-' + offset, account_id: report.account_id, report_id: report.id,
       at: new Date(at).toISOString(), type: 'status_update', derived: true,
       title: (index === 0 ? 'Day 3 update on ' : 'Weekly update on ') + ref,
       text: last
-        ? desk + ' has searched for your ' + item + ' for a month without a match. The report stays open; you will hear from the desk if the item turns up.'
+        ? (moved ? desk + ' has searched for your ' + item + ' since the report moved to it on ' + day(moved.at) + ', without a match.'
+          : desk + ' has searched for your ' + item + ' for a month without a match.') + ' The report stays open; you will hear from the desk if the item turns up.'
         : desk + ' has not matched your ' + item + ' yet. New items are checked every day; the next update is in a week.'});
   });
   if (issue) {
+    const revision = report.revisions.at(-1);
+    const desk = desks[revision.desk_id].name;
+    const item = itemName(revision);
     const expired = issue.reason === 'hold_expired';
     out.push({id: report.id + '-' + (expired ? 'hold-ended' : 'action-' + issue.reason), account_id: report.account_id, report_id: report.id,
       at: issue.at, type: expired ? 'hold_ended' : 'needs_action', ...(expired ? {} : {reason: issue.reason}), derived: true,

@@ -127,7 +127,7 @@ function validate(ctx, draft, {ack = true, needReturn = true, needFlight = false
   const v = draft.values;
   const errors = {};
   const need = (name, message) => { if (!String(v[name] ?? '').trim()) errors[name] = message; };
-  need('item_name', 'Enter what you lost, for example "Black Sony WH-1000XM5 headphones".');
+  need('item_name', 'Enter what you lost, for example "Black JBL Tour One M2 headphones".');
   need('category', 'Choose a category.');
   need('description', 'Describe the item so the desk can recognize it.');
   need('date', 'Enter the date you lost it.');
@@ -266,10 +266,10 @@ export async function reportForm(ctx, app) {
     h('div', {class: 'grid2'}, ...contactFields(ctx))),
   h('section', {class: 'form-section'}, h('h2', {class: 'section-label'}, 'About the item'),
     h('div', {class: 'grid2'},
-      F(draft, 'Item Name', 'item_name', input(draft, 'item_name', {placeholder: 'Black Sony WH-1000XM5 headphones', maxlength: 120}), {required: true, wide: true}),
+      F(draft, 'Item Name', 'item_name', input(draft, 'item_name', {placeholder: 'Black JBL Tour One M2 headphones', maxlength: 120}), {required: true, wide: true}),
       F(draft, 'Category', 'category', select(draft, 'category', categoryOptions(ctx)), {required: true}),
       F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Sony, Bose, Totes, Osprey…', maxlength: 80, list: 'dl-brand'})),
-      F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'WH-1000XM5, Daylite Plus…', maxlength: 80, list: 'dl-model'})),
+      F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'Tour One M2, Daylite Plus…', maxlength: 80, list: 'dl-model'})),
       F(draft, 'Color', 'color', input(draft, 'color', {placeholder: 'Black, navy, olive…', maxlength: 60})),
       F(draft, 'Material', 'material', input(draft, 'material', {placeholder: 'Leather, nylon, plastic…', maxlength: 60})),
       field('Serial Number', h('input', {id: 'f-serial', disabled: true, placeholder: 'Asked privately later'}),
@@ -374,9 +374,9 @@ export async function airlineForm(ctx, app) {
     h('h3', {}, 'Item'),
     F(draft, 'Item Type', 'category', select(draft, 'category', categoryOptions(ctx)), {required: true}),
     F(draft, 'Color/Pattern', 'color', input(draft, 'color', {placeholder: 'Black, navy, striped…', maxlength: 60})),
-    F(draft, 'Item name', 'item_name', input(draft, 'item_name', {placeholder: 'Bose QuietComfort Ultra headphones', maxlength: 120}), {required: true}),
-    F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Bose', maxlength: 80, list: 'dl-brand'})),
-    F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'QuietComfort Ultra', maxlength: 80, list: 'dl-model'})),
+    F(draft, 'Item name', 'item_name', input(draft, 'item_name', {placeholder: 'Apple AirPods Max headphones', maxlength: 120}), {required: true}),
+    F(draft, 'Brand', 'brand', input(draft, 'brand', {placeholder: 'Apple', maxlength: 80, list: 'dl-brand'})),
+    F(draft, 'Model', 'model', input(draft, 'model', {placeholder: 'AirPods Max', maxlength: 80, list: 'dl-model'})),
     ...modelLists(ctx),
     F(draft, 'Anything else we should know?', 'description', textarea(draft, 'description', {placeholder: 'Share what makes your item unique', maxlength: 1500}), {required: true})),
   lfCard('Contact Information', true, ...contactFields(ctx).slice(0, 4).map(row => { row.classList.add('lf-ro'); return row; }),
@@ -387,7 +387,7 @@ export async function airlineForm(ctx, app) {
     F(draft, 'Noticed it was missing', 'end', input(draft, 'end', {type: 'time'}), {required: true}),
     h('h3', {}, 'Flight'),
     F(draft, 'Flight Number', 'flight', input(draft, 'flight', {placeholder: 'AS 1187', maxlength: 40}), {required: true}),
-    F(draft, 'Seat', 'seat', input(draft, 'seat', {placeholder: 'Seat 23A, seat-back pocket', maxlength: 240})),
+    F(draft, 'Seat', 'seat', input(draft, 'seat', {placeholder: 'Seat 31F, under the seat in front', maxlength: 240})),
     F(draft, 'Preferred return', 'preferred_return', select(draft, 'preferred_return', [['', 'Select'], ['shipping', 'Ship it to me'], ['pickup', 'Pick it up in person']]), {required: true})),
   lfCard('Submit', v.ack,
     h('div', {class: 'ack' + (draft.errors.ack ? ' has-error' : ''), dataset: {field: 'ack'}}, h('input', {type: 'checkbox', id: 'f-ack', checked: v.ack, onchange: event => { v.ack = event.target.checked; submit.disabled = !v.ack; clearError(draft, 'ack'); }}),
@@ -517,7 +517,7 @@ export async function transferForm(ctx, app, reference) {
   lfCard('Where you lost it', draft.values.place,
     h('div', {class: 'lf-row'}, F(draft, 'Where Lost', 'place', select(draft, 'place', [['', 'Select place'], ...placeChoices.map(row => [row.value, row.value])]), {required: true}),
       F(draft, 'Flight Number', 'flight', input(draft, 'flight', {placeholder: 'AS 1187', maxlength: 40}))),
-    h('div', {class: 'lf-row'}, F(draft, 'Where exactly', 'details', input(draft, 'details', {placeholder: toOnboard ? 'Seat 23A, seat-back pocket' : 'Gate C11 seating', maxlength: 240}), {wide: true}))),
+    h('div', {class: 'lf-row'}, F(draft, 'Where exactly', 'details', input(draft, 'details', {placeholder: toOnboard ? 'Seat 31F, under the seat in front' : 'Seats by the gate counter', maxlength: 240}), {wide: true}))),
   lfCard('Confirm', false, h('p', {}, to.name + ' takes over the report. You keep the same reference and history.'),
     h('div', {class: 'form-actions'}, link('/reports/' + reference, {class: 'button button-quiet'}, 'Not now'), go)));
   return h('div', {class: 'lf-page'}, h('h1', {}, 'Transfer your report'),

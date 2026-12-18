@@ -7,8 +7,7 @@
     "desk_id": "airline",
     "category": "headphones",
     "color": "black",
-    "area": "Cabin",
-    "hold_until": "2027-02-10T17:00:00-08:00",
+    "area": "On Board the Aircraft",
     "intake_evidence_id": "proof-07"
   }
 }

@@ -1,6 +1,6 @@
 // The traveler's own reports: list (W4), report status and history (W1-W4), possible matches and proof (W2),
 // return choices (W3) and notices (W4). Reads and writes go through the Agent tools.
-import {h, link, img, notice, badge, statusOf, itemTitle, reportPhoto, placeText, when, day, clock, span, money, relativeDay, titleCase, CATEGORY, hours, sentence, openText, flightText, addressText, cutoff} from '/src/ui.js';
+import {h, link, img, notice, badge, statusOf, nextStep, itemTitle, reportPhoto, placeText, when, day, clock, span, money, relativeDay, titleCase, CATEGORY, hours, sentence, openText, flightText, addressText, cutoff} from '/src/ui.js';
 import {proofLabel} from '/src/pages/site.js';
 import {draftFor, changed, dropDrafts} from '/src/pages/forms.js';
 import {review, confirmAction, conflictBanner} from '/src/pages/review.js';
@@ -77,14 +77,6 @@ export async function reports(ctx, app) {
         link('/report', {class: 'button button-quiet'}, 'Report a lost item')),
     pager(page, pages, number => href(show, number)),
     h('p', {class: 'small'}, listed.reports.length ? 'Showing ' + first + '–' + last + ' of ' + listed.total + '.' : ''));
-}
-
-function nextStep(report) {
-  const reply = report.latest_response;
-  if (report.status === 'open' && reply?.outcome === 'referral') return ['Transfer to the new desk', '/transfer'];
-  if (report.status === 'open' && reply?.outcome === 'candidates') return ['Review matches and send proof', '/matches'];
-  if (report.status === 'verified') return [report.needs_action ? 'Fix your return' : 'Choose how to get it back', '/return'];
-  return null;
 }
 
 function reportRow(ctx, report) {
@@ -252,10 +244,10 @@ function returnsCard(ctx, report) {
 // --- Possible matches and proof (W2) ---------------------------------------------------------------------
 
 const PROOF_HINTS = {
-  serial_number: 'Printed inside the headband or on the box, e.g. 5102947.',
+  serial_number: 'Printed inside the headband, under an ear cushion or on the box.',
   purchase_reference: 'Order or receipt number from your purchase confirmation.',
   distinctive_marking: 'Something only the owner would know: a sticker, tag, repair or initials.',
-  contents_reference: 'Something that was inside, e.g. "Kindle in a gray sleeve".'
+  contents_reference: 'Something that was inside, described the way you would recognize it.'
 };
 
 export async function matches(ctx, app, reference) {
@@ -497,7 +489,7 @@ export async function notices(ctx, app) {
       const report = byId.get(row.report_id);
       return h('li', {class: 'notice-row' + (row.derived ? ' derived' : '')},
         img(reportPhoto(report), '', {width: 56, height: 56, class: 'thumb'}),
-        h('div', {}, h('p', {class: 'meta'}, h('time', {datetime: row.at}, when(row.at, {year: !sameYearAs(row.at, ctx.now)})), row.derived ? h('span', {class: 'tag'}, 'Scheduled update') : null),
+        h('div', {}, h('p', {class: 'meta'}, h('time', {datetime: row.at}, when(row.at, {year: !sameYearAs(row.at, ctx.now)})), row.type === 'status_update' ? h('span', {class: 'tag'}, 'Scheduled update') : null),
           h('h2', {}, row.title), h('p', {}, row.text), link('/reports/' + report.reference, {class: 'more'}, 'Open ' + report.reference)));
     })) : h('div', {class: 'empty'}, h('p', {}, 'No notices.')),
     pager(page, pages, href));

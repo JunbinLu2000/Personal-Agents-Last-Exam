@@ -5,7 +5,7 @@ const {
   eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim
 } = require('./model.cjs');
 const {returnIssue} = require('./returns.cjs');
-const {DAY, categories, desks, allowedWindow, within, fail, proofDecision, shippingQuote} = require('./policy.cjs');
+const {DAY, categories, desks, allowedWindow, within, fail, proofDecision, shippingQuote, placeOf, trackingNumber} = require('./policy.cjs');
 
 function requireEvent(condition, message) {
   if (!condition) fail('invalid_event', message);
@@ -31,9 +31,15 @@ function receive(data, {at, payload}) {
     'Clerk intake evidence is missing or belongs to a different category.');
   requireEvent(!data.items.some(row => row.intake_evidence_id === intake_evidence_id),
     'This clerk intake evidence already describes another item.');
-  const hold_until = payload.hold_until || new Date(Date.parse(at) + categories[category].hold_days * DAY).toISOString();
-  requireEvent(Date.parse(hold_until) > Date.parse(at), 'The hold must end after intake.');
+  // Desks hold every item at least the category's hold from intake (30 days on the SEA page); an event may name a
+  // later deadline, never an earlier one.
+  const minimum = Date.parse(at) + categories[category].hold_days * DAY;
+  const hold_until = payload.hold_until || new Date(minimum).toISOString();
+  requireEvent(Date.parse(hold_until) >= minimum, 'Desks hold found items at least ' + categories[category].hold_days +
+    ' days from intake: hold_until cannot be earlier than ' + new Date(minimum).toISOString() + '.');
   const area = payload.area || (desk_id === 'airline' ? 'On Board the Aircraft' : 'Terminal');
+  requireEvent(placeOf({kind: desk_id === 'airline' ? 'onboard' : 'terminal', area}),
+    'The item must be found at a place its desk serves: "On Board the Aircraft" for the airline desk, a terminal place from desks.list for the terminal desk.');
   data.items.push({id, desk_id, category, color, intake_evidence_id, found_at: at, area, hold_until, custody: 'desk'});
 }
 
@@ -126,6 +132,7 @@ function handoff(ctx, data, event) {
   } else {
     requireEvent(arrangement.method === 'shipping', 'The active arrangement is for pickup.');
     const {shipment_ref} = payload;
+    requireEvent(trackingNumber(shipment_ref), 'The shipment reference must be the carrier\'s tracking number (for example 12 digits for FedEx), not a record ID.');
     requireEvent(!data.shipments.some(row => row.account_id === report.account_id && row.shipment_ref === shipment_ref),
       'This shipment reference is already in use.');
     const account = accountFor(data, report.account_id);

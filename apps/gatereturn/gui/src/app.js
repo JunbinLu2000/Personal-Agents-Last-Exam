@@ -95,7 +95,7 @@ function header(ctx) {
         const wanted = typed.toUpperCase().replace(/[\s\-\u2010-\u2015\u2212]+/g, '-');
         const refuse = message => { search.setCustomValidity(message); search.reportValidity(); search.addEventListener('input', () => search.setCustomValidity(''), {once: true}); };
         if (!typed) { search.focus(); return; }
-        if (!REFERENCE.test(wanted)) { refuse('Enter the whole reference, for example GR-260422-5420.'); return; }
+        if (!REFERENCE.test(wanted)) { refuse('Enter the whole reference from your report: GR, the six-digit filing date and four more digits.'); return; }
         const {reports} = await readAll('reports.list', {}, 'reports');
         const found = reports.find(row => row.reference === wanted);
         if (!found) { refuse('There is no report ' + wanted + ' on your account. Check the whole reference.'); return; }
