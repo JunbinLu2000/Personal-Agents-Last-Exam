@@ -133,6 +133,10 @@ async function render({quiet = false, live = false} = {}) {
   // way or a review dialog is open, and a read that failed on the way leaves the page as it is; the next poll tries
   // again, so nothing typed or shown by that action is lost.
   if (live && (failed || interacting() || busy() || document.querySelector('dialog[open]'))) { app.setAttribute('aria-busy', 'false'); return; }
+  // The confirmation of the captain's last action stays through a live redraw only while what the page says about
+  // its business state (page.watch) is unchanged: "Report sent ... (Awaiting opponent)" must not stand next to a
+  // dispute that came in since.
+  if (live && shownFlash && !(drawn && drawn.watch && page.watch && JSON.stringify(drawn.watch) === JSON.stringify(page.watch))) shownFlash = null;
   const shown = live ? shownFlash : flash;
   if (!live) { flash = null; shownFlash = shown; }
   const main = h('main.main' + (page.sidebar ? '.with-sidebar' : page.bare ? '.bare' : ''), {id: 'main', tabindex: '-1'},
@@ -151,6 +155,7 @@ async function render({quiet = false, live = false} = {}) {
       if (inside) (findByKey(inside, side) || document.getElementById('main')).focus({preventScroll: true});
     }
     placeBar(document.getElementById('main'));
+    if (!shownFlash) document.querySelector('#main > .flash')?.remove();
     drawn = {...next, body: drawn.body, fields: drawn.fields};
     app.setAttribute('aria-busy', 'false');
     return;

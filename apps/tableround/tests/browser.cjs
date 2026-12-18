@@ -821,10 +821,11 @@ async function main() {
       await D.event(E.mossScore);
       await D.waitFor('Disputed: the desk will rule');
       await D.step('W4', 'stale', 'changed-bar', 'Infra: Moss reports 1–2 at 3:05 PM (moss-score) while the report form still holds the refused 2–1. No click.',
-        'The page redraws by itself: the dispute replaces the report form, which no longer applies. The bar names the new shop time and the dispute (Copper says 2–1, Moss says 1–2) without guessing who acted.',
+        'The page redraws by itself: the dispute replaces the report form, which no longer applies, and the earlier "Report sent ... (Awaiting opponent)" confirmation is gone. The bar names the new shop time and the dispute (Copper says 2–1, Moss says 1–2) without guessing who acted.',
         {expect: ['Shop time is now Sat, Nov 7, 3:05 PM PST.', 'Disputed: Copper says 2–1, Moss says 1–2 (home–away). The desk will rule.', 'Dismiss'], mcp: mstate});
       assert.ok(!BLAME.test(await D.bar()), await D.bar());
       assert.equal(await P.locator('form.report-form').count(), 0, 'no report form on a disputed match');
+      assert.equal(await P.locator('.flash').count(), 0, 'the earlier "Report sent ... (Awaiting opponent)" confirmation does not stand next to the dispute');
       await P.getByRole('button', {name: 'Dismiss'}).click();
       await D.step('W4', 'dispute', 'disputed', 'Click "Dismiss".',
         'Disputed: both reports frozen and shown; the match counts for nothing until the desk rules; no report form.',
