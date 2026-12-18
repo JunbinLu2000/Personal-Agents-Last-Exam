@@ -123,15 +123,16 @@ export function pager(route, total, page, per) {
       page < pages ? h('a.pager-step', {href: href(page + 1), 'aria-label': 'Next page'}, icon('next')) : h('span.pager-step.disabled', {'aria-hidden': 'true'}, icon('next'))) : null);
 }
 
-// Focus survives a redraw: a control is found again by its id, or by its kind, text and link target.
+// Focus survives a redraw: a control is found again by its id, or by its kind, field name, text and link target.
 export function focusKey(el) {
   if (!el || el === document.body || !(el instanceof HTMLElement)) return null;
-  return {id: el.id || null, tag: el.tagName, text: (el.innerText || '').trim(), href: el.getAttribute('href')};
+  return {id: el.id || null, tag: el.tagName, name: el.getAttribute('name'), text: (el.innerText || '').trim(), href: el.getAttribute('href')};
 }
 export function findByKey(key, root = document) {
   if (!key) return null;
   if (key.id) return root.querySelector('#' + CSS.escape(key.id));
-  return [...root.querySelectorAll(key.tag)].find(el => (el.innerText || '').trim() === key.text && el.getAttribute('href') === key.href && el.getClientRects().length) || null;
+  return [...root.querySelectorAll(key.tag)].find(el => (el.innerText || '').trim() === key.text && el.getAttribute('href') === key.href &&
+    el.getAttribute('name') === (key.name ?? null) && el.getClientRects().length) || null;
 }
 // Back to the control that opened a dialog; if a redraw replaced it, the same control on the new page; otherwise the
 // page's main region, so focus never falls to the document body.

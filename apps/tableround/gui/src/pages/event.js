@@ -3,9 +3,9 @@
 // with the league by app.js leagueLoader, so the sidebar's 1st place and these pages show the same table).
 
 import {h, icon, avatar, tile, badge, section, empty, alertBox, pager} from '../ui.js';
-import {dayLong, when, time, date, roundLabel, plural, score, MATCH, PHASE} from '../format.js';
+import {dayLong, when, time, date, roundLabel, plural, score, MATCH, leagueStatus} from '../format.js';
 import {GAME, EVENT_MARK} from '../brand.js';
-import {actionBanner} from './league.js';
+import {actionBanner, statusLine} from './league.js';
 
 const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmation';
 const TONE = {final: 'green', disputed: 'red', pending: 'amber', open: 'blue', scheduled: 'neutral', unplayed: 'neutral'};
@@ -19,11 +19,13 @@ function header(base, active, crumbs) {
       tab('standings', 'Standings', base + '/event/standings'), tab('matches', 'Matches', base + '/event/matches')));
 }
 
-function bracketState(ed) {
-  if (!ed.field) return ['Not Started', 'neutral'];
-  if (ed.field.status === 'cancelled') return ['Cancelled', 'neutral'];
-  if (ed.matches.length && ed.matches.every(m => m.status === 'final')) return ['Complete', 'neutral'];
-  return ['In Progress', 'blue'];
+// The round robin's badge, from the same league status as the summary, League Home and Past leagues: complete when the
+// league is completed (every match final or not played), in progress once Round 1 has started, not started before.
+function bracketState(st) {
+  if (st.key === 'cancelled') return ['Cancelled', 'neutral'];
+  if (st.key === 'completed') return ['Complete', 'neutral'];
+  if (st.key === 'in_progress') return ['In Progress', 'blue'];
+  return ['Not Started', 'neutral'];
 }
 
 function teamName(ed, id) {
@@ -38,9 +40,10 @@ export async function overview(ctx, id) {
   const {ed, team, asOf, names} = L;
   const base = '/league/' + id;
   const first = ed.rounds[0];
-  const [state, tone] = bracketState(ed);
-  const locked = ed.field && ed.field.status === 'locked';
   const standing = L.standings;
+  const status = leagueStatus(ed, asOf, standing);
+  const [state, tone] = bracketState(status);
+  const locked = ed.field && ed.field.status === 'locked';
   const canRegister = ed.phase === 'open' && team && ['not_entered', 'withdrawn', 'released', 'waitlist_left', 'waitlist_cancelled', 'waitlist_expired'].includes(team.standing);
   const moved = ed.schedule_history.slice(1);
   const seated = ed.seats.filter(live);
@@ -58,7 +61,7 @@ export async function overview(ctx, id) {
           h('div.summary-side',
             canRegister ? h('a.btn.btn-outline.btn-wide', {href: base + '/register'}, 'Register Now') :
               team && team.standing !== 'not_entered' ? h('a.btn.btn-outline.btn-wide', {href: base + '/team'}, 'My team') : null,
-            h('p.muted.small', ed.phase === 'open' ? 'Registration closes ' + when(ed.entry_close) : PHASE[ed.phase])))),
+            h('p.muted.small', status.key === 'open' ? 'Registration closes ' + when(ed.entry_close) : statusLine(ed, status))))),
       section('Brackets', h('a', {href: base + '/event/bracket'}, 'View bracket'),
         h('div.card.bracket-card',
           h('div.bracket-row',

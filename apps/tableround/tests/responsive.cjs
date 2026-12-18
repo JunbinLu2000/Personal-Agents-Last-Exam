@@ -278,6 +278,30 @@ async function main() {
             report.pages.push(row);
           }
         },
+        // One outside change seen by every window: each window opens `route` and leaves unsent input on it (prepare),
+        // the change is made once (change), and each window is measured once its own poll has redrawn the page and shown
+        // the change bar (`bar` is text the bar must contain).
+        async visitAfterChange(state, name, route, prepare, change, bar) {
+          const row = {run, state, route, view: name, heading: null, screenshot: null, viewports: {}};
+          for (const vp of VIEWPORTS) { await R.go(pages[vp.id], route); await prepare(pages[vp.id]); }
+          await change();
+          for (const vp of VIEWPORTS) {
+            const page = pages[vp.id];
+            await page.locator('.changed-bar', {hasText: bar}).waitFor({timeout: 30000});
+            await settle(page);
+            const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS, singleLine: SINGLE_LINE});
+            m.ok = verdict(m, vp.width);
+            row.viewports[vp.id] = m;
+            if (vp.driver) {
+              row.heading = m.heading;
+              row.screenshot = String(++shot).padStart(3, '0') + '-' + state + '-' + name + '.png';
+              await page.screenshot({path: path.join(dir, row.screenshot), fullPage: true, scale: 'css'});
+              row.sha256 = sha(path.join(dir, row.screenshot));
+            }
+            await park(page);
+          }
+          report.pages.push(row);
+        },
         // A review dialog opened the same way in every window; `confirm` names the button the phone window then taps.
         async dialog(state, name, route, openIt, {confirm = null, expect = []} = {}) {
           const row = {run, state, dialog: name, route, heading: null, screenshot: null, viewports: {}};
@@ -366,6 +390,15 @@ async function main() {
       await R.visit('waitlisted', [base + '/team', '/notices?league=' + N]);
       await R.dialog('waitlisted', 'leave-waitlist', base + '/team', page => tapButton(page, 'Leave waitlist'), {confirm: 'Leave waitlist', expect: ['Leave the waitlist?']});
       await R.visit('left-waitlist', teamRoutes(base));
+      // The 2026-12-17 review's Must fix 1: step 2 of a registration is open in every window when only the shop clock
+      // moves past entry close; each window then shows the closed entry and the change bar.
+      await R.visitAfterChange('entry-closed-bar', 'register-entry-closed', base + '/register', async page => {
+        await page.fill('#partner', 'bo');
+        await tapButton(page, 'Check member');
+        await page.locator('#partner-result .alert-ok').waitFor();
+        await tapButton(page, 'Continue');
+        await page.locator('.step.open', {hasText: '2. Schedule'}).waitFor();
+      }, () => R.advance('2026-11-06T18:30:00-08:00'), 'Shop time is now Fri, Nov 6, 6:30 PM PST.');
     }
 
     // ============================================================ seat offer and expiry (W1): Claire, captain of Lark
@@ -422,7 +455,8 @@ async function main() {
       await R.visit('history', ['/', '/?when=past', '/?when=past&page=3', '/?when=past&q=March', '/notices', '/notices?page=2', '/notices?league=lt-2026-03&kind=dispute_opened',
         '/history', '/history?month=2025-07&kind=public_event', '/history?month=2025-03&kind=match_result', '/league/lt-2026-11', '/league/lt-2026-11/teams?view=draw',
         '/league/lt-2026-11/event', '/league/lt-2026-11/event/bracket', '/league/lt-2026-11/event/standings', '/league/lt-2026-11/event/matches', '/league/lt-2026-11/team',
-        '/league/lt-2026-11/checkin', '/league/lt-2026-11/match/r1', '/help', '/league/lt-2026-12/event/standings', '/league/lt-2026-07/event/bracket']);
+        '/league/lt-2026-11/checkin', '/league/lt-2026-11/match/r1', '/help', '/league/lt-2026-12/event/standings', '/league/lt-2026-07/event/bracket',
+        '/league/lt-2026-12', '/league/lt-2026-12/event', '/league/lt-2026-12/team']);
     }
 
     // ============================================================ check-in closes without full lineups (W3): Inez, captain of Copper

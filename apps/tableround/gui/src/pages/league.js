@@ -3,7 +3,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, tile, badge, section, empty, alertBox, facts} from '../ui.js';
-import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, errorText, makeNames, SEAT, STANDING, PHASE, zone} from '../format.js';
+import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, errorText, makeNames, SEAT, STANDING, zone, leagueStatus, registerState} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {VENUE, DESK, GAME, leagueMark, bannerFor, VENUE_PHOTO, EVENT_MARK} from '../brand.js';
 import {markDirty} from '../app.js';
@@ -54,22 +54,34 @@ function rulesText(ed) {
   ];
 }
 
+// The Status line of League Home: the shared league status (leagueStatus) with what matters in that state.
+export function statusLine(ed, st) {
+  switch (st.key) {
+    case 'open': return st.label + ` · ${ed.seats_taken} of ${ed.capacity} seats taken` + (ed.waitlist.length ? `, ${plural(ed.waitlist.length, 'team')} on the waitlist` : '');
+    case 'locked': return st.label + ' · ' + roundLabel(st.next.round_id) + ' on ' + date(st.next.start);
+    case 'in_progress': return st.label + ' · ' + (st.next ? roundLabel(st.next.round_id) + ' on ' + date(st.next.start) : 'results not final yet');
+    case 'completed': return st.label + ' · ' + (st.result.first ? '1st place: ' + st.result.first.name : 'No official results');
+    default: return st.label;
+  }
+}
+
 export async function home(ctx, id) {
   const L = await ctx.league(id);
   const {ed, team, asOf, names} = L;
   const base = '/league/' + id;
   const seated = ed.seats.filter(live);
   const first = ed.rounds[0];
+  const status = leagueStatus(ed, asOf, L.standings);
   const body = h('div.details-page',
     profileHeader(ed),
     h('div.details-body',
       actionBanner(ed, team, asOf),
       h('div.prose',
         h('p', `Lantern Table's monthly doubles league: ${ed.capacity} pairs, ${plural(ed.rounds.length, 'round')}, and every pair meets every other pair once. Bring a partner, sign the league consent at the counter, and register your team here.`),
-        h('p', h('strong', 'Entry closes: '), dayLong(ed.entry_close)),
+        h('p', h('strong', ed.phase === 'open' ? 'Entry closes: ' : 'Entry closed: '), dayLong(ed.entry_close)),
         h('p', h('strong', 'Rounds: '), ed.rounds.map(r => date(r.start) + ' at ' + time(r.start)).join(' · '), ' ', zone(first.start)),
         h('p', h('strong', 'Check-in: '), `opens ${ed.rules.checkin_minutes} minutes before each round at the counter and closes when the round starts.`),
-        h('p', h('strong', 'Status: '), PHASE[ed.phase] + (ed.phase === 'open' ? ` · ${ed.seats_taken} of ${ed.capacity} seats taken` + (ed.waitlist.length ? `, ${plural(ed.waitlist.length, 'team')} on the waitlist` : '') : ''))),
+        h('p', h('strong', 'Status: '), statusLine(ed, status))),
       h('h2.section-title', 'Events'),
       h('article.event-card',
         h('div.event-card-main',
@@ -139,13 +151,8 @@ export async function register(ctx, id) {
   const base = '/league/' + id;
   const draft = drafts.get(id) || {partner: '', checked: null, attest: false, step: 1};
   drafts.set(id, draft);
-  const freeSeats = ed.seats.filter(s => s.status === 'free').length;
-  const waitlistMode = freeSeats === 0 || ed.waitlist.length > 0;
+  const {freeSeats, waitlistMode, already, blocked, watch} = registerState(ed, team);
   const captain = team ? team.captain_id : null;
-  const already = team && ['seated', 'pending_reconfirmation', 'offered', 'waitlisted'].includes(team.standing);
-  const blocked = !team ? 'This account does not captain a team, so it cannot register.' :
-    ed.phase !== 'open' ? 'Entry for this league closed on ' + when(ed.entry_close) + '.' :
-      ['seated', 'pending_reconfirmation', 'offered', 'waitlisted'].includes(team.standing) ? null : null;
 
   const header = h('header.reg-head', h('a.reg-back', {href: base}, icon('back'), 'Back to ' + ed.title), h('h1', 'Register for ' + ed.title));
   const cart = h('aside.reg-cart', {'aria-label': 'Your entry'},
@@ -155,15 +162,17 @@ export async function register(ctx, id) {
     h('p.reg-cart-place', icon('pin', 'icon icon-accent'), VENUE.name + ', ' + VENUE.city),
     h('h2.reg-cart-title', 'Your entry'),
     h('div.reg-cart-box',
-      h('div.reg-cart-line.head', h('strong', team ? team.name : 'No team'), h('span', already ? STANDING[team.standing] : waitlistMode ? 'Waitlist' : 'Doubles')),
+      h('div.reg-cart-line.head', h('strong', team ? team.name : 'No team'), h('span', already ? STANDING[team.standing] : !blocked && waitlistMode ? 'Waitlist' : 'Doubles')),
       h('div.reg-cart-line', h('span', 'Captain'), h('span', captain ? names.person(captain) : '—')),
       h('div.reg-cart-line', h('span', 'Partner'), h('span#cart-partner', already ? names.person(currentPlayers(team)[1]) :
-        draft.checked && draft.checked.eligible ? draft.checked.name : '—')),
-      h('div.reg-cart-line', h('span', 'Entry closes'), h('span', when(ed.entry_close))),
+        !blocked && draft.checked && draft.checked.eligible ? draft.checked.name : '—')),
+      h('div.reg-cart-line', h('span', ed.phase === 'open' ? 'Entry closes' : 'Entry closed'), h('span', when(ed.entry_close))),
       already ? h('div.reg-cart-total', h('span.caps', team.seat_entry ? 'Your seat' : 'Waitlist'),
         h('strong', team.seat_entry ? 'Seat ' + team.seat_entry.seat + ' of ' + ed.capacity : 'Number ' + team.waitlist.position))
-        : h('div.reg-cart-total', h('span.caps', waitlistMode ? 'Waitlist' : 'Seats left'),
-          h('strong', waitlistMode ? 'You would be number ' + (ed.waitlist.length + 1) : freeSeats + ' of ' + ed.capacity))));
+        // Once entry has closed no seat or waitlist place can be taken here: the card says so instead of counting seats.
+        : blocked ? h('div.reg-cart-total.closed', h('span.caps', 'Registration'), h('strong', ed.phase === 'cancelled' ? 'Cancelled' : 'Closed'))
+          : h('div.reg-cart-total', h('span.caps', waitlistMode ? 'Waitlist' : 'Seats left'),
+            h('strong', waitlistMode ? 'You would be number ' + (ed.waitlist.length + 1) : freeSeats + ' of ' + ed.capacity))));
 
   let mainCol;
   if (blocked || already) {
@@ -264,7 +273,8 @@ export async function register(ctx, id) {
     mainCol = h('div.reg-steps', h('div.reg-note', icon('user', 'icon'), h('p', 'Registering as ', h('strong', names.person(captain)), ', captain of ', h('strong', team.name), '. Entry closes ' + when(ed.entry_close) + '.')), steps);
   }
   const body = h('div.reg-page', header, h('div.reg-layout', mainCol, cart));
-  return {title: 'Register · ' + ed.title, bare: true, body};
+  // The change bar names entry closing at its deadline, the team's own entry, or the seats left (registerState).
+  return {title: 'Register · ' + ed.title, bare: true, body, watch: {entry: watch}};
 }
 
 // Step 1 is complete when the handle typed is the one checked, the member is eligible and it is not the captain.

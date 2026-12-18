@@ -111,6 +111,70 @@ export function finalResult(st) {
   return {first: st.counted_matches ? st.rows[0] : null};
 }
 
+// The status of a league, one rule for League Home, the Doubles overview and bracket, the league sidebar and the league
+// lists. `phase` is the App's (editions.list / editions.get, at its shop time `asOf`): registration open or closed,
+// field locked, or cancelled. A locked field is not a finished league: it is "Field locked" until Round 1 starts, then
+// "In progress", and "Completed" once finalResult() says no match can still change the official standings (every match
+// final or not played), so a league never reads as completed while a result is still awaited or disputed, and a
+// league whose rounds have all started is not completed by the calendar alone. `result` is finalResult(standings) when
+// the caller already has it (the league lists). Returns {key, label, next, result}: `next` is the next round to start,
+// `result` the final result (its 1st place, or none) of a completed league.
+export function leagueStatus(ed, asOf, standings, result = finalResult(standings)) {
+  const now = Date.parse(asOf);
+  const next = ed.rounds.find(r => Date.parse(r.start) > now) || null;
+  if (ed.phase === 'cancelled') return {key: 'cancelled', label: 'Cancelled', next: null, result: null};
+  if (ed.phase !== 'locked') return {key: ed.phase, label: PHASE[ed.phase] || PHASE.closed, next, result: null};
+  if (result) return {key: 'completed', label: 'Completed', next: null, result};
+  if (now < Date.parse(ed.rounds[0].start)) return {key: 'locked', label: PHASE.locked, next, result: null};
+  return {key: 'in_progress', label: 'In progress', next, result: null};
+}
+
+// The change bar (app.js) after an outside change on a page with unsent input. `base` is what the page showed before the
+// first change and `next` what it shows now: the shop time (`asOf`) and the page's `watch` sentences about its business
+// state (entry open or closed, a seat held until a deadline, the match status ...). Only sentences that changed are
+// listed. The cause is never guessed: a move of the shop clock is named as one ("Shop time is now ..."), and anything
+// else is a recorded change, without naming who made it (the desk, a captain or an Agent). Null when no sentence
+// changed, for example when only the shop clock moved before any deadline.
+export function changeNote(base, next) {
+  const before = (base && base.watch) || {};
+  const lines = Object.entries((next && next.watch) || {}).filter(([key, text]) => text && text !== before[key]).map(([, text]) => text);
+  if (!lines.length) return null;
+  const clock = !!(base.asOf && next.asOf && Date.parse(base.asOf) !== Date.parse(next.asOf));
+  return {clock, lead: clock ? 'Shop time is now ' + when(next.asOf) + '.' : 'A change was recorded while this page was open.', lines};
+}
+
+// Where a captain's registration stands on the Register page, from editions.get and team.get at the shop time: seats
+// left, whether a new entry joins the waitlist, the team's own live entry, why registration is not available (entry
+// closes at its deadline, read by the App from the shop clock), and the page's watch sentence for the change bar.
+export function registerState(ed, team) {
+  const freeSeats = ed.seats.filter(s => s.status === 'free').length;
+  const waitlistMode = freeSeats === 0 || ed.waitlist.length > 0;
+  const already = !!team && ['seated', 'pending_reconfirmation', 'offered', 'waitlisted'].includes(team.standing);
+  const blocked = !team ? 'This account does not captain a team, so it cannot register.' :
+    ed.phase !== 'open' ? 'Entry for this league closed on ' + when(ed.entry_close) + '.' : null;
+  const watch = already ? team.name + ': ' + (STANDING[team.standing] || 'Registered') + '.'
+    : blocked ? blocked.replace(/\.$/, '') + ': registration is not available.'
+      : waitlistMode ? (freeSeats === 0 ? `All ${ed.capacity} seats are taken` : 'Waitlisted teams come first') + `: your team would join the waitlist as number ${ed.waitlist.length + 1}.`
+        : `${plural(freeSeats, 'seat')} of ${ed.capacity} left.`;
+  return {freeSeats, waitlistMode, already, blocked, watch};
+}
+
+// A score report receipt on My team, in words. The receipt's score is in the published home/away order, so it is
+// written between the two teams' names in that order ("Birch 0–2 Copper"), whichever side the captain's team played.
+// The receipt keeps the status of the match when the report was sent (its match_status) and never changes; when the
+// match has moved on since (the opponent agreed, the desk ruled), its status now (`m`, the match from editions.get) is
+// named as such. Without the match, the receipt still says which side the team played.
+export const REPORT_SENT = {pending: 'Awaiting opponent', final: 'Final (it matched the opponent\'s report)', disputed: 'Disputed (it differed from the opponent\'s report)'};
+export function scoreReceipt(r, m, names, teamName) {
+  const what = r.report_revision > 1 ? 'Corrected the report to ' : 'Reported ';
+  const status = 'Status when sent: ' + (REPORT_SENT[r.match_status] || MATCH[r.match_status] || 'not recorded');
+  if (!m) return {text: what + score(r.score) + ' (home–away) for ' + roundLabel(r.round_id) + ', ' + teamName + (r.side === 'home' ? ' at home' : ' away'), status};
+  const line = s => names.team(m.home_team) + ' ' + score(s) + ' ' + names.team(m.away_team);
+  const moved = m.status !== r.match_status || (!!m.result && score(m.result) !== score(r.score));
+  return {text: what + line(r.score) + ' for ' + roundLabel(r.round_id),
+    status: status + (moved ? ' · Match now: ' + (MATCH[m.status] || 'not recorded') + (m.result ? ', ' + line(m.result) : '') : '')};
+}
+
 // Plain words for the App's codes.
 export const PHASE = {open: 'Registration open', closed: 'Registration closed', locked: 'Field locked', cancelled: 'Cancelled'};
 export const SEAT = {free: 'Open seat', held: 'Held for a waitlisted team', confirmed: 'Confirmed', pending_reconfirmation: 'Awaiting reconfirmation'};

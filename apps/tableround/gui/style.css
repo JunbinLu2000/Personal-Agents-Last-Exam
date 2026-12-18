@@ -112,8 +112,8 @@ small.block { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 .main.bare { background: #fff; }
 .flash { padding: 16px 40px 0; }
 .changed-bar { position: sticky; top: 0; z-index: 3; display: flex; gap: 12px; align-items: center; padding: 10px 40px; background: #fdf3d8; border-bottom: 1px solid #efd089; }
-.changed-bar span { flex: 1; }
-.changed-bar .icon { color: #9a6700; }
+.changed-bar p { flex: 1; min-width: 0; margin: 0; }
+.changed-bar .icon { flex: none; color: #9a6700; }
 .flash .alert { max-width: 872px; }
 
 /* ---------------------------------------------------------------- shared parts */
@@ -406,6 +406,7 @@ dl.rules dd { margin: 0; }
 /* The label keeps its width; on a narrow phone the value wraps instead of breaking the label's word. */
 .reg-cart-total .caps { flex: none; }
 .reg-cart-total strong { color: var(--green); font-size: 16px; text-align: right; }
+.reg-cart-total.closed strong { color: var(--muted); }
 
 /* ---------------------------------------------------------------- my team, check-in, match */
 .team-head { display: flex; gap: 16px; align-items: center; margin: 0 -40px 24px; padding: 20px 40px; background: #fff; border-bottom: 1px solid var(--line); max-width: none !important; }
@@ -523,6 +524,7 @@ dialog.review h2 { font-size: 19px; margin-bottom: 12px; }
   .side-clock { margin: 4px 16px 12px; padding-top: 8px; }
   .flash { padding: 12px 16px 0; }
   .changed-bar { flex-wrap: wrap; padding: 10px 16px; }
+  .changed-bar p { flex: 1 1 calc(100% - 40px); }
 
   /* shared parts */
   .tabs { flex-wrap: wrap; gap: 0 20px; }

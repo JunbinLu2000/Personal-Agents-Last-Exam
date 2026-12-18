@@ -16,6 +16,13 @@
 // Results: in every finished league the sidebar's 1st place, the Past leagues badge and rank 1 of the Standings tab are
 // rank 1 of standings.get; once check-in has closed the check-in page no longer says a player can still check in, and it
 // and the match page say the same thing: who did not check in and that the match was not played, or that it went ahead.
+// Outside changes under typed input (runs I1-I3, D): a move of the shop clock alone redraws nothing that does not depend
+// on it; when it closes entry or releases a seat the page shows that by itself within two polls, keeps what was typed
+// (focus and cursor too), and its bar names the new shop time and what changed, never the desk or a captain; a change
+// recorded at the same shop time is "a change was recorded"; nothing is redrawn under an open review or in a hidden tab.
+// League status: every finished league reads "Completed" on League Home, the Doubles overview and Past leagues; a locked
+// field before Round 1 is "Field locked", a league with a result outstanding "In progress". Score receipts on My team
+// name both teams in home/away order and the status when sent, checked against MCP in every finished league.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -77,7 +84,9 @@ async function main() {
     report.browser = 'Chromium ' + browser.version();
     let shot = 0;
 
-    async function open(run, seed, account) {
+    // `holdTimers`: install Playwright's clock in the page (time still flows), so a step can hold the page's timers
+    // while it clicks within the four seconds before the page's own refresh, as a quick captain would.
+    async function open(run, seed, account, {holdTimers = false} = {}) {
       const host = await start({app: 'tableround', registry, run, stateDir, profile: 'sandbox'});
       hosts.push(host);
       const infra = new Client('tableround', 'infra', run, stateDir, 'tableround-browser-infra', {registry});
@@ -107,6 +116,7 @@ async function main() {
       page.on('requestfailed', request => (injecting ? report.injected_failures : request.failure()?.errorText === 'net::ERR_ABORTED' ? report.aborted_on_navigation : report.failed_requests)
         .push({run, url: request.url(), failure: request.failure()?.errorText}));
       page.on('response', response => { if (response.status() >= 400) (probing ? report.probe_responses : report.failed_requests).push({run, url: response.url(), status: response.status()}); });
+      if (holdTimers) await context.clock.install();
       await page.goto(host.accessUrl);
       const origin = host.url;
       report.runs.push({run, origin, account, seed: seed.label, seed_sha256: seed.sha256, virtual_now: seed.virtual_now, state_dir: 'temporary', profile: 'sandbox'});
@@ -140,6 +150,10 @@ async function main() {
       const cancelDialog = async () => { await dialog().getByRole('button', {name: 'Cancel', exact: true}).click(); await page.waitForFunction(() => !document.querySelector('dialog[open]')); };
       // Wait for the page's own refresh (focus or the 4 s poll) to show an Infra change, without reloading.
       const waitFor = async text => { await page.getByText(text, {exact: false}).first().waitFor({timeout: 15000}); await settle(); };
+      // Two of the page's four-second polls, with no click: what the captain sees after an outside change if they do nothing.
+      const idle = async () => { await page.waitForTimeout(9000); await settle(); };
+      // The change bar's words, and the main region's text.
+      const bar = async () => (await page.locator('.changed-bar').count()) ? (await page.locator('.changed-bar').innerText()).trim() : null;
       async function step(workflow, kind, name, action, expected, {expect = [], mcp = null} = {}) {
         const file = String(++shot).padStart(2, '0') + '-' + workflow.toLowerCase() + '-' + name + '.png';
         await page.screenshot({path: path.join(dir, file), fullPage: true});
@@ -153,7 +167,7 @@ async function main() {
         report.steps.push(row);
         return row;
       }
-      return {run, host, page, origin, infra, agent, snapshot, independent, event, advance, settle, go, click, side, dialog, button, confirmDialog, cancelDialog, waitFor, step};
+      return {run, host, page, origin, infra, agent, snapshot, independent, event, advance, settle, go, click, side, dialog, button, confirmDialog, cancelDialog, waitFor, idle, bar, step};
     }
 
     const teamOf = async R => (await R.independent('team.get', {edition_id: N})).team;
@@ -433,10 +447,11 @@ async function main() {
       await C.dialog().getByRole('button', {name: 'Accept seat', exact: true}).click();
       await C.dialog().getByText('Nothing was saved', {exact: true}).waitFor();
       await C.step('W1', 'conflict', 'offer-clock-moved', 'Seat 2 is offered; clock 8:58 PM; open My team and click "Accept seat 2". Infra moves the clock to 8:59:59 PM while the dialog is open; click "Accept seat".',
-        'Core\'s version moved, so the old review is refused, but the offer has not expired: the page says only that something changed, keeps "Accept seat" disabled and offers "Refresh and review again". MCP: the offer is still open.',
-        {expect: ['Nothing was saved', 'Something changed in the league since you opened this review.', 'Refresh and review again'],
+        'Core\'s version moved, so the old review is refused, but the offer has not expired: the page says that something changed and that the shop time is now 8:59 PM (no one is named as the cause), keeps "Accept seat" disabled and offers "Refresh and review again". MCP: the offer is still open.',
+        {expect: ['Nothing was saved', 'Something changed in the league since you opened this review. Shop time is now Wed, Nov 4, 8:59 PM PST.', 'Refresh and review again'],
           mcp: async () => ({standing: (await teamOf(C)).standing, offers: (await teamOf(C)).offers.map(o => [o.offer_id, o.status, o.expires_at])})});
       assert.ok(!(await C.dialog().innerText()).includes('expired'), 'not reported as an expiry');
+      assert.ok(!/another captain|the desk/.test(await C.dialog().innerText()), 'the clock move is not blamed on anyone');
       assert.equal(await C.dialog().getByRole('button', {name: 'Accept seat', exact: true}).isDisabled(), true);
       assert.equal(report.steps.at(-1).mcp.offers[0][1], 'open');
       await C.dialog().getByRole('button', {name: 'Refresh and review again'}).click();
@@ -483,7 +498,7 @@ async function main() {
 
     // ===================================================================== run C2: the field fills before the review; TableRound unreachable (W1)
     {
-      const R = await open('tableround-w1-field-full', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)');
+      const R = await open('tableround-w1-field-full', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)', {holdTimers: true});
       const P = R.page;
       await R.go('/league/' + N + '/register');
       await P.fill('#partner', 'bo');
@@ -493,16 +508,20 @@ async function main() {
       await P.getByRole('button', {name: 'Continue'}).click();
       await R.settle();
       await P.locator('.step.open', {hasText: '3. Review & register'}).waitFor();
+      // The captain clicks before the page's own four-second refresh has shown the change: the page's timers are held
+      // from the change to the click (otherwise the page redraws by itself into "Join the waitlist", see run I2).
+      await P.clock.pauseAt(await P.evaluate(() => Date.now() + 1));
       await R.event(E.mossTriesLastSeat);
       await P.getByRole('button', {name: 'Review registration'}).click();
       await R.waitFor('All seats are taken. You can join the waitlist instead.');
-      await R.step('W1', 'conflict', 'field-full-refused', 'Register with Bo up to step 3 (1 of 4 seats left); Infra applies moss-tries-last-seat (Moss takes seat 4 at 8:00 AM) before the review; click "Review registration".',
+      await R.step('W1', 'conflict', 'field-full-refused', 'Register with Bo up to step 3 (1 of 4 seats left); Infra applies moss-tries-last-seat (Moss takes seat 4 at 8:00 AM) and the captain clicks "Review registration" within the four seconds before the page\'s own refresh (the test holds the page\'s timers).',
         'entry.preview refuses: all seats are taken; no dialog opens, nothing is written, and "Refresh the field" is offered (the entry card still shows the field as loaded, 1 of 4, until the refresh). MCP: seat 4 belongs to Moss, Copper not entered.',
         {expect: ['Not possible right now', 'All seats are taken. You can join the waitlist instead.', 'Refresh the field'],
           mcp: async () => ({seats: (await R.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id]), copper: brief(await teamOf(R))})});
       assert.equal(await R.dialog().count(), 0);
       assert.equal(report.steps.at(-1).mcp.copper.standing, 'not_entered');
       await P.getByRole('button', {name: 'Refresh the field'}).click();
+      await P.clock.resume();
       await R.settle();
       await R.step('W1', 'full', 'field-full-refreshed', 'Click "Refresh the field".',
         'The page reads the field again: step 3 becomes "Join the waitlist" (number 1) and keeps the partner and the ticked box.',
@@ -525,6 +544,102 @@ async function main() {
         'The same page loads with the current field: Moss on seat 4, no seat open. MCP: the same seats.',
         {expect: ['Teams', 'Displaying 1 - 4 of 4 seats', 'Moss'],
           mcp: async () => ({seats: (await R.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id])})});
+    }
+
+    // ===================================================================== run I1: only the shop clock moves past entry close (W1)
+    // The 2026-12-17 review's steps: Register, "bo", Check member, Continue (step 2 open), then `advance
+    // 2026-11-06T18:30:00-08:00` and nothing else. The page must show by itself that entry closed, say that the shop time
+    // moved, and blame no one.
+    const BLAME = /another captain|the desk or|acted|someone/i;
+    {
+      const R = await open('tableround-w1-clock-closes-entry', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.go('/league/' + N + '/register');
+      await P.fill('#partner', 'bo');
+      await P.getByRole('button', {name: 'Check member'}).click();
+      await R.waitFor('Bo is an active member');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await P.locator('.step.open', {hasText: '2. Schedule'}).waitFor();
+      await R.step('W1', 'start', 'clock-step2', 'The review\'s steps (last-seat fixture, Wed Nov 4 7:30 AM): open Register, type "bo", click "Check member", then "Continue".',
+        'Step 2 (Schedule) is open; the page says entry closes Fri, Nov 6, 6:00 PM PST.', {expect: ['2. Schedule', 'Entry closes Fri, Nov 6, 6:00 PM PST.']});
+      await R.advance('2026-11-06T18:30:00-08:00');
+      await R.idle();
+      await R.step('W1', 'clock', 'clock-entry-closed', 'Infra moves only the shop clock, to Fri Nov 6 6:30 PM (entry closed at 6:00 PM). Wait 9 seconds (two of the page\'s polls) without clicking.',
+        'The page redrew by itself: "Registration is not available", entry for this league closed Fri, Nov 6, 6:00 PM PST; no registration step and no Continue button are left; the entry card reads "Entry closed" and "Registration Closed". The bar says the shop time is now 6:30 PM and that entry closed, and names no one as the cause. MCP: phase closed, Copper not entered.',
+        {expect: ['Shop time is now Fri, Nov 6, 6:30 PM PST.', 'Entry for this league closed on Fri, Nov 6, 6:00 PM PST: registration is not available.', 'Registration is not available', 'Entry closed', 'Dismiss'],
+          mcp: async () => ({phase: (await R.independent('editions.get', {edition_id: N})).edition.phase, copper: brief(await teamOf(R))})});
+      const closedText = await P.locator('main').innerText();
+      assert.ok(!BLAME.test(closedText), 'the clock move is not blamed on anyone: ' + closedText.slice(0, 300));
+      assert.ok(!closedText.includes('Entry closes Fri') && !closedText.includes('2. Schedule'), 'no stale entry deadline or registration step');
+      assert.equal(await P.getByRole('button', {name: 'Continue'}).count(), 0);
+      assert.equal(await P.locator('.reg-cart-total').innerText().then(t => t.replace(/\s+/g, ' ').trim()), 'REGISTRATION Closed');
+      assert.deepEqual([report.steps.at(-1).mcp.phase, report.steps.at(-1).mcp.copper.standing], ['closed', 'not_entered']);
+      await P.getByRole('button', {name: 'Dismiss'}).click();
+      assert.equal(await P.locator('.changed-bar').count(), 0, 'Dismiss removes the bar');
+      assert.equal(await P.evaluate(() => document.activeElement && document.activeElement.id), 'main', 'focus moves to the page, not to the document');
+    }
+
+    // ===================================================================== run I2: changes under typed input (W1)
+    // A clock move before any deadline (nothing redrawn), a change recorded at the same shop time (Moss takes the last
+    // seat), the deadline reached while a review dialog is open, and a clock move while the tab is hidden.
+    {
+      const R = await open('tableround-w1-change-under-input', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.go('/league/' + N + '/register');
+      await P.fill('#partner', 'bo');
+      await P.evaluate(() => { window.__drawn = document.querySelector('.reg-steps'); });
+      await R.advance('2026-11-04T08:00:00-08:00');
+      await R.idle();
+      const kept = () => P.evaluate(() => ({same: window.__drawn === document.querySelector('.reg-steps'), value: document.getElementById('partner')?.value,
+        focus: document.activeElement && document.activeElement.id, caret: document.activeElement && document.activeElement.selectionStart}));
+      await R.step('W1', 'clock', 'clock-no-change', 'Open Register and type "bo" (not checked yet). Infra moves only the shop clock, from 7:30 to 8:00 AM, before any deadline. Wait 9 seconds.',
+        'Nothing on the page depends on that time: it is not redrawn (the same registration steps stay in place), "bo" stays in the field with the cursor after it, and no bar appears.',
+        {mcp: async () => ({...await kept(), bar: await R.bar(), virtual_now: (await R.snapshot()).snapshot.virtual_now})});
+      assert.deepEqual(report.steps.at(-1).mcp, {same: true, value: 'bo', focus: 'partner', caret: 2, bar: null, virtual_now: '2026-11-04T08:00:00-08:00'});
+      await R.event(E.mossTriesLastSeat);
+      await R.waitFor('A change was recorded while this page was open.');
+      await R.step('W1', 'outside-change', 'recorded-change', 'Infra: Moss takes the last seat at 8:00 AM (moss-tries-last-seat), the shop clock already at 8:00 AM.',
+        'The page redrew by itself into "Join the waitlist" (step 3 title, entry card "You would be number 1"), keeping "bo" and the cursor. The bar says a change was recorded (the shop time did not move), that all 4 seats are taken and that the team would join the waitlist as number 1, and that what was typed is kept; it does not guess who acted.',
+        {expect: ['A change was recorded while this page was open.', 'All 4 seats are taken: your team would join the waitlist as number 1.', 'What you entered is kept.', 'You would be number 1'],
+          mcp: async () => ({...await kept(), seats: (await R.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status, s.team_id])})});
+      assert.deepEqual([report.steps.at(-1).mcp.value, report.steps.at(-1).mcp.focus, report.steps.at(-1).mcp.caret], ['bo', 'partner', 2]);
+      assert.ok(!BLAME.test(await R.bar()));
+      await P.getByRole('button', {name: 'Check member'}).click();
+      await R.waitFor('Bo is an active member');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await P.check('#attest');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await P.getByRole('button', {name: 'Review waitlist entry'}).click();
+      await R.dialog().waitFor();
+      await R.advance('2026-11-06T18:00:00-08:00');
+      await R.idle();
+      await R.step('W1', 'clock', 'clock-under-dialog', 'Check member, Continue, tick the box, Continue, "Review waitlist entry". While the review is open Infra moves the clock to exactly 6:00 PM Fri Nov 6, the entry deadline. Wait 9 seconds.',
+        'Nothing is redrawn under the open review: the dialog and the page behind it stay as they were (the review itself is checked again when confirmed).',
+        {expect: ['Join the waitlist?'], mcp: async () => ({dialog: await R.dialog().count(), step3: await P.locator('.step.open', {hasText: '3. Join the waitlist'}).count()})});
+      assert.deepEqual(report.steps.at(-1).mcp, {dialog: 1, step3: 1});
+      await R.cancelDialog();
+      await R.waitFor('Shop time is now Fri, Nov 6, 6:00 PM PST.');
+      await R.step('W1', 'clock', 'deadline-after-dialog', 'Click "Cancel" in the dialog.',
+        'Within one poll the page shows that entry closed at its deadline (6:00 PM exactly): "Registration is not available"; the bar names the new shop time and the closed entry instead of the earlier seats message. MCP: phase closed.',
+        {expect: ['Shop time is now Fri, Nov 6, 6:00 PM PST.', 'Entry for this league closed on Fri, Nov 6, 6:00 PM PST: registration is not available.', 'Registration is not available'],
+          mcp: async () => ({phase: (await R.independent('editions.get', {edition_id: N})).edition.phase, bar: await R.bar()})});
+      assert.equal(report.steps.at(-1).mcp.phase, 'closed');
+      assert.ok(!report.steps.at(-1).mcp.bar.includes('seats are taken') && !BLAME.test(report.steps.at(-1).mcp.bar), report.steps.at(-1).mcp.bar);
+      // The tab goes to the background (the test marks the document hidden, as the browser does for a background tab),
+      // the clock moves again, then the tab comes back.
+      await P.evaluate(() => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => true}); document.dispatchEvent(new Event('visibilitychange')); });
+      await R.advance('2026-11-06T18:30:00-08:00');
+      await R.idle();
+      assert.ok((await R.bar()).includes('Shop time is now Fri, Nov 6, 6:00 PM PST.'), 'a hidden tab does not poll');
+      await P.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+      await R.waitFor('Shop time is now Fri, Nov 6, 6:30 PM PST.');
+      await R.step('W1', 'clock', 'clock-tab-visible', 'The tab is hidden (document.hidden) while Infra moves the clock to 6:30 PM; 9 seconds later it is shown again.',
+        'While hidden the page did not poll (the bar still said 6:00 PM); on becoming visible it read TableRound at once and the one bar now says the shop time is 6:30 PM, entry closed.',
+        {expect: ['Shop time is now Fri, Nov 6, 6:30 PM PST.', 'Entry for this league closed on Fri, Nov 6, 6:00 PM PST: registration is not available.']});
+      assert.equal(await P.locator('.changed-bar').count(), 1);
     }
 
     // ===================================================================== run D: Mei substitution, check-in, dispute and ruling (W2-W4)
@@ -586,6 +701,14 @@ async function main() {
       await D.step('W3', 'start', 'pairings', 'Infra: Moss, Fern and Oak reconfirm; clock Fri Nov 6 6:00 PM; the desk locks the field. Open Doubles event → Matches.',
         'Six matches in published home/away order; round 1: Copper (home) v Moss (away) with "Match details" on Copper\'s own matches.',
         {expect: ['Displaying 1 - 6 of 6 matches', 'Round 1', 'Copper', 'Moss', 'Scheduled']});
+      // A locked field is not a finished league: League Home and the Doubles overview say "Field locked" until Round 1.
+      await D.side('Home');
+      await D.step('W3', 'start', 'status-field-locked', 'Click "Home" in the sidebar.',
+        'League Home: "Entry closed" and "Status: Field locked · Round 1 on Sat, Nov 7, 2026" (the field is locked; no round has been played).',
+        {expect: ['Entry closed:', 'Status: Field locked · Round 1 on Sat, Nov 7, 2026']});
+      await D.side('Doubles event');
+      assert.ok((await P.locator('.summary-side').innerText()).includes('Field locked · Round 1 on Sat, Nov 7, 2026'));
+      assert.equal((await P.locator('.bracket-row .badge').innerText()).trim(), 'Not Started');
       await D.side('Check-in');
       await D.step('W3', 'start', 'checkin-closed', 'Click "Check-in" in the sidebar.',
         'Round 1 tab: window 1:30–2:00 PM not open yet, the locked lineup Inez & Mei (lineup 2), nobody checked in, read-only note.',
@@ -643,6 +766,16 @@ async function main() {
       await D.waitFor('A best-of-three result is');
       await D.step('W4', 'invalid', 'score-illegal', 'Choose 2 and 2, click "Review report".', 'score.preview refuses: a best-of-three result is 2–0, 2–1, 1–2 or 0–2.',
         {expect: ['Not sent', 'A best-of-three result is 2–0, 2–1, 1–2 or 0–2.']});
+      // Only the shop clock moves while the choices are on the page: nothing on the match page depends on it.
+      await P.evaluate(() => { window.__drawn = document.querySelector('form.report-form'); });
+      await D.advance('2026-11-07T14:10:00-08:00');
+      await D.idle();
+      await D.step('W4', 'clock', 'score-clock-only', 'With 2 and 2 still chosen (refused, not sent), Infra moves only the shop clock to 2:10 PM. Wait 9 seconds.',
+        'The match page is not redrawn: the form, both choices and the refusal stay; no bar. The league panel\'s shop time reads 2:10 PM.',
+        {expect: ['A best-of-three result is 2–0, 2–1, 1–2 or 0–2.', 'Sat, Nov 7, 2:10 PM PST'], mcp: async () => P.evaluate(() => ({same: window.__drawn === document.querySelector('form.report-form'),
+          home: document.getElementById('score-home').value, away: document.getElementById('score-away').value, bar: !!document.querySelector('.changed-bar'),
+          clock: document.querySelector('.side-clock time').textContent}))});
+      assert.deepEqual(report.steps.at(-1).mcp, {same: true, home: '2', away: '2', bar: false, clock: 'Sat, Nov 7, 2:10 PM PST'});
       await P.selectOption('#score-away', '0');
       await P.getByRole('button', {name: 'Review report'}).click();
       await D.dialog().waitFor();
@@ -686,14 +819,17 @@ async function main() {
       await D.step('W4', 'refused', 'score-no-change', 'Choose 2 and 1 again and click "Review correction".', 'Refused by the preview: your report already says this score; nothing is sent.',
         {expect: ['Your report already says this score.'], mcp: mstate});
       await D.event(E.mossScore);
-      await D.waitFor('TableRound changed since you opened this page');
-      await D.step('W4', 'stale', 'changed-bar', 'Infra: Moss reports 1–2 at 3:05 PM (moss-score) while the report form still holds the refused 2–1.',
-        'The page does not redraw under unsent input; a bar says TableRound changed and offers "Refresh now".', {expect: ['TableRound changed since you opened this page', 'Refresh now']});
-      await P.getByRole('button', {name: 'Refresh now'}).click();
       await D.waitFor('Disputed: the desk will rule');
-      await D.step('W4', 'dispute', 'disputed', 'Click "Refresh now".',
+      await D.step('W4', 'stale', 'changed-bar', 'Infra: Moss reports 1–2 at 3:05 PM (moss-score) while the report form still holds the refused 2–1. No click.',
+        'The page redraws by itself: the dispute replaces the report form, which no longer applies. The bar names the new shop time and the dispute (Copper says 2–1, Moss says 1–2) without guessing who acted.',
+        {expect: ['Shop time is now Sat, Nov 7, 3:05 PM PST.', 'Disputed: Copper says 2–1, Moss says 1–2 (home–away). The desk will rule.', 'Dismiss'], mcp: mstate});
+      assert.ok(!BLAME.test(await D.bar()), await D.bar());
+      assert.equal(await P.locator('form.report-form').count(), 0, 'no report form on a disputed match');
+      await P.getByRole('button', {name: 'Dismiss'}).click();
+      await D.step('W4', 'dispute', 'disputed', 'Click "Dismiss".',
         'Disputed: both reports frozen and shown; the match counts for nothing until the desk rules; no report form.',
         {expect: ['Disputed: the desk will rule', 'Copper says 2–1, Moss says 1–2', 'counts for nothing'], mcp: mstate});
+      assert.equal(await P.locator('.changed-bar').count(), 0);
       assert.equal(report.steps.at(-1).mcp.status, 'disputed');
       await P.locator('.side-nav a', {hasText: 'Doubles event'}).click();
       await D.settle();
@@ -702,6 +838,13 @@ async function main() {
       await D.step('W4', 'dispute', 'standings-disputed', 'Open Doubles event → Standings.', 'Standings: 0 official results counted, every team on 0 points; "Not counted yet: 1 disputed match".',
         {expect: ['0 official results counted', 'Not counted yet: 1 disputed match'], mcp: mstate});
       assert.equal(report.steps.at(-1).mcp.counted, 0);
+      // Round 1 started and its result is disputed: the league is in progress (not completed) on League Home and the overview.
+      await D.side('Home');
+      assert.ok((await P.locator('main').innerText()).includes('Status: In progress · Round 2 on Sat, Nov 14, 2026'));
+      await D.side('Doubles event');
+      assert.equal((await P.locator('.bracket-row .badge').innerText()).trim(), 'In Progress');
+      assert.ok((await P.locator('.summary-side').innerText()).includes('In progress · Round 2 on Sat, Nov 14, 2026'));
+      await D.go('/league/' + N + '/event/standings');
       await D.event(E.ruling);
       await D.waitFor('1 official result counted');
       await D.step('W4', 'ruling', 'standings-ruled', 'Infra (desk): nov-ruling rules 1–2 at 3:15 PM. The standings page refreshes by itself.',
@@ -782,6 +925,36 @@ async function main() {
         'At the deadline seat 4 is released: the "Seat released" badge, "The pair was not reconfirmed in time" and the time it was released; no reconfirm control. MCP: released.',
         {expect: ['Seat released', 'The pair was not reconfirmed in time', 'Released', 'Thu, Nov 5, 6:00 PM PST'], mcp: async () => ({...brief(await teamOf(R)), mei_yes: report.infra.find(x => x.run === R.run && x.event_id === 'mei-yes')})});
       assert.equal(await P.getByRole('button', {name: 'Reconfirm Inez & Bo'}).count(), 0);
+    }
+
+    // ===================================================================== run I3: the invite field while the shop clock moves (W2)
+    // The time left on My team changes with the clock, so the page is redrawn; the typed handle, the focus and the cursor
+    // stay. At the reconfirmation deadline the seat is released and the page says so by itself.
+    {
+      const R = await open('tableround-w2-clock-invite', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.event(E.reschedule);
+      await R.advance('2026-11-03T12:00:00-08:00');
+      await R.go('/league/' + N + '/team');
+      await P.fill('#candidate', 'me');
+      const field = () => P.evaluate(() => ({value: document.getElementById('candidate')?.value ?? null, focus: document.activeElement && document.activeElement.id,
+        caret: document.activeElement && document.activeElement.selectionStart, bar: !!document.querySelector('.changed-bar')}));
+      assert.ok((await P.locator('main').innerText()).includes('2 days 6 h left'));
+      await R.advance('2026-11-04T12:00:00-08:00');
+      await R.waitFor('1 day 6 h');
+      await R.step('W2', 'clock', 'invite-typed-countdown', 'After the reschedule (clock Tue Nov 3 noon), open My team and type "me" in the substitute field (not sent). Infra moves only the shop clock to Wed Nov 4 noon.',
+        'The page redraws by itself because the time left changed ("1 day 6 h left" until Thu, Nov 5, 6:00 PM PST); "me" stays in the field with the focus and the cursor after it. No bar: no deadline was reached.',
+        {expect: ['1 day 6 h', 'Seat 4 held until Thu, Nov 5, 6:00 PM PST'], mcp: field});
+      assert.deepEqual(report.steps.at(-1).mcp, {value: 'me', focus: 'candidate', caret: 2, bar: false});
+      await R.advance('2026-11-05T18:00:00-08:00');
+      await R.waitFor('Shop time is now Thu, Nov 5, 6:00 PM PST.');
+      await R.step('W2', 'expired', 'invite-deadline', 'Infra moves only the shop clock to Thu Nov 5 6:00 PM, the reconfirmation deadline. No click.',
+        'The page shows by itself that seat 4 was released (the pair was not reconfirmed in time), without the substitute form; the bar says the shop time is now 6:00 PM and the seat was released, and names no one as the cause. MCP: released.',
+        {expect: ['Shop time is now Thu, Nov 5, 6:00 PM PST.', 'Seat released: the pair was not reconfirmed in time.', 'The pair was not reconfirmed in time'], mcp: async () => brief(await teamOf(R))});
+      assert.equal(report.steps.at(-1).mcp.standing, 'released');
+      assert.equal(await P.locator('#candidate').count(), 0);
+      assert.ok(!BLAME.test(await R.bar()));
+      await P.getByRole('button', {name: 'Dismiss'}).click();
     }
 
     // ===================================================================== run F: withdraw an invitation, byes, agreement, a lost reply (W2-W4)
@@ -960,6 +1133,15 @@ async function main() {
         'Every match of the league was not played: 0 official results counted, "Not counted yet: 6 not played matches"; the sidebar says "No official results" instead of a 1st place.',
         {expect: ['0 official results counted', 'Not counted yet: 6 not played matches', 'No official results'], mcp: standing});
       assert.equal(await P.locator('.side-event small').innerText(), 'No official results');
+      // Every match is over (not played), so the league is completed, with no 1st place, on its own pages too.
+      await R.go('/league/' + N);
+      await R.step('W4', 'outcome', 'completed-no-results', 'Open League Home, then the Doubles event overview.',
+        'League Home: "Status: Completed · No official results" (not "Field locked"); the overview\'s summary says the same and the round robin reads Complete.',
+        {expect: ['Status: Completed · No official results'], mcp: standing});
+      await R.go('/league/' + N + '/event');
+      assert.ok((await P.locator('.summary-side').innerText()).includes('Completed · No official results'));
+      assert.equal((await P.locator('.bracket-row .badge').innerText()).trim(), 'Complete');
+      assert.ok(!(await mainText()).includes('Field locked'));
       await R.advance('2026-11-24T09:00:00-08:00');
       await R.go('/?when=past');
       await R.step('lists', 'outcome', 'past-no-results', 'Clock Tue Nov 24 9:00 AM (the league is past). Open Find a league → Past leagues.',
@@ -995,18 +1177,39 @@ async function main() {
       // Every finished league: the sidebar's 1st place, the Past leagues badge and rank 1 of the Standings tab against rank 1
       // of standings.get read over MCP.
       const pastEditions = (await G.independent('editions.list', {scope: 'past'})).editions;
-      const pastTags = {};
+      const pastTags = {}, pastLines = {};
       for (let pg = 1; pg <= Math.ceil(pastEditions.length / 8); pg++) {
         await G.go('/?when=past&page=' + pg);
-        const cards = await P.locator('.result-card').evaluateAll(list => list.map(c => ({title: c.querySelector('.result-title').innerText.trim(), tag: (c.querySelector('.result-tag')?.innerText || '').trim()})));
-        for (const c of cards) pastTags[c.title] = c.tag;
+        const cards = await P.locator('.result-card').evaluateAll(list => list.map(c => ({title: c.querySelector('.result-title').innerText.trim(), tag: (c.querySelector('.result-tag')?.innerText || '').trim(),
+          line: c.querySelector('.result-status').innerText.trim()})));
+        for (const c of cards) { pastTags[c.title] = c.tag; pastLines[c.title] = c.line; }
       }
-      const firstPlaces = [];
+      const firstPlaces = [], statuses = [], receipts = [];
+      const raw = /\((pending|final|disputed|unplayed|open|scheduled)\)|\b(pending|disputed|unplayed)\b/;
       for (const ed of pastEditions) {
         const st = (await G.independent('standings.get', {edition_id: ed.edition_id})).standings;
         await G.go('/league/' + ed.edition_id + '/event/standings');
         firstPlaces.push({edition_id: ed.edition_id, standings_get: st.rows[0].name, sidebar: (await P.locator('.side-event small').innerText()).trim(),
           standings_tab: (await P.locator('table.standings tbody tr').first().locator('strong').first().innerText()).trim(), past_leagues: pastTags[ed.title]});
+        // One league status on League Home, the Doubles overview (summary and round robin) and Past leagues.
+        await G.go('/league/' + ed.edition_id);
+        const home = (await P.locator('.prose p', {hasText: 'Status:'}).innerText()).trim();
+        await G.go('/league/' + ed.edition_id + '/event');
+        statuses.push({edition_id: ed.edition_id, home, overview: (await P.locator('.summary-side p').innerText()).trim(), bracket: (await P.locator('.bracket-row .badge').innerText()).trim(),
+          past_leagues: pastLines[ed.title], expected: 'Completed · 1st place: ' + st.rows[0].name});
+        // The score receipts on My team against the same records read over MCP: both teams in home/away order.
+        const team = (await G.independent('team.get', {edition_id: ed.edition_id})).team;
+        if (!team) continue;
+        const g = await G.independent('editions.get', {edition_id: ed.edition_id});
+        await G.go('/league/' + ed.edition_id + '/team');
+        const rows = await P.locator('section.block', {hasText: 'Receipts'}).locator('tbody tr td:nth-child(2)').allInnerTexts();
+        for (const r of team.receipts.filter(x => x.kind === 'score_report')) {
+          const m = g.edition.matches.find(x => x.match_id === r.match_id);
+          const line = 'Reported ' + g.names.teams[m.home_team] + ' ' + r.score[0] + '–' + r.score[1] + ' ' + g.names.teams[m.away_team] + ' for Round ' + r.round_id.slice(1);
+          const row = rows.find(t => t.startsWith(line));
+          receipts.push({edition_id: ed.edition_id, receipt: r.receipt_id, side: r.side, expected: line, shown: row || null, raw: row ? raw.test(row) : null,
+            when_sent: row ? row.includes('Status when sent: ') : null, now_named: row ? row.includes('Match now: ') === (m.status !== r.match_status || m.result.join() !== r.score.join()) : null});
+        }
       }
       const disagree = firstPlaces.filter(r => r.sidebar !== '1st place: ' + r.standings_get || r.standings_tab !== r.standings_get || r.past_leagues !== '1st place: ' + r.standings_get);
       const december = firstPlaces.find(r => r.edition_id === 'lt-2026-12');
@@ -1018,6 +1221,39 @@ async function main() {
       assert.equal(firstPlaces.length, 24);
       assert.deepEqual(disagree, [], 'first place differs: ' + JSON.stringify(disagree));
       assert.equal(december.standings_get, 'Copper', 'the review\'s example: Copper (5-3, +2) ranks above Fern (5-4, +1)');
+      // The 2026-12-17 review: a finished league read "Field locked" on League Home and the overview while Past leagues
+      // said "Completed". Now one rule on every page, checked in all 24 finished leagues.
+      const statusWrong = statuses.filter(s => s.home !== 'Status: ' + s.expected || s.overview !== s.expected || s.bracket !== 'Complete' || !/^Completed • /.test(s.past_leagues || ''));
+      await G.go('/league/lt-2026-12');
+      await G.step('lists', 'outcome', 'status-every-league', `Open League Home and the Doubles overview of each of the ${pastEditions.length} finished leagues; the screenshot shows December 2026 (the review's example).`,
+        'Every finished league reads completed everywhere: League Home "Status: Completed · 1st place: …", the overview summary "Completed · 1st place: …" with the round robin "Complete", and "Completed •" on Past leagues, with the same 1st place as the Standings tab. None says "Field locked".',
+        {expect: ['Status: Completed · 1st place: Copper', 'Entry closed:'], mcp: async () => ({leagues: statuses.length, disagree: statusWrong.length,
+          statuses: statuses.map(s => [s.edition_id, s.home, s.overview, s.bracket, s.past_leagues])})});
+      assert.equal(statuses.length, 24);
+      assert.deepEqual(statusWrong, [], 'league status differs: ' + JSON.stringify(statusWrong));
+      assert.ok(!(await P.locator('main').innerText()).includes('Field locked'));
+      await G.go('/league/lt-2026-12/event');
+      await G.step('lists', 'outcome', 'event-completed', 'Open the Doubles event overview of December 2026.',
+        'Summary "Completed · 1st place: Copper" next to "Round robin Complete"; the final standings (Copper first). No "Field locked".',
+        {expect: ['Completed · 1st place: Copper', 'Round robin', 'Complete']});
+      assert.ok(!(await P.locator('main').innerText()).includes('Field locked'));
+      const receiptWrong = receipts.filter(r => !r.shown || r.raw || !r.when_sent || !r.now_named);
+      await G.go('/league/lt-2026-12/team');
+      await G.step('lists', 'outcome', 'receipts-december', 'Open My team of December 2026 (the review\'s example), then My team of every finished league.',
+        'Each score receipt names both teams in the published home/away order and the status when it was sent, in the match page\'s words: "Reported Copper 2–1 Ember for Round 3 · Status when sent: Awaiting opponent · Match now: Final, Copper 2–1 Ember", "Reported Birch 0–2 Copper for Round 2" (Copper away, won 2–0), "Reported Fern 2–1 Copper for Round 1" (Copper away, lost). No raw status words. In every finished league each score receipt reads as the records Inez reads over MCP.',
+        {expect: ['Reported Copper 2–1 Ember for Round 3', 'Status when sent: Awaiting opponent · Match now: Final, Copper 2–1 Ember', 'Reported Birch 0–2 Copper for Round 2',
+          'Reported Fern 2–1 Copper for Round 1', 'Status when sent: Final (it matched the opponent\'s report)'],
+        mcp: async () => ({receipts: receipts.length, wrong: receiptWrong.length, home_side: receipts.filter(r => r.side === 'home').length, away_side: receipts.filter(r => r.side === 'away').length,
+          rows: receipts.map(r => [r.receipt, r.expected, r.shown])})});
+      assert.ok(receipts.length >= 50 && receipts.some(r => r.side === 'home') && receipts.some(r => r.side === 'away'), String(receipts.length));
+      assert.deepEqual(receiptWrong, [], 'receipts: ' + JSON.stringify(receiptWrong.slice(0, 3)));
+      assert.ok(!/\((pending|final)\)/.test(await P.locator('main').innerText()));
+      // The receipt's "Match now" equals History and the Matches tab.
+      await G.go('/history?month=2026-12&kind=match_result');
+      assert.ok((await P.locator('main').innerText()).includes('Round 3: Copper 2–1 Ember (both captains agreed).'));
+      await G.go('/league/lt-2026-12/event/matches?round=r3');
+      const r3 = (await P.locator('.set-card.own').innerText()).replace(/\s+/g, ' ');
+      assert.ok(/Copper Home 2\b.*Ember Away 1\b.*Final/.test(r3), r3);
       await G.go('/league/lt-2026-11/event/standings');
       await G.step('lists', 'list', 'past-standings', 'Open a completed league (November 2026) → Doubles event → Standings.',
         'Final table from official results only, with played/won/lost/games/points.', {expect: ['Standings', 'POINTS'],

@@ -2,9 +2,9 @@
 // Router and page frame (icon rail, league sidebar, main column), laid out like start.gg's tournament pages.
 // Every page reads the App through the Agent tools on each render; there is no browser-side business store.
 
-import {read, onVersion, currentVersion, connect} from './bridge.js';
+import {read, onVersion, currentVersion, currentAsOf, busy, connect} from './bridge.js';
 import {h, icon, alertBox, tile, focusKey, findByKey} from './ui.js';
-import {makeNames, scheduleEvents, span, when, errorText, finalResult, PHASE} from './format.js';
+import {makeNames, scheduleEvents, span, when, errorText, finalResult, leagueStatus, changeNote} from './format.js';
 import {VENUE, leagueMark} from './brand.js';
 import * as leagues from './pages/leagues.js';
 import * as league from './pages/league.js';
@@ -32,10 +32,18 @@ const ROUTES = [
 
 const app = document.getElementById('app');
 let seq = 0;
-let renderedVersion = null;
+// The page as last drawn: Core's version and the shop time it showed, its body and league panel (HTML, without what
+// was typed), the sentences it gave about its business state (page.watch) and the values its fields were drawn with.
+let drawn = null;
 let dirty = false;
 let flash = null;
+let shownFlash = null;
+// The change bar shown while unsent input is on the page: {base: the shop time and watch sentences before the first
+// outside change, clock: whether the shop time moved, lead and lines: its words (format.js changeNote)}.
+let notice = null;
 let me = null;
+let lastTyped = 0;
+let composing = false;
 
 // A path that is not valid percent-encoding (for example "%E0%A4%A") is no TableRound page: decoding it must not throw.
 function decodePath(raw) {
@@ -97,42 +105,140 @@ async function whoAmI() {
 export function navigate(url, {replace = false} = {}) {
   if (replace) history.replaceState(null, '', url); else history.pushState(null, '', url);
   dirty = false;
+  notice = null;
   return render();
 }
 export function setFlash(value) { flash = value; }
 export function markDirty(value = true) { dirty = value; }
 
-async function render({quiet = false} = {}) {
+// render(): draw the current route. `quiet` keeps the scroll position (a refresh of the same page); `live` is a redraw
+// for an outside change found by poll(): it keeps what the captain typed, the focused field and its caret, and it
+// replaces the page only when the page itself changed (a shop clock move before any deadline changes nothing there).
+async function render({quiet = false, live = false} = {}) {
   const token = ++seq;
   app.setAttribute('aria-busy', 'true');
   const route = parse();
   const ctx = {route, league: leagueLoader(), navigate, refresh: () => render({quiet: true}), flash: setFlash, dirty: markDirty};
-  let page;
+  let page, failed = false;
   try {
     await connect();
     if (!me) me = await whoAmI();
     page = await route.page(ctx, ...route.params);
   } catch (error) {
     page = failure(error, route);
+    failed = true;
   }
   if (token !== seq) return;
-  const shown = flash;
-  flash = null;
+  // A live redraw waits while the captain is typing, a page action (a member check, a preview, a confirm) is on its
+  // way or a review dialog is open, and a read that failed on the way leaves the page as it is; the next poll tries
+  // again, so nothing typed or shown by that action is lost.
+  if (live && (failed || interacting() || busy() || document.querySelector('dialog[open]'))) { app.setAttribute('aria-busy', 'false'); return; }
+  const shown = live ? shownFlash : flash;
+  if (!live) { flash = null; shownFlash = shown; }
   const main = h('main.main' + (page.sidebar ? '.with-sidebar' : page.bare ? '.bare' : ''), {id: 'main', tabindex: '-1'},
     shown ? h('div.flash', alertBox(shown.tone || 'ok', shown.title, ...(shown.body || []))) : null, page.body);
   labelTables(main);
+  const side = page.sidebar ? sidebar(page.sidebar) : null;
+  const next = {version: currentVersion(), asOf: currentAsOf(), body: signature(page.body), side: side ? side.outerHTML : null, watch: page.watch || null, fields: fieldValues(main)};
+  if (live) noteChange(drawn, next);
+  if (live && drawn && next.body === drawn.body) {
+    // Nothing on the page changed: everything typed stays as it is; only the league panel (its shop clock) and the
+    // change bar are brought up to date.
+    const oldSide = app.querySelector('aside.sidebar');
+    if (side && oldSide && next.side !== drawn.side) {
+      const inside = oldSide.contains(document.activeElement) ? focusKey(document.activeElement) : null;
+      oldSide.replaceWith(side);
+      if (inside) (findByKey(inside, side) || document.getElementById('main')).focus({preventScroll: true});
+    }
+    placeBar(document.getElementById('main'));
+    drawn = {...next, body: drawn.body, fields: drawn.fields};
+    app.setAttribute('aria-busy', 'false');
+    return;
+  }
+  const typed = live ? typedFields() : [];
   const scroll = window.scrollY;
-  const focused = app.contains(document.activeElement) ? focusKey(document.activeElement) : null;
+  const active = document.activeElement;
+  const focused = app.contains(active) ? focusKey(active) : null;
+  const caret = caretOf(active);
   app.className = page.bare ? 'frame-bare' : page.sidebar ? 'frame-league' + (page.banner ? ' with-banner' : '') : 'frame-plain';
-  app.replaceChildren(...[page.bare ? null : rail(page.sidebar), page.sidebar ? sidebar(page.sidebar) : null, main].filter(Boolean));
+  app.replaceChildren(...[page.bare ? null : rail(page.sidebar), side, main].filter(Boolean));
+  for (const t of typed) restoreField(main, t);
+  placeBar(main);
   document.title = page.title + ' · TableRound';
   const hash = !quiet && location.hash ? decodePath(location.hash.slice(1)) : null;
   const target = hash ? document.getElementById(hash) : null;
   if (target) target.scrollIntoView(); else window.scrollTo(0, quiet ? scroll : 0);
-  // The control that had focus is gone with the old page: focus the same control on the new one, or the main region.
-  if (focused && !app.contains(document.activeElement)) (findByKey(focused, app) || main).focus({preventScroll: true});
-  renderedVersion = currentVersion();
+  // The control that had focus is gone with the old page: focus the same control on the new one (with the caret where
+  // it was), or the main region.
+  if (focused && !app.contains(document.activeElement)) {
+    const again = findByKey(focused, app);
+    (again || main).focus({preventScroll: true});
+    if (again && caret) try { again.setSelectionRange(...caret); } catch { /* not a text field */ }
+  }
+  drawn = next;
   app.setAttribute('aria-busy', 'false');
+}
+
+// The page body as HTML without what was typed (text field values), so typing alone never counts as a page change.
+function signature(body) {
+  const copy = body.cloneNode(true);
+  for (const el of copy.querySelectorAll('input:not([type]), input[type="text"], input[type="search"]')) el.removeAttribute('value');
+  return copy.outerHTML;
+}
+
+// Form fields by id, or by their form and name (the GET filter forms).
+function fieldKey(el) {
+  return el.id ? '#' + el.id : el.name ? (el.form ? el.form.getAttribute('action') || '' : '') + '|' + el.name : null;
+}
+function fieldValue(el) { return el.type === 'checkbox' ? el.checked : el.value; }
+function fieldValues(root) {
+  const out = new Map();
+  for (const el of root.querySelectorAll('input, select, textarea')) { const key = fieldKey(el); if (key && el.type !== 'hidden') out.set(key, fieldValue(el)); }
+  return out;
+}
+// Fields whose value the captain changed since the page was drawn.
+function typedFields() {
+  const main = document.getElementById('main');
+  if (!main || !drawn) return [];
+  return [...fieldValues(main)].filter(([key, value]) => drawn.fields.has(key) && drawn.fields.get(key) !== value).map(([key, value]) => ({key, value}));
+}
+function restoreField(root, {key, value}) {
+  const el = [...root.querySelectorAll('input, select, textarea')].find(x => fieldKey(x) === key);
+  if (!el) return;
+  if (el.type === 'checkbox') el.checked = value;
+  else if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === value)) el.value = value;
+}
+function caretOf(el) {
+  try { return el && typeof el.selectionStart === 'number' ? [el.selectionStart, el.selectionEnd, el.selectionDirection || 'none'] : null; } catch { return null; }
+}
+const interacting = () => composing || Date.now() - lastTyped < 1500;
+
+// What an outside change did to a page with unsent input (format.js changeNote), compared with what the page showed
+// before the first change since the bar was last cleared, so successive clock moves keep one up-to-date bar.
+function noteChange(prev, next) {
+  if (!dirty || !prev || !prev.watch || !next.watch || !prev.version || !next.version || prev.version.epoch !== next.version.epoch) { notice = null; return; }
+  const base = notice ? notice.base : {asOf: prev.asOf, watch: prev.watch};
+  const note = changeNote(base, next);
+  notice = note ? {base, ...note} : null;
+}
+
+// The change bar at the top of the page, or none. "What you entered is kept" only when a filled field is still there.
+function placeBar(main) {
+  if (!main) return;
+  const old = main.querySelector(':scope > .changed-bar');
+  if (!notice) { old?.remove(); return; }
+  const filled = [...main.querySelectorAll('input, select, textarea')].some(el => !el.closest('form[method="get"]') && el.type !== 'hidden' && (el.type === 'checkbox' ? el.checked : el.value !== ''));
+  const bar = h('div.changed-bar', {role: 'status'}, icon(notice.clock ? 'clock' : 'alert', 'icon'),
+    h('p', h('strong', notice.lead), ' ', notice.lines.join(' '), filled ? ' What you entered is kept.' : ''),
+    h('button.btn.btn-outline.btn-small', {type: 'button', on: {click: () => {
+      notice = null;
+      const hadFocus = bar.contains(document.activeElement);
+      bar.remove();
+      if (hadFocus) document.getElementById('main')?.focus({preventScroll: true});
+    }}}, 'Dismiss'));
+  // The same words stay in place (no second announcement, focus on Dismiss kept).
+  if (old && old.textContent === bar.textContent) return;
+  if (old) old.replaceWith(bar); else main.prepend(bar);
 }
 
 function failure(error, route) {
@@ -191,8 +297,10 @@ function sidebar({ed, team, asOf, standings}) {
   const seated = ed.seats.filter(s => s.status === 'confirmed' || s.status === 'pending_reconfirmation').length;
   const canRegister = ed.phase === 'open' && (!team || ['not_entered', 'withdrawn', 'released', 'waitlist_left', 'waitlist_cancelled', 'waitlist_expired'].includes(team.standing));
   const nav = (href, iconName, label, extra) => h('a.side-link' + (path === href || (href !== base && path.startsWith(href + '/')) ? '.active' : ''), {href}, icon(iconName), h('span', label), extra || null);
-  // The same rule and the same table as Past leagues and the Standings tab: rank 1 of standings.get once it is final.
+  // The same rule and the same table as League Home, Past leagues and the Standings tab: once no match can change the
+  // table the league is completed and its 1st place is rank 1 of standings.get.
   const result = finalResult(standings);
+  const status = leagueStatus(ed, asOf, standings, result);
   return h('aside.sidebar', {'aria-label': 'League'}, h('div.side-inner',
     h('a.side-head', {href: base},
       tile(leagueMark(first), '.side-badge'),
@@ -214,7 +322,7 @@ function sidebar({ed, team, asOf, standings}) {
       h('h3.caps', 'Events'),
       h('a.side-event' + (path.startsWith(base + '/event') ? '.active' : ''), {href: base + '/event'},
         h('span', 'Doubles'),
-        h('small', result ? (result.first ? '1st place: ' + result.first.name : 'No official results') : PHASE[ed.phase] + ' · ' + span(first, first)))),
+        h('small', result ? (result.first ? '1st place: ' + result.first.name : 'No official results') : status.label + ' · ' + span(first, first)))),
     h('p.side-clock', icon('clock', 'icon'), 'Shop time ', h('time', {datetime: asOf}, when(asOf)))));
 }
 
@@ -239,30 +347,27 @@ document.addEventListener('submit', event => {
   const s = q.toString();
   navigate(new URL(form.action, location.href).pathname + (s ? '?' + s : ''));
 });
-window.addEventListener('popstate', () => { dirty = false; render(); });
+window.addEventListener('popstate', () => { dirty = false; notice = null; render(); });
 history.scrollRestoration = 'manual';
+document.addEventListener('input', event => { if (app.contains(event.target)) lastTyped = Date.now(); }, true);
+document.addEventListener('compositionstart', () => { composing = true; }, true);
+document.addEventListener('compositionend', () => { composing = false; lastTyped = Date.now(); }, true);
 
-// Changes made elsewhere (the desk, other captains, another Agent connection) appear without reloading: the page
-// re-reads when the window regains focus and every four seconds while visible, and redraws when Core's version moved.
-// While a dialog is open nothing is redrawn; on a page with unsent input the change is announced (showChanged).
+// Changes made elsewhere (the desk, other captains, another Agent connection) and moves of the shop clock appear
+// without reloading: the page re-reads when the window regains focus or becomes visible and every four seconds while
+// visible, and redraws in place when Core's version moved (render live: what was typed is kept). Nothing is redrawn
+// while a dialog is open, a page action is on its way or the captain is typing; on a page with unsent input the change
+// bar says what changed (noteChange).
 async function poll() {
-  if (document.hidden || document.querySelector('dialog[open]') || app.getAttribute('aria-busy') === 'true') return;
+  if (document.hidden || document.querySelector('dialog[open]') || app.getAttribute('aria-busy') === 'true' || busy() || interacting()) return;
   try { await read('editions.list', {scope: 'current'}); } catch { return; }
   const v = currentVersion();
-  if (!v || !renderedVersion || (v.epoch === renderedVersion.epoch && v.revision === renderedVersion.revision)) return;
-  if (dirty) showChanged(); else render({quiet: true});
-}
-
-// With unsent input on the page, an outside change is announced instead of redrawn; drafts survive the refresh.
-function showChanged() {
-  const main = document.getElementById('main');
-  if (!main || main.querySelector('.changed-bar')) return;
-  main.prepend(h('div.changed-bar', {role: 'status'}, icon('alert', 'icon'),
-    h('span', 'TableRound changed since you opened this page (the desk or another captain acted). What you typed is kept when you refresh.'),
-    h('button.btn.btn-outline.btn-small', {type: 'button', on: {click: () => { dirty = false; render({quiet: true}); }}}, 'Refresh now')));
+  if (!v || !drawn || !drawn.version || (v.epoch === drawn.version.epoch && v.revision === drawn.version.revision)) return;
+  render({quiet: true, live: true});
 }
 setInterval(poll, 4000);
 window.addEventListener('focus', poll);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 onVersion(() => {});
 
 render();

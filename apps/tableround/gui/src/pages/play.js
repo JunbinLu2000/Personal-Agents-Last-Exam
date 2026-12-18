@@ -165,6 +165,16 @@ export async function match(ctx, id, roundId) {
     h('p', m.result.decided_by === 'ruling' ? 'Ruled by the desk on ' + when(m.result.finalized_at) + '. Reason: ' + m.result.reason.replace(/\.?$/, '.') : 'Both captains reported the same score; official since ' + when(m.result.finalized_at) + '.'),
     h('p', h('a', {href: base + '/event/standings'}, 'See the standings')));
   else state = alertBox('info', 'Reporting is open', h('p', 'Both teams checked in and the round has started.'));
+  // What the change bar names when the match changes under a chosen but unsent score (app.js noteChange).
+  const line = s => m.home.name + ' ' + score(s) + ' ' + m.away.name;
+  const watch = {match: {
+    scheduled: `Reporting opens at ${when(m.start)}, once both teams have checked in.`,
+    open: 'Reporting is open: both teams checked in and the round has started.',
+    unplayed: m.status === 'unplayed' ? `Not played: ${missedText(m)} before check-in closed at ${time(m.start)}.` : null,
+    pending: latestOwn && !latestOpp ? `Waiting for ${m[other].name}: your report says ${latestOwn && line(latestOwn.score)}.` : latestOpp ? `${m[other].name} reported ${line(latestOpp.score)}: report the score too.` : null,
+    disputed: m.status === 'disputed' ? `Disputed: ${m.home.name} says ${score(m.home.reports[m.home.reports.length - 1].score)}, ${m.away.name} says ${score(m.away.reports[m.away.reports.length - 1].score)} (home–away). The desk will rule.` : null,
+    final: m.result ? `Official result: ${line(m.result.score)}${m.result.decided_by === 'ruling' ? ', ruled by the desk' : ''}.` : null
+  }[m.status] || null};
   const body = h('div.page',
     h('p.crumbs', h('a', {href: base + '/event/matches'}, 'Matches'), h('span', '/'), h('span', roundLabel(m.round_id))),
     h('h1.page-title', roundLabel(m.round_id) + ': ' + m.home.name + ' v ' + m.away.name),
@@ -173,7 +183,7 @@ export async function match(ctx, id, roundId) {
     state,
     m.reporting_open ? reportForm() : null,
     m.home.reports.length || m.away.reports.length ? section('Reports', null, reportsTable) : null);
-  return {title: roundLabel(m.round_id) + ' · ' + m.home.name + ' v ' + m.away.name, sidebar: L, body};
+  return {title: roundLabel(m.round_id) + ' · ' + m.home.name + ' v ' + m.away.name, sidebar: L, body, watch};
 }
 
 const badgeText = s => MATCH[s] || s;

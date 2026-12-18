@@ -60,11 +60,12 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 - **Conflicts and retries.** If the league changed after the review, Core answers `stale_version` (or the terms no
   longer match the `preview_id`). The page then previews the same action again, read-only, at Core's current time and
   state, and says why it failed: for example that the seat offer expired at its deadline, or that the last seat was
-  taken; if the action is still allowed it says only that something changed. Nothing was saved, and the old review's
-  confirm button stays disabled until the captain refreshes and opens a new review, so it cannot be sent twice. If a
-  reply is lost, the bridge resends once with the same `request_id`; the confirm button stays enabled, a later retry
-  of the same confirm reuses that ID too, and TableRound answers with the receipt it already recorded ("already
-  recorded, not repeated").
+  taken; if the action is still allowed it says only that something changed. When the shop clock moved since the
+  review opened it also says the shop time now ("Shop time is now ..."); it never guesses who acted. Nothing was
+  saved, and the old review's confirm button stays disabled until the captain refreshes and opens a new review, so it
+  cannot be sent twice. If a reply is lost, the bridge resends once with the same `request_id`; the confirm button
+  stays enabled, a later retry of the same confirm reuses that ID too, and TableRound answers with the receipt it
+  already recorded ("already recorded, not repeated").
 - **Words, not codes.** Refusals and failures are worded on the page (`gui/src/format.js`): people and teams by
   name, a schedule change by its round and new date, never an internal ID, enum name or raw Host or Core message.
 - **Registration steps.** The three steps open in order: a step can be opened (Continue, or Edit on a step already
@@ -83,9 +84,24 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   readers). No page scrolls sideways at 320 to 412 px; only the round-robin grid scrolls inside its own box, and it
   never breaks a word or a record. `tests/responsive.cjs` checks every page and dialog in eight windows, including
   that no word is broken across lines.
-- **Outside changes.** The page re-reads every four seconds while visible and when the window regains focus. When
-  Core's version moved it redraws; with unsent input on the page it shows a "TableRound changed" bar with
-  "Refresh now" instead, and keeps what was typed.
+- **One league status.** League Home, the Doubles overview (summary and round robin), the league sidebar and the league
+  lists use one rule (`format.js` `leagueStatus`): registration open or closed, "Field locked" until Round 1 starts,
+  "In progress" while a match is still to be played, awaits the opponent's report or is disputed, and "Completed" once
+  no match can change the official standings (the same `finalResult` as the 1st place). The calendar alone never
+  completes a league.
+- **Score receipts.** My team writes a score report receipt with both teams in the published home/away order
+  ("Reported Birch 0–2 Copper for Round 2"), the status when it was sent in the match page's words ("Status when sent:
+  Awaiting opponent"), and, when the match moved on since, its status now ("Match now: Final, Copper 2–1 Ember").
+  Receipts themselves never change.
+- **Outside changes and the shop clock.** The page re-reads every four seconds while visible, when the window regains
+  focus and when the tab becomes visible again. When Core's version moved (the desk, another captain, an Agent, or a
+  move of the shop clock) it redraws in place: what was typed stays, with the focus and the cursor, and a change that
+  alters nothing on the page (a clock move before any deadline) redraws nothing. Nothing is redrawn while the captain is
+  typing, a page action is on its way, a review dialog is open or the tab is hidden. With unsent input on the page a bar
+  says what changed, from sentences the page gives about its own state (entry and seats on Register, status and
+  invitations on My team, the match status): "Shop time is now Fri, Nov 6, 6:30 PM PST. Entry for this league closed
+  on Fri, Nov 6, 6:00 PM PST: registration is not available." when the shop clock moved, "A change was recorded while
+  this page was open. ..." when it did not. It never guesses who made a change.
 - **Additive tool fields.** For display, read results now carry `names` (display names for the person and team IDs
   already in that result) and `editions.list` / `editions.get` carry `as_of` (the shop's current time). Nothing else
   in the tool contract changed.

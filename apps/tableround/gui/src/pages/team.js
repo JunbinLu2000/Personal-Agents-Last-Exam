@@ -4,7 +4,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
-import {when, roundLabel, left, plural, reasonText, errorText, makeNames, STANDING, OFFER, INVITE, RECEIPT} from '../format.js';
+import {when, roundLabel, left, plural, reasonText, errorText, makeNames, scoreReceipt, STANDING, OFFER, INVITE, RECEIPT} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
@@ -55,7 +55,7 @@ const ENDED = {
   'waitlist:closed': e => ({badge: 'Waitlist closed', headline: () => 'The field locked before a seat was offered to your team', rows: [['Closed', when(e.at)], ['Pair', e.players]]})
 };
 
-function receiptText(r, names) {
+function receiptText(r, names, ed, team) {
   const pair = names.pair(r.players);
   switch (r.kind) {
     case 'registration': return `Registered ${pair} on seat ${r.seat}`;
@@ -67,7 +67,11 @@ function receiptText(r, names) {
     case 'invitation': return `Invited ${names.person(r.candidate_id)} to replace ${names.person(r.replaces_id)}`;
     case 'invitation_withdrawal': return `Withdrew the invitation to ${names.person(r.candidate_id)}`;
     case 'substitution': return `Confirmed ${pair}; ${names.person(r.released_player_id)} released`;
-    case 'score_report': return `Reported ${r.score[0]}–${r.score[1]} for ${roundLabel(r.round_id)} (${r.match_status})`;
+    case 'score_report': {
+      // Both teams in home/away order, and the match status when the report was sent (and now, if it moved on).
+      const s = scoreReceipt(r, ed.matches.find(m => m.match_id === r.match_id), names, team.name);
+      return [s.text, h('small.block', s.status)];
+    }
     default: return RECEIPT[r.kind] || r.kind;
   }
 }
@@ -152,9 +156,13 @@ export async function page(ctx, id) {
     section('Receipts', h('a', {href: '/notices?league=' + id}, 'Notices for this league'),
       team.receipts.length ? h('table.table',
         h('thead', h('tr', h('th', {scope: 'col'}, 'When'), h('th', {scope: 'col'}, 'What happened'), h('th', {scope: 'col'}, 'Receipt'))),
-        h('tbody', [...team.receipts].reverse().map(r => h('tr', h('td', when(r.recorded_at)), h('td', receiptText(r, names)), h('td.mono', r.receipt_id.toUpperCase())))))
+        h('tbody', [...team.receipts].reverse().map(r => h('tr', h('td', when(r.recorded_at)), h('td', receiptText(r, names, ed, team)), h('td.mono', r.receipt_id.toUpperCase())))))
         : empty('No receipts yet in this league.')));
-  return {title: 'My team · ' + ed.title, sidebar: L, body};
+  // What the change bar names when this changes under typed input (app.js noteChange): the status card (a seat held
+  // until a deadline, released, an offer that expired ...) and each invitation's status.
+  const watch = {status: (ending ? ending.badge : STANDING[standing] || 'Not entered') + ': ' + (ending ? ending.headline(team) : headline(team, ed, offer)).replace(/^The /, 'the ') + '.'};
+  for (const i of inv) watch['invitation ' + i.invitation_id] = `Invitation to ${names.person(i.candidate_id)}: ${INVITE[i.status] || i.status}.`;
+  return {title: 'My team · ' + ed.title, sidebar: L, body, watch};
 }
 
 function headline(team, ed, offer) {

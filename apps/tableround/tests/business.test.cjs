@@ -14,6 +14,7 @@ const {createSession} = require('../examples/lib/session.cjs');
 const {checks} = require('../examples/checks/index.cjs');
 const U = require('../src/util.cjs');
 const D = require('../src/desk.cjs');
+const E = require('../examples/lib/events.cjs');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -250,6 +251,170 @@ test('GUI: the 1st place of a finished league is rank 1 of standings.get, in the
   const list = fs.readFileSync(path.join(ROOT, 'gui/src/pages/leagues.js'), 'utf8');
   assert.ok(app.includes("read('standings.get'") && app.includes('finalResult(standings)') && !/winnerName|wins\.set/.test(app));
   assert.ok(list.includes("finalResult((await read('standings.get'"));
+});
+
+// The delivered two-year history in one harness, as examples/web.cjs --scenario history loads it.
+function historyHarness() {
+  const parts = require('../fixtures/history/manifest.json').partitions.map(p => JSON.parse(fs.readFileSync(path.join(ROOT, p.file), 'utf8')));
+  const last = parts[parts.length - 1];
+  return createHarness({data: {...last.data, editions: parts.flatMap(p => p.data.editions), public_events: parts.flatMap(p => p.data.public_events)},
+    binding: last.binding, virtual_now: last.as_of});
+}
+
+test('GUI: a move of the shop clock is named as one, entry closing at its deadline is said, and nothing is blamed on the desk or a captain', () => {
+  const F = guiFormat();
+  const seed = require('../fixtures/scenarios/last-seat.json');
+  const blame = /desk|captain|acted|someone/i;
+  // What the Register page shows (and watches) at the harness's current shop time, read as the page reads it.
+  const state = h => {
+    const g = h.execute('agent', 'tableround.editions.get', {edition_id: 'lantern-nov'});
+    const team = h.execute('agent', 'tableround.team.get', {edition_id: 'lantern-nov'}).team;
+    return {asOf: g.as_of, watch: {entry: F.registerState(g.edition, team).watch}, phase: g.edition.phase};
+  };
+  const advance = (h, at) => assert.equal(h.execute('infra', 'env.advance_time', {expected_version: h.execute('infra', 'env.snapshot').version, virtual_now: at, request_id: 'clock-' + at}).status, 'committed');
+  const event = (h, e) => assert.equal(h.execute('infra', 'env.apply_event', {expected_version: h.execute('infra', 'env.snapshot').version, event: e}).status, 'committed');
+  const closed = 'Entry for this league closed on Fri, Nov 6, 6:00 PM PST: registration is not available.';
+
+  // The review's steps: step 2 of the registration is open at 7:30 AM; only the shop clock moves.
+  let h = createHarness(seed);
+  const base = state(h);
+  assert.deepEqual([base.phase, base.watch.entry], ['open', '1 seat of 4 left.']);
+  advance(h, '2026-11-06T17:59:00-08:00');
+  assert.equal(F.changeNote(base, state(h)), null, 'a clock move before the deadline changes nothing on the page: no bar');
+  advance(h, '2026-11-06T18:00:00-08:00');
+  const atDeadline = state(h);
+  assert.equal(atDeadline.phase, 'closed', 'entry closes at its exact deadline, read from the shop clock');
+  assert.deepEqual(F.changeNote(base, atDeadline), {clock: true, lead: 'Shop time is now Fri, Nov 6, 6:00 PM PST.', lines: [closed]});
+  advance(h, '2026-11-06T18:30:00-08:00');
+  const later = F.changeNote(base, state(h));
+  assert.deepEqual(later, {clock: true, lead: 'Shop time is now Fri, Nov 6, 6:30 PM PST.', lines: [closed]}, 'a second clock move keeps one bar with the current time');
+  assert.ok(!blame.test(later.lead + later.lines.join(' ')), 'a clock move is not blamed on anyone');
+  assert.equal(F.changeNote(state(h), state(h)), null);
+
+  // A change recorded at the same shop time (Moss takes the last seat at 8:00 AM, the clock already at 8:00 AM).
+  h = createHarness(seed);
+  advance(h, '2026-11-04T08:00:00-08:00');
+  const before = state(h);
+  event(h, E.mossTriesLastSeat);
+  const recorded = F.changeNote(before, state(h));
+  assert.deepEqual(recorded, {clock: false, lead: 'A change was recorded while this page was open.', lines: ['All 4 seats are taken: your team would join the waitlist as number 1.']});
+  assert.ok(!blame.test(recorded.lead), 'who made the change is not guessed');
+  // The same event while the clock also moves (7:30 to 8:00 AM): both facts, no cause.
+  h = createHarness(seed);
+  const early = state(h);
+  event(h, E.mossTriesLastSeat);
+  const both = F.changeNote(early, state(h));
+  assert.deepEqual([both.clock, both.lead, both.lines], [true, 'Shop time is now Wed, Nov 4, 8:00 AM PST.', ['All 4 seats are taken: your team would join the waitlist as number 1.']]);
+
+  // The page wiring: poll redraws in place (render live) instead of only announcing, and the old wording is gone.
+  const app = fs.readFileSync(path.join(ROOT, 'gui/src/app.js'), 'utf8');
+  assert.ok(app.includes('render({quiet: true, live: true})') && app.includes('changeNote(base, next)') && !/another captain|the desk or|showChanged|Refresh now/.test(app));
+  const pages = ['league.js', 'team.js', 'play.js'].map(f => fs.readFileSync(path.join(ROOT, 'gui/src/pages', f), 'utf8'));
+  assert.ok(pages[0].includes('registerState(ed, team)') && pages[0].includes('watch: {entry: watch}'), 'the Register page watches entry and seats');
+  assert.ok(pages[1].includes('watch[\'invitation \' + i.invitation_id]') && /return \{title: 'My team · ' \+ ed\.title, sidebar: L, body, watch\}/.test(pages[1]), 'My team watches its status and invitations');
+  assert.ok(pages[2].includes('m.away.name, sidebar: L, body, watch}'), 'the match page watches the match status');
+});
+
+test('GUI: score receipts name both teams in home/away order and the status when sent, apart from the match status now', () => {
+  const F = guiFormat();
+  const h = historyHarness();
+  const call = (name, args) => h.execute('agent', 'tableround.' + name, args);
+  const raw = /\b(pending|final|disputed|unplayed|open|scheduled)\b/;
+  const seen = {home: 0, away: 0, moved: 0, disputed: 0, ruled: 0};
+  let receipts = 0;
+  for (const e of call('editions.list', {scope: 'past'}).editions) {
+    const g = call('editions.get', {edition_id: e.edition_id});
+    const team = call('team.get', {edition_id: e.edition_id}).team;
+    if (!team) continue;
+    const names = F.makeNames(g, {names: {people: {}, teams: {}}});
+    const months = [...new Set(e.rounds.map(r => r.start.slice(0, 7)))];
+    const results = new Map(months.flatMap(month => call('history.list', {month, kind: 'match_result', limit: 200}).records).map(r => [r.summary.match_id, r.summary]));
+    for (const r of team.receipts.filter(x => x.kind === 'score_report')) {
+      receipts++;
+      const m = g.edition.matches.find(x => x.match_id === r.match_id);
+      const s = F.scoreReceipt(r, m, names, team.name);
+      const home = names.team(m.home_team), away = names.team(m.away_team);
+      // The score sits between the two names in the published home/away order, whichever side the team played.
+      assert.equal(s.text, 'Reported ' + home + ' ' + F.score(r.score) + ' ' + away + ' for ' + F.roundLabel(r.round_id), r.receipt_id);
+      assert.equal(r.side === 'home' ? home : away, team.name, r.receipt_id);
+      seen[r.side]++;
+      assert.ok(s.status.startsWith('Status when sent: ' + F.REPORT_SENT[r.match_status]), r.receipt_id + ': ' + s.status);
+      assert.ok(!raw.test(s.text + ' ' + s.status) && !/[a-z]+-score-\d|lt-\d{4}/.test(s.text + s.status), 'no raw status or ID: ' + s.text + ' / ' + s.status);
+      // The match status now is named only when it differs from the receipt's, and then with the official score as the
+      // Matches tab and History show it.
+      const moved = m.status !== r.match_status || F.score(m.result) !== F.score(r.score);
+      assert.equal(s.status.includes(' · Match now: '), moved, r.receipt_id);
+      if (moved) {
+        seen.moved++;
+        const official = results.get(r.match_id);
+        assert.deepEqual([official.home, official.away, official.score], [m.home_team, m.away_team, m.result], r.receipt_id);
+        assert.ok(s.status.endsWith(' · Match now: ' + F.MATCH[m.status] + ', ' + home + ' ' + F.score(official.score) + ' ' + away), s.status);
+      }
+      if (r.match_status === 'disputed') seen.disputed++;
+      if (moved && F.score(m.result) !== F.score(r.score)) seen.ruled++;
+    }
+  }
+  assert.ok(receipts >= 50 && seen.home && seen.away && seen.moved && seen.disputed && seen.ruled, JSON.stringify({receipts, ...seen}));
+  // The review's three receipts in December 2026.
+  const dec = call('editions.get', {edition_id: 'lt-2026-12'});
+  const copper = call('team.get', {edition_id: 'lt-2026-12'}).team;
+  const words = copper.receipts.filter(r => r.kind === 'score_report').map(r => F.scoreReceipt(r, dec.edition.matches.find(m => m.match_id === r.match_id), F.makeNames(dec), copper.name));
+  assert.deepEqual(words, [
+    {text: 'Reported Fern 2–1 Copper for Round 1', status: 'Status when sent: Final (it matched the opponent\'s report)'},
+    {text: 'Reported Birch 0–2 Copper for Round 2', status: 'Status when sent: Final (it matched the opponent\'s report)'},
+    {text: 'Reported Copper 2–1 Ember for Round 3', status: 'Status when sent: Awaiting opponent · Match now: Final, Copper 2–1 Ember'}]);
+  // A correction, a report that opened a dispute, and a receipt whose match is missing.
+  const names = F.makeNames({names: {people: {}, teams: {moss: 'Moss', copper: 'Copper'}}});
+  const m = {match_id: 'x', home_team: 'copper', away_team: 'moss', status: 'disputed', result: null};
+  assert.deepEqual(F.scoreReceipt({report_revision: 2, score: [2, 1], round_id: 'r1', side: 'home', match_status: 'pending', match_id: 'x'}, m, names, 'Copper'),
+    {text: 'Corrected the report to Copper 2–1 Moss for Round 1', status: 'Status when sent: Awaiting opponent · Match now: Disputed'});
+  assert.equal(F.scoreReceipt({report_revision: 1, score: [1, 2], round_id: 'r1', side: 'away', match_status: 'disputed', match_id: 'x'}, m, names, 'Moss').status,
+    'Status when sent: Disputed (it differed from the opponent\'s report)');
+  assert.deepEqual(F.scoreReceipt({report_revision: 1, score: [0, 2], round_id: 'r2', side: 'away', match_status: 'final', match_id: 'gone'}, undefined, names, 'Copper'),
+    {text: 'Reported 0–2 (home–away) for Round 2, Copper away', status: 'Status when sent: Final (it matched the opponent\'s report)'});
+  const team = fs.readFileSync(path.join(ROOT, 'gui/src/pages/team.js'), 'utf8');
+  assert.ok(team.includes('scoreReceipt(r, ed.matches.find(m => m.match_id === r.match_id), names, team.name)') && !team.includes('r.match_status'));
+});
+
+test('GUI: one league status on every page: completed only when no match can change the standings', () => {
+  const F = guiFormat();
+  const rounds = ['2026-11-07', '2026-11-14', '2026-11-21'].map((d, i) => ({round_id: 'r' + (i + 1), start: d + 'T14:00:00-08:00'}));
+  const st = (statuses, counted = 1) => ({field_status: 'locked', rows: [{rank: 1, team_id: 'a', name: 'A'}, {rank: 2, team_id: 'b', name: 'B'}], counted_matches: counted, match_statuses: statuses});
+  const at = (phase, asOf, standings) => { const s = F.leagueStatus({phase, rounds}, asOf, standings); return [s.key, s.label, s.next && s.next.round_id, s.result && (s.result.first ? s.result.first.name : 'none')]; };
+  assert.deepEqual(at('open', '2026-11-01T09:00:00-08:00', null), ['open', 'Registration open', 'r1', null]);
+  assert.deepEqual(at('closed', '2026-11-06T19:00:00-08:00', null), ['closed', 'Registration closed', 'r1', null]);
+  assert.deepEqual(at('cancelled', '2026-11-30T09:00:00-08:00', null), ['cancelled', 'Cancelled', null, null]);
+  // A locked field is not a finished league.
+  assert.deepEqual(at('locked', '2026-11-06T19:00:00-08:00', st({scheduled: 6}, 0)), ['locked', 'Field locked', 'r1', null]);
+  assert.deepEqual(at('locked', '2026-11-08T09:00:00-08:00', st({final: 2, scheduled: 4})), ['in_progress', 'In progress', 'r2', null]);
+  assert.deepEqual(at('locked', '2026-11-21T14:30:00-08:00', st({final: 4, open: 2})), ['in_progress', 'In progress', null, null], 'last round being played');
+  assert.deepEqual(at('locked', '2026-11-21T16:00:00-08:00', st({final: 5, pending: 1})), ['in_progress', 'In progress', null, null], 'a score awaits the opponent');
+  assert.deepEqual(at('locked', '2026-11-21T16:00:00-08:00', st({final: 5, disputed: 1})), ['in_progress', 'In progress', null, null], 'a disputed score');
+  assert.deepEqual(at('locked', '2027-01-31T09:00:00-08:00', st({final: 5, pending: 1})), ['in_progress', 'In progress', null, null], 'the calendar alone does not complete a league');
+  assert.deepEqual(at('locked', '2026-11-21T16:00:00-08:00', st({final: 6})), ['completed', 'Completed', null, 'A']);
+  assert.deepEqual(at('locked', '2026-11-21T16:00:00-08:00', st({final: 4, unplayed: 2})), ['completed', 'Completed', null, 'A'], 'unplayed matches are over');
+  assert.deepEqual(at('locked', '2026-11-21T16:00:00-08:00', st({unplayed: 6}, 0)), ['completed', 'Completed', null, 'none'], 'no official results');
+  // Every finished league of the delivered history is completed, with the standings' rank 1, on the league pages
+  // (editions.get) and on Past leagues (editions.list), at the history's shop time.
+  const h = historyHarness();
+  const call = (name, args) => h.execute('agent', 'tableround.' + name, args);
+  const list = call('editions.list', {scope: 'past'});
+  assert.equal(list.editions.length, 24);
+  for (const e of list.editions) {
+    const g = call('editions.get', {edition_id: e.edition_id});
+    const standings = call('standings.get', {edition_id: e.edition_id}).standings;
+    for (const [ed, asOf] of [[g.edition, g.as_of], [e, list.as_of]]) {
+      const s = F.leagueStatus(ed, asOf, standings);
+      assert.deepEqual([s.key, s.label, s.result.first.team_id], ['completed', 'Completed', standings.rows[0].team_id], e.edition_id);
+    }
+    assert.equal(F.leagueStatus(e, list.as_of, null, F.finalResult(standings)).label, 'Completed', 'Past leagues passes the result it read');
+  }
+  // League Home, the Doubles overview and bracket, the sidebar and the league lists all use this rule; none prints the
+  // App's phase as the league's status.
+  for (const f of ['app.js', 'pages/league.js', 'pages/event.js', 'pages/leagues.js']) {
+    const src = fs.readFileSync(path.join(ROOT, 'gui/src', f), 'utf8');
+    assert.ok(src.includes('leagueStatus(') && !src.includes('PHASE[ed.phase]'), f);
+  }
 });
 
 test('notice subjects name people and teams, never internal IDs', () => {

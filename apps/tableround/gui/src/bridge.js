@@ -6,8 +6,10 @@ import {FAILURE, reasonText} from './format.js';
 
 let csrf = '';
 let version = null;
+let asOf = null;
 let pending = null;
 let queue = Promise.resolve();
+let inflight = 0;
 const listeners = new Set();
 
 // A request that never got an answer (connection dropped, reply cut off) is a host error, like an HTTP failure:
@@ -41,6 +43,7 @@ async function call(name, args = {}) {
   if (result.version) {
     const changed = !version || version.epoch !== result.version.epoch || version.revision !== result.version.revision;
     version = result.version;
+    if (result.as_of) asOf = result.as_of;
     if (changed) for (const listener of listeners) listener(version);
   }
   return result;
@@ -63,7 +66,8 @@ export function connect() {
 }
 
 function enqueue(work) {
-  const task = queue.then(work);
+  inflight++;
+  const task = queue.then(work).finally(() => { inflight--; });
   queue = task.catch(() => undefined);
   return task;
 }
@@ -110,4 +114,8 @@ export function confirm(family, args, preview) {
 }
 
 export const currentVersion = () => version;
+// The shop time (`as_of`) of the latest editions.* answer, which carries the same Core version.
+export const currentAsOf = () => asOf;
+// True while a call is queued or on its way (a page action such as a member check, a preview or a confirm).
+export const busy = () => inflight > 0;
 export function onVersion(listener) { listeners.add(listener); return () => listeners.delete(listener); }

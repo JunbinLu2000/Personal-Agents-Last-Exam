@@ -2,18 +2,22 @@
 
 import {read} from '../bridge.js';
 import {h, icon, tile, badge, empty, pager} from '../ui.js';
-import {day, span, roundLabel, plural, left, finalResult} from '../format.js';
+import {day, span, roundLabel, plural, left, finalResult, leagueStatus} from '../format.js';
 import {VENUE, leagueMark} from '../brand.js';
 
 const PER = 8;
 
-function status(ed, asOf) {
+// The card's status line, from the same league status as League Home and the Doubles overview (leagueStatus): a league
+// whose rounds have not started is upcoming (its registration state is the tag), then in progress, then completed once
+// no match can change its official standings.
+function status(ed, asOf, result) {
   const first = ed.rounds[0].start, last = ed.rounds[ed.rounds.length - 1].start;
-  if (ed.phase === 'cancelled') return 'Cancelled • ' + day(first);
+  const st = leagueStatus(ed, asOf, null, result || null);
+  if (st.key === 'cancelled') return 'Cancelled • ' + day(first);
+  if (st.key === 'completed') return 'Completed • ' + span(first, last);
+  if (st.key === 'in_progress') return 'In progress • ' + (st.next ? roundLabel(st.next.round_id) + ' on ' + day(st.next.start) : 'results not final yet');
   if (Date.parse(asOf) < Date.parse(first)) return 'Upcoming • ' + day(first);
-  const next = ed.rounds.find(r => Date.parse(r.start) > Date.parse(asOf));
-  if (next) return 'In progress • ' + roundLabel(next.round_id) + ' on ' + day(next.start);
-  return 'Completed • ' + span(first, last);
+  return st.label + ' • ' + day(first);
 }
 
 function tag(ed, asOf, result) {
@@ -40,12 +44,12 @@ export async function list(ctx) {
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   const page = Math.min(Math.max(1, Number(query.page) || 1), pages);
   const shown = rows.slice((page - 1) * PER, page * PER);
+  // The official standings of every locked league on this page (current or past), read once: its status line and its
+  // 1st place come from them.
   const results = {};
-  if (past) {
-    await Promise.all(shown.filter(ed => ed.field_status === 'locked').map(async ed => {
-      results[ed.edition_id] = finalResult((await read('standings.get', {edition_id: ed.edition_id})).standings);
-    }));
-  }
+  await Promise.all(shown.filter(ed => ed.field_status === 'locked').map(async ed => {
+    results[ed.edition_id] = finalResult((await read('standings.get', {edition_id: ed.edition_id})).standings);
+  }));
   const chip = (label, href, active) => h('a.chip' + (active ? '.active' : ''), {href, 'aria-current': active ? 'true' : null}, label);
   const keep = when => '/?' + new URLSearchParams({...(when ? {when} : {}), ...(q ? {q} : {})}).toString();
   const body = h('div.search-page',
@@ -74,7 +78,7 @@ export async function list(ctx) {
           h('a.result-image', {href, tabindex: '-1', 'aria-hidden': 'true'}, tile(leagueMark(first))),
           h('div.result-main',
             h('h2.result-title', h('a', {href}, ed.title)),
-            h('p.result-status', status(ed, res.as_of)),
+            h('p.result-status', status(ed, res.as_of, results[ed.edition_id])),
             h('p.result-game', 'Doubles · round robin, best of three'),
             h('p.result-meta', icon('pin'), VENUE.city.replace(/ \d+$/, '')),
             h('p.result-meta', icon('user'), ed.phase === 'open'
