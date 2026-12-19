@@ -45,6 +45,14 @@ function matchStatus(ed, m, now) {
   return m.reports.length ? 'pending' : 'open';
 }
 
+// Whether a side may send a report now. Its first report: while the match is open or pending, whichever side reports
+// first. A correction of its own report: only until the opponent has reported (planReport then finds the match final or
+// disputed). match.get shows this as reporting_open, so the page offers exactly what the score tools accept.
+function reportingOpen(m, side, status) {
+  if (status !== 'open' && status !== 'pending') return false;
+  return !latest(m, side) || !latest(m, side === 'home' ? 'away' : 'home');
+}
+
 function teamMatch(ed, roundId, teamId) {
   return ed.matches.find(m => m.round_id === roundId && (m.home.team_id === teamId || m.away.team_id === teamId)) || null;
 }
@@ -194,5 +202,5 @@ function standings(data, ed) {
   return {rows: sorted.map((r, i) => ({rank: i + 1, ...r})), counted_matches: counted};
 }
 
-module.exports = {LEGAL, legal, matchStatus, sideReady, arrivals, latest, teamMatch, fixture, roundOf, requireLocked,
+module.exports = {LEGAL, legal, matchStatus, reportingOpen, sideReady, arrivals, latest, teamMatch, fixture, roundOf, requireLocked,
   recordArrival, planReport, rule, standings, selectMatch};

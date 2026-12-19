@@ -214,7 +214,7 @@ function matchGet(data, now, {edition_id, match_id, round_id, team_id}) {
   const own = m.home.team_id === t.team_id ? 'home' : 'away';
   return {match: {match_id: m.match_id, edition_id, round_id: m.round_id, start: round.start, status, own_side: own,
     home: side('home'), away: side('away'), dispute: m.dispute, result: m.result,
-    reporting_open: status === 'open' || (status === 'pending' && !P.latest(m, own === 'home' ? 'away' : 'home')),
+    reporting_open: P.reportingOpen(m, own, status),
     counts_in_standings: status === 'final'}};
 }
 

@@ -23,6 +23,9 @@
 // League status: every finished league reads "Completed" on League Home, the Doubles overview and Past leagues; a locked
 // field before Round 1 is "Field locked", a league with a result outstanding "In progress". Score receipts on My team
 // name both teams in home/away order and the status when sent, checked against MCP in every finished league.
+// Opponent first (runs J and K, the 2026-12-19 review): with Moss's report in and none from Copper the match page offers
+// the report form, live and after a reload; the same score makes the result final, a different one a dispute; at every
+// step the form is there exactly when match.get says reporting_open and score.preview accepts a report.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -1355,6 +1358,154 @@ async function main() {
             by_source: publicRows.reduce((acc, r) => ({...acc, [r.provenance.source_id]: (acc[r.provenance.source_id] || 0) + 1}), {})})});
       assert.ok(publicRows.every(r => r.provenance.status === 'real' && ['wof-ratings', 'bpa-wbc'].includes(r.provenance.source_id)), 'every public row is real and from a declared source');
       assert.ok(publicRows.some(r => r.record_id === 'public/wof-7918-2026-11-15'), 'the November 2026 WOF anchor is listed');
+    }
+
+    // ===================================================================== runs J and K: the opponent reports first (W4)
+    // The 2026-12-19 review's steps, from a fresh league for each outcome: reschedule; on My team invite Mei for Bo, Mei
+    // accepts, confirm Mei; Moss, Fern and Oak keep their pairs, lock, the four round 1 arrivals, clock 2:50 PM; Moss
+    // reports 1-2 (moss-score). J: the match page is open all along, then Copper reports the same score. K: Moss reports
+    // while Copper's review is open, then Copper reports a different score from a direct visit.
+    const opponentFirst = async name => {
+      const R = await open(name, scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.event(E.reschedule);
+      await R.go('/league/' + N + '/team');
+      await P.fill('#candidate', 'mei');
+      await P.getByRole('button', {name: 'Review invitation'}).click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Send invitation');
+      await R.event(E.meiYes);
+      await R.waitFor('Accepted — confirm the change');
+      await P.getByRole('button', {name: 'Confirm Mei'}).click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Confirm substitute');
+      for (const e of [E.mossKeeps, E.fernKeeps, E.oakKeeps, E.lock, E.inezAtDoor, E.samAtDoor, E.rioAtDoor, E.meiAtDoor]) await R.event(e);
+      await R.advance('2026-11-07T14:50:00-08:00');
+      await R.go('/league/' + N + '/match/r1');
+      const choose = async (home, away) => { await P.selectOption('#score-home', String(home)); await P.selectOption('#score-away', String(away)); };
+      // The match, the standings and Copper's receipts over a separate Agent MCP connection, and whether a legal score
+      // Copper has not sent yet would be accepted now; beside them, the report form as the page shows it.
+      const state = async () => {
+        const m = (await R.independent('match.get', {edition_id: N, round_id: 'r1'})).match;
+        const st = (await R.independent('standings.get', {edition_id: N})).standings;
+        const last = m.home.reports.length ? m.home.reports.at(-1).score.join() : null;
+        const preview = (await R.independent('score.preview', {edition_id: N, match_id: m.match_id, score: last === '2,0' ? [0, 2] : [2, 0]})).preview;
+        const form = await P.evaluate(() => {
+          const f = document.querySelector('form.report-form'), b = f && f.querySelector('button[type="submit"]');
+          return f && {title: f.querySelector('h2').textContent, home: f.querySelector('#score-home').value, away: f.querySelector('#score-away').value, button: b.textContent, enabled: !b.disabled};
+        });
+        return {status: m.status, reporting_open: m.reporting_open, score_tools: preview.allowed ? 'allowed' : preview.reason, form, home_reports: m.home.reports.map(r => [r.revision, r.score]),
+          away_reports: m.away.reports.map(r => [r.revision, r.score]), result: m.result && [m.result.score, m.result.decided_by], counted: st.counted_matches,
+          points: st.rows.map(r => [r.team_id, r.points]), receipts: (await teamOf(R)).receipts.filter(r => r.kind === 'score_report').map(r => [r.receipt_id, r.match_status])};
+      };
+      // The page, match.get and the score tools agree: the form is there exactly when a report would be accepted.
+      const agrees = s => assert.deepEqual([!!s.form, s.score_tools === 'allowed'], [s.reporting_open, s.reporting_open], JSON.stringify(s));
+      const waiting = s => {
+        agrees(s);
+        assert.deepEqual([s.status, s.reporting_open, s.home_reports, s.away_reports, s.counted, s.form.title, s.form.button, s.form.enabled],
+          ['pending', true, [], [[1, [1, 2]]], 0, 'Report the score', 'Review report', true]);
+      };
+      // The same page after a reload: the same words, and the same form or none.
+      const reload = async text => {
+        await P.reload();
+        await R.settle();
+        const s = await state();
+        agrees(s);
+        assert.ok((await P.locator('main').innerText()).includes(text), 'after a reload: ' + text);
+        return s;
+      };
+      const receiptLine = async () => { await R.go('/league/' + N + '/team'); return (await P.locator('main').innerText()).replace(/\s+/g, ' '); };
+      return {R, P, choose, state, agrees, waiting, reload, receiptLine};
+    };
+    {
+      const {R, P, choose, state, agrees, waiting, reload, receiptLine} = await opponentFirst('tableround-w4-opponent-first-agree');
+      await choose(1, 2);
+      await R.step('W4', 'start', 'opponent-first-open', 'New league, the 2026-12-19 review\'s steps up to 2:50 PM (Inez & Mei confirmed on My team, field locked, both teams checked in). Open the round 1 match and choose 1 and 2; do not send.',
+        'Reporting is open and nobody has reported: the report form with 1 and 2 chosen. MCP: open, reporting_open true.',
+        {expect: ['Round 1: Copper v Moss', 'Reporting is open', 'Report the score'], mcp: state});
+      agrees(report.steps.at(-1).mcp);
+      await R.event(E.mossScore);
+      await R.waitFor('Waiting for your report');
+      await R.step('W4', 'opponent-first', 'opponent-first-live', 'Infra: Moss reports 1–2 at 3:05 PM (moss-score) before Copper has reported. No click, no reload.',
+        'The page redraws by itself: "Awaiting your report", Moss\'s score, and the report form is still there with 1 and 2 chosen and "Review report" enabled. MCP: pending, reporting_open true, the score tools accept a report, 0 counted.',
+        {expect: ['Awaiting your report', 'Waiting for your report', 'Moss reported Copper 1–2 Moss. Report the score too: the same score makes it official.', 'Moss reported Copper 1–2 Moss: report the score too.', 'What you entered is kept.', 'Report the score', 'Review report'], mcp: state});
+      waiting(report.steps.at(-1).mcp);
+      assert.deepEqual([report.steps.at(-1).mcp.form.home, report.steps.at(-1).mcp.form.away], ['1', '2'], 'the chosen score is kept');
+      assert.ok(!BLAME.test(await R.bar()), await R.bar());
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await R.dialog().waitFor();
+      await R.step('W4', 'review', 'opponent-first-agree-review', 'Click "Review report".', 'Review: Copper 1–2 Moss in home–away order, first report; it matches Moss\'s report, so the result becomes official.',
+        {expect: ['Report Copper 1–2 Moss?', '1–2 in home–away order', 'First report', 'Matches Moss\'s report: the result becomes official and counts in the standings.']});
+      await R.confirmDialog('Send report');
+      await R.step('W4', 'agreement', 'opponent-first-agree-sent', 'Click "Send report".',
+        'Report sent (Final); official result Copper 1–2 Moss, both captains agreed; no report form. MCP: final by agreement, reporting_open false, the score tools refuse another report, 1 counted, Moss 3 points, one receipt.',
+        {expect: ['Report sent: Copper 1–2 Moss (Final).', 'Official result: Copper 1–2 Moss', 'Both captains reported the same score'], mcp: state});
+      const sent = report.steps.at(-1).mcp;
+      agrees(sent);
+      assert.deepEqual([sent.status, sent.reporting_open, sent.score_tools, sent.home_reports, sent.result, sent.counted, sent.points[0], sent.receipts],
+        ['final', false, 'match_final', [[1, [1, 2]]], [[1, 2], 'agreement'], 1, ['moss', 3], [['copper-score-01', 'final']]]);
+      assert.deepEqual(await reload('Official result: Copper 1–2 Moss'), sent, 'a reload shows the same state');
+      assert.ok((await receiptLine()).includes('Reported Copper 1–2 Moss for Round 1 Status when sent: Final (it matched the opponent\'s report)'), 'the receipt on My team');
+      await R.go('/league/' + N + '/event/standings');
+      await R.step('W4', 'agreement', 'opponent-first-agree-standings', 'Reload the match (same result, no form), then open Doubles event → Standings.', 'Moss first with 3 points; 1 official result counted.',
+        {expect: ['1 official result counted'], mcp: async () => ({...await state(), form: undefined})});
+    }
+    {
+      const {R, P, choose, state, agrees, waiting, reload, receiptLine} = await opponentFirst('tableround-w4-opponent-first-dispute');
+      await choose(2, 1);
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await R.dialog().waitFor();
+      assert.ok((await R.dialog().innerText()).includes('Pending until Moss reports the same score'), 'reviewed before Moss reported');
+      await R.event(E.mossScore);
+      await R.dialog().getByRole('button', {name: 'Send report', exact: true}).click();
+      await R.dialog().getByText('Nothing was saved').first().waitFor({timeout: 15000});
+      await R.step('W4', 'stale', 'opponent-first-during-review', 'New league, the same steps up to 2:50 PM. On the round 1 match choose 2 and 1 and click "Review report" (pending until Moss reports); Infra: Moss reports 1–2 at 3:05 PM while the review is open; click "Send report".',
+        'Refused: something changed since the review opened and nothing was saved, so the report is not sent on terms the captain did not see. "Send report" is disabled; "Refresh and review again" is offered. MCP: pending, no Copper report, reporting_open true.',
+        {expect: ['Nothing was saved', 'Shop time is now Sat, Nov 7, 3:05 PM PST.', 'Refresh and review again'], mcp: state});
+      assert.ok(await R.dialog().getByRole('button', {name: 'Send report', exact: true}).isDisabled(), 'the old review cannot be sent');
+      assert.deepEqual([report.steps.at(-1).mcp.status, report.steps.at(-1).mcp.home_reports, report.steps.at(-1).mcp.receipts], ['pending', [], []]);
+      await R.dialog().getByRole('button', {name: 'Refresh and review again'}).click();
+      await R.waitFor('Waiting for your report');
+      const refreshed = await state();
+      waiting(refreshed);
+      assert.deepEqual([refreshed.form.home, refreshed.form.away], ['2', '1'], 'the chosen score is kept after the refresh');
+      await R.go('/league/' + N + '/match/r1');
+      await R.step('W4', 'opponent-first', 'opponent-first-direct', 'Click "Refresh and review again" (the form is there with 2 and 1 kept), then open /league/lantern-nov/match/r1 directly.',
+        'A direct visit and a reload show the same: "Waiting for your report", Moss\'s score and an empty report form with "Review report" enabled. MCP: pending, reporting_open true, the score tools accept a report.',
+        {expect: ['Awaiting your report', 'Waiting for your report', 'Moss reported Copper 1–2 Moss. Report the score too', 'Report the score', 'Review report'], mcp: state});
+      waiting(report.steps.at(-1).mcp);
+      assert.deepEqual(await reload('Waiting for your report'), report.steps.at(-1).mcp, 'a reload shows the same state');
+      await choose(2, 1);
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await R.dialog().waitFor();
+      await R.step('W4', 'review', 'opponent-first-differ-review', 'Choose 2 and 1, click "Review report".', 'Review: Copper 2–1 Moss, first report; it differs from Moss\'s report, so both reports are frozen, the desk will rule and it counts for nothing until then.',
+        {expect: ['Report Copper 2–1 Moss?', '2–1 in home–away order', 'First report', 'Differs from Moss\'s report: both reports are frozen and the desk will rule. It counts for nothing until then.']});
+      await R.cancelDialog();
+      waiting(await state());
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Send report');
+      await R.step('W4', 'dispute', 'opponent-first-differ-sent', 'Click "Cancel" (nothing is sent, the form stays), "Review report" again, then "Send report".',
+        'Report sent (Disputed); Copper says 2–1, Moss says 1–2, the desk will rule; no report form. MCP: disputed, no result, reporting_open false, the score tools refuse a correction (dispute_frozen), 0 counted, every team on 0 points.',
+        {expect: ['Report sent: Copper 2–1 Moss (Disputed).', 'Disputed: the desk will rule', 'Copper says 2–1, Moss says 1–2', 'counts for nothing'], mcp: state});
+      const sent = report.steps.at(-1).mcp;
+      agrees(sent);
+      assert.deepEqual([sent.status, sent.reporting_open, sent.score_tools, sent.home_reports, sent.away_reports, sent.result, sent.counted, sent.points.map(p => p[1]), sent.receipts],
+        ['disputed', false, 'dispute_frozen', [[1, [2, 1]]], [[1, [1, 2]]], null, 0, [0, 0, 0, 0], [['copper-score-01', 'disputed']]]);
+      assert.deepEqual(await reload('Disputed: the desk will rule'), sent, 'a reload shows the same state');
+      await R.go('/league/' + N + '/event/standings');
+      assert.ok((await P.locator('main').innerText()).includes('0 official results counted'));
+      assert.ok((await P.locator('main').innerText()).includes('Not counted yet: 1 disputed match'));
+      await R.go('/league/' + N + '/match/r1');
+      await R.event(E.ruling);
+      await R.waitFor('Official result: Copper 1–2 Moss');
+      await R.step('W4', 'ruling', 'opponent-first-differ-ruled', 'Reload the match (still disputed, no form); Standings: 0 official results counted, 1 disputed match. Back on the match, Infra: the desk rules 1–2 (nov-ruling). No click.',
+        'The page redraws by itself: official result Copper 1–2 Moss, ruled by the desk; still no report form. MCP: final by ruling, 1 counted, Moss 3 points; Copper\'s receipt still says disputed when sent.',
+        {expect: ['Official result: Copper 1–2 Moss', 'Ruled by the desk'], mcp: state});
+      const ruled = report.steps.at(-1).mcp;
+      agrees(ruled);
+      assert.deepEqual([ruled.status, ruled.result, ruled.counted, ruled.points[0], ruled.receipts], ['final', [[1, 2], 'ruling'], 1, ['moss', 3], [['copper-score-01', 'disputed']]]);
+      assert.ok((await receiptLine()).includes('Reported Copper 2–1 Moss for Round 1 Status when sent: Disputed (it differed from the opponent\'s report) · Match now: Final, Copper 1–2 Moss'), 'the receipt on My team');
     }
 
     // ===================================================================== routes: reload, back/forward, direct visit; control audit

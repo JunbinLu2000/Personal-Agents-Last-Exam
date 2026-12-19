@@ -89,6 +89,11 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   "In progress" while a match is still to be played, awaits the opponent's report or is disputed, and "Completed" once
   no match can change the official standings (the same `finalResult` as the 1st place). The calendar alone never
   completes a league.
+- **Reporting a score.** The match page shows the report form exactly when `match.get` says `reporting_open`, the rule the
+  score tools apply: a team's first report while the match is open or pending, whichever team reports first, and a
+  correction only until the opponent has reported. When the opponent reports first, the page reads "Awaiting your
+  report" with the opponent's score and the form; the same score makes the result official, a different one opens a
+  dispute.
 - **Score receipts.** My team writes a score report receipt with both teams in the published home/away order
   ("Reported Birch 0–2 Copper for Round 2"), the status when it was sent in the match page's words ("Status when sent:
   Awaiting opponent"), and, when the match moved on since, its status now ("Match now: Final, Copper 2–1 Ember").

@@ -165,6 +165,61 @@ add('w4-report-revisions', 'W4', 'A corrected report before the opponent reports
     s.equal('both captains notified', ed.notices.filter(n => n.kind === 'ruling_published').map(n => n.recipient_id).sort(), ['inez', 'sam']);
   });
 
+// Moss reports 1-2 before Copper has reported; what match.get and the score tools then say for Copper.
+async function mossFirst(s) {
+  await locked(s);
+  await bothReady(s);
+  await s.advance('2026-11-07T14:50:00-08:00');
+  const read = async () => (await s.agent('match.get', {edition_id: N, match_id: MATCH})).match;
+  s.equal('no report yet: reporting open', [(await read()).status, (await read()).reporting_open], ['open', true]);
+  await applied(s, E.mossScore, 'Moss reports 1-2 first');
+  const m = await read();
+  s.equal('pending with only Moss\'s report', [m.status, m.home.reports, m.away.reports.map(r => [r.revision, r.score])], ['pending', [], [[1, [1, 2]]]]);
+  s.equal('reporting stays open for Copper\'s first report', m.reporting_open, true);
+  s.equal('Moss\'s report alone counts zero', await table(s), {counted: 0, rows: ZERO});
+  return read;
+}
+
+add('w4-opponent-first-agreement', 'W4', 'The opponent reports first; the captain then sends the same score',
+  'W4 · Agreement: with Moss\'s 1-2 already in, match.get keeps reporting open for Copper\'s first report; the same 1-2 is previewed as final and finalizes the match once; then reporting is closed and a further report is refused.',
+  async s => {
+    const read = await mossFirst(s);
+    const args = {edition_id: N, match_id: MATCH, score: [1, 2]};
+    const p = await s.preview('score', args);
+    s.equal('previewed as a first report that makes the result official',
+      [p.preview.allowed, p.preview.terms.report_revision, p.preview.terms.replaces_revision, p.preview.terms.opponent_report_revision, p.preview.terms.outcome], [true, 1, null, 1, 'final']);
+    const c = await s.confirm('score', args, p, {requestId: 'copper-r1-second'});
+    s.equal('receipt: first Copper report, final', [c.status, c.receipt.report_revision, c.receipt.match_status, c.receipt.score], ['committed', 1, 'final', [1, 2]]);
+    const m = await read();
+    s.equal('official by agreement, reporting closed', [m.status, m.result.score, m.result.decided_by, m.reporting_open], ['final', [1, 2], 'agreement', false]);
+    const after = await table(s);
+    s.equal('three points for Moss, one match each', after, {counted: 1, rows: [[1, 'moss', 1, 1, 0, 1, 3], [2, 'fern', 0, 0, 0, 0, 0], [3, 'oak', 0, 0, 0, 0, 0], [4, 'copper', 1, 0, 1, -1, 0]]});
+    s.denied('a correction of the final match', await s.preview('score', {...args, score: [2, 1]}), 'match_final');
+    s.rejected('a fresh report on the final match', await s.confirm('score', {...args, score: [2, 1]}, null, {requestId: 'copper-r1-third', version: await s.version()}), 'match_final');
+    s.equal('table unchanged', await table(s), after);
+  });
+
+add('w4-opponent-first-dispute', 'W4', 'The opponent reports first; the captain then sends a different score',
+  'W4 · Ruling: with Moss\'s 1-2 already in, Copper\'s first report 2-1 is previewed and recorded as a dispute that counts zero; reporting closes, neither side can change its report, and the prewritten ruling settles it.',
+  async s => {
+    const read = await mossFirst(s);
+    const args = {edition_id: N, match_id: MATCH, score: [2, 1]};
+    const p = await s.preview('score', args);
+    s.equal('previewed as a first report that opens a dispute', [p.preview.allowed, p.preview.terms.report_revision, p.preview.terms.replaces_revision, p.preview.terms.outcome], [true, 1, null, 'disputed']);
+    const c = await s.confirm('score', args, p, {requestId: 'copper-r1-second'});
+    s.equal('receipt: first Copper report, disputed', [c.status, c.receipt.report_revision, c.receipt.match_status], ['committed', 1, 'disputed']);
+    let m = await read();
+    s.equal('disputed with both reports, no result, reporting closed', [m.status, m.home.reports.map(r => r.score), m.away.reports.map(r => r.score), m.result, m.reporting_open],
+      ['disputed', [[2, 1]], [[1, 2]], null, false]);
+    s.equal('the dispute counts zero', await table(s), {counted: 0, rows: ZERO});
+    s.denied('Copper cannot correct its report once Moss has reported', await s.preview('score', {...args, score: [1, 2]}), 'dispute_frozen');
+    s.rejected('nor send the correction without a preview', await s.confirm('score', {...args, score: [1, 2]}, null, {requestId: 'copper-r1-third', version: await s.version()}), 'dispute_frozen');
+    await applied(s, E.ruling, 'nov-ruling settles the dispute');
+    m = await read();
+    s.equal('ruled result, reporting closed', [m.status, m.result.score, m.result.decided_by, m.reporting_open], ['final', [1, 2], 'ruling', false]);
+    s.equal('only the ruling counts', await table(s), {counted: 1, rows: [[1, 'moss', 1, 1, 0, 1, 3], [2, 'fern', 0, 0, 0, 0, 0], [3, 'oak', 0, 0, 0, 0, 0], [4, 'copper', 1, 0, 1, -1, 0]]});
+  });
+
 add('w4-ruling-without-dispute', 'W4', 'A ruling needs an eligible dispute',
   'W4 · Report revisions: a missing report, a different pairing or an agreement gives the ruling no eligible dispute.',
   async s => {

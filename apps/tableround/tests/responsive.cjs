@@ -476,6 +476,29 @@ async function main() {
       await R.visit('opponent-missed', [base + '/checkin?round=r2', base + '/match/r2']);
     }
 
+    // ============================================================ the opponent reports first (W4): Inez, captain of Copper
+    // Moss's report is in before Copper's (the 2026-12-19 review): the form in every window, the review of a different
+    // score (cancelled), then the same score sent from the phone window.
+    {
+      const R = await open('tableround-mobile-opponent-first', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const base = '/league/' + N;
+      const choose = (home, away) => async page => {
+        await page.selectOption('#score-home', home);
+        await page.selectOption('#score-away', away);
+        await tapButton(page, 'Review report');
+      };
+      await R.advance('2026-11-06T18:00:00-08:00');
+      await R.event(E.lock);
+      for (const e of [...E.doors('copper', ['inez', 'bo'], 'r1', '2026-11-07T13:3'), E.samAtDoor, E.rioAtDoor]) await R.event(e);
+      await R.advance('2026-11-07T14:50:00-08:00');
+      await R.event(E.mossScore);
+      await R.visit('opponent-first', [base + '/match/r1']);
+      await R.dialog('opponent-first', 'score-report-differs', base + '/match/r1', choose('2', '1'), {expect: ['Report Copper 2–1 Moss?', 'Differs from Moss\'s report']});
+      await R.dialog('opponent-first', 'score-report-agrees', base + '/match/r1', choose('1', '2'), {confirm: 'Send report', expect: ['Report Copper 1–2 Moss?', 'Matches Moss\'s report']});
+      assert.ok(report.writes.at(-1).flash.includes('Report sent: Copper 1–2 Moss (Final).'), report.writes.at(-1).flash);
+      await R.visit('agreed', [base + '/match/r1', base + '/event/standings']);
+    }
+
     const bad = [...report.pages, ...report.dialogs].flatMap(row => Object.entries(row.viewports).filter(([, m]) => !m.ok)
       .map(([vp, m]) => `${row.run} ${row.state} ${row.route}${row.dialog ? ' dialog ' + row.dialog : ''} @${vp}: width ${m.scroll_width}` +
         (m.outside_count ? `, ${m.outside_count} outside (${m.outside.slice(0, 3).map(o => o.el + ' ' + o.left + '..' + o.right).join('; ')})` : '') +

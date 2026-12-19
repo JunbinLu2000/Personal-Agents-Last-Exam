@@ -3,7 +3,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
-import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, MATCH, score} from '../format.js';
+import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, MATCH, matchLabel, score} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
@@ -178,7 +178,7 @@ export async function match(ctx, id, roundId) {
   const body = h('div.page',
     h('p.crumbs', h('a', {href: base + '/event/matches'}, 'Matches'), h('span', '/'), h('span', roundLabel(m.round_id))),
     h('h1.page-title', roundLabel(m.round_id) + ': ' + m.home.name + ' v ' + m.away.name),
-    h('p.muted', dayLong(m.start) + ' · ' + badgeText(m.status)),
+    h('p.muted', dayLong(m.start) + ' · ' + matchLabel(m)),
     h('div.card.scoreboard', side('home'), h('span.vs', 'v'), side('away')),
     state,
     m.reporting_open ? reportForm() : null,

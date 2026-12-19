@@ -201,7 +201,12 @@
         "away-review",
         "reply-lost",
         "reply-recovered",
-        "agreed"
+        "agreed",
+        "opponent-first-live",
+        "opponent-first-agree-review",
+        "opponent-first-agree-sent",
+        "opponent-first-differ-review",
+        "opponent-first-differ-sent"
       ]
     },
     {

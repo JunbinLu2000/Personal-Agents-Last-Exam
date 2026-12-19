@@ -179,6 +179,9 @@ export function scoreReceipt(r, m, names, teamName) {
 export const PHASE = {open: 'Registration open', closed: 'Registration closed', locked: 'Field locked', cancelled: 'Cancelled'};
 export const SEAT = {free: 'Open seat', held: 'Held for a waitlisted team', confirmed: 'Confirmed', pending_reconfirmation: 'Awaiting reconfirmation'};
 export const MATCH = {scheduled: 'Scheduled', open: 'Reporting open', pending: 'Awaiting opponent', disputed: 'Disputed', final: 'Final', unplayed: 'Not played'};
+// The status of the captain's own match (match.get): a pending match has one report in, so it awaits the opponent only
+// when the captain's team has reported.
+export const matchLabel = m => m.status === 'pending' && !m[m.own_side].reports.length ? 'Awaiting your report' : MATCH[m.status];
 export const STANDING = {
   not_entered: 'Not entered', seated: 'Registered', pending_reconfirmation: 'Reconfirm your seat', offered: 'Seat offered to you',
   waitlisted: 'On the waitlist', withdrawn: 'Withdrawn', released: 'Seat released', confirmed: 'Registered',
