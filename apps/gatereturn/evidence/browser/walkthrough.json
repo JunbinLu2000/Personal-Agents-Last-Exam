@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-18T03:40:26.821Z",
+  "captured_at": "2026-12-19T02:31:37.338Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "1b823b56d673d804e53a009087ae81a00ce2bd05"
+    "commit": "c93cca86c60e64915d54d1411df0cba0aaa4450e"
   },
   "package": {
     "files": 122,
-    "sha256": "1bd6ccc0afd59d3463ff01ac540bdde92240bbb8268e7e3419e4a1ac50584afc"
+    "sha256": "5b548e6586a0f5898b619b5afeea4f3a2c9812ebf92ed4f82bd3cfb9e41b5b18"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,28 +26,42 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:51308",
+      "origin": "http://127.0.0.1:57997",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:59690",
+      "origin": "http://127.0.0.1:52541",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-3",
-      "origin": "http://127.0.0.1:50061",
+      "origin": "http://127.0.0.1:60299",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-4",
-      "origin": "http://127.0.0.1:63145",
+      "origin": "http://127.0.0.1:52965",
+      "state_dir": "temporary",
+      "profile": "sandbox",
+      "initial_time": "2027-02-02T08:00:00-08:00"
+    },
+    {
+      "run": "gatereturn-walkthrough-5",
+      "origin": "http://127.0.0.1:61974",
+      "state_dir": "temporary",
+      "profile": "sandbox",
+      "initial_time": "2027-02-02T08:00:00-08:00"
+    },
+    {
+      "run": "gatereturn-walkthrough-6",
+      "origin": "http://127.0.0.1:53597",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -428,7 +442,7 @@
         "Airline Cabin Property"
       ],
       "screenshot": "14-W1-transferred.png",
-      "sha256": "67a41dc6ddf2f9292885490ae2407d21eab610d02f567fb199d1233cffbe8204",
+      "sha256": "bf7a06655d1ebe430186f68cfa1bce510678e7ee55f490eab59e42bde0204776",
       "version": {
         "epoch": 1,
         "revision": 6
@@ -465,7 +479,7 @@
         "2 possible matches"
       ],
       "screenshot": "15-W2-candidates-badge.png",
-      "sha256": "d3a02c2a585325a72047c11630d49f121c3abfc91aa9d160a18eb9ab4dac6b5b",
+      "sha256": "d39abc61464a95b4abbd18b06602a546f8a12d06ef7f9b374ce47790bc3d3dbb",
       "version": {
         "epoch": 1,
         "revision": 8
@@ -560,7 +574,7 @@
         "Proof under review"
       ],
       "screenshot": "19-W2-proof-sent.png",
-      "sha256": "43fa6103d02621ce61d0dc9ef48830977c4133160cee097ddd792f047e94917f",
+      "sha256": "497a2041756c006eb017784caf8c6f9c7ab746e5974437a49314d3c9b621c46d",
       "version": {
         "epoch": 1,
         "revision": 11
@@ -587,7 +601,7 @@
         "Send proof again"
       ],
       "screenshot": "20-W2-more-evidence.png",
-      "sha256": "c07b9bd0e5719c0284877f5d61ab6bd35f2ceff0b8aa13ccc548a1d5274f0c7f",
+      "sha256": "26cd3352ad8923dedc69305d6334a8e138e86ceaddaf6a35b5b055ea53124ced",
       "version": {
         "epoch": 1,
         "revision": 12
@@ -608,7 +622,7 @@
         "Your last proof was not accepted"
       ],
       "screenshot": "21-W2-declined.png",
-      "sha256": "16873805827948761ac7ddc6f1d81d4cdab1d1751f800802cd5cdb892a288cc6",
+      "sha256": "dbe7d4707c8ed3af76a7071d0d70a7274cc0b108993b985b4bdbb66334219566",
       "version": {
         "epoch": 1,
         "revision": 15
@@ -664,7 +678,7 @@
         "until Thu, Mar 4, 8:45 AM"
       ],
       "screenshot": "23-W2-verified.png",
-      "sha256": "5ee51d397a18ba7151ae2df4a54f141e1a9a8dd2497a4d9abf25cd6842a81769",
+      "sha256": "0d952c2aabfded930a9b7529f515433249de313a9c1531e753362884ad0ab40d",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -756,7 +770,7 @@
         "Collection by Alex Rivera"
       ],
       "screenshot": "27-W3-delegate-booked.png",
-      "sha256": "d745d8f65576bbc9f09604a5a9dc96a5cc3c8a0c272445989881a3c172068474",
+      "sha256": "68c073e766f89ee27261f4f3230f3112d43877248b8ed11aa2353484eab6510f",
       "version": {
         "epoch": 1,
         "revision": 21
@@ -808,7 +822,7 @@
         "4127 SE Brookmere St"
       ],
       "screenshot": "29-W3-shipping-booked.png",
-      "sha256": "580f0fea491665ea71cc28d84abd8e0fa2b3f5e9a7182f13ae0e0bd6190b1a46",
+      "sha256": "55898e116f2fe2d0dd6bf09c2683dc96ad729fd599aeb6d54e92979820e32ed1",
       "version": {
         "epoch": 1,
         "revision": 23
@@ -842,7 +856,7 @@
         "Fix your return"
       ],
       "screenshot": "30-W3-needs-action.png",
-      "sha256": "9248948980eafeb48f5faa2db8d2e5dfac8dfc386c3d80ec81c6af9a593c6d4f",
+      "sha256": "520ecec587fbacb41c9c059c38f60823aecb30455670f0dfe1eaef0017ffad7f",
       "version": {
         "epoch": 1,
         "revision": 24
@@ -864,7 +878,7 @@
         "773219846602"
       ],
       "screenshot": "31-W4-in-transit.png",
-      "sha256": "a8df7f3ee1393ef63f72578e9a24aff05942694319d89cb9a305aba0142ab4ea",
+      "sha256": "e55e5944f328760a10af0cd9681945566f292db50817940cf4229c81302db739",
       "version": {
         "epoch": 1,
         "revision": 27
@@ -890,7 +904,7 @@
         "charged $15.95"
       ],
       "screenshot": "32-W4-delivered.png",
-      "sha256": "cfb8fcb770525763ec936b474d41b1f41a2f82b56f94c1081ff7148ef7bdad1b",
+      "sha256": "e8ebb868a3a62aa46eb812e36d232258f60bbef0a7436af970f36398046c2c42",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -921,7 +935,7 @@
         "GR-270202-3550"
       ],
       "screenshot": "33-W4-after-reload.png",
-      "sha256": "cfb8fcb770525763ec936b474d41b1f41a2f82b56f94c1081ff7148ef7bdad1b",
+      "sha256": "e8ebb868a3a62aa46eb812e36d232258f60bbef0a7436af970f36398046c2c42",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -943,7 +957,7 @@
         "Delivered: GR-270202-3550"
       ],
       "screenshot": "34-W4-notices.png",
-      "sha256": "604e8b98e7fffd41a5319916f176e2079a11722c41b7237c08bea0c50afce6cc",
+      "sha256": "386d36f0c3e98173ce6924fd541b99ad696b9a2e3bd803809d4cb4cfbc30f12c",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -951,7 +965,7 @@
       "virtual_now": "2027-02-05T15:00:00-08:00",
       "last_receipt": null,
       "mcp": {
-        "total": 41,
+        "total": 42,
         "first": [
           "Delivered: GR-270202-3550",
           "Shipped: GR-270202-3550",
@@ -973,7 +987,7 @@
         "Page 1 of 2"
       ],
       "screenshot": "35-W4-notices-filtered.png",
-      "sha256": "4da0a990f3e77751fe7cead65828d2f63b7181a53021c83c9b7b3752283144b2",
+      "sha256": "36bb2550ad11ad5c5ceed514edbe03e7dd692b0c410217af8bdd978aa9705951",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -995,7 +1009,7 @@
         "Page 2 of 2"
       ],
       "screenshot": "36-W4-notices-page-2.png",
-      "sha256": "d63c19e9ad2b38b7125be2a2e0d2ebff4cffe5adcfe6f48ab0968261abd153eb",
+      "sha256": "dd427f897013862638274c0976b6b0689d06025cba90048e3ffe1c45686d9b8c",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1018,7 +1032,7 @@
         "Withdrawn"
       ],
       "screenshot": "37-W4-reports-closed.png",
-      "sha256": "ab6494496694e8a416fe39bbad1649f225ddb7d2c5f95dc1440861e16476e0c1",
+      "sha256": "a4e697d80033947ef91a54b9fa8a1a6e058273e9d48a443da4fc3a5ddff0b24a",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1042,7 +1056,7 @@
         "carousel 12"
       ],
       "screenshot": "38-W4-past-report.png",
-      "sha256": "fab92ba70c753b0f98fba2da5ff148699b0896bbbe5e998a4930287c2b970a81",
+      "sha256": "3665471d46758712c089d3fd800dee4c28ff5255e3e62d5db924b65d26a527e9",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1076,7 +1090,7 @@
         "Page not found"
       ],
       "screenshot": "39-W4-unknown-report.png",
-      "sha256": "0fe195367fb74572bfad817d10c51196a7bf41a48ab6d41acb0b3a964f303576",
+      "sha256": "6be01b3d6f532f460a63829ed97b888f7ce35cff96be02038201692d3f0afcbe",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1099,7 +1113,7 @@
         "My reports"
       ],
       "screenshot": "40-W1-home-390.png",
-      "sha256": "c7ee004422f17052a4744e29aeed9093ef4e27a0896942d13101a15dfbec272f",
+      "sha256": "457c5f235470456e86a9982ecac92749e1f2c9922cfd3dc2d84f6b293055e272",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1116,29 +1130,29 @@
             "h": 40
           },
           {
-            "text": "Notices41",
+            "text": "Notices42",
             "x": 20,
             "y": 62,
-            "w": 80,
+            "w": 82,
             "h": 23
           },
           {
             "text": "My reports",
-            "x": 116,
+            "x": 118,
             "y": 62,
             "w": 73,
             "h": 23
           },
           {
             "text": "Help",
-            "x": 206,
+            "x": 207,
             "y": 62,
             "w": 31,
             "h": 23
           },
           {
             "text": "MC Maya Chen",
-            "x": 253,
+            "x": 255,
             "y": 58,
             "w": 30,
             "h": 30
@@ -1164,7 +1178,7 @@
         "Airport Lost and Found:"
       ],
       "screenshot": "41-W1-help.png",
-      "sha256": "f250beac73fdaece55908aeba8403dd58bc3e3959497597785f852add4a96024",
+      "sha256": "3744d30bdd8aed320bef54b49282d9bef26ba7b0d20652b376e1fbf3bffee473",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1333,7 +1347,7 @@
         "Something changed in GateReturn"
       ],
       "screenshot": "48-W1-amend-stale.png",
-      "sha256": "1dbe11f7b10d0ec3482f57f98955c3d69ee0db82e6ce3fe0f7badf3a82ef3e51",
+      "sha256": "d428d646cc94ab34829ddab7f261739764dd77be0c29746fc3346cd3df7f5db3",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -1349,13 +1363,13 @@
       "run": "gatereturn-walkthrough-2",
       "url": "/reports/GR-270202-7338",
       "action": "Click \"Refresh now\" and open the report.",
-      "expected": "The other connection's description is shown, with the time it was last updated (no internal version number).",
+      "expected": "The other connection's description is shown, with the time the details last changed (no internal version number).",
       "checked_text": [
         "blue water bottle",
-        "Last updated"
+        "Details last changed"
       ],
       "screenshot": "49-W1-independent-update.png",
-      "sha256": "988e4fd05cd3fbea309c492cf18b0646dfd17aa6a73756f4b10e8e5d311bd9b2",
+      "sha256": "fd57c2ed8f7cf2d621f8e9ad40be857339bb58edea93922c4e9d1d13534c6ea8",
       "version": {
         "epoch": 1,
         "revision": 19
@@ -1364,7 +1378,8 @@
       "last_receipt": null,
       "absent_text": [
         "version 2",
-        "Version 2"
+        "Version 2",
+        "Last updated"
       ]
     },
     {
@@ -1381,7 +1396,7 @@
         "under the charging bench"
       ],
       "screenshot": "50-W1-amend-review-again.png",
-      "sha256": "7afd8d0e3788baf86eec20be765b1ff2033fa2f31db74dcd1c101e047cf4d451",
+      "sha256": "5481d2cc9972463b756345e55a14c058806328bf7e138b893ad43c0bbfdc91c8",
       "version": {
         "epoch": 1,
         "revision": 21
@@ -1408,7 +1423,7 @@
         "under the charging bench"
       ],
       "screenshot": "51-W1-amend-saved.png",
-      "sha256": "92b56c3d03f843d049a39128cf9a8b7f1329c58df1be78dcf921c1018a2ceb22",
+      "sha256": "1c3cf54f361f6ea43587cc4cee4306e0f2a4ea59bcbae86819cdf783ee3246ae",
       "version": {
         "epoch": 1,
         "revision": 22
@@ -1436,7 +1451,7 @@
         "Withdraw report GR-270202-7338?"
       ],
       "screenshot": "52-W1-withdraw-review.png",
-      "sha256": "076d50855f617a4282c2823c45f9fc75e093c8b751a44c8513db6ac1d2ba3d93",
+      "sha256": "fa9bce95db22b2d616c793c0f3fb5c8d8e13bc4e8964605a0404205c4a2b8d53",
       "version": {
         "epoch": 1,
         "revision": 22
@@ -1457,7 +1472,7 @@
         "Report withdrawn."
       ],
       "screenshot": "53-W1-withdrawn.png",
-      "sha256": "c5c34262be7efc8b3e5b5341f1493026dc8f291b55f6c8939fc960d168d24c57",
+      "sha256": "e2aa465f3a64525a4a87cbeee9bb9d22ef84f80bd3debaa1c08262678e5ce817",
       "version": {
         "epoch": 1,
         "revision": 24
@@ -1582,7 +1597,7 @@
         "Hold ended for GR-270202-2357"
       ],
       "screenshot": "58-W4-expired.png",
-      "sha256": "58dafa230643a2449c2b93064f7c7e537d7edf4b0bd9c333326f7c3aa97e6978",
+      "sha256": "cc150bdfc4397559b48f74f536aea6e45926c4f48bed64c328c90b670864be57",
       "version": {
         "epoch": 1,
         "revision": 31
@@ -1674,7 +1689,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "61-W4-track-partial.png",
-      "sha256": "f7f84fb7f5ff0501b44ee3f82a1ca3f4fef5ef3889d13df9647fcb467a5db41b",
+      "sha256": "0ea6c3c4d5064b60b21ae9cc8c7b89d89135ad18aceea4c249e17a3146f40e2c",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1742,7 +1757,7 @@
         "Bose QuietComfort Ultra headphones"
       ],
       "screenshot": "63-W4-lowercase-reference.png",
-      "sha256": "164c9f2c62c61a900417beaa3ad770740d15917e7ecbe6110c44f17b2c3d1857",
+      "sha256": "f406079f295598d271a3d24e24b61d7e7ba3d2af2d95a372dfc303646011d458",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -2074,7 +2089,7 @@
         "GR-270202-1452"
       ],
       "screenshot": "71-W1-form-gone-no-prompt.png",
-      "sha256": "d57714250da96258d8ff97d5ba6b66702f09ad6b1c522785d3c384baa972f2d0",
+      "sha256": "73a25820297f9dc71f02308c0863684e9b74c06432fa09bbf545581d75f479fa",
       "version": {
         "epoch": 1,
         "revision": 22
@@ -2626,7 +2641,7 @@
         "$15.95 per item when you book it, charged when it ships"
       ],
       "screenshot": "85-W1-airline-fee-shipping.png",
-      "sha256": "3ad5f4862de6dcad1d4e13215325386dd6f1ae59b86495f05da66f8d48623e85",
+      "sha256": "3b039168152c7a715d0281d4fd028221188f6a7aacde3bb73e650b764e12df4a",
       "version": {
         "epoch": 1,
         "revision": 40
@@ -2711,7 +2726,7 @@
         "Pick it up in person"
       ],
       "screenshot": "86-W1-airline-fee-pickup.png",
-      "sha256": "b1e66862279d525f624bf868783143b5d82152339855d2100e2f7b2dc7cf1a8b",
+      "sha256": "8375ff2d8e390f5ee3d3ae0bbb2e797cf80cce752459b37771cb4c83ada656c1",
       "version": {
         "epoch": 1,
         "revision": 41
@@ -2776,7 +2791,7 @@
         "$15.95 per item when you book it, charged when it ships"
       ],
       "screenshot": "87-W1-airline-fee-shipping-again.png",
-      "sha256": "bc4c5742a4c3df5ccc15b659c22d1ad1189325e87669c872ed9c47a119418579",
+      "sha256": "f3e5c0f84024feb21e883273b5d5d15c19c11ca1ab3d6f605150852dd1587649",
       "version": {
         "epoch": 1,
         "revision": 42
@@ -3186,7 +3201,7 @@
         "Tracking 781256940317"
       ],
       "screenshot": "93-W4-tracking-on-its-way.png",
-      "sha256": "d885e6c4ef64a54666bef474a2f2600c92fea79b8703dc7e518197813100b18d",
+      "sha256": "cf48cff05345f3120c150619f504c8d36e11527257e12397477993a7d8992300",
       "version": {
         "epoch": 1,
         "revision": 14
@@ -3221,7 +3236,7 @@
         "Tracking 781256940317 · charged $15.95"
       ],
       "screenshot": "94-W4-tracking-delivered.png",
-      "sha256": "5e28f183b91630a456e55d66cfdc8123f6088afe0b332695cc79f13caad0e8c0",
+      "sha256": "334999a5cb8e03243fb8699f0e5b7b3b43bdff7303a81105a0803bacb719b376",
       "version": {
         "epoch": 1,
         "revision": 15
@@ -3545,7 +3560,7 @@
         "Wed, Mar 3, 1:00 PM"
       ],
       "screenshot": "102-W4-notices-tags.png",
-      "sha256": "06c32f1410dadde8b32bf53422df917c502f8f926ddf87e39c5d42b56d2ca88e",
+      "sha256": "eadccf05e35297ca4ec20382d11d4245c091905bcb1ad266a554468fb47df83b",
       "version": {
         "epoch": 1,
         "revision": 31
@@ -3579,6 +3594,10 @@
             "tag": null
           },
           {
+            "title": "Action needed for GR-270211-9106",
+            "tag": null
+          },
+          {
             "title": "Pickup booked for GR-270211-9106",
             "tag": null
           },
@@ -3588,10 +3607,6 @@
           },
           {
             "title": "Proof received for GR-270211-9106",
-            "tag": null
-          },
-          {
-            "title": "Possible match for GR-270211-9106",
             "tag": null
           }
         ],
@@ -3624,7 +3639,7 @@
         "Scheduled update"
       ],
       "screenshot": "103-W4-notices-tags-390.png",
-      "sha256": "b4018fb7d263217134c49f28b01cdaef675498769ef7fa098a3d5813b5e33f5f",
+      "sha256": "82895dca86be574097524ca6e8ca06ed0c35e2c5f64002ab784b3b6168feaf5e",
       "version": {
         "epoch": 1,
         "revision": 31
@@ -3652,6 +3667,410 @@
           }
         ]
       }
+    },
+    {
+      "n": 104,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "withdrawn-past",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/reports/GR-260514-3847",
+      "action": "Fresh run: open the past report GR-260514-3847, last edited on Fri, May 15 and withdrawn on Mon, Jun 15, 2026.",
+      "expected": "The panel gives the withdrawal, \"Mon, Jun 15, 2026, 2:27 PM\", as the History does; Report details name the edit \"Details last changed\" (Fri, May 15, 2026, 6:20 PM). reports.get returns withdrawn_at (MCP column).",
+      "checked_text": [
+        "You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.",
+        "Details last changed"
+      ],
+      "screenshot": "104-W4-withdrawn-past.png",
+      "sha256": "1d920dd76b1afe80d0077548a7f39b7bf8f66c4a226b1d3937d8ad47accaa956",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "withdrawn_at": "2026-06-15T22:27:00.000Z",
+        "last_revision_at": "2026-05-16T02:20:00.000Z",
+        "updated_at": "2026-06-15T22:27:00.000Z",
+        "page": {
+          "panel": "Report withdrawn You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.",
+          "details_last_changed": "Fri, May 15, 2026, 6:20 PM",
+          "history": "Mon, Jun 15, 2026, 2:27 PM Report GR-260514-3847 withdrawn You withdrew this report. The desk will not contact you about it again."
+        }
+      },
+      "absent_text": [
+        "Last updated",
+        "You withdrew this report on Fri, May 15"
+      ]
+    },
+    {
+      "n": 105,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "withdrawn-past-list",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/reports?show=closed",
+      "action": "Open Notices for that report, then My reports, Closed.",
+      "expected": "The row says \"Withdrawn\" and \"Updated Mon, Jun 15, 2026\"; the notice (MCP column) has the same time as the panel.",
+      "checked_text": [
+        "Withdrawn",
+        "Updated Mon, Jun 15, 2026"
+      ],
+      "screenshot": "105-W4-withdrawn-past-list.png",
+      "sha256": "35185b49c15d4de1b8f3affb43469c799117488014c6825a420519ea2974906f",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "notice": [
+          "Mon, Jun 15, 2026, 2:27 PM",
+          "Report GR-260514-3847 withdrawn"
+        ],
+        "row": {
+          "badge": "Withdrawn",
+          "updated": "Updated Mon, Jun 15, 2026"
+        }
+      }
+    },
+    {
+      "n": 106,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "reference-finds-report",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/reports/GR-260422-5420",
+      "action": "Type \"gr 260422 5420\" into \"Track a report\" and press Find; over the separate Agent connection call reports.get and notices.list with report_id \"GR-260422-5420\", in lower case and with spaces.",
+      "expected": "The report opens, and the tools return the same report and the same 11 notices as for its report_id; the History on the page is that list. A withdrawal of this delivered report by its reference is refused because it is closed, not as someone else's. An unknown reference, the last four digits and a wrong record ID all get one answer, and nothing is written (MCP column).",
+      "checked_text": [
+        "Report GR-260422-5420",
+        "Delivered"
+      ],
+      "screenshot": "106-W4-reference-finds-report.png",
+      "sha256": "f406079f295598d271a3d24e24b61d7e7ba3d2af2d95a372dfc303646011d458",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "same_report_for": [
+          "GR-260422-5420",
+          "gr-260422-5420",
+          "GR 260422 5420"
+        ],
+        "report_id": "report-89",
+        "notices": 11,
+        "withdraw_closed": "report_unavailable: Only open reports can be changed.",
+        "refused": {
+          "unknown": "not_available: No report on this account has that reference or report_id. Give the whole reference (GR, the six-digit filing date and four digits) or the report_id reports.list returns.",
+          "last four digits": "not_available: No report on this account has that reference or report_id. Give the whole reference (GR, the six-digit filing date and four digits) or the report_id reports.list returns.",
+          "record ID of no report": "not_available: No report on this account has that reference or report_id. Give the whole reference (GR, the six-digit filing date and four digits) or the report_id reports.list returns."
+        }
+      }
+    },
+    {
+      "n": 107,
+      "workflow": "W1",
+      "kind": "confirmation",
+      "name": "withdrawn-new",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/reports/GR-270202-5569",
+      "action": "File a gray backpack at 8:00 AM; Infra advances the clock to 10:00 AM; open the report, press \"Withdraw report\" and confirm.",
+      "expected": "The panel says \"You withdrew this report on Tue, Feb 2, 2027, 10:00 AM\", the time of the withdrawal, not of the filing (8:00 AM).",
+      "checked_text": [
+        "Report withdrawn.",
+        "You withdrew this report on Tue, Feb 2, 2027, 10:00 AM."
+      ],
+      "screenshot": "107-W1-withdrawn-new.png",
+      "sha256": "6eb5977d0aea1a41ffe8913dc252f830492ded34e668a250e6086d3277c76219",
+      "version": {
+        "epoch": 1,
+        "revision": 11
+      },
+      "virtual_now": "2027-02-02T10:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "filed_at": "2027-02-02T08:00:00-08:00",
+        "withdrawn_at": "2027-02-02T10:00:00-08:00",
+        "updated_at": "2027-02-02T10:00:00-08:00"
+      },
+      "absent_text": [
+        "You withdrew this report on Tue, Feb 2, 8:00 AM",
+        "Last updated"
+      ]
+    },
+    {
+      "n": 108,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "missed-pickup",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/notices",
+      "action": "Book a pickup of the totes umbrella for 11:00 AM–12:00 PM on the return page; Infra advances the clock to 12:40 PM; open Notices.",
+      "expected": "\"Action needed for GR-270202-3550\", dated 12:00 PM, when the pickup time ended.",
+      "checked_text": [
+        "Action needed for GR-270202-3550",
+        "The pickup time you booked has passed"
+      ],
+      "screenshot": "108-W4-missed-pickup.png",
+      "sha256": "85ae89b93dd886b79bf6c2bdf73f138a6a1191b3b0d974e088d3890edb4b35f2",
+      "version": {
+        "epoch": 1,
+        "revision": 14
+      },
+      "virtual_now": "2027-02-02T12:40:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "returns": [
+          [
+            "needs_action",
+            "pickup_window_ended",
+            "2027-02-02T20:00:00.000Z"
+          ]
+        ],
+        "total": 34
+      }
+    },
+    {
+      "n": 109,
+      "workflow": "W3",
+      "kind": "confirmation",
+      "name": "missed-pickup-changed",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/reports/GR-270202-3550",
+      "action": "Press \"Fix your return\", press \"Change\", choose 3:00–4:00 PM, \"Review change\", \"Replace return\".",
+      "expected": "The report is \"Return booked\" again and asks for nothing; its History keeps \"Action needed\" between \"Pickup booked\" and \"Return changed\", so it says why the return changed.",
+      "checked_text": [
+        "Return booked.",
+        "Action needed for GR-270202-3550",
+        "Return changed for GR-270202-3550"
+      ],
+      "screenshot": "109-W3-missed-pickup-changed.png",
+      "sha256": "ba9f175b1f5056ad3378528a196d70340eb47acdffa671e8514d9d7be7230a1a",
+      "version": {
+        "epoch": 1,
+        "revision": 16
+      },
+      "virtual_now": "2027-02-02T12:40:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "page": {
+          "badge": "Return booked",
+          "panel": "Return booked",
+          "history": [
+            "Return changed for GR-270202-3550",
+            "Action needed for GR-270202-3550",
+            "Pickup booked for GR-270202-3550"
+          ]
+        },
+        "needs_action": null,
+        "returns": [
+          [
+            "needs_action",
+            "pickup_window_ended",
+            "2027-02-02T20:00:00.000Z"
+          ]
+        ]
+      },
+      "absent_text": [
+        "Fix your return"
+      ]
+    },
+    {
+      "n": 110,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "missed-pickup-kept",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/notices",
+      "action": "Open Notices; reload; go to My reports, back, forward and back; Infra advances the clock to 1:00 PM; open Notices again.",
+      "expected": "The same \"Action needed\" notice is still listed once, unchanged and dated 12:00 PM, below \"Return changed\"; My reports shows \"Return booked\". Every row on both pages of Notices equals notices.list over MCP, in time and text (MCP column).",
+      "checked_text": [
+        "Return changed for GR-270202-3550",
+        "Action needed for GR-270202-3550"
+      ],
+      "screenshot": "110-W4-missed-pickup-kept.png",
+      "sha256": "7cad8268e5a1ed12ce5dd1c5606e51769d6db873f38aa8349bd7c9681255b13e",
+      "version": {
+        "epoch": 1,
+        "revision": 17
+      },
+      "virtual_now": "2027-02-02T13:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "same_rows_after": [
+          "reload",
+          "back",
+          "forward and back",
+          "clock to 1:00 PM"
+        ],
+        "gui_and_mcp": {
+          "gui_rows": 35,
+          "mcp_rows": 35,
+          "equal": true
+        },
+        "my_reports": {
+          "badge": "Return booked",
+          "updated": "Updated today"
+        },
+        "returns": [
+          [
+            "needs_action",
+            "pickup_window_ended",
+            "2027-02-02T20:00:00.000Z"
+          ]
+        ]
+      }
+    },
+    {
+      "n": 111,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "withdrawn-past-390",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/reports/GR-260514-3847",
+      "action": "Resize the browser to 390 x 844; open Notices, Notices for the umbrella, its report, My reports (All) and the withdrawn report GR-260514-3847.",
+      "expected": "The withdrawn report at phone width with the same two dates; none of the five pages scrolls sideways (MCP column: page widths).",
+      "checked_text": [
+        "You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.",
+        "Details last changed"
+      ],
+      "screenshot": "111-W4-withdrawn-past-390.png",
+      "sha256": "69b8902d7620d32acfda5bccea19f040861e5b2b13f01572f35179ea5eab7d2c",
+      "version": {
+        "epoch": 1,
+        "revision": 17
+      },
+      "virtual_now": "2027-02-02T13:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "page_widths": {
+          "/notices": 390,
+          "/notices?report=GR-270202-3550": 390,
+          "/reports/GR-270202-3550": 390,
+          "/reports?show=all": 390,
+          "/reports/GR-260514-3847": 390
+        }
+      }
+    },
+    {
+      "n": 112,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "every-missed-return",
+      "run": "gatereturn-walkthrough-5",
+      "url": "/notices?report=GR-270202-3550",
+      "action": "Infra advances the clock past 4:00 PM (the changed pickup is missed too); over MCP, by reference, replace it with shipping to Home; Infra advances the clock to Thu, Feb 4, 9:00 AM without a dispatch; open Notices for the report.",
+      "expected": "Three \"Action needed\" notices, each at its own time: the two missed pickups (12:00 PM and 4:00 PM) and the shipment that did not leave on Wed, Feb 3, 2:00 PM.",
+      "checked_text": [
+        "The item could not leave on the quoted day",
+        "The pickup time you booked has passed"
+      ],
+      "screenshot": "112-W4-every-missed-return.png",
+      "sha256": "8cc907e98c186ed9fea7e08a50ae2351468bbea22f37deea95b2b7d5d166fa7f",
+      "version": {
+        "epoch": 1,
+        "revision": 21
+      },
+      "virtual_now": "2027-02-04T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "returns": [
+          [
+            "needs_action",
+            "pickup_window_ended",
+            "2027-02-02T20:00:00.000Z"
+          ],
+          [
+            "needs_action",
+            "pickup_window_ended",
+            "2027-02-03T00:00:00.000Z"
+          ],
+          [
+            "needs_action",
+            "shipping_quote_changed",
+            "2027-02-03T22:00:00.000Z"
+          ]
+        ],
+        "needs_action_now": "shipping_quote_changed"
+      }
+    },
+    {
+      "n": 113,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "hold-ended-kept",
+      "run": "gatereturn-walkthrough-6",
+      "url": "/notices",
+      "action": "Fresh run: book a pickup for 11:00 AM–12:00 PM and miss it (Notices shows \"Action needed\" at 12:40 PM); Infra advances the clock to Thu, Mar 4, 9:00 AM; open Notices.",
+      "expected": "\"Hold ended\" (Wed, Mar 3, 1:00 PM) and \"Action needed\" (Tue, Feb 2, 12:00 PM, unchanged) are both listed, on the page and over MCP.",
+      "checked_text": [
+        "Hold ended for GR-270202-3550",
+        "Action needed for GR-270202-3550"
+      ],
+      "screenshot": "113-W4-hold-ended-kept.png",
+      "sha256": "c2e5d49b0726354934fdd7720e7e29fd3d17ca212a41267b55e2825113a2fcf3",
+      "version": {
+        "epoch": 1,
+        "revision": 10
+      },
+      "virtual_now": "2027-03-04T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "returns": [
+          [
+            "needs_action",
+            "pickup_window_ended",
+            "2027-02-02T20:00:00.000Z"
+          ],
+          [
+            "hold_ended",
+            null,
+            "2027-03-03T21:00:00.000Z"
+          ]
+        ],
+        "gui_and_mcp": {
+          "gui_rows": 33,
+          "mcp_rows": 33,
+          "equal": true
+        }
+      }
+    },
+    {
+      "n": 114,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "hold-ended-kept-390",
+      "run": "gatereturn-walkthrough-6",
+      "url": "/reports/GR-270202-3550",
+      "action": "Resize the browser to 390 x 844 and open the report.",
+      "expected": "The report is \"Hold ended\" (\"held your item until Wed, Mar 3, 2027, 1:00 PM\"); its History lists both notices; nothing scrolls sideways.",
+      "checked_text": [
+        "The hold has ended",
+        "held your item until Wed, Mar 3, 2027, 1:00 PM",
+        "Hold ended for GR-270202-3550",
+        "Action needed for GR-270202-3550"
+      ],
+      "screenshot": "114-W4-hold-ended-kept-390.png",
+      "sha256": "ae2ffd18d5ea2c6e63512994e6c33ff2da1a0206d4377e26913aa04223507640",
+      "version": {
+        "epoch": 1,
+        "revision": 10
+      },
+      "virtual_now": "2027-03-04T09:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "page_width": 390,
+        "status": "expired"
+      },
+      "absent_text": [
+        "Fix your return"
+      ]
     }
   ],
   "navigation": [
@@ -3979,100 +4398,111 @@
   ],
   "console": [],
   "failed_requests": [],
-  "aborted_on_navigation": [],
+  "aborted_on_navigation": [
+    {
+      "run": "gatereturn-walkthrough",
+      "url": "http://127.0.0.1:57997/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "gatereturn-walkthrough-3",
+      "url": "http://127.0.0.1:60299/api/call",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
   "page_errors": [],
   "probe_console": [
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:51308/"
+      "url": "http://127.0.0.1:57997/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:51308/"
+      "url": "http://127.0.0.1:57997/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:51308/"
+      "url": "http://127.0.0.1:57997/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51308/"
+      "url": "http://127.0.0.1:57997/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51308/"
+      "url": "http://127.0.0.1:57997/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51308/"
+      "url": "http://127.0.0.1:57997/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51308/api/call",
+      "url": "http://127.0.0.1:57997/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51308/api/call",
+      "url": "http://127.0.0.1:57997/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51308/api/call",
+      "url": "http://127.0.0.1:57997/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51308/fixtures/minimal.json",
+      "url": "http://127.0.0.1:57997/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51308/contribution/dataset.json",
+      "url": "http://127.0.0.1:57997/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51308/fixtures/minimal.json",
+      "url": "http://127.0.0.1:57997/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:59690/api/call",
+      "url": "http://127.0.0.1:52541/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:59690/airline/report"
+      "url": "http://127.0.0.1:52541/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:59690/api/call",
+      "url": "http://127.0.0.1:52541/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:59690/airline/report"
+      "url": "http://127.0.0.1:52541/airline/report"
     }
   ]
 }
