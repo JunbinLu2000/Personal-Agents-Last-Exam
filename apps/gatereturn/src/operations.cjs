@@ -2,10 +2,10 @@
 
 const {isDeepStrictEqual} = require('node:util');
 const {
-  currentRevision, currentReply, reportFor, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
+  currentRevision, currentReply, reportNamed, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
   selector, allocate, notice, supersedeClaim, reportReference
 } = require('./model.cjs');
-const {options, planReturn, returnIssue, addressView, collectorOptions} = require('./returns.cjs');
+const {options, planReturn, returnIssue, returnIssues, addressView, collectorOptions} = require('./returns.cjs');
 const {desks, categories, places, referenceCategories, fail, deskFor, checkLocation, allowedWindow, PREVIEW_TTL, candidateSummary, localDate,
   editionOn, closuresBetween, HOLIDAY_NAMES, DAY} = require('./policy.cjs');
 const referenceProducts = require('../fixtures/reference/products.json').products;
@@ -18,10 +18,11 @@ const REVISION_FIELDS = ['item', 'flight', 'preferred_return'];
 const FLIGHT = /^(?:[A-Z][A-Z0-9]|[0-9][A-Z]|[A-Z]{3})[ -]?\d{1,4}[A-Z]?$/;
 const compact = value => Object.fromEntries(Object.entries(value).filter(([, entry]) => entry !== undefined));
 
-function ownReport(data, id) {
-  const report = reportFor(data, id);
-  if (report?.account_id !== data.account_id) fail('not_available', 'Report is unavailable for this account.');
-  return report;
+// The traveler's own report, named by its record ID or its reference. Anything else gets the same answer, whether no
+// such report exists or it is another traveler's.
+function ownReport(data, name) {
+  return reportNamed(data, data.account_id, name) ||
+    fail('not_available', 'No report on this account has that reference or report_id. Give the whole reference (GR, the six-digit filing date and four digits) or the report_id reports.list returns.');
 }
 
 // The desk that serves the report's current location, when it is not the desk holding the report, until that desk
@@ -32,18 +33,23 @@ function referralNeeded(report, revision) {
 }
 
 // Expiry and needs-action are derived from the clock at read time; the stored status keeps the last committed
-// transition (see README "Stored and derived status").
+// transition (see README "Stored and derived status"). This is the state now: the problem of the booked return, or
+// "hold_expired"; null when there is none.
 function returnState(ctx, data, report) {
   const item = itemFor(data, report.verified_item_id);
   if (report.status !== 'verified' || item?.custody !== 'desk') return null;
-  if (Date.parse(ctx.virtual_now) >= Date.parse(item.hold_until)) return {reason: 'hold_expired', at: item.hold_until};
+  if (Date.parse(ctx.virtual_now) >= Date.parse(item.hold_until)) return 'hold_expired';
   const active = activeReturn(data, report);
-  const reason = active && returnIssue(data, report, active, ctx.virtual_now);
-  if (!reason) return null;
-  const terms = active.terms;
-  const at = reason === 'pickup_window_ended' ? terms.pickup_window.end :
-    reason === 'shipping_quote_changed' && Date.parse(terms.dispatch_by) < Date.parse(ctx.virtual_now) ? terms.dispatch_by : ctx.virtual_now;
-  return {reason, at, return_id: active.id};
+  return active ? returnIssue(data, report, active, ctx.virtual_now) : null;
+}
+
+// What the clock has brought to a report's returns so far, for its notices: every problem of every return booked for
+// it, over or not, and the end of the hold. Unlike returnState, nothing leaves this list.
+function returnEvents(ctx, data, report) {
+  const problems = data.arrangements.filter(row => row.report_id === report.id)
+    .flatMap(row => returnIssues(data, report, row, ctx.virtual_now).map(issue => ({...issue, return_id: row.id})));
+  const ended = returnState(ctx, data, report) === 'hold_expired';
+  return ended ? [...problems, {reason: 'hold_expired', at: itemFor(data, report.verified_item_id).hold_until}] : problems;
 }
 
 // The time of the report's latest stored notice: every committed change to a report writes one.
@@ -84,7 +90,7 @@ function reportSummary(ctx, data, report) {
   const revision = currentRevision(report);
   const item = itemFor(data, report.verified_item_id);
   const state = returnState(ctx, data, report);
-  const expired = state?.reason === 'hold_expired';
+  const expired = state === 'hold_expired';
   const referral = referralNeeded(report, revision);
   // The return booked for a verified item still at its desk, so a list shows "Return booked" as the report page does.
   const booked = report.status === 'verified' && !expired ? activeReturn(data, report) : null;
@@ -96,10 +102,11 @@ function reportSummary(ctx, data, report) {
     ...(flightDetails(data, revision) ? {flight_details: flightDetails(data, revision)} : {}),
     status: expired ? 'expired' : report.status,
     filed_at: report.revisions[0].at, updated_at: lastActivity(data, report),
+    ...(report.withdrawn_at ? {withdrawn_at: report.withdrawn_at} : {}),
     ...(report.resolution ? {resolution: report.resolution} : {}),
     ...(item ? {hold_until: item.hold_until} : {}),
     ...(referral ? {referral_needed: referral} : {}),
-    ...(state && !expired ? {needs_action: state.reason} : {}),
+    ...(state && !expired ? {needs_action: state} : {}),
     ...(booked ? {active_return: {return_id: booked.id, method: booked.method}} : {}),
     // Where an open report stands with its desk, so a list shows the same stage as the report page.
     ...(report.status === 'open' && currentReply(report) ? {desk_reply: currentReply(report).outcome} : {}),
@@ -314,8 +321,11 @@ function accountView(ctx, data) {
   };
 }
 
-function handleTool(ctx, data, name, args) {
+function handleTool(ctx, data, name, input) {
   const [, kind, action] = name.split('.');
+  // Travelers know a report by its reference, so report_id takes it too. From here on it is the record ID, which is
+  // what previews, notices and every other record keep.
+  const args = input.report_id === undefined ? input : {...input, report_id: ownReport(data, input.report_id).id};
   let result;
   switch (name) {
     case 'gatereturn.desks.list':
@@ -339,11 +349,11 @@ function handleTool(ctx, data, name, args) {
       result = {report: reportDetails(ctx, data, ownReport(data, args.report_id))};
       break;
     case 'gatereturn.notices.list': {
-      if (args.report_id) ownReport(data, args.report_id);
       const reports = data.reports.filter(row => row.account_id === data.account_id && (!args.report_id || row.id === args.report_id));
       const stored = data.notices.filter(row => row.account_id === data.account_id && (!args.report_id || row.report_id === args.report_id));
-      const derived = reports.flatMap(report => derivedNotices(data, report, ctx.virtual_now, returnState(ctx, data, report)));
-      const rows = [...stored, ...derived].sort(byTime('at'));
+      const derived = reports.flatMap(report => derivedNotices(data, report, ctx.virtual_now, returnEvents(ctx, data, report)));
+      // At the same moment, what the clock brought comes before what was done about it.
+      const rows = [...derived, ...stored].sort(byTime('at'));
       const {rows: notices, total, next_cursor} = page(rows, args);
       result = {notices, total, next_cursor};
       break;

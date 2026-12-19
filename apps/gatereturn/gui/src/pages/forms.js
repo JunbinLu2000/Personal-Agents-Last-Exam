@@ -465,7 +465,7 @@ export async function editForm(ctx, app, reference) {
   return h('div', {class: 'wrap page narrow'},
     h('nav', {class: 'crumbs', 'aria-label': 'Breadcrumb'}, h('ol', {}, h('li', {}, link('/reports', {}, 'My reports')), h('li', {}, link('/reports/' + reference, {}, reference)), h('li', {}, h('span', {'aria-current': 'page'}, 'Update')))),
     h('h1', {class: 'page-title'}, 'Update report ' + reference),
-    h('p', {}, desk.name + ' uses the updated details from the moment you save. ' + (report.revision > 1 ? 'Last updated ' : 'Filed ') + when(report.revisions.at(-1).at) + '.'),
+    h('p', {}, desk.name + ' uses the updated details from the moment you save. ' + (report.revision > 1 ? 'Details last changed ' : 'Filed ') + when(report.revisions.at(-1).at) + '.'),
     form);
 }
 

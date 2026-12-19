@@ -1,6 +1,6 @@
 // The traveler's own reports: list (W4), report status and history (W1-W4), possible matches and proof (W2),
 // return choices (W3) and notices (W4). Reads and writes go through the Agent tools.
-import {h, link, img, notice, badge, statusOf, nextStep, itemTitle, reportPhoto, placeText, when, day, clock, span, money, relativeDay, titleCase, CATEGORY, hours, sentence, openText, flightText, addressText, cutoff} from '/src/ui.js';
+import {h, link, img, notice, badge, statusOf, nextStep, itemTitle, reportPhoto, placeText, when, day, clock, span, money, relativeDay, sameYear, titleCase, CATEGORY, hours, sentence, openText, flightText, addressText, cutoff} from '/src/ui.js';
 import {proofLabel} from '/src/pages/site.js';
 import {draftFor, changed, dropDrafts} from '/src/pages/forms.js';
 import {review, confirmAction, conflictBanner} from '/src/pages/review.js';
@@ -140,7 +140,7 @@ export async function detail(ctx, app, reference) {
     ['Category', CATEGORY[report.category]], ['Description', report.description], ['Where', placeText(report.location)],
     ['When', day(report.loss_window.start, {year: true}) + ', ' + clock(report.loss_window.start) + '–' + clock(report.loss_window.end)],
     ['Flight', report.flight_details ? flightText(report.flight_details) : report.flight], ['If found', report.preferred_return ? (report.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person') : ''],
-    ['Handled by', desk.name + ' · ' + desk.phone], ['Filed', when(report.filed_at, {year: true})], ['Last updated', report.revision > 1 ? when(report.revisions.at(-1).at, {year: true}) : '']
+    ['Handled by', desk.name + ' · ' + desk.phone], ['Filed', when(report.filed_at, {year: true})], ['Details last changed', report.revision > 1 ? when(report.revisions.at(-1).at, {year: true}) : '']
   ].filter(([, value]) => value);
   return h('div', {class: 'wrap page'},
     crumbs(['My reports', '/reports'], [reference]),
@@ -175,8 +175,8 @@ function nextPanel(ctx, report) {
   const lastClaim = report.claims.at(-1);
   const panel = (tone, title, body, action) => h('section', {class: 'next next-' + tone}, h('h2', {}, title), ...[].concat(body).map(text => h('p', {}, text)), action || null);
   const active = report.arrangements.find(row => ['active', 'needs_action'].includes(row.status));
-  if (report.status === 'withdrawn') return panel('muted', 'Report withdrawn', 'You withdrew this report on ' + when(report.revisions.at(-1).at > (report.withdrawn_at || '') ? report.revisions.at(-1).at : report.updated_at) + '.');
-  if (report.status === 'expired') return panel('warn', 'The hold has ended', desk.name + ' held your item until ' + when(report.hold_until) + '. It was not collected or shipped in time.');
+  if (report.status === 'withdrawn') return panel('muted', 'Report withdrawn', 'You withdrew this report on ' + when(report.withdrawn_at, {year: true}) + '.');
+  if (report.status === 'expired') return panel('warn', 'The hold has ended', desk.name + ' held your item until ' + when(report.hold_until, {year: true}) + '. It was not collected or shipped in time.');
   if (report.status === 'closed') {
     const receipt = report.receipts.at(-1);
     return panel('done', report.resolution === 'delivered' ? 'Delivered' : 'Collected',
@@ -489,9 +489,8 @@ export async function notices(ctx, app) {
       const report = byId.get(row.report_id);
       return h('li', {class: 'notice-row' + (row.derived ? ' derived' : '')},
         img(reportPhoto(report), '', {width: 56, height: 56, class: 'thumb'}),
-        h('div', {}, h('p', {class: 'meta'}, h('time', {datetime: row.at}, when(row.at, {year: !sameYearAs(row.at, ctx.now)})), row.type === 'status_update' ? h('span', {class: 'tag'}, 'Scheduled update') : null),
+        h('div', {}, h('p', {class: 'meta'}, h('time', {datetime: row.at}, when(row.at, {year: !sameYear(row.at, ctx.now)})), row.type === 'status_update' ? h('span', {class: 'tag'}, 'Scheduled update') : null),
           h('h2', {}, row.title), h('p', {}, row.text), link('/reports/' + report.reference, {class: 'more'}, 'Open ' + report.reference)));
     })) : h('div', {class: 'empty'}, h('p', {}, 'No notices.')),
     pager(page, pages, href));
 }
-const sameYearAs = (a, b) => a.slice(0, 4) === b.slice(0, 4);

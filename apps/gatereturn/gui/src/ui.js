@@ -77,8 +77,10 @@ export function countryName(code) {
 export const addressText = address => [address.line1, address.city, [address.region, address.postal_code].filter(Boolean).join(' ')].filter(Boolean).join(', ') +
   (address.country && address.country !== 'US' ? ', ' + countryName(address.country) : '');
 export const sameYear = (a, b) => shift(a).getUTCFullYear() === shift(b).getUTCFullYear();
+// Days by the desk's calendar: 9 PM yesterday is "yesterday" at 8 AM, not "today".
+const deskDay = value => Math.floor(shift(value).getTime() / 86400000);
 export function relativeDay(value, now) {
-  const days = Math.round((Date.parse(now) - Date.parse(value)) / 86400000);
+  const days = deskDay(now) - deskDay(value);
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
   if (days < 7) return days + ' days ago';

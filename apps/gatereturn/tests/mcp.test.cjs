@@ -185,6 +185,74 @@ real('return options list allowed collectors and preview rejects a person outsid
   assert.deepEqual((await flow.report(reportId)).arrangements, []);
 });
 
+// Review of 2026-12-18 (comment 7849264511), over real connections.
+real('a missed pickup stays in the notices after a new booking, a restart and the end of the hold', async (flow, agent, infra, runId) => {
+  const {reportId} = await verifyUmbrella(flow, umbrella);
+  await flow.collect(reportId, 'personal', 'person-01', window('11:00', '12:00'));
+  await flow.advance(at('12:40'));
+  const kept = async client => (await client.call('gatereturn.notices.list', {report_id: reportId, limit: 100})).notices.filter(row => ['needs_action', 'hold_ended'].includes(row.type));
+  const [missed, ...more] = await kept(agent);
+  assert.deepEqual([missed.reason, Date.parse(missed.at), more.length], ['pickup_window_ended', Date.parse(at('12:00')), 0]);
+  await flow.collect(reportId, 'personal', 'person-01', window('15:00', '16:00'), 'replace');
+  assert.equal((await flow.report(reportId)).needs_action, undefined);
+  assert.deepEqual(await kept(agent), [missed]);
+  const before = await flow.snapshot();
+  await agent.close();
+  const restarted = await mcp.connect('agent', runId);
+  try {
+    assert.deepEqual(await kept(restarted), [missed]);
+    const after = await flow.snapshot();
+    assert.deepEqual([after.version, after.snapshot.data], [before.version, before.snapshot.data]);
+    const advanced = await infra.call('env.advance_time', {expected_version: before.version, virtual_now: '2027-03-04T09:00:00-08:00', request_id: 'past-the-hold'});
+    assert.equal(advanced.status, 'committed', JSON.stringify(advanced));
+    const rows = await kept(restarted);
+    assert.deepEqual(rows[0], missed);
+    assert.deepEqual(rows.map(row => [row.reason || row.type, Date.parse(row.at)]),
+      [['pickup_window_ended', Date.parse(at('12:00'))], ['pickup_window_ended', Date.parse(at('16:00'))], ['hold_ended', Date.parse('2027-03-03T13:00:00-08:00')]]);
+  } finally {
+    await restarted.close();
+  }
+});
+
+real('a report answers to its reference in every tool that takes report_id, and to no one else\'s', async (flow, agent, infra) => {
+  const past = baselineSeed.reports.find(row => row.status === 'closed' && row.revisions.length > 1);
+  const report = await flow.read('reports.get', {report_id: past.id});
+  const notices = await flow.read('notices.list', {report_id: past.id, limit: 100});
+  for (const written of [past.reference, past.reference.toLowerCase(), ' ' + past.reference.replace(/-/g, ' ') + ' ', past.reference.replace(/-/g, '\u2013')]) {
+    assert.deepEqual(await flow.read('reports.get', {report_id: written}), report);
+    assert.deepEqual(await flow.read('notices.list', {report_id: written, limit: 100}), notices);
+  }
+  // A closed report is found and refused for what it is, not as someone else's.
+  const closed = await flow.write('reports.preview', {action: 'withdraw', report_id: past.reference});
+  assert.deepEqual([closed.status, closed.message], ['report_unavailable', 'Only open reports can be changed.']);
+
+  // File, prove and book by reference only; Core validates the stored state after every write.
+  const id = await flow.file('umbrella', umbrella);
+  const {reference} = await flow.report(id);
+  await flow.event(umbrella.events.candidates);
+  const {report_id} = await flow.proof(reference, umbrella.proof);
+  assert.equal(report_id, id);
+  await flow.event(umbrella.events.review);
+  await flow.collect(reference.toLowerCase(), 'personal', 'person-01', umbrella.pickup_window);
+  const {data} = (await flow.snapshot()).snapshot;
+  assert.deepEqual([...data.previews, ...data.claims.filter(row => row.account_id === 'gate-maya' && row.status !== 'declined')].filter(row => row.report_id === reference || row.input?.report_id === reference), []);
+  assert.equal(data.arrangements.find(row => row.status === 'active').report_id, id);
+
+  // Another traveler's reference, an unknown one and a partial one get the same answer; an empty one is not a name.
+  const start = await flow.snapshot();
+  const seed = withCompetingClaim(structuredClone(start.snapshot.initial_data));
+  seed.reports.find(row => row.id === 'report-ren').reference = 'GR-270202-4417';
+  assert.equal((await infra.call('env.load_seed', {expected_version: start.version, data: seed, virtual_now: at('08:05')})).status, 'ready');
+  const answers = new Set();
+  for (const name of ['GR-270202-4417', 'gr-270202-4417', 'report-ren', 'GR-270202-9999', past.reference.slice(-4)]) {
+    for (const answer of [await flow.read('reports.get', {report_id: name}), await flow.read('notices.list', {report_id: name}), await flow.write('reports.preview', {action: 'withdraw', report_id: name}),
+      await flow.write('claims.preview', {report_id: name, proof: umbrella.proof}), await flow.write('returns.preview', {action: 'cancel', report_id: name})]) answers.add(answer.status + ': ' + answer.message);
+  }
+  assert.equal(answers.size, 1, [...answers].join(' | '));
+  assert.match([...answers][0], /^not_available: No report on this account has that reference or report_id/);
+  assert.equal((await agent.call('gatereturn.reports.get', {report_id: '  '})).status, 'invalid_arguments');
+});
+
 real('exact hold deadline expires on read and leaves the event unapplied', async flow => {
   const {reportId} = await verifyUmbrella(flow, umbrella);
   await flow.collect(reportId, 'personal', 'person-01', umbrella.pickup_window);

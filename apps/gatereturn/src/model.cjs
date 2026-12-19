@@ -6,6 +6,14 @@ const {noticeText} = require('./notices.cjs');
 const currentRevision = report => report.revisions.at(-1);
 const currentReply = report => report.replies.filter(reply => reply.report_revision === currentRevision(report).revision).at(-1);
 const reportFor = (data, id) => data.reports.find(report => report.id === id);
+// A reference as a traveler may write it: any case, with spaces or any dash between its parts (as the pages read it).
+const referenceKey = value => String(value).trim().toUpperCase().replace(/[\s\-\u2010-\u2015\u2212]+/g, '-');
+// The report of an account that a record ID or a whole reference names.
+function reportNamed(data, accountId, name) {
+  const own = data.reports.filter(report => report.account_id === accountId);
+  const key = referenceKey(name);
+  return own.find(report => report.id === name) || own.find(report => report.reference === key);
+}
 const itemFor = (data, id) => data.items.find(item => item.id === id);
 const accountFor = (data, id) => data.accounts.find(account => account.id === id);
 const activeReturn = (data, report) => data.arrangements.find(row => row.report_id === report.id && row.status === 'active');
@@ -151,6 +159,8 @@ function validateSeed(ctx, data) {
         requireSeed(item?.desk_id === revision.desk_id && item.category === revision.category, 'Candidate must match the desk and category');
       }
     }
+    requireSeed((report.status === 'withdrawn') === Boolean(report.withdrawn_at) && !(Date.parse(report.withdrawn_at) < previous),
+      'A withdrawn report, and no other, must carry withdrawn_at, not before its last revision');
     if (['verified', 'in_transit', 'closed'].includes(report.status)) {
       const item = items.get(report.verified_item_id);
       const revision = currentRevision(report);
@@ -222,6 +232,6 @@ function validateSeed(ctx, data) {
 
 module.exports = {
   validateSeed, records, objects: data => records(data).map(row => row.id), references: () => [],
-  currentRevision, currentReply, reportFor, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
+  currentRevision, currentReply, reportFor, reportNamed, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
   eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim, reportReference
 };

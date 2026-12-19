@@ -622,8 +622,8 @@ async function main() {
     await P.getByRole('button', {name: 'Refresh now'}).click();
     await B.settle();
     await B.go('/reports/' + backpack.reference);
-    await B.step('W1', 'outcome', 'independent-update', 'Click "Refresh now" and open the report.', 'The other connection\'s description is shown, with the time it was last updated (no internal version number).',
-      {expect: ['blue water bottle', 'Last updated'], absent: ['version 2', 'Version 2']});
+    await B.step('W1', 'outcome', 'independent-update', 'Click "Refresh now" and open the report.', 'The other connection\'s description is shown, with the time the details last changed (no internal version number).',
+      {expect: ['blue water bottle', 'Details last changed'], absent: ['version 2', 'Version 2', 'Last updated']});
     await B.click('link', 'Update report');
     await P.fill('#f-details', 'Gate B9 seating, under the charging bench');
     await P.getByRole('button', {name: 'Review changes'}).click();
@@ -1518,6 +1518,219 @@ async function main() {
       'The same notices and tags at phone width; nothing scrolls sideways.', {expect: ['Hold ended for ' + umbrellaFiled.reference, 'Scheduled update'],
         mcp: async () => ({page_width: narrow, rows: (await noticeRows()).slice(0, 4)})});
     await R.setViewportSize(viewport);
+
+    // ===================================================================== runs E and F: the three points of the 2026-12-18 review
+    // Comment 7849264511 (reviewed d103868). The steps repeat the reviewer's own steps on two fresh runs. Notices on the
+    // page are compared with notices.list over the separate Agent connection.
+    const helpers = session => {
+      let n = 0;
+      const write = async (name, args) => session.independent(name, {...args, expected_version: (await session.independent('reports.list', {limit: 1})).version, request_id: session.run + '-mcp-' + (++n)});
+      const confirm = async (kind, args) => {
+        const preview = await write(kind + '.preview', args);
+        assert.equal(preview.status, 'committed', JSON.stringify(preview));
+        const done = await write(kind + '.confirm', {preview_id: preview.preview_id});
+        assert.equal(done.status, 'committed', JSON.stringify(done));
+        return done;
+      };
+      const infraEvent = row => session.event(row.event_id, row.at, row.operation.replace('gatereturn.', ''), row.payload);
+      const noticesShown = () => session.page.evaluate(() => [...document.querySelectorAll('.notice-row')].map(li => ({at: li.querySelector('time').getAttribute('datetime'),
+        shown: li.querySelector('time').innerText, title: li.querySelector('h2').innerText, text: li.querySelector('h2 + p').innerText, tag: li.querySelector('.tag')?.innerText || null})));
+      // Every row of Notices over all its pages, and the same list over MCP: they must be equal, newest first.
+      const sameNotices = async () => {
+        const rows = [];
+        for (let number = 1; ; number++) {
+          await session.go('/notices' + (number > 1 ? '?page=' + number : ''));
+          rows.push(...await noticesShown());
+          if (!await session.page.getByRole('link', {name: 'Older →'}).count()) break;
+        }
+        const {notices, total} = await session.independent('notices.list', {order: 'newest', limit: 100});
+        assert.equal(total, rows.length);
+        assert.deepEqual(rows.map(({at: time, title, text}) => [time, title, text]), notices.map(row => [row.at, row.title, row.text]));
+        await session.go('/notices');
+        return {gui_rows: rows.length, mcp_rows: total, equal: true};
+      };
+      const returnRows = async id => (await session.independent('notices.list', {report_id: id, limit: 100})).notices.filter(row => ['needs_action', 'hold_ended'].includes(row.type)).map(row => [row.type, row.reason || null, row.at]);
+      const fits = async () => { const width = await session.page.evaluate(() => document.documentElement.scrollWidth); assert.ok(width <= session.page.viewportSize().width, 'scrolls sideways: ' + width); return width; };
+      const book = async (slot, review, confirmLabel) => {
+        await session.page.selectOption('#r-slot', {label: slot});
+        await session.page.getByRole('button', {name: review}).click();
+        await session.dialog().waitFor();
+        await session.confirmDialog(confirmLabel);
+      };
+      return {write, confirm, infraEvent, noticesShown, sameNotices, returnRows, fits, book};
+    };
+    const phoneSize = {width: 390, height: 844};
+    const E = await open('gatereturn-walkthrough-5');
+    const S = E.page;
+    const e = helpers(E);
+    await E.settle();
+    const fact = label => S.evaluate(name => [...document.querySelectorAll('.facts dt')].find(dt => dt.innerText === name)?.nextElementSibling.innerText || null, label);
+    const panelText = () => S.evaluate(() => document.querySelector('.next').innerText.replace(/\s+/g, ' '));
+    const rowOf = reference => S.evaluate(ref => { const li = [...document.querySelectorAll('.report-row')].find(row => row.innerText.includes(ref)); return li && {badge: li.querySelector('.badge').innerText, updated: li.querySelector('.report-side .meta').innerText}; }, reference);
+
+    // Must fix 2: the past report withdrawn on Mon, Jun 15, 2026 and last edited on Fri, May 15.
+    const pastWithdrawn = (await E.independent('reports.list', {status: ['withdrawn'], limit: 100})).reports[0];
+    await E.go('/reports/' + pastWithdrawn.reference);
+    const pastPanel = await panelText();
+    const pastDetails = {panel: pastPanel, details_last_changed: await fact('Details last changed'), history: await S.evaluate(() => document.querySelector('.timeline li').innerText.replace(/\s+/g, ' '))};
+    assert.equal(pastPanel, 'Report withdrawn You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.');
+    assert.equal(pastDetails.details_last_changed, 'Fri, May 15, 2026, 6:20 PM');
+    assert.match(pastDetails.history, /^Mon, Jun 15, 2026, 2:27 PM Report GR-260514-3847 withdrawn/);
+    const pastReport = (await E.independent('reports.get', {report_id: pastWithdrawn.reference})).report;
+    await E.step('W4', 'outcome', 'withdrawn-past', 'Fresh run: open the past report ' + pastWithdrawn.reference + ', last edited on Fri, May 15 and withdrawn on Mon, Jun 15, 2026.',
+      'The panel gives the withdrawal, "Mon, Jun 15, 2026, 2:27 PM", as the History does; Report details name the edit "Details last changed" (Fri, May 15, 2026, 6:20 PM). reports.get returns withdrawn_at (MCP column).',
+      {expect: ['You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.', 'Details last changed'], absent: ['Last updated', 'You withdrew this report on Fri, May 15'],
+        mcp: async () => ({withdrawn_at: pastReport.withdrawn_at, last_revision_at: pastReport.revisions.at(-1).at, updated_at: pastReport.updated_at, page: pastDetails})});
+    await E.go('/notices?report=' + pastWithdrawn.reference);
+    const pastNotice = (await e.noticesShown())[0];
+    assert.deepEqual([pastNotice.title, pastNotice.shown], ['Report ' + pastWithdrawn.reference + ' withdrawn', 'Mon, Jun 15, 2026, 2:27 PM']);
+    await E.go('/reports?show=closed');
+    const pastRow = await rowOf(pastWithdrawn.reference);
+    assert.deepEqual(pastRow, {badge: 'Withdrawn', updated: 'Updated Mon, Jun 15, 2026'});
+    await E.step('W4', 'outcome', 'withdrawn-past-list', 'Open Notices for that report, then My reports, Closed.',
+      'The row says "Withdrawn" and "Updated Mon, Jun 15, 2026"; the notice (MCP column) has the same time as the panel.',
+      {expect: ['Withdrawn', 'Updated Mon, Jun 15, 2026'], mcp: async () => ({notice: [pastNotice.shown, pastNotice.title], row: pastRow})});
+
+    // Must fix 3: the same report by its reference and by its report_id, in every tool that takes report_id.
+    const bose = (await E.independent('reports.list', {status: ['closed'], limit: 100})).reports.find(row => row.item?.brand === 'Bose');
+    const byId = [await E.independent('reports.get', {report_id: bose.report_id}), await E.independent('notices.list', {report_id: bose.report_id, limit: 100})];
+    const spelled = [bose.reference, bose.reference.toLowerCase(), bose.reference.replace(/-/g, ' ')];
+    for (const name of spelled) assert.deepEqual([await E.independent('reports.get', {report_id: name}), await E.independent('notices.list', {report_id: name, limit: 100})], byId, name);
+    const versionThen = (await E.snapshot()).version;
+    const closedAnswer = await e.write('reports.preview', {action: 'withdraw', report_id: bose.reference});
+    assert.equal(closedAnswer.status, 'report_unavailable');
+    const strangers = {};
+    for (const [label, name] of [['unknown', 'GR-260422-5421'], ['last four digits', bose.reference.slice(-4)], ['record ID of no report', 'report-9999']]) {
+      const answers = [await E.independent('reports.get', {report_id: name}), await E.independent('notices.list', {report_id: name}), await e.write('reports.preview', {action: 'withdraw', report_id: name}),
+        await e.write('claims.preview', {report_id: name, proof: {serial_number: 'x'}}), await e.write('returns.preview', {action: 'cancel', report_id: name})];
+      assert.ok(answers.every(row => row.status === 'not_available' && row.message === answers[0].message), JSON.stringify(answers));
+      strangers[label] = answers[0].status + ': ' + answers[0].message;
+    }
+    assert.equal(new Set(Object.values(strangers)).size, 1);
+    assert.deepEqual((await E.snapshot()).version, versionThen);
+    await S.fill('input[name=reference]', bose.reference.replace(/-/g, ' ').toLowerCase());
+    await S.getByRole('button', {name: 'Find'}).click();
+    await S.waitForURL('**/reports/' + bose.reference);
+    await E.settle();
+    assert.equal(S.url().replace(E.origin, ''), '/reports/' + bose.reference);
+    const boseHistory = await S.evaluate(() => [...document.querySelectorAll('.timeline li strong')].map(el => el.innerText));
+    assert.deepEqual(boseHistory, byId[1].notices.map(row => row.title).reverse());
+    await E.step('W4', 'outcome', 'reference-finds-report', 'Type "' + bose.reference.replace(/-/g, ' ').toLowerCase() + '" into "Track a report" and press Find; over the separate Agent connection call reports.get and notices.list with report_id "' + bose.reference + '", in lower case and with spaces.',
+      'The report opens, and the tools return the same report and the same ' + byId[1].total + ' notices as for its report_id; the History on the page is that list. A withdrawal of this delivered report by its reference is refused because it is closed, not as someone else\'s. An unknown reference, the last four digits and a wrong record ID all get one answer, and nothing is written (MCP column).',
+      {expect: ['Report ' + bose.reference, 'Delivered'], mcp: async () => ({same_report_for: spelled, report_id: byId[0].report.report_id, notices: byId[1].total, withdraw_closed: closedAnswer.status + ': ' + closedAnswer.message, refused: strangers})});
+
+    // Must fix 2 on a new report: filed at 8:00 AM, withdrawn at 10:00 AM with the page's own button.
+    const E1 = scenarios['umbrella-owner'];
+    const totes = (await e.confirm('reports', {action: 'file', category: 'umbrella', location: E1.location, loss_window: E1.loss_window, description: E1.description,
+      item: {name: 'Navy Totes compact umbrella', brand: 'Totes', color: 'Navy'}, preferred_return: 'pickup'})).report;
+    const dropped = (await e.confirm('reports', {action: 'file', category: 'backpack', location: {kind: 'terminal', area: 'Ticketing'}, loss_window: {start: at('02', '06:30'), end: at('02', '07:30')},
+      description: 'Gray backpack with a red tag.', item: {name: 'Gray Osprey backpack', brand: 'Osprey', color: 'Gray'}})).report;
+    await e.infraEvent(E1.events.candidates);
+    await e.confirm('claims', {report_id: totes.reference, proof: E1.proof});
+    await e.infraEvent(E1.events.review);
+    await E.advance(at('02', '10:00'));
+    await E.go('/reports/' + dropped.reference);
+    await S.getByRole('button', {name: 'Withdraw report'}).click();
+    await E.dialog().waitFor();
+    await E.confirmDialog('Withdraw report');
+    const newPanel = await panelText();
+    assert.equal(newPanel, 'Report withdrawn You withdrew this report on Tue, Feb 2, 2027, 10:00 AM.');
+    assert.equal(await fact('Filed'), 'Tue, Feb 2, 2027, 8:00 AM');
+    await E.step('W1', 'confirmation', 'withdrawn-new', 'File a gray backpack at 8:00 AM; Infra advances the clock to 10:00 AM; open the report, press "Withdraw report" and confirm.',
+      'The panel says "You withdrew this report on Tue, Feb 2, 2027, 10:00 AM", the time of the withdrawal, not of the filing (8:00 AM).',
+      {expect: ['Report withdrawn.', 'You withdrew this report on Tue, Feb 2, 2027, 10:00 AM.'], absent: ['You withdrew this report on Tue, Feb 2, 8:00 AM', 'Last updated'],
+        mcp: async () => { const row = (await E.independent('reports.get', {report_id: dropped.reference})).report; return {filed_at: row.filed_at, withdrawn_at: row.withdrawn_at, updated_at: row.updated_at}; }});
+
+    // Must fix 1: umbrella-owner, a pickup for 11:00 AM-12:00 PM, missed, then changed.
+    await E.go('/reports/' + totes.reference + '/return');
+    await e.book('Tue, Feb 2, 11:00 AM–12:00 PM', 'Review return', 'Book return');
+    await E.advance(at('02', '12:40'));
+    await E.go('/notices');
+    const missedRow = (await e.noticesShown())[0];
+    assert.deepEqual([missedRow.title, missedRow.shown, missedRow.tag], ['Action needed for ' + totes.reference, 'Tue, Feb 2, 12:00 PM', null]);
+    const countThen = (await E.independent('notices.list', {limit: 1})).total;
+    await E.step('W4', 'outcome', 'missed-pickup', 'Book a pickup of the totes umbrella for 11:00 AM–12:00 PM on the return page; Infra advances the clock to 12:40 PM; open Notices.',
+      '"Action needed for ' + totes.reference + '", dated 12:00 PM, when the pickup time ended.',
+      {expect: ['Action needed for ' + totes.reference, 'The pickup time you booked has passed'], mcp: async () => ({returns: await e.returnRows(totes.report_id), total: countThen})});
+    await E.go('/reports/' + totes.reference);
+    await E.click('link', 'Fix your return');
+    if (await S.getByRole('link', {name: 'Change', exact: true}).count()) await E.click('link', 'Change', {exact: true});
+    await e.book('Tue, Feb 2, 3:00 PM–4:00 PM', 'Review change', 'Replace return');
+    const rebooked = await S.evaluate(() => ({badge: document.querySelector('.report-head .badge').innerText, panel: document.querySelector('.next h2').innerText, history: [...document.querySelectorAll('.timeline li')].slice(0, 3).map(li => li.querySelector('strong').innerText)}));
+    assert.deepEqual(rebooked, {badge: 'Return booked', panel: 'Return booked', history: ['Return changed for ' + totes.reference, 'Action needed for ' + totes.reference, 'Pickup booked for ' + totes.reference]});
+    await E.step('W3', 'confirmation', 'missed-pickup-changed', 'Press "Fix your return", press "Change", choose 3:00–4:00 PM, "Review change", "Replace return".',
+      'The report is "Return booked" again and asks for nothing; its History keeps "Action needed" between "Pickup booked" and "Return changed", so it says why the return changed.',
+      {expect: ['Return booked.', 'Action needed for ' + totes.reference, 'Return changed for ' + totes.reference], absent: ['Fix your return'],
+        mcp: async () => ({page: rebooked, needs_action: (await E.independent('reports.get', {report_id: totes.reference})).report.needs_action || null, returns: await e.returnRows(totes.report_id)})});
+    await E.go('/notices');
+    const keptRows = await e.noticesShown();
+    assert.deepEqual(keptRows.find(row => row.title === missedRow.title), missedRow);
+    const views = [];
+    const sameView = async label => { const rows = await e.noticesShown(); assert.deepEqual(rows, keptRows, label); views.push(label); };
+    await S.reload(); await E.settle(); await sameView('reload');
+    await E.click('link', 'My reports');
+    const keptRow = await rowOf(totes.reference);
+    assert.equal(keptRow.badge, 'Return booked');
+    await S.goBack(); await E.settle(); await sameView('back');
+    await S.goForward(); await E.settle(); await S.goBack(); await E.settle(); await sameView('forward and back');
+    await E.advance(at('02', '13:00')); await E.go('/notices'); await sameView('clock to 1:00 PM');
+    const agreed = await e.sameNotices();
+    assert.equal(agreed.mcp_rows, countThen + 1);
+    await E.step('W4', 'outcome', 'missed-pickup-kept', 'Open Notices; reload; go to My reports, back, forward and back; Infra advances the clock to 1:00 PM; open Notices again.',
+      'The same "Action needed" notice is still listed once, unchanged and dated 12:00 PM, below "Return changed"; My reports shows "Return booked". Every row on both pages of Notices equals notices.list over MCP, in time and text (MCP column).',
+      {expect: ['Return changed for ' + totes.reference, 'Action needed for ' + totes.reference], mcp: async () => ({same_rows_after: views, gui_and_mcp: agreed, my_reports: keptRow, returns: await e.returnRows(totes.report_id)})});
+    await S.setViewportSize(phoneSize);
+    const phoneWidths = {};
+    for (const route of ['/notices', '/notices?report=' + totes.reference, '/reports/' + totes.reference, '/reports?show=all', '/reports/' + pastWithdrawn.reference]) { await E.go(route); phoneWidths[route] = await e.fits(); }
+    await E.step('W4', 'outcome', 'withdrawn-past-390', 'Resize the browser to 390 x 844; open Notices, Notices for the umbrella, its report, My reports (All) and the withdrawn report ' + pastWithdrawn.reference + '.',
+      'The withdrawn report at phone width with the same two dates; none of the five pages scrolls sideways (MCP column: page widths).',
+      {expect: ['You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.', 'Details last changed'], mcp: async () => ({page_widths: phoneWidths})});
+    await S.setViewportSize(viewport);
+
+    // The changed pickup is missed too: a second notice of its own. Then a shipment that does not leave on its day.
+    await E.advance(at('02', '16:05'));
+    const twice = await e.returnRows(totes.report_id);
+    assert.deepEqual(twice.map(row => row[1]), ['pickup_window_ended', 'pickup_window_ended']);
+    await e.confirm('returns', {action: 'replace', report_id: totes.reference, method: 'shipping', address_id: 'home'});
+    await E.advance(at('04', '09:00'));
+    await E.go('/notices?report=' + totes.reference);
+    const three = (await e.noticesShown()).filter(row => row.title.startsWith('Action needed'));
+    assert.deepEqual(three.map(row => row.shown), ['Wed, Feb 3, 2:00 PM', 'Tue, Feb 2, 4:00 PM', 'Tue, Feb 2, 12:00 PM']);
+    await E.step('W4', 'outcome', 'every-missed-return', 'Infra advances the clock past 4:00 PM (the changed pickup is missed too); over MCP, by reference, replace it with shipping to Home; Infra advances the clock to Thu, Feb 4, 9:00 AM without a dispatch; open Notices for the report.',
+      'Three "Action needed" notices, each at its own time: the two missed pickups (12:00 PM and 4:00 PM) and the shipment that did not leave on Wed, Feb 3, 2:00 PM.',
+      {expect: ['The item could not leave on the quoted day', 'The pickup time you booked has passed'], mcp: async () => ({returns: await e.returnRows(totes.report_id), needs_action_now: (await E.independent('reports.get', {report_id: totes.reference})).report.needs_action})});
+
+    // Must fix 1, the reviewer's second run: the pickup is missed and the hold ends.
+    const K = await open('gatereturn-walkthrough-6');
+    const k = helpers(K);
+    await K.settle();
+    const held6 = (await k.confirm('reports', {action: 'file', category: 'umbrella', location: E1.location, loss_window: E1.loss_window, description: E1.description,
+      item: {name: 'Navy Totes compact umbrella', brand: 'Totes', color: 'Navy'}, preferred_return: 'pickup'})).report;
+    await k.infraEvent(E1.events.candidates);
+    await k.confirm('claims', {report_id: held6.report_id, proof: E1.proof});
+    await k.infraEvent(E1.events.review);
+    await K.go('/reports/' + held6.reference + '/return');
+    await k.book('Tue, Feb 2, 11:00 AM–12:00 PM', 'Review return', 'Book return');
+    await K.advance(at('02', '12:40'));
+    await K.go('/notices');
+    const seenMissed = (await k.noticesShown()).find(row => row.title === 'Action needed for ' + held6.reference);
+    assert.ok(seenMissed);
+    await K.advance('2027-03-04T09:00:00-08:00');
+    await K.go('/notices');
+    const endRows = (await k.noticesShown()).slice(0, 2);
+    assert.deepEqual(endRows.map(row => [row.title, row.shown, row.tag]), [['Hold ended for ' + held6.reference, 'Wed, Mar 3, 1:00 PM', null], ['Action needed for ' + held6.reference, 'Tue, Feb 2, 12:00 PM', null]]);
+    assert.deepEqual(endRows[1], seenMissed);
+    const agreed6 = await k.sameNotices();
+    await K.step('W4', 'outcome', 'hold-ended-kept', 'Fresh run: book a pickup for 11:00 AM–12:00 PM and miss it (Notices shows "Action needed" at 12:40 PM); Infra advances the clock to Thu, Mar 4, 9:00 AM; open Notices.',
+      '"Hold ended" (Wed, Mar 3, 1:00 PM) and "Action needed" (Tue, Feb 2, 12:00 PM, unchanged) are both listed, on the page and over MCP.',
+      {expect: ['Hold ended for ' + held6.reference, 'Action needed for ' + held6.reference], mcp: async () => ({returns: await k.returnRows(held6.report_id), gui_and_mcp: agreed6})});
+    await K.page.setViewportSize(phoneSize);
+    await K.go('/reports/' + held6.reference);
+    const heldWidth = await k.fits();
+    await K.step('W4', 'outcome', 'hold-ended-kept-390', 'Resize the browser to 390 x 844 and open the report.',
+      'The report is "Hold ended" ("held your item until Wed, Mar 3, 2027, 1:00 PM"); its History lists both notices; nothing scrolls sideways.',
+      {expect: ['The hold has ended', 'held your item until Wed, Mar 3, 2027, 1:00 PM', 'Hold ended for ' + held6.reference, 'Action needed for ' + held6.reference], absent: ['Fix your return'],
+        mcp: async () => ({page_width: heldWidth, status: (await K.independent('reports.get', {report_id: held6.reference})).report.status})});
 
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);

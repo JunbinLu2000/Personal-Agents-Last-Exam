@@ -118,23 +118,26 @@ const ACTION_TEXT = {
   dispatch_after_hold: 'The next dispatch is after the hold ends. Choose pickup instead.'
 };
 
-// The report as it stood at a time: the revision in force and the desk's reply to that revision, if any.
+// The report as it stood when the clock reached a time, before anything done at that moment: the revision in force and
+// the desk's reply to that revision, if any.
 function standing(report, time) {
-  const revision = report.revisions.filter(row => Date.parse(row.at) <= time).at(-1) || report.revisions[0];
-  const reply = report.replies.filter(row => row.report_revision === revision.revision && Date.parse(row.at) <= time).at(-1);
+  const revision = report.revisions.filter(row => Date.parse(row.at) < time).at(-1) || report.revisions[0];
+  const reply = report.replies.filter(row => row.report_revision === revision.revision && Date.parse(row.at) < time).at(-1);
   return {revision, reply};
 }
 
 // Notices the clock implies but nothing writes: scheduled search updates (day 3, then weekly for a month, as the
-// reference service sends), and needs-action or hold-ended states. They are derived on every read and never stored.
+// reference service sends), each problem of a booked return (returns.cjs, returnIssues) and the end of a hold. They
+// are derived on every read and never stored. A notice is dated when its event began and is history from then on: what
+// happens later, or at that same moment, adds notices and never takes one back. The report tells what applies now.
 // Each update speaks for the desk that held the report on its date. None is sent while the report waits to move to the
 // other desk (the holding desk referred it, or the place in an update belongs to the other desk): no desk is searching
 // for the item then. After the transfer the updates go on, from the new desk.
-function derivedNotices(data, report, now, issue) {
+function derivedNotices(data, report, now, events) {
   const ref = report.reference || report.id;
   const out = [];
   const filed = Date.parse(report.revisions[0].at);
-  const stops = [Date.parse(now) + 1];
+  const stops = [Date.parse(now)];
   const found = report.replies.find(row => row.outcome === 'candidates');
   if (found) stops.push(Date.parse(found.at));
   if (report.withdrawn_at) stops.push(Date.parse(report.withdrawn_at));
@@ -145,7 +148,7 @@ function derivedNotices(data, report, now, issue) {
   const stop = Math.min(...stops);
   [3, 10, 17, 24, 31].forEach((offset, index) => {
     const at = filed + offset * DAY;
-    if (at >= stop) return;
+    if (at > stop) return;
     const {revision, reply} = standing(report, at);
     if (reply?.outcome === 'referral' || deskFor(revision.location) !== revision.desk_id) return;
     const desk = desks[revision.desk_id].name;
@@ -161,17 +164,17 @@ function derivedNotices(data, report, now, issue) {
           : desk + ' has searched for your ' + item + ' for a month without a match.') + ' The report stays open; you will hear from the desk if the item turns up.'
         : desk + ' has not matched your ' + item + ' yet. New items are checked every day; the next update is in a week.'});
   });
-  if (issue) {
+  for (const {reason, at, return_id} of events) {
     const revision = report.revisions.at(-1);
     const desk = desks[revision.desk_id].name;
     const item = itemName(revision);
-    const expired = issue.reason === 'hold_expired';
-    out.push({id: report.id + '-' + (expired ? 'hold-ended' : 'action-' + issue.reason), account_id: report.account_id, report_id: report.id,
-      at: issue.at, type: expired ? 'hold_ended' : 'needs_action', ...(expired ? {} : {reason: issue.reason}), derived: true,
+    const expired = reason === 'hold_expired';
+    out.push({id: report.id + '-' + (expired ? 'hold-ended' : 'action-' + return_id + '-' + reason), account_id: report.account_id, report_id: report.id,
+      at, type: expired ? 'hold_ended' : 'needs_action', ...(expired ? {} : {reason}), derived: true,
       title: (expired ? 'Hold ended for ' : 'Action needed for ') + ref,
       text: expired
-        ? 'The hold on your ' + item + ' at ' + desk + ' ended on ' + when(issue.at) + ' before it was collected or shipped.'
-        : ACTION_TEXT[issue.reason] || 'Your return needs attention.'});
+        ? 'The hold on your ' + item + ' at ' + desk + ' ended on ' + when(at) + ' before it was collected or shipped.'
+        : ACTION_TEXT[reason] || 'Your return needs attention.'});
   }
   return out;
 }

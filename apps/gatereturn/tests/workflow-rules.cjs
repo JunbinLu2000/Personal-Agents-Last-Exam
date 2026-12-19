@@ -702,7 +702,7 @@ test('Must fix 5: only scheduled search updates are status updates; a passed pic
   assert.deepEqual(derived.map(row => [row.type, row.reason || null, row.title.split(' for ')[0]]), [['needs_action', 'pickup_window_ended', 'Action needed']]);
   await flow.advance(on(HOLD_DAY, '13:00'));
   derived = (await flow.read('notices.list', {report_id: reportId, limit: 100})).notices.filter(row => row.derived);
-  assert.deepEqual(derived.map(row => [row.type, row.title.split(' for ')[0]]), [['hold_ended', 'Hold ended']]);
+  assert.deepEqual(derived.map(row => [row.type, row.title.split(' for ')[0]]), [['needs_action', 'Action needed'], ['hold_ended', 'Hold ended']]);
   // The Notices page tags a notice "Scheduled update" by its type, not because it is derived.
   const mine = guiText.find(row => row.file === path.join('src', 'pages', 'mine.js')).text;
   assert.match(mine, /row\.type === 'status_update' \? h\('span', \{class: 'tag'\}, 'Scheduled update'\)/);
@@ -778,4 +778,332 @@ test('Must fix 8: every item of the default seed, the history and the scenarios 
   const shortSeed = structuredClone(baseline);
   shortSeed.items.find(item => item.id === 'item-01').hold_until = '2027-02-06T21:00:00.000Z';
   assert.throws(() => fixture(shortSeed), {code: 'invalid_seed', message: /at least 30 days/});
+});
+
+// Review of 2026-12-18 (comment 7849264511): an "Action needed" notice left the history once its problem was over, a
+// withdrawn report showed the time of its last edit as the withdrawal time, and the tools refused a report's reference.
+
+const allNotices = async (flow, report_id) => (await flow.read('notices.list', {report_id, limit: 100})).notices;
+const returnNotices = async (flow, reportId) => (await allNotices(flow, reportId)).filter(row => ['needs_action', 'hold_ended'].includes(row.type));
+const brief = rows => rows.map(row => [row.reason || row.type, iso(row.at)]);
+// Reads never write, and the same read gives the same notices, each once.
+async function steadyNotices(flow, reportId) {
+  const before = await flow.snapshot();
+  const rows = await allNotices(flow, reportId);
+  assert.deepEqual(await allNotices(flow, reportId), rows);
+  assert.equal(new Set(rows.map(row => row.id)).size, rows.length, JSON.stringify(rows.map(row => row.id)));
+  assert.deepEqual(rows.map(row => Date.parse(row.at)), rows.map(row => Date.parse(row.at)).sort((a, b) => a - b));
+  const after = await flow.snapshot();
+  assert.deepEqual([after.version, after.snapshot.data], [before.version, before.snapshot.data]);
+  return rows;
+}
+
+test('Notice history: each missed pickup keeps its own "Action needed" notice after a new booking, a cancellation and the collection', async () => {
+  const ui = await pageHelpers;
+  const {flow, reportId} = await verifiedUmbrella();
+  const missed = async () => (await steadyNotices(flow, reportId)).filter(row => row.type === 'needs_action');
+  await flow.collect(reportId, 'personal', 'person-01', umbrella.pickup_window);
+  await flow.advance(at(2, '10:40'));
+  const [first] = await missed();
+  assert.deepEqual([first.reason, iso(first.at), first.derived], ['pickup_window_ended', iso(at(2, '10:30')), true]);
+  assert.equal((await flow.report(reportId)).needs_action, 'pickup_window_ended');
+
+  // A new pickup ends the problem, not its notice. The report itself says "Return booked" again.
+  await flow.collect(reportId, 'personal', 'person-01', {start: at(2, '11:00'), end: at(2, '12:00')}, 'replace');
+  assert.deepEqual(await missed(), [first]);
+  let report = await flow.report(reportId);
+  assert.deepEqual([report.needs_action, ui.statusOf(report)[0]], [undefined, 'Return booked']);
+  const order = (await allNotices(flow, reportId)).map(row => row.type);
+  assert.deepEqual(order.slice(-3), ['return_arranged', 'needs_action', 'return_replaced']);
+
+  // The second missed pickup is another event, with its own time; the first stays as it was.
+  await flow.advance(at(2, '12:40'));
+  const both = await missed();
+  assert.deepEqual(both[0], first);
+  assert.deepEqual(brief(both), [['pickup_window_ended', iso(at(2, '10:30'))], ['pickup_window_ended', iso(at(2, '12:00'))]]);
+  assert.equal((await flow.report(reportId)).needs_action, 'pickup_window_ended');
+
+  await flow.confirm('returns', {action: 'cancel', report_id: reportId});
+  assert.deepEqual(await missed(), both);
+  report = await flow.report(reportId);
+  assert.deepEqual([report.needs_action, ui.statusOf(report)[0]], [undefined, 'Ready to return']);
+  await flow.advance(at(2, '12:50'));
+  await flow.collect(reportId, 'personal', 'person-01', {start: at(2, '13:00'), end: at(2, '14:00')});
+  const collected = structuredClone(umbrella.events.owner);
+  Object.assign(collected, {event_id: 'umbrella-owner-third-booking', at: at(2, '13:10')});
+  collected.payload.target_window = {start: at(2, '12:45'), end: at(2, '13:00')};
+  await flow.event(collected);
+  await flow.advance(on('2027-03-10', '09:00'));
+  assert.equal((await flow.report(reportId)).status, 'closed');
+  assert.deepEqual(await missed(), both);
+  assert.ok(!(await allNotices(flow, reportId)).some(row => row.type === 'hold_ended'));
+});
+
+test('Notice history: when the hold ends after a missed pickup, "Action needed" and "Hold ended" are both listed', async () => {
+  const {flow, reportId} = await verifiedUmbrella();
+  await flow.collect(reportId, 'personal', 'person-01', {start: at(2, '11:00'), end: at(2, '12:00')});
+  await flow.advance(at(2, '12:40'));
+  const [action] = await returnNotices(flow, reportId);
+  await flow.advance('2027-03-04T09:00:00-08:00');
+  const rows = await steadyNotices(flow, reportId);
+  const kept = rows.filter(row => ['needs_action', 'hold_ended'].includes(row.type));
+  assert.deepEqual(kept[0], action);
+  assert.deepEqual(brief(kept), [['pickup_window_ended', iso(at(2, '12:00'))], ['hold_ended', iso(on(HOLD_DAY, '13:00'))]]);
+  const report = await flow.report(reportId);
+  assert.deepEqual([report.status, report.needs_action], ['expired', undefined]);
+  // The same list whatever was read on the way: nobody looked at this run between the booking and March 4.
+  const {flow: unread, reportId: other} = await verifiedUmbrella();
+  await unread.collect(other, 'personal', 'person-01', {start: at(2, '11:00'), end: at(2, '12:00')});
+  await unread.advance('2027-03-04T09:00:00-08:00');
+  assert.deepEqual(await allNotices(unread, other), rows);
+});
+
+test('Notice history: a pickup replaced, cancelled or collected in time never gets an "Action needed" notice', async () => {
+  const {flow, reportId} = await verifiedUmbrella();
+  await flow.collect(reportId, 'personal', 'person-01', umbrella.pickup_window);
+  await flow.collect(reportId, 'personal', 'person-01', {start: at(2, '11:00'), end: at(2, '12:00')}, 'replace');
+  await flow.confirm('returns', {action: 'cancel', report_id: reportId});
+  await flow.advance(at(2, '12:30'));
+  assert.deepEqual(await returnNotices(flow, reportId), []);
+  const {flow: done, reportId: collected} = await verifiedUmbrella();
+  await done.collect(collected, 'personal', 'person-01', umbrella.pickup_window);
+  await done.event(umbrella.events.owner);
+  await done.advance('2027-03-04T09:00:00-08:00');
+  assert.deepEqual(await returnNotices(done, collected), []);
+  // A seed may hold an old, cancelled return on a report that has no verified item: there is nothing to act on.
+  const seed = structuredClone(baseline);
+  const past = seed.reports.find(row => row.status === 'withdrawn');
+  const {desk_id, category, loss_window} = past.revisions.at(-1);
+  seed.arrangements.push({id: 'return-900', account_id: past.account_id, report_id: past.id, report_revision: past.revisions.length, target: {account_id: past.account_id, desk_id, category, loss_window},
+    method: 'personal', status: 'cancelled', at: past.revisions.at(-1).at, ended_at: past.withdrawn_at, terms: {collector_id: 'person-01', pickup_window: {start: '2026-05-20T09:00:00-08:00', end: '2026-05-20T10:00:00-08:00'}, hold_until: '2026-06-20T09:00:00-08:00'}});
+  const {agent, infra} = fixture(seed);
+  assert.deepEqual(await returnNotices(workflow(agent, infra), past.id), []);
+});
+
+// A verified umbrella on a seed whose hotel address stays valid until the given time.
+async function hotelUntil(expires_at) {
+  const seed = structuredClone(baseline);
+  seed.accounts.find(row => row.id === seed.account_id).addresses.find(row => row.id === 'hotel').expires_at = expires_at;
+  const {agent, infra} = fixture(seed);
+  const flow = workflow(agent, infra);
+  return {flow, ...await verifyUmbrella(flow, umbrella)};
+}
+
+test('Notice history: every reason a shipment can need action is listed at the time it began and stays listed', async () => {
+  const changed = ['shipping_quote_changed', iso(at(2, '14:00'))];
+  const ended = ['hold_ended', iso(on(HOLD_DAY, '13:00'))];
+  const follow = async (flow, reportId, steps) => {
+    for (const [now, current, expected] of steps) {
+      await flow.advance(now);
+      const report = await flow.report(reportId);
+      assert.deepEqual([report.needs_action || report.status, brief(await returnNotices(flow, reportId))], [current, expected], now);
+      await steadyNotices(flow, reportId);
+    }
+  };
+  // Home: the quoted dispatch passes (Feb 2, 2 PM); the last dispatch before the hold ends passes (Mar 2, 2 PM).
+  const {flow: home, reportId: first} = await verifiedUmbrella();
+  await home.ship(first, 'home');
+  const late = ['dispatch_after_hold', iso(on('2027-03-02', '14:00'))];
+  await follow(home, first, [[at(2, '14:00'), 'verified', []], [at(2, '14:30'), 'shipping_quote_changed', [changed]],
+    [on('2027-02-20', '09:00'), 'shipping_quote_changed', [changed]], [on('2027-03-02', '14:01'), 'dispatch_after_hold', [changed, late]],
+    [on(HOLD_DAY, '12:00'), 'dispatch_after_hold', [changed, late]], [on(HOLD_DAY, '13:00'), 'expired', [changed, late, ended]]]);
+  // Hotel until Feb 5, 11 AM: the arrival estimate slips past the checkout (Feb 3, 2 PM), then the address expires.
+  const {flow: hotel, reportId: second} = await hotelUntil(at(5, '11:00'));
+  await hotel.ship(second, 'hotel');
+  const slips = ['address_expires_before_arrival', iso(at(3, '14:00'))];
+  const inactive = ['address_inactive', iso(at(5, '11:00'))];
+  await follow(hotel, second, [[at(2, '15:00'), 'shipping_quote_changed', [changed]], [at(3, '15:00'), 'address_expires_before_arrival', [changed, slips]],
+    [at(4, '09:00'), 'address_expires_before_arrival', [changed, slips]], [at(5, '11:00'), 'address_inactive', [changed, slips, inactive]],
+    [at(6, '09:00'), 'address_inactive', [changed, slips, inactive]]]);
+  // Booking the pickup instead ends the problem; the three notices stay, then the hold ends.
+  await hotel.collect(second, 'personal', 'person-01', {start: at(6, '10:00'), end: at(6, '11:00')}, 'replace');
+  await follow(hotel, second, [[at(6, '09:30'), 'verified', [changed, slips, inactive]],
+    [on('2027-03-04', '09:00'), 'expired', [changed, slips, inactive, ['pickup_window_ended', iso(at(6, '11:00'))], ended]]]);
+});
+
+test('Notice history: a change made at the very moment a clock notice appears does not take the notice back', async () => {
+  // A pickup whose time ends exactly now, changed at that moment.
+  const {flow, reportId} = await verifiedUmbrella();
+  await flow.collect(reportId, 'personal', 'person-01', umbrella.pickup_window);
+  await flow.advance(umbrella.pickup_window.end);
+  const shown = await returnNotices(flow, reportId);
+  assert.deepEqual(brief(shown), [['pickup_window_ended', iso(umbrella.pickup_window.end)]]);
+  await flow.collect(reportId, 'personal', 'person-01', {start: at(2, '11:00'), end: at(2, '12:00')}, 'replace');
+  assert.deepEqual(await returnNotices(flow, reportId), shown);
+  assert.deepEqual((await allNotices(flow, reportId)).slice(-2).map(row => row.type), ['needs_action', 'return_replaced']);
+  // The day-3 update, then a withdrawal or a referral at that same moment.
+  for (const change of ['withdraw', 'referral']) {
+    const other = newFlow();
+    const id = await other.file('umbrella', umbrella);
+    await other.advance(at(5, '08:00'));
+    const [update] = (await allNotices(other, id)).filter(row => row.type === 'status_update');
+    assert.equal(iso(update.at), iso(at(5, '08:00')));
+    if (change === 'withdraw') await other.confirm('reports', {action: 'withdraw', report_id: id});
+    else {
+      const referral = structuredClone(umbrella.events.candidates);
+      Object.assign(referral, {event_id: 'umbrella-referral-day-3', at: at(5, '08:00')});
+      Object.assign(referral.payload, {outcome: 'referral', destination_desk_id: 'airline'});
+      delete referral.payload.item_ids;
+      await other.event(referral);
+    }
+    await other.advance(at(9, '08:00'));
+    assert.deepEqual((await allNotices(other, id)).map(row => row.type), ['report_file', 'status_update', change === 'withdraw' ? 'report_withdraw' : 'desk_referral'], change);
+    assert.deepEqual((await allNotices(other, id))[1], update);
+  }
+});
+
+test('Withdrawal time: reports.get, reports.list and the confirmation give withdrawn_at, the time of the notice, not of the last edit', async () => {
+  const flow = newFlow();
+  const past = baseline.reports.find(row => row.status === 'withdrawn');
+  assert.ok(Date.parse(past.revisions.at(-1).at) < Date.parse(past.withdrawn_at));
+  const listed = async id => (await flow.read('reports.list', {limit: 100})).reports.find(row => row.report_id === id);
+  const check = async (id, expected) => {
+    const report = await flow.report(id);
+    const notice = (await allNotices(flow, id)).find(row => row.type === 'report_withdraw');
+    const row = await listed(id);
+    assert.deepEqual([report.withdrawn_at, notice.at, report.updated_at, row.withdrawn_at, row.updated_at].map(iso), Array(5).fill(iso(expected)));
+    return report;
+  };
+  await check(past.id, '2026-06-15T14:27:00-08:00');
+  // Filed at 8:00 AM, withdrawn at 10:00 AM; then one edited at 10:30 AM and withdrawn at 11:00 AM.
+  const id = await flow.file('umbrella', umbrella);
+  assert.equal((await flow.report(id)).withdrawn_at, undefined);
+  await flow.advance(at(2, '10:00'));
+  const {report: confirmed} = await flow.confirm('reports', {action: 'withdraw', report_id: id});
+  assert.equal(iso(confirmed.withdrawn_at), iso(at(2, '10:00')));
+  assert.equal(iso((await check(id, at(2, '10:00'))).revisions.at(-1).at), iso(at(2, '08:00')));
+  const edited = await flow.file('umbrella', umbrella);
+  await flow.advance(at(2, '10:30'));
+  await flow.confirm('reports', {action: 'amend', report_id: edited, description: 'Navy umbrella with a charm.'});
+  await flow.advance(at(2, '11:00'));
+  await flow.confirm('reports', {action: 'withdraw', report_id: edited});
+  assert.equal(iso((await check(edited, at(2, '11:00'))).revisions.at(-1).at), iso(at(2, '10:30')));
+  for (const row of (await flow.read('reports.list', {limit: 100})).reports) assert.equal('withdrawn_at' in row, row.status === 'withdrawn', row.report_id);
+  // A seed cannot hold a withdrawn report without its time, or a time on a report that was not withdrawn.
+  for (const [change, label] of [[row => delete row.withdrawn_at, 'missing'], [row => { row.withdrawn_at = row.revisions[0].at; }, 'before the last edit'], [row => { row.status = 'open'; }, 'not withdrawn']]) {
+    const seed = structuredClone(baseline);
+    change(seed.reports.find(row => row.id === past.id));
+    assert.throws(() => fixture(seed), {code: 'invalid_seed', message: /withdrawn/i}, label);
+  }
+});
+
+test('Withdrawal time: the pages show withdrawn_at with its year, name the last edit "Details last changed" and count days by the desk calendar', async () => {
+  const page = name => guiText.find(row => row.file === path.join('src', 'pages', name)).text;
+  assert.match(page('mine.js'), /'You withdrew this report on ' \+ when\(report\.withdrawn_at, \{year: true\}\)/);
+  assert.match(page('mine.js'), /\['Details last changed', report\.revision > 1 \? when\(report\.revisions\.at\(-1\)\.at, \{year: true\}\)/);
+  for (const {file, text} of guiText) assert.doesNotMatch(text, /Last updated/, file);
+  // "Updated yesterday" is the day before on the desk's calendar, however many hours ago.
+  const {relativeDay} = await pageHelpers;
+  for (const [value, now, expected] of [[at(2, '22:00'), at(2, '23:00'), 'today'], [at(2, '21:00'), at(3, '08:00'), 'yesterday'], [at(2, '08:00'), at(3, '23:00'), 'yesterday'],
+    [at(1, '23:00'), at(3, '00:30'), '2 days ago'], [at(1, '09:00'), at(8, '08:00'), 'Mon, Feb 1'], ['2026-06-15T22:27:00.000Z', at(2, '08:00'), 'Mon, Jun 15, 2026']]) {
+    assert.equal(relativeDay(value, now), expected, value + ' at ' + now);
+  }
+});
+
+// The ways a traveler may write a reference: any case, spaces around it, spaces or other dashes between its parts (as the track box reads them).
+const spellings = reference => [reference, reference.toLowerCase(), ' ' + reference + ' ', reference.replace(/-/g, ' '), reference.replace(/-/g, '\u2013'), reference.replace('GR', 'Gr')];
+
+test('References: every read that takes report_id finds the same report by its reference, however it is written', async () => {
+  const flow = newFlow();
+  const filed = await flow.file('umbrella', umbrella);
+  for (const {id, reference} of (await flow.snapshot()).snapshot.data.reports.filter(row => row.account_id === baseline.account_id)) {
+    const report = await flow.read('reports.get', {report_id: id});
+    const notices = await flow.read('notices.list', {report_id: id, limit: 100});
+    assert.ok(notices.total > 0 && notices.notices.every(row => row.report_id === id));
+    for (const written of spellings(reference)) {
+      assert.deepEqual(await flow.read('reports.get', {report_id: written}), report, written);
+      assert.deepEqual(await flow.read('notices.list', {report_id: written, limit: 100}), notices, written);
+    }
+    const last = {order: 'newest', limit: 1, cursor: '1'};
+    assert.deepEqual(await flow.read('notices.list', {report_id: reference, ...last}), await flow.read('notices.list', {report_id: id, ...last}));
+  }
+  assert.ok(filed);
+});
+
+// The umbrella's whole way, each request naming the report as name() writes it; returns the stored data at the end.
+async function wholeWay(name) {
+  const flow = newFlow();
+  const id = await flow.file('umbrella', umbrella);
+  const {reference} = await flow.report(id);
+  const key = () => name(id, reference);
+  await flow.event(umbrella.events.candidates);
+  await flow.proof(key(), umbrella.proof);
+  await flow.event(umbrella.events.review);
+  await flow.collect(key(), 'personal', 'person-01', {start: at(2, '11:00'), end: at(2, '12:00')});
+  await flow.collect(key(), 'delegate', 'person-02', umbrella.pickup_window, 'replace');
+  await flow.confirm('returns', {action: 'cancel', report_id: key()});
+  await flow.ship(key(), 'home');
+  const moving = await flow.file('headphones', {...headphones, loss_window: {start: at(2, '07:00'), end: at(2, '08:00')}});
+  const other = await flow.report(moving);
+  await flow.advance(at(2, '09:10'));
+  await flow.confirm('reports', {action: 'amend', report_id: name(moving, other.reference), description: 'Black headphones in a gray case.'});
+  const referral = structuredClone(headphones.events.referral);
+  Object.assign(referral, {event_id: 'headphones-referral-by-reference', at: at(2, '09:30')});
+  referral.payload.report.loss_window = {start: at(2, '07:00'), end: at(2, '08:00')};
+  referral.payload.target_window = {start: at(2, '09:10'), end: at(2, '09:11')};
+  await flow.event(referral);
+  const moved = await flow.confirm('reports', {action: 'transfer', report_id: name(moving, other.reference), location: headphones.later_location});
+  assert.deepEqual([moved.report.report_id, moved.report.reference, moved.report.desk_id], [moving, other.reference, 'airline']);
+  const preview = await flow.write('reports.preview', {action: 'withdraw', report_id: name(moving, other.reference)});
+  assert.deepEqual(preview.terms, {action: 'withdraw', report_id: moving});
+  assert.equal((await flow.write('reports.confirm', {preview_id: preview.preview_id})).report.status, 'withdrawn');
+  return (await flow.snapshot()).snapshot.data;
+}
+
+test('References: every preview takes a reference, and the stored records are those the report_id gives', async () => {
+  const byId = await wholeWay(id => id);
+  for (const write of [reference => reference, reference => reference.toLowerCase(), reference => reference.replace(/-/g, ' ')]) {
+    assert.deepEqual(await wholeWay((_id, reference) => write(reference)), byId);
+  }
+  const ids = new Set(byId.reports.map(row => row.id));
+  for (const key of ['previews', 'claims', 'arrangements', 'notices']) {
+    assert.ok(byId[key].every(row => row.report_id === undefined || ids.has(row.report_id)), key);
+  }
+  assert.ok(byId.previews.every(row => row.input.report_id === row.report_id));
+});
+
+test('References: an unknown, partial or other traveler\'s reference is refused alike, and nothing is written', async () => {
+  const seed = structuredClone(baseline);
+  const ren = {id: 'report-ren', reference: 'GR-270201-4417', account_id: 'gate-ren', status: 'open', replies: [], revisions: [{revision: 1, desk_id: 'terminal',
+    category: 'umbrella', loss_window: umbrella.loss_window, location: umbrella.location, description: 'Ren reports a navy umbrella.', at: at(1, '10:00')}]};
+  seed.reports.push(ren);
+  const {agent, infra} = fixture(seed);
+  const flow = workflow(agent, infra);
+  const own = baseline.reports[1].reference;
+  const refusal = async (name, args) => {
+    const before = await flow.snapshot();
+    const answer = await (async () => name.endsWith('.preview') ? flow.write(name, args) : flow.read(name, args))().catch(error => ({status: error.code, message: error.message}));
+    const after = await flow.snapshot();
+    assert.deepEqual([after.version, after.snapshot.data], [before.version, before.snapshot.data]);
+    return [answer.status, answer.message];
+  };
+  const calls = id => [['reports.get', {report_id: id}], ['notices.list', {report_id: id}], ['reports.preview', {action: 'withdraw', report_id: id}],
+    ['reports.preview', {action: 'amend', report_id: id, description: 'x'}], ['reports.preview', {action: 'transfer', report_id: id, location: umbrella.location}],
+    ['claims.preview', {report_id: id, proof: umbrella.proof}], ['returns.preview', {action: 'cancel', report_id: id}], ['returns.preview', {action: 'arrange', report_id: id, method: 'shipping', address_id: 'home'}]];
+  const unknown = [];
+  for (const [name, args] of calls('GR-270201-9999')) unknown.push(await refusal(name, args));
+  assert.ok(unknown.every(([status, message]) => status === 'not_available' && message === unknown[0][1]), JSON.stringify(unknown));
+  // The message says what to give; it does not say whether such a report exists for someone else.
+  assert.match(unknown[0][1], /No report on this account has that reference or report_id/);
+  for (const id of [ren.reference, ren.reference.toLowerCase(), ren.id, 'report-999', own.slice(-4), own.slice(3), own.slice(0, -1), own + '1', 'GR', '-', '__proto__', 'REPORT-89']) {
+    const answers = [];
+    for (const [name, args] of calls(id)) answers.push(await refusal(name, args));
+    assert.deepEqual(answers, unknown, id);
+  }
+  assert.doesNotMatch(JSON.stringify([unknown, await flow.read('reports.list', {limit: 100}), await flow.read('notices.list', {limit: 100})]), /gate-ren|report-ren|GR-270201/);
+});
+
+test('References: the tool contracts say that report_id also takes the reference, and accept every spelling', () => {
+  const tools = require('../tools.json');
+  const inputs = tools.flatMap(tool => [tool.inputSchema, ...(tool.inputSchema.oneOf || [])].filter(schema => schema.properties?.report_id).map(schema => [tool, schema]));
+  assert.deepEqual([...new Set(inputs.map(([tool]) => tool.name.replace('gatereturn.', '')))], ['reports.get', 'notices.list', 'reports.preview', 'claims.preview', 'returns.preview']);
+  assert.equal(inputs.length, 9);
+  for (const [tool, schema] of inputs) {
+    const {report_id} = schema.properties;
+    assert.match(report_id.description, /reference/, tool.name);
+    assert.deepEqual([report_id.type, report_id.minLength, report_id.maxLength], ['string', 1, 120], tool.name);
+    const accepted = new RegExp(report_id.pattern);
+    for (const written of [baseline.reports[0].id, ...spellings(baseline.reports[0].reference)]) assert.ok(accepted.test(written), tool.name + ': ' + written);
+    assert.ok(!accepted.test('   '), tool.name);
+  }
 });

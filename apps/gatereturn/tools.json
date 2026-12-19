@@ -215,7 +215,7 @@
   },
   {
     "name": "gatereturn.reports.get",
-    "description": "Read a report, candidate summaries, claims, return options and custody receipts.",
+    "description": "Read a report by its reference or report_id: details, candidate summaries, claims, return options, custody receipts and, once withdrawn, withdrawn_at.",
     "read_only": true,
     "scope": "gatereturn.reports.get",
     "resource_target": "bound traveler account",
@@ -223,10 +223,11 @@
       "type": "object",
       "properties": {
         "report_id": {
+          "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+          "pattern": "\\S"
         }
       },
       "required": [
@@ -270,7 +271,7 @@
   },
   {
     "name": "gatereturn.notices.list",
-    "description": "List plain-language notices for the bound traveler, optionally for one report, with order and paging (without limit a page holds 25 notices). Scheduled status updates and needs-action or hold-ended notices are derived from the clock at read time and marked derived.",
+    "description": "List plain-language notices for the bound traveler, optionally for one report (by its reference or report_id), with order and paging (without limit a page holds 25 notices). Scheduled status updates, needs-action and hold-ended notices come from the clock and are marked derived; each is dated when it began and stays listed, so reports.get or reports.list (needs_action) tells what still needs action now.",
     "read_only": true,
     "scope": "gatereturn.notices.list",
     "resource_target": "bound traveler account",
@@ -278,10 +279,11 @@
       "type": "object",
       "properties": {
         "report_id": {
+          "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+          "pattern": "\\S"
         },
         "order": {
           "enum": [
@@ -548,10 +550,11 @@
             },
             "action": { "const": "amend" },
             "report_id": {
+              "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
               "type": "string",
               "minLength": 1,
               "maxLength": 120,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              "pattern": "\\S"
             },
             "location": {
               "type": "object",
@@ -699,10 +702,11 @@
             },
             "action": { "const": "transfer" },
             "report_id": {
+              "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
               "type": "string",
               "minLength": 1,
               "maxLength": 120,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              "pattern": "\\S"
             },
             "location": {
               "type": "object",
@@ -777,10 +781,11 @@
             },
             "action": { "const": "withdraw" },
             "report_id": {
+              "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
               "type": "string",
               "minLength": 1,
               "maxLength": 120,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              "pattern": "\\S"
             }
           },
           "required": [
@@ -954,10 +959,11 @@
           "additionalProperties": false
         },
         "report_id": {
+          "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+          "pattern": "\\S"
         },
         "proof": {
           "type": "object",
@@ -1187,10 +1193,11 @@
               ]
             },
             "report_id": {
+              "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
               "type": "string",
               "minLength": 1,
               "maxLength": 120,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              "pattern": "\\S"
             },
             "method": {
               "enum": [
@@ -1268,10 +1275,11 @@
               ]
             },
             "report_id": {
+              "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
               "type": "string",
               "minLength": 1,
               "maxLength": 120,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              "pattern": "\\S"
             },
             "method": { "const": "shipping" },
             "address_id": {
@@ -1320,10 +1328,11 @@
             },
             "action": { "const": "cancel" },
             "report_id": {
+              "description": "The report's reference (GR-YYMMDD-NNNN, as the pages and notices give it; any case, spaces or dashes between its parts) or its report_id from reports.list.",
               "type": "string",
               "minLength": 1,
               "maxLength": 120,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              "pattern": "\\S"
             }
           },
           "required": [
