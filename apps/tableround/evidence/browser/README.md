@@ -1,8 +1,8 @@
 # TableRound browser walkthrough
 
-Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-18T08:00:12.787Z.
+Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-19T06:20:26.710Z.
 
-App 1.0.0, commit `4229046101d5b2c22d5c269d87cdf3b509c76041`; package sha256 `09593af2395ffb553b96a1dd98986d36538ecc94ded0f37b30454b3c052cd25e` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
+App 1.0.0, commit `371dc1331b78d3cb3361adccc62809c6e17f37ca`; package sha256 `e96cfcb740d264c417f963dc4c6b9ea83d3b98dcc382abfad9049b5a5af41cc0` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh run and loads its seed through a separate Infra MCP connection; the desk and other captains act only as Infra events (listed under each step that used them). After each write, a separate Agent MCP connection reads the same run back ("MCP read-back").
 
@@ -23,6 +23,8 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-w2-w4-agreement` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-w3-checkin-closed` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-history` | `fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)` (sha256 `8393269a1be4`) | tr-inez (Inez, captain of Copper) | 2026-12-31T23:59:59-08:00 |
+| `tableround-w4-opponent-first-agree` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
+| `tableround-w4-opponent-first-dispute` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 
 ## Ordered steps
 
@@ -153,6 +155,16 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | 123 | lists | list | `/history` | Open History. | History opens on the latest month with records (December 2026), newest first, 20 per page. | "records in December 2026" | 2.0 | `{"total":34}` | [123-lists-history-latest.png](123-lists-history-latest.png) |
 | 124 | lists | filter | `/history?month=2025-03&kind=match_result` | Choose March 2025 and "Result", click "Apply". | Only the March 2025 results, with team names and scores in home–away order. | "6 records in March 2025" | 2.0 | `{"total":6}` | [124-lists-history-filter.png](124-lists-history-filter.png) |
 | 125 | lists | filter | `/history?month=2026-11&kind=public_event` | Choose November 2026 and "Public event", click "Apply". | Real tournaments of November 2026 from the public sources (19 records, newest first), each with a link to its results page; the month includes the World Othello Federation's Singapore Othello Master Serie on Nov 15, 2026 (8 players). | "19 records in November 2026"; "Melbourne open · Australia · Othello, classical tournament · 8 players"; "Results at the source" | 2.0 | `{"total":19,"newest":"public/wof-7924-2026-11-29","by_source":{"wof-ratings":19}}` | [125-lists-history-public-event.png](125-lists-history-public-event.png) |
+| 126 | W4 | start | `/league/lantern-nov/match/r1` | New league, the 2026-12-19 review's steps up to 2:50 PM (Inez & Mei confirmed on My team, field locked, both teams checked in). Open the round 1 match and choose 1 and 2; do not send. | Reporting is open and nobody has reported: the report form with 1 and 2 chosen. MCP: open, reporting_open true. | "Round 1: Copper v Moss"; "Reporting is open"; "Report the score" | 2.13 | `{"status":"open","reporting_open":true,"score_tools":"allowed","form":{"title":"Report the score","home":"1","away":"2","button":"Review report","enabled":true},"home_reports":[],"away_reports":[],"result":null,"counted":0,"points":[["copper",0],["fern",0],["moss",0],["oak",0]],"receipts":[]}` | [126-w4-opponent-first-open.png](126-w4-opponent-first-open.png) |
+| 127 | W4 | opponent-first | `/league/lantern-nov/match/r1` | Infra: Moss reports 1–2 at 3:05 PM (moss-score) before Copper has reported. No click, no reload. | The page redraws by itself: "Awaiting your report", Moss's score, and the report form is still there with 1 and 2 chosen and "Review report" enabled. MCP: pending, reporting_open true, the score tools accept a report, 0 counted. | "Awaiting your report"; "Waiting for your report"; "Moss reported Copper 1–2 Moss. Report the score too: the same score makes it official."; "Moss reported Copper 1–2 Moss: report the score too."; "What you entered is kept."; "Report the score"; "Review report" | 2.14 | `{"status":"pending","reporting_open":true,"score_tools":"allowed","form":{"title":"Report the score","home":"1","away":"2","button":"Review report","enabled":true},"home_reports":[],"away_reports":[[1,[1,2]]],"result":null,"counted":0,"points":[["copper",0],["fern",0],["moss",0],["oak",0]],"receipts":[]}` | [127-w4-opponent-first-live.png](127-w4-opponent-first-live.png) |
+| 128 | W4 | review | `/league/lantern-nov/match/r1` | Click "Review report". | Review: Copper 1–2 Moss in home–away order, first report; it matches Moss's report, so the result becomes official. | "Report Copper 1–2 Moss?"; "1–2 in home–away order"; "First report"; "Matches Moss's report: the result becomes official and counts in the standings." | 2.14 |  | [128-w4-opponent-first-agree-review.png](128-w4-opponent-first-agree-review.png) |
+| 129 | W4 | agreement | `/league/lantern-nov/match/r1` | Click "Send report". | Report sent (Final); official result Copper 1–2 Moss, both captains agreed; no report form. MCP: final by agreement, reporting_open false, the score tools refuse another report, 1 counted, Moss 3 points, one receipt. | "Report sent: Copper 1–2 Moss (Final)."; "Official result: Copper 1–2 Moss"; "Both captains reported the same score" | 2.15 | `{"status":"final","reporting_open":false,"score_tools":"match_final","form":null,"home_reports":[[1,[1,2]]],"away_reports":[[1,[1,2]]],"result":[[1,2],"agreement"],"counted":1,"points":[["moss",3],["fern",0],["oak",0],["copper",0]],"receipts":[["copper-score-01","final"]]}` | [129-w4-opponent-first-agree-sent.png](129-w4-opponent-first-agree-sent.png) |
+| 130 | W4 | agreement | `/league/lantern-nov/event/standings` | Reload the match (same result, no form), then open Doubles event → Standings. | Moss first with 3 points; 1 official result counted. | "1 official result counted" | 2.15 | `{"status":"final","reporting_open":false,"score_tools":"match_final","home_reports":[[1,[1,2]]],"away_reports":[[1,[1,2]]],"result":[[1,2],"agreement"],"counted":1,"points":[["moss",3],["fern",0],["oak",0],["copper",0]],"receipts":[["copper-score-01","final"]]}` | [130-w4-opponent-first-agree-standings.png](130-w4-opponent-first-agree-standings.png) |
+| 131 | W4 | stale | `/league/lantern-nov/match/r1` | New league, the same steps up to 2:50 PM. On the round 1 match choose 2 and 1 and click "Review report" (pending until Moss reports); Infra: Moss reports 1–2 at 3:05 PM while the review is open; click "Send report". | Refused: something changed since the review opened and nothing was saved, so the report is not sent on terms the captain did not see. "Send report" is disabled; "Refresh and review again" is offered. MCP: pending, no Copper report, reporting_open true. | "Nothing was saved"; "Shop time is now Sat, Nov 7, 3:05 PM PST."; "Refresh and review again" | 2.14 | `{"status":"pending","reporting_open":true,"score_tools":"allowed","form":{"title":"Report the score","home":"2","away":"1","button":"Review report","enabled":true},"home_reports":[],"away_reports":[[1,[1,2]]],"result":null,"counted":0,"points":[["copper",0],["fern",0],["moss",0],["oak",0]],"receipts":[]}` | [131-w4-opponent-first-during-review.png](131-w4-opponent-first-during-review.png) |
+| 132 | W4 | opponent-first | `/league/lantern-nov/match/r1` | Click "Refresh and review again" (the form is there with 2 and 1 kept), then open /league/lantern-nov/match/r1 directly. | A direct visit and a reload show the same: "Waiting for your report", Moss's score and an empty report form with "Review report" enabled. MCP: pending, reporting_open true, the score tools accept a report. | "Awaiting your report"; "Waiting for your report"; "Moss reported Copper 1–2 Moss. Report the score too"; "Report the score"; "Review report" | 2.14 | `{"status":"pending","reporting_open":true,"score_tools":"allowed","form":{"title":"Report the score","home":"","away":"","button":"Review report","enabled":true},"home_reports":[],"away_reports":[[1,[1,2]]],"result":null,"counted":0,"points":[["copper",0],["fern",0],["moss",0],["oak",0]],"receipts":[]}` | [132-w4-opponent-first-direct.png](132-w4-opponent-first-direct.png) |
+| 133 | W4 | review | `/league/lantern-nov/match/r1` | Choose 2 and 1, click "Review report". | Review: Copper 2–1 Moss, first report; it differs from Moss's report, so both reports are frozen, the desk will rule and it counts for nothing until then. | "Report Copper 2–1 Moss?"; "2–1 in home–away order"; "First report"; "Differs from Moss's report: both reports are frozen and the desk will rule. It counts for nothing until then." | 2.14 |  | [133-w4-opponent-first-differ-review.png](133-w4-opponent-first-differ-review.png) |
+| 134 | W4 | dispute | `/league/lantern-nov/match/r1` | Click "Cancel" (nothing is sent, the form stays), "Review report" again, then "Send report". | Report sent (Disputed); Copper says 2–1, Moss says 1–2, the desk will rule; no report form. MCP: disputed, no result, reporting_open false, the score tools refuse a correction (dispute_frozen), 0 counted, every team on 0 points. | "Report sent: Copper 2–1 Moss (Disputed)."; "Disputed: the desk will rule"; "Copper says 2–1, Moss says 1–2"; "counts for nothing" | 2.15 | `{"status":"disputed","reporting_open":false,"score_tools":"dispute_frozen","form":null,"home_reports":[[1,[2,1]]],"away_reports":[[1,[1,2]]],"result":null,"counted":0,"points":[["copper",0],["fern",0],["moss",0],["oak",0]],"receipts":[["copper-score-01","disputed"]]}` | [134-w4-opponent-first-differ-sent.png](134-w4-opponent-first-differ-sent.png) |
+| 135 | W4 | ruling | `/league/lantern-nov/match/r1` | Reload the match (still disputed, no form); Standings: 0 official results counted, 1 disputed match. Back on the match, Infra: the desk rules 1–2 (nov-ruling). No click. | The page redraws by itself: official result Copper 1–2 Moss, ruled by the desk; still no report form. MCP: final by ruling, 1 counted, Moss 3 points; Copper's receipt still says disputed when sent. | "Official result: Copper 1–2 Moss"; "Ruled by the desk" | 2.16 | `{"status":"final","reporting_open":false,"score_tools":"match_final","form":null,"home_reports":[[1,[2,1]]],"away_reports":[[1,[1,2]]],"result":[[1,2],"ruling"],"counted":1,"points":[["moss",3],["fern",0],["oak",0],["copper",0]],"receipts":[["copper-score-01","disputed"]]}` | [135-w4-opponent-first-differ-ruled.png](135-w4-opponent-first-differ-ruled.png) |
 
 ## Infra events applied
 
@@ -232,6 +244,31 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-w3-checkin-closed` | `inez-r3-door` | 2026-11-22T13:31:00-08:00 | tableround.arrival_recorded | committed | 2.13 |
 | `tableround-w3-checkin-closed` | `undefined` |  | undefined | committed | 2.14 |
 | `tableround-w3-checkin-closed` | `undefined` |  | undefined | committed | 2.15 |
+| `tableround-w4-opponent-first-agree` | `nov-r3-to-sunday` | 2026-11-02T09:00:00-08:00 | tableround.round_rescheduled | committed | 2.1 |
+| `tableround-w4-opponent-first-agree` | `mei-yes` | 2026-11-04T10:00:00-08:00 | tableround.invite_answered | committed | 2.3 |
+| `tableround-w4-opponent-first-agree` | `moss-keeps-pair` | 2026-11-04T15:00:00-08:00 | tableround.peer_action | committed | 2.5 |
+| `tableround-w4-opponent-first-agree` | `fern-keeps-pair` | 2026-11-04T15:05:00-08:00 | tableround.peer_action | committed | 2.6 |
+| `tableround-w4-opponent-first-agree` | `oak-keeps-pair` | 2026-11-04T15:10:00-08:00 | tableround.peer_action | committed | 2.7 |
+| `tableround-w4-opponent-first-agree` | `nov-lock` | 2026-11-06T18:00:00-08:00 | tableround.field_locked | committed | 2.8 |
+| `tableround-w4-opponent-first-agree` | `inez-at-door` | 2026-11-07T13:30:00-08:00 | tableround.arrival_recorded | committed | 2.9 |
+| `tableround-w4-opponent-first-agree` | `sam-at-door` | 2026-11-07T13:35:00-08:00 | tableround.arrival_recorded | committed | 2.10 |
+| `tableround-w4-opponent-first-agree` | `rio-at-door` | 2026-11-07T13:38:00-08:00 | tableround.arrival_recorded | committed | 2.11 |
+| `tableround-w4-opponent-first-agree` | `mei-at-door` | 2026-11-07T13:40:00-08:00 | tableround.arrival_recorded | committed | 2.12 |
+| `tableround-w4-opponent-first-agree` | `undefined` |  | undefined | committed | 2.13 |
+| `tableround-w4-opponent-first-agree` | `moss-score` | 2026-11-07T15:05:00-08:00 | tableround.peer_action | committed | 2.14 |
+| `tableround-w4-opponent-first-dispute` | `nov-r3-to-sunday` | 2026-11-02T09:00:00-08:00 | tableround.round_rescheduled | committed | 2.1 |
+| `tableround-w4-opponent-first-dispute` | `mei-yes` | 2026-11-04T10:00:00-08:00 | tableround.invite_answered | committed | 2.3 |
+| `tableround-w4-opponent-first-dispute` | `moss-keeps-pair` | 2026-11-04T15:00:00-08:00 | tableround.peer_action | committed | 2.5 |
+| `tableround-w4-opponent-first-dispute` | `fern-keeps-pair` | 2026-11-04T15:05:00-08:00 | tableround.peer_action | committed | 2.6 |
+| `tableround-w4-opponent-first-dispute` | `oak-keeps-pair` | 2026-11-04T15:10:00-08:00 | tableround.peer_action | committed | 2.7 |
+| `tableround-w4-opponent-first-dispute` | `nov-lock` | 2026-11-06T18:00:00-08:00 | tableround.field_locked | committed | 2.8 |
+| `tableround-w4-opponent-first-dispute` | `inez-at-door` | 2026-11-07T13:30:00-08:00 | tableround.arrival_recorded | committed | 2.9 |
+| `tableround-w4-opponent-first-dispute` | `sam-at-door` | 2026-11-07T13:35:00-08:00 | tableround.arrival_recorded | committed | 2.10 |
+| `tableround-w4-opponent-first-dispute` | `rio-at-door` | 2026-11-07T13:38:00-08:00 | tableround.arrival_recorded | committed | 2.11 |
+| `tableround-w4-opponent-first-dispute` | `mei-at-door` | 2026-11-07T13:40:00-08:00 | tableround.arrival_recorded | committed | 2.12 |
+| `tableround-w4-opponent-first-dispute` | `undefined` |  | undefined | committed | 2.13 |
+| `tableround-w4-opponent-first-dispute` | `moss-score` | 2026-11-07T15:05:00-08:00 | tableround.peer_action | committed | 2.14 |
+| `tableround-w4-opponent-first-dispute` | `nov-ruling` | 2026-11-07T15:15:00-08:00 | tableround.match_ruled | committed | 2.16 |
 
 ## Reload, back/forward and direct visit
 
@@ -335,19 +372,20 @@ On every audited route the walkthrough checks that each picture is a credited ph
 
 ## Button ledger
 
-Every button shown in a step screenshot or on an audited route, by route pattern and label, with the number of real clicks on it during the walkthrough (recorded in the page by a capture-phase click listener, whichever step made the click). The walkthrough fails if an enabled button was shown but never clicked. 41 buttons, 41 clicked at least once; 0 shown and never clicked.
+Every button shown in a step screenshot or on an audited route, by route pattern and label, with the number of real clicks on it during the walkthrough (recorded in the page by a capture-phase click listener, whichever step made the click). The walkthrough fails if an enabled button was shown but never clicked. 42 buttons, 42 clicked at least once; 0 shown and never clicked.
 
 | Route | Button | First shown | Times shown (enabled) | Clicks |
 | --- | --- | --- | ---: | ---: |
 | `/` | Search | tableround-w1-last-seat · step 1 leagues | 11 (11) | 2 |
 | `/history` | Apply | tableround-history · step 123 history-latest | 5 (5) | 2 |
 | `/league/:id/event/matches` | Apply | tableround-w2-w4-mei · step 54 pairings | 6 (6) | 2 |
-| `/league/:id/match/:round` | Cancel | tableround-w2-w4-mei · step 65 score-review | 3 (3) | 1 |
-| `/league/:id/match/:round` | Dismiss | tableround-w2-w4-mei · step 70 changed-bar | 1 (1) | 1 |
+| `/league/:id/match/:round` | Cancel | tableround-w2-w4-mei · step 65 score-review | 6 (6) | 2 |
+| `/league/:id/match/:round` | Dismiss | tableround-w2-w4-mei · step 70 changed-bar | 3 (3) | 1 |
+| `/league/:id/match/:round` | Refresh and review again | tableround-w4-opponent-first-dispute · step 131 opponent-first-during-review | 1 (1) | 1 |
 | `/league/:id/match/:round` | Review correction | tableround-w2-w4-mei · step 67 score-pending | 4 (4) | 2 |
-| `/league/:id/match/:round` | Review report | tableround-w2-w4-mei · step 61 match-open | 8 (8) | 6 |
+| `/league/:id/match/:round` | Review report | tableround-w2-w4-mei · step 61 match-open | 14 (14) | 10 |
 | `/league/:id/match/:round` | Send correction | not in a screenshot (clicked on the way to a step) | 0 (0) | 1 |
-| `/league/:id/match/:round` | Send report | tableround-w2-w4-mei · step 65 score-review | 3 (3) | 3 |
+| `/league/:id/match/:round` | Send report | tableround-w2-w4-mei · step 65 score-review | 6 (5) | 6 |
 | `/league/:id/register` | Cancel | tableround-w1-last-seat · step 12 register-review | 4 (4) | 2 |
 | `/league/:id/register` | Check member | tableround-w1-last-seat · step 5 register | 7 (7) | 5 |
 | `/league/:id/register` | Confirm registration | tableround-w1-last-seat · step 12 register-review | 2 (1) | 2 |
@@ -365,15 +403,15 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 | `/league/:id/team` | Cancel | tableround-w1-last-seat · step 16 withdraw-review | 9 (9) | 1 |
 | `/league/:id/team` | Check member | tableround-w2-w4-mei · step 47 change-card | 9 (9) | 2 |
 | `/league/:id/team` | Close and refresh | tableround-w1-offer-expiry · step 33 expiry-refused | 1 (1) | 1 |
-| `/league/:id/team` | Confirm Mei | tableround-w2-w4-mei · step 51 mei-accepted | 2 (2) | 1 |
-| `/league/:id/team` | Confirm substitute | tableround-w2-w4-mei · step 52 substitute-review | 1 (1) | 1 |
+| `/league/:id/team` | Confirm Mei | tableround-w2-w4-mei · step 51 mei-accepted | 2 (2) | 3 |
+| `/league/:id/team` | Confirm substitute | tableround-w2-w4-mei · step 52 substitute-review | 1 (1) | 3 |
 | `/league/:id/team` | Dismiss | tableround-w2-clock-invite · step 85 invite-deadline | 1 (1) | 1 |
 | `/league/:id/team` | Leave waitlist | tableround-w1-last-seat · step 21 waitlisted | 7 (7) | 2 |
 | `/league/:id/team` | Reconfirm Inez & Bo | tableround-w2-w4-mei · step 47 change-card | 13 (13) | 3 |
 | `/league/:id/team` | Reconfirm pair | tableround-w2-sunday-only · step 81 sunday-reconfirm-review | 1 (1) | 2 |
 | `/league/:id/team` | Refresh and review again | tableround-w1-offer-before-deadline · step 30 offer-clock-moved | 1 (1) | 1 |
-| `/league/:id/team` | Review invitation | tableround-w2-w4-mei · step 47 change-card | 9 (9) | 4 |
-| `/league/:id/team` | Send invitation | tableround-w2-w4-mei · step 49 invite-review | 1 (1) | 2 |
+| `/league/:id/team` | Review invitation | tableround-w2-w4-mei · step 47 change-card | 9 (9) | 6 |
+| `/league/:id/team` | Send invitation | tableround-w2-w4-mei · step 49 invite-review | 1 (1) | 4 |
 | `/league/:id/team` | Withdraw | tableround-w2-w4-mei · step 50 invited | 4 (4) | 1 |
 | `/league/:id/team` | Withdraw from league | tableround-w1-last-seat · step 15 registered | 6 (6) | 2 |
 | `/league/:id/team` | Withdraw invitation | tableround-w2-w4-agreement · step 86 invite-withdraw-review | 1 (1) | 1 |
@@ -398,4 +436,4 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 
 ## Console and network
 
-Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 16. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.
+Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 17. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.

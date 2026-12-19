@@ -4,11 +4,11 @@
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "4229046101d5b2c22d5c269d87cdf3b509c76041"
+    "commit": "371dc1331b78d3cb3361adccc62809c6e17f37ca"
   },
   "package": {
     "files": 110,
-    "sha256": "09593af2395ffb553b96a1dd98986d36538ecc94ded0f37b30454b3c052cd25e"
+    "sha256": "e96cfcb740d264c417f963dc4c6b9ea83d3b98dcc382abfad9049b5a5af41cc0"
   },
   "facts_logs": {
     "reference": "browser: chromium 141.0.7390.37\nleagues: top bar 151  side rail -  columns 1  cards -x-  rows 168px/2 cells  pictures 8%  title \"Start Your Search | start.gg\"\nleague-home: top bar -  side rail -  columns 2  cards -x-  rows 40px/1 cells  pictures 43%  title \"cardd's basemen... | Details\"\nregister: top bar 73  side rail -  columns 2  cards -x-  rows 52px/1 cells  pictures 4%  title \"cardd's basemen... | Register\"\nevent-overview: top bar -  side rail -  columns 1  cards -x-  rows 194px/5 cells  pictures 0%  title \"cardd's basemen... | Overview\"\nteams: top bar -  side rail -  columns 1  cards -x-  rows 73px/3 cells  pictures 0%  title \"Curtin Esports ... | Teams\"\nbracket: top bar -  side rail -  columns 1  cards -x-  rows 46px/6 cells  pictures 0%  title \"Curtin Esports PRIME Doubles\"\nstandings: top bar -  side rail -  columns 1  cards -x-  rows 73px/6 cells  pictures 0%  title \"Curtin Esports ... | Standings\"\nmatches: top bar -  side rail -  columns 1  cards -x-  rows 141px/1 cells  pictures 0%  title \"Curtin Esports ... | Matches\"\n8 of 8 pages measured -> <repo>\\apps\\tableround\\evidence\\layout\\reference.json\nblocked non-GET requests to other hosts: 0\nredacted pictures: 8",
@@ -26,7 +26,7 @@
     "reference": 8,
     "candidate": 0
   },
-  "measured_at": "2026-12-18T08:53:15.017Z",
+  "measured_at": "2026-12-19T06:22:03.134Z",
   "viewport": {
     "width": 1280,
     "height": 900
@@ -321,7 +321,12 @@
         "away-review",
         "reply-lost",
         "reply-recovered",
-        "agreed"
+        "agreed",
+        "opponent-first-live",
+        "opponent-first-agree-review",
+        "opponent-first-agree-sent",
+        "opponent-first-differ-review",
+        "opponent-first-differ-sent"
       ]
     },
     {

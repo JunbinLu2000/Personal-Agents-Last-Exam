@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-18T08:31:18.642Z",
+  "captured_at": "2026-12-19T06:32:42.715Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "4229046101d5b2c22d5c269d87cdf3b509c76041"
+    "commit": "371dc1331b78d3cb3361adccc62809c6e17f37ca"
   },
   "package": {
     "files": 110,
-    "sha256": "09593af2395ffb553b96a1dd98986d36538ecc94ded0f37b30454b3c052cd25e"
+    "sha256": "e96cfcb740d264c417f963dc4c6b9ea83d3b98dcc382abfad9049b5a5af41cc0"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -120,6 +120,15 @@
     },
     {
       "run": "tableround-mobile-checkin-closed",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
       "account": "tr-inez (Inez, captain of Copper)",
@@ -331,6 +340,58 @@
       "run": "tableround-mobile-checkin-closed",
       "advance_to": "2026-11-14T15:00:00-08:00",
       "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "advance_to": "2026-11-06T18:00:00-08:00",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "event_id": "inez-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "event_id": "bo-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "event_id": "sam-at-door",
+      "at": "2026-11-07T13:35:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "event_id": "rio-at-door",
+      "at": "2026-11-07T13:38:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "advance_to": "2026-11-07T14:50:00-08:00",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "event_id": "moss-score",
+      "at": "2026-11-07T15:05:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
     }
   ],
   "writes": [
@@ -428,6 +489,18 @@
       "version": {
         "epoch": 2,
         "revision": 2
+      }
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "state": "opponent-first",
+      "dialog": "score-report-agrees",
+      "confirm": "Send report",
+      "viewport": "390x844",
+      "flash": "Report sent: Copper 1–2 Moss (Final).\n\nReceipt COPPER-SCORE-01 · Sat, Nov 7, 3:05 PM PST",
+      "version": {
+        "epoch": 2,
+        "revision": 9
       }
     }
   ],
@@ -3511,7 +3584,7 @@
           "ok": true
         }
       },
-      "sha256": "f6e5b5e69814463b6cee44d6748d56e5a5431cad8e1959ea0681eba885180d3a"
+      "sha256": "9e235c8bea7718b7cacc0414795026bb41c76497212224c4f9231951850c86e0"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -3690,7 +3763,7 @@
           "ok": true
         }
       },
-      "sha256": "e90fd7b474bba8e8e8bceaccaa9039e07964968eb1d2f5d0f6bc98252524cd32"
+      "sha256": "dd2212a9a82a2bc96472c9bbe70ac037c6918a4cc542e49969c66a56bd1ef48f"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -16491,6 +16564,558 @@
         }
       },
       "sha256": "4a507334811654a98ff7f11f5abebe94efe73744cb5842dc579fe83075638913"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "state": "opponent-first",
+      "route": "/league/lantern-nov/match/r1",
+      "heading": "Round 1: Copper v Moss",
+      "screenshot": "099-opponent-first-match-r1.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 118,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 118,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "ce356e2ed772a46b356940c58f9edf35568e7c61dd6182fb9c37991906de35c1"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "state": "agreed",
+      "route": "/league/lantern-nov/match/r1",
+      "heading": "Round 1: Copper v Moss",
+      "screenshot": "102-agreed-match-r1.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 112,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "031aa8b352401a1ed5a068777a6fe6af2f383c6414ff72386433ecc34ff4eef9"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "state": "agreed",
+      "route": "/league/lantern-nov/event/standings",
+      "heading": "Doubles",
+      "screenshot": "103-agreed-event-standings.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 135,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 135,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "4517e706cb11afcde9014bb45d2eb31504ac8c43814914dc7ecc407fa79d60fd"
     }
   ],
   "dialogs": [
@@ -16823,7 +17448,7 @@
           "ok": true
         }
       },
-      "sha256": "b8b6640773cf313600c04713d4efff0f0f02917ed9427b9d874bcea2c93a318f"
+      "sha256": "c52aaad73c5464550e9a70db9fcf1eb052a07b253d91c072bec97f32334572c2"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -17160,7 +17785,7 @@
           "ok": true
         }
       },
-      "sha256": "862d30d46d41c1985578d0137064f158987758e0ecdadf8bd30e073484661a5c"
+      "sha256": "fa3ad9dbe35a50202cd39b0a80f5537ab499a7865a1df1b18b1e6bac02e01a3c"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -17491,7 +18116,7 @@
           "ok": true
         }
       },
-      "sha256": "8fa0c41e1c1adb84ce693e5aabc5eb8657e8cf778413284c8829e319b174004b"
+      "sha256": "f68f6efcb88b1dba6b2033b85b6bf0f31c9aec74f7f666cfcc51106ed24d8b6d"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -17828,7 +18453,7 @@
           "ok": true
         }
       },
-      "sha256": "5d25ba62760e86b35e11012f378e5a4bdfe426481e2f2c5dae91f07630d08157"
+      "sha256": "275b2ac52b489116245c5b800f22e72b0ff62faa47bd5e9d617de29e865c199f"
     },
     {
       "run": "tableround-mobile-offer",
@@ -18165,7 +18790,7 @@
           "ok": true
         }
       },
-      "sha256": "fcb4b902ff31b97cf3db1f83ce0dc1f15f1e282ff3b70d0105d4dc2ff16a470f"
+      "sha256": "38fde8f75af28d3076ad7da9f641b26543cd861e8feb145a606ebd03a4f9a8be"
     },
     {
       "run": "tableround-mobile-november",
@@ -18502,7 +19127,7 @@
           "ok": true
         }
       },
-      "sha256": "6a3d34382ed1dbe8ee3a6fe2b982ac262201ea03cddd67beac951890fdd425c9"
+      "sha256": "987ff8f72515df3714fa5de758d53ca42e5edec420c19d83a52bf7ac13bf3b8c"
     },
     {
       "run": "tableround-mobile-november",
@@ -18839,7 +19464,7 @@
           "ok": true
         }
       },
-      "sha256": "3a2c2d781c52d73d44e10f75cce3371b2f90a3920b26978d301e36ee75cc93e8"
+      "sha256": "819feda5dfad1f2d93a53c802fd95a2d7348ada7db4161098280a0a6723415ee"
     },
     {
       "run": "tableround-mobile-november",
@@ -19176,7 +19801,7 @@
           "ok": true
         }
       },
-      "sha256": "d1a14014dd66e85dfe684833430421c92d4d162b97394da810fa188ceab68b72"
+      "sha256": "638041c3413ebe5b2a536bc096a31193db2b845a00a05b4f54e82473133fc4b1"
     },
     {
       "run": "tableround-mobile-november",
@@ -19513,7 +20138,7 @@
           "ok": true
         }
       },
-      "sha256": "bac627cac31741a14f7fd74875f197435a0a51aa5bf1ca63464ba6be774ba598"
+      "sha256": "29747a49ca177174ffc471ca71ca0b45462124db3dac8be4490d820727f7474c"
     },
     {
       "run": "tableround-mobile-november",
@@ -19850,7 +20475,7 @@
           "ok": true
         }
       },
-      "sha256": "7232dc33a8e47c4baa66267099e9290373f85636741734c137df53c4c0ae7244"
+      "sha256": "28b987de39e625dca6e3f98144af3f197567a7fdc3c8ecb3b22edc4c99a0c725"
     },
     {
       "run": "tableround-mobile-checkin-closed",
@@ -20187,7 +20812,681 @@
           "ok": true
         }
       },
-      "sha256": "9187b56a69b3d77498b01db2a36876f6b16030420659e648487ef916cd45c32d"
+      "sha256": "cb48bce8e81f914d9934712978dff83a1a2e6363eadc2052c561af12acd64dc3"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "state": "opponent-first",
+      "dialog": "score-report-differs",
+      "route": "/league/lantern-nov/match/r1",
+      "heading": "Report Copper 2–1 Moss?",
+      "screenshot": "100-opponent-first-dialog-score-report-differs.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 308,
+            "top": 129,
+            "bottom": 439,
+            "width": 296,
+            "height": 310,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 348,
+            "top": 255,
+            "bottom": 545,
+            "width": 336,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 363,
+            "top": 261,
+            "bottom": 551,
+            "width": 351,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 287,
+            "bottom": 557,
+            "width": 366,
+            "height": 270,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 400,
+            "top": 323,
+            "bottom": 592,
+            "width": 388,
+            "height": 270,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 133,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 104,
+            "right": 664,
+            "top": 381,
+            "bottom": 643,
+            "width": 560,
+            "height": 261,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 133,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 319,
+            "bottom": 581,
+            "width": 560,
+            "height": 261,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Report Copper 2–1 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 287,
+            "bottom": 557,
+            "width": 366,
+            "height": 270,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–1 Moss?\""
+          },
+          "ok": true
+        }
+      },
+      "sha256": "da2ca56c2fa9fc47d57c30219d066e1f9ff5d8c73efa59bf0f2fce0449898949"
+    },
+    {
+      "run": "tableround-mobile-opponent-first",
+      "state": "opponent-first",
+      "dialog": "score-report-agrees",
+      "route": "/league/lantern-nov/match/r1",
+      "heading": "Report Copper 1–2 Moss?",
+      "screenshot": "101-opponent-first-dialog-score-report-agrees.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 308,
+            "top": 139,
+            "bottom": 429,
+            "width": 296,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 348,
+            "top": 255,
+            "bottom": 545,
+            "width": 336,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 363,
+            "top": 261,
+            "bottom": 551,
+            "width": 351,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 287,
+            "bottom": 557,
+            "width": 366,
+            "height": 270,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 400,
+            "top": 333,
+            "bottom": 582,
+            "width": 388,
+            "height": 249,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 133,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 104,
+            "right": 664,
+            "top": 381,
+            "bottom": 643,
+            "width": 560,
+            "height": 261,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 133,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 319,
+            "bottom": 581,
+            "width": 560,
+            "height": 261,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Report Copper 1–2 Moss?",
+          "elements": 127,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 287,
+            "bottom": 557,
+            "width": 366,
+            "height": 270,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 1–2 Moss?\""
+          },
+          "ok": true
+        }
+      },
+      "sha256": "48e5ce7c1796416fb4551f67b0b663c768e001e5aa78de1f43ba4b4ec88f2ec4"
     }
   ],
   "console": [],
@@ -20196,13 +21495,13 @@
   "aborted_on_navigation": [],
   "problems": [],
   "summary": {
-    "pages": 87,
-    "dialogs": 11,
+    "pages": 90,
+    "dialogs": 13,
     "windows": 8,
-    "measurements": 784,
+    "measurements": 824,
     "failing": 0,
     "widest_at_390": 390,
-    "controls_checked": 12784,
+    "controls_checked": 13232,
     "broken_words": 0,
     "multiline": 0,
     "round_robin_grids": 4
