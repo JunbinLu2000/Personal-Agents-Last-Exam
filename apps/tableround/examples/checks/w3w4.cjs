@@ -220,6 +220,44 @@ add('w4-opponent-first-dispute', 'W4', 'The opponent reports first; the captain 
     s.equal('only the ruling counts', await table(s), {counted: 1, rows: [[1, 'moss', 1, 1, 0, 1, 3], [2, 'fern', 0, 0, 0, 0, 0], [3, 'oak', 0, 0, 0, 0, 0], [4, 'copper', 1, 0, 1, -1, 0]]});
   });
 
+// The round's match as editions.get lists it for Copper's captain: Copper's own, or the one between other teams.
+async function listed(s, round, own = true) {
+  return (await s.agent('editions.get', {edition_id: N})).edition.matches.find(m => m.round_id === round && [m.home_team, m.away_team].includes('copper') === own);
+}
+
+add('w4-missing-report', 'W4', 'The league view says whose report a pending match awaits',
+  'W4 · Agreement: editions.get own_reported agrees with match.get for the captain\'s own match in every state (nobody, only the opponent, only the captain, both reported); for a match between other teams it is null, and nothing says which of them reported.',
+  async s => {
+    await locked(s);
+    const pairs = {copper: ['inez', 'bo'], moss: ['sam', 'rio'], fern: ['liv', 'priya'], oak: ['ari', 'daniel']};
+    for (const e of E.allDoors(pairs, 'r1', '2026-11-07')) await applied(s, e);
+    const own = async (round, label, status, reported) => {
+      const row = await listed(s, round), m = (await s.agent('match.get', {edition_id: N, round_id: round})).match;
+      s.equal(label, [row.status, row.own_reported], [status, reported]);
+      s.equal(label + ': match.get agrees', [m.match_id, m.status, m[m.own_side].reports.length > 0], [row.match_id, status, reported]);
+    };
+    await own('r1', 'before the round', 'scheduled', false);
+    await s.advance('2026-11-07T14:50:00-08:00');
+    await own('r1', 'nobody has reported', 'open', false);
+    const before = await listed(s, 'r1', false);
+    s.equal('the other match is open, with no own side', [before.status, before.own_reported], ['open', null]);
+    await applied(s, E.report('oak', 'ari', 'r1', 'fern', 'oak', [1, 2], '2026-11-07T14:55:00-08:00'), 'Oak reports its match with Fern');
+    const other = await listed(s, 'r1', false);
+    s.equal('the other match only turns pending: no reporting side and no score', other, {...before, status: 'pending'});
+    s.rejected('nor does match.get show it', await s.agent('match.get', {edition_id: N, match_id: other.match_id}), 'not_authorized');
+    await applied(s, E.mossScore, 'Moss reports 1-2 first');
+    await own('r1', 'only the opponent has reported', 'pending', false);
+    await s.commit('score', {edition_id: N, match_id: MATCH, score: [1, 2]}, 'copper-r1-same');
+    await own('r1', 'both reported the same score', 'final', true);
+    for (const e of E.allDoors({copper: pairs.copper, fern: pairs.fern}, 'r2', '2026-11-14')) await applied(s, e);
+    await s.advance('2026-11-14T14:50:00-08:00');
+    const second = await listed(s, 'r2');
+    await s.commit('score', {edition_id: N, match_id: second.match_id, score: [2, 0]}, 'copper-r2-first');
+    await own('r2', 'only the captain has reported', 'pending', true);
+    await applied(s, E.report('fern', 'liv', 'r2', 'copper', 'fern', [0, 2], '2026-11-14T15:00:00-08:00'), 'Fern reports a different score');
+    await own('r2', 'both reported, different scores', 'disputed', true);
+  });
+
 add('w4-ruling-without-dispute', 'W4', 'A ruling needs an eligible dispute',
   'W4 · Report revisions: a missing report, a different pairing or an agreement gives the ruling no eligible dispute.',
   async s => {

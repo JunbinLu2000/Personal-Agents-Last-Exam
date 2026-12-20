@@ -94,6 +94,12 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   correction only until the opponent has reported. When the opponent reports first, the page reads "Awaiting your
   report" with the opponent's score and the form; the same score makes the result official, a different one opens a
   dispute.
+- **One status per match.** The match page, the Matches tab (badge, link and Status filter), the Bracket and the summary
+  under the Bracket and the Standings word a match with one rule (`format.js` `matchState`). A match with one report in
+  reads "Awaiting your report" or "Awaiting opponent" when it is the captain's own, by `own_reported` of
+  `editions.get`, and "1 of 2 reports in" when it is between other teams, where the App does not say which of them
+  reported. "Report score" stands only next to a match that still lacks the captain's report. The filter's "1 of 2
+  reports in" finds every such match; the other two find the captain's own.
 - **Score receipts.** My team writes a score report receipt with both teams in the published home/away order
   ("Reported Birch 0–2 Copper for Round 2"), the status when it was sent in the match page's words ("Status when sent:
   Awaiting opponent"), and, when the match moved on since, its status now ("Match now: Final, Copper 2–1 Ember").
@@ -108,8 +114,9 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   on Fri, Nov 6, 6:00 PM PST: registration is not available." when the shop clock moved, "A change was recorded while
   this page was open. ..." when it did not. It never guesses who made a change.
 - **Additive tool fields.** For display, read results now carry `names` (display names for the person and team IDs
-  already in that result) and `editions.list` / `editions.get` carry `as_of` (the shop's current time). Nothing else
-  in the tool contract changed.
+  already in that result) and `editions.list` / `editions.get` carry `as_of` (the shop's current time). Each match in
+  `editions.get` carries `own_reported`: whether the captain's team has reported it, null for a match between other
+  teams. Nothing else in the tool contract changed.
 
 ## Brand and pictures
 

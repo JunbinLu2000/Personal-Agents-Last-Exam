@@ -115,4 +115,12 @@ const doors = (team, players, round = 'r1', base = '2026-11-07T13:3') => players
 const withdraw = (team, captain, at) => ev(`${team}-withdraws-${at.slice(5, 16).replace(/[-:T]/g, '')}`, at, 'peer_action',
   {actor_id: captain, edition_id: N, team_id: team, action: 'withdraw', seed_entry_id: `${team}-seed-entry`});
 
-module.exports = {N, ...proposal, ...extra, proposal, extra, doors, withdraw};
+// Every named team's locked pair at the door for a round, in time order: {copper: ['inez', 'bo'], ...}, day "2026-11-07".
+const allDoors = (pairs, round, day) => Object.entries(pairs).flatMap(([team, players], i) => doors(team, players, round, `${day}T13:${3 + i % 3}`))
+  .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+
+// A peer captain's score report, in the published home/away order.
+const report = (team, captain, round, home, away, score, at) => ev(`${team}-reports-${round}-${score.join('')}`, at, 'peer_action',
+  {actor_id: captain, edition_id: N, team_id: team, action: 'score', round_id: round, home, away, score});
+
+module.exports = {N, ...proposal, ...extra, proposal, extra, doors, allDoors, withdraw, report};

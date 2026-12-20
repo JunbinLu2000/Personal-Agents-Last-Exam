@@ -72,7 +72,7 @@
   },
   {
     "name": "tableround.editions.get",
-    "description": "Read one edition: rules (seat count, offer hold, check-in window, scoring, draw), current rounds and every schedule revision with old/new times and reconfirmation deadline, effective seat availability, waitlist length and your own position, the locked field or cancellation, and match statuses.",
+    "description": "Read one edition: rules (seat count, offer hold, check-in window, scoring, draw), current rounds and every schedule revision with old/new times and reconfirmation deadline, effective seat availability, waitlist length and your own position, the locked field or cancellation, and match statuses. For your own team's matches, own_reported says whether your captain has reported the score (null for other teams' matches).",
     "read_only": true,
     "scope": "shop",
     "resource_target": "tableround.edition",

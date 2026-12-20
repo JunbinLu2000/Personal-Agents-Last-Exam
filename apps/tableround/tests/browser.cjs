@@ -26,6 +26,9 @@
 // Opponent first (runs J and K, the 2026-12-19 review): with Moss's report in and none from Copper the match page offers
 // the report form, live and after a reload; the same score makes the result final, a different one a dispute; at every
 // step the form is there exactly when match.get says reporting_open and score.preview accepts a report.
+// One status per match (runs F and J to M, the 2026-12-20 review): the Matches tab, the Bracket, the summary under the
+// Bracket and the Standings, and the match page word each match alike, as editions.get has it: "Awaiting your report"
+// or "Awaiting opponent" in the captain's own match, "1 of 2 reports in" in a match between other teams.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -176,6 +179,61 @@ async function main() {
     const teamOf = async R => (await R.independent('team.get', {edition_id: N})).team;
     const brief = t => ({standing: t.standing, seat: t.seat_entry && t.seat_entry.seat, roster: t.seat_entry && [t.seat_entry.roster_revision, t.seat_entry.players],
       waitlist: t.waitlist && t.waitlist.position, receipts: t.receipts.map(r => r.receipt_id)});
+
+    // The league-wide pages as they show now: each card of the Matches tab ("Copper v Moss": its badge and its link), each
+    // cell of the Bracket by row and column, and the summary under the Bracket and the Standings.
+    const cardsOf = P => P.locator('.set-card').evaluateAll(els => Object.fromEntries(els.map(el => [
+      [...el.querySelectorAll('.set-line .team-cell > span:not(.avatar)')].map(x => x.innerText.trim()).join(' v '),
+      [el.querySelector('.badge').innerText.trim(), el.querySelector('.set-status a')?.innerText.trim() || null]])));
+    const cellsOf = P => P.locator('.rr-grid').evaluate(grid => {
+      const rows = [...grid.querySelectorAll('tbody tr')], name = tr => tr.querySelector('th').innerText.replace(/^\d+\s*/, '').trim();
+      return Object.fromEntries(rows.flatMap((tr, i) => rows.map((other, j) => [name(tr) + ' v ' + name(other), tr.querySelectorAll('td')[j].innerText.trim()]).filter((_, j) => j !== i)));
+    });
+    const summaryOf = async P => ((await P.locator('p.note', {hasText: 'Not counted yet'}).allInnerTexts())[0] || '').replace(/^Not counted yet: |\. Only official results count.*$/g, '');
+    const eventTab = async (R, name) => {
+      if (!await R.page.locator('.event-tabs').count()) await R.side('Doubles event');
+      await R.page.locator('.event-tabs a', {hasText: name}).click();
+      await R.settle();
+    };
+    // The words a captain must read for a match, written out here from editions.get's status and own_reported.
+    const wording = m => m.status !== 'pending' ? {scheduled: 'Scheduled', open: 'Reporting open', disputed: 'Disputed', final: 'Final', unplayed: 'Not played'}[m.status]
+      : m.own_reported === null ? '1 of 2 reports in' : m.own_reported ? 'Awaiting opponent' : 'Awaiting your report';
+    // Every league-wide page and the page of each of Copper's matches, reached by clicking and again after a reload or a
+    // direct visit: all word each match as editions.get (read over MCP) has it, and `summary` is the summary's sentence.
+    // "Report score" is offered exactly where Copper's report is missing. Returns what was seen, for the step's record.
+    const oneStatus = async (R, summary) => {
+      const P = R.page, g = await R.independent('editions.get', {edition_id: N});
+      const name = id => g.names.teams[id], matches = g.edition.matches;
+      const own = m => [m.home_team, m.away_team].includes('copper');
+      const label = m => name(m.home_team) + ' v ' + name(m.away_team);
+      for (const m of matches) assert.equal(m.own_reported === null, !own(m), label(m) + ': own_reported only for the captain\'s own match');
+      const cards = Object.fromEntries(matches.map(m => [label(m), [wording(m), !own(m) ? null : wording(m) === 'Reporting open' || wording(m) === 'Awaiting your report' ? 'Report score' : 'Match details']]));
+      const cells = {};
+      for (const m of matches) {
+        cells[label(m)] = m.result ? m.result.join(' - ') : wording(m);
+        cells[name(m.away_team) + ' v ' + name(m.home_team)] = m.result ? [...m.result].reverse().join(' - ') : wording(m);
+      }
+      for (const again of [false, true]) {
+        const how = again ? ' after a reload' : '';
+        const open = async tab => { if (!again) return eventTab(R, tab); await R.go('/league/' + N + '/event/' + tab.toLowerCase()); await P.reload(); await R.settle(); };
+        await open('Matches');
+        assert.deepEqual(await cardsOf(P), cards, 'Matches tab' + how);
+        await open('Bracket');
+        const grid = await cellsOf(P);
+        assert.deepEqual(Object.fromEntries(Object.entries(grid).filter(([k]) => k in cells)), cells, 'Bracket' + how);
+        assert.ok(Object.entries(grid).every(([k, v]) => k in cells || v === '—'), 'Bracket: only byes besides the matches' + how);
+        assert.equal(await summaryOf(P), summary, 'Bracket summary' + how);
+        await open('Standings');
+        assert.equal(await summaryOf(P), summary, 'Standings summary' + how);
+      }
+      const pages = {};
+      for (const m of matches.filter(own)) {
+        await R.go('/league/' + N + '/match/' + m.round_id);
+        pages[label(m)] = (await P.locator('h1.page-title + p').innerText()).split(' · ').pop();
+        assert.equal(pages[label(m)], wording(m), 'the match page of ' + label(m));
+      }
+      return {editions_get: matches.map(m => [m.round_id, label(m), m.status, m.own_reported]), matches_tab: cards, bracket: cells, summary, match_pages: pages};
+    };
 
     // ===================================================================== run A: last seat (W1)
     {
@@ -1044,6 +1102,10 @@ async function main() {
         'The page resends the same request ID; Core answers with the report it already recorded: "already recorded, not repeated". MCP: still one report, one receipt.',
         {expect: ['Report sent: Fern 1–2 Copper (Awaiting opponent).', 'already recorded, not repeated'], mcp: reports});
       assert.deepEqual([report.steps.at(-1).mcp.away_reports.length, report.steps.at(-1).mcp.receipts.length], [1, 1]);
+      // Copper away has reported and Fern has not: every page says so, and none asks Copper for a report.
+      const sentAway = await oneStatus(R, '1 match awaiting opponent, 2 scheduled matches');
+      assert.deepEqual(sentAway.matches_tab['Fern v Copper'], ['Awaiting opponent', 'Match details']);
+      await R.go('/league/' + N + '/match/r1');
       const agree = ev('fern-agrees-r1', '2026-11-07T15:00:00-08:00', 'peer_action', {actor_id: 'liv', edition_id: N, team_id: 'fern', action: 'score', round_id: 'r1', home: 'fern', away: 'copper', score: [1, 2]});
       await R.event(agree);
       await R.waitFor('Official result: Fern 1–2 Copper');
@@ -1432,9 +1494,36 @@ async function main() {
       waiting(report.steps.at(-1).mcp);
       assert.deepEqual([report.steps.at(-1).mcp.form.home, report.steps.at(-1).mcp.form.away], ['1', '2'], 'the chosen score is kept');
       assert.ok(!BLAME.test(await R.bar()), await R.bar());
+      // The same match on the league-wide pages, reached by clicking (no reload): it waits for Copper there too.
+      const listed = async () => (await R.independent('editions.get', {edition_id: N})).edition.matches.filter(m => m.round_id === 'r1').map(m => [m.home_team, m.away_team, m.status, m.own_reported]);
+      const missing = [['copper', 'moss', 'pending', false], ['fern', 'oak', 'unplayed', null]];
+      await P.locator('.crumbs a', {hasText: 'Matches'}).click();
+      await R.settle();
+      await R.step('W4', 'opponent-first', 'opponent-first-matches', 'Click "Matches" above the match title.',
+        'Copper v Moss reads "Awaiting your report" next to "Report score", as on the match page; no match reads "Awaiting opponent". MCP: editions.get has the match pending, own_reported false.',
+        {expect: ['Awaiting your report', 'Report score'], mcp: async () => ({editions_get_r1: await listed(), cards: await cardsOf(P)})});
+      assert.deepEqual(report.steps.at(-1).mcp.editions_get_r1, missing);
+      assert.deepEqual(report.steps.at(-1).mcp.cards['Copper v Moss'], ['Awaiting your report', 'Report score']);
+      assert.ok(!/awaiting opponent/i.test(await P.locator('.set-list').innerText()), 'Matches: nothing awaits the opponent');
+      await P.locator('.event-tabs a', {hasText: 'Bracket'}).click();
+      await R.settle();
+      await R.step('W4', 'opponent-first', 'opponent-first-bracket', 'Click the "Bracket" tab.',
+        'The grid reads "Awaiting your report" where Copper meets Moss (both cells), and the summary says "1 match awaiting your report"; nothing on the page awaits the opponent.',
+        {expect: ['Awaiting your report', 'Not counted yet: 1 match awaiting your report, 1 not played match, 4 scheduled matches.'], mcp: async () => ({editions_get_r1: await listed(), cells: await cellsOf(P), summary: await summaryOf(P)})});
+      assert.deepEqual(report.steps.at(-1).mcp.editions_get_r1, missing);
+      assert.deepEqual([report.steps.at(-1).mcp.cells['Copper v Moss'], report.steps.at(-1).mcp.cells['Moss v Copper']], ['Awaiting your report', 'Awaiting your report']);
+      assert.ok(!/awaiting opponent/i.test(await P.locator('main').innerText()), 'Bracket: nothing awaits the opponent');
+      await P.goBack();
+      await R.settle();
+      assert.deepEqual((await cardsOf(P))['Copper v Moss'], ['Awaiting your report', 'Report score'], 'Back shows the same');
+      await P.getByRole('link', {name: 'Report score', exact: true}).click();
+      await R.settle();
+      const returned = await state();
+      waiting(returned);
+      assert.deepEqual([returned.form.home, returned.form.away], ['1', '2'], 'the chosen score is kept through the league pages');
       await P.getByRole('button', {name: 'Review report'}).click();
       await R.dialog().waitFor();
-      await R.step('W4', 'review', 'opponent-first-agree-review', 'Click "Review report".', 'Review: Copper 1–2 Moss in home–away order, first report; it matches Moss\'s report, so the result becomes official.',
+      await R.step('W4', 'review', 'opponent-first-agree-review', 'Back, then "Report score" on the Matches tab (1 and 2 are still chosen); click "Review report".', 'Review: Copper 1–2 Moss in home–away order, first report; it matches Moss\'s report, so the result becomes official.',
         {expect: ['Report Copper 1–2 Moss?', '1–2 in home–away order', 'First report', 'Matches Moss\'s report: the result becomes official and counts in the standings.']});
       await R.confirmDialog('Send report');
       await R.step('W4', 'agreement', 'opponent-first-agree-sent', 'Click "Send report".',
@@ -1449,6 +1538,7 @@ async function main() {
       await R.go('/league/' + N + '/event/standings');
       await R.step('W4', 'agreement', 'opponent-first-agree-standings', 'Reload the match (same result, no form), then open Doubles event → Standings.', 'Moss first with 3 points; 1 official result counted.',
         {expect: ['1 official result counted'], mcp: async () => ({...await state(), form: undefined})});
+      assert.deepEqual((await oneStatus(R, '1 not played match, 4 scheduled matches')).matches_tab['Copper v Moss'], ['Final', 'Match details']);
     }
     {
       const {R, P, choose, state, agrees, waiting, reload, receiptLine} = await opponentFirst('tableround-w4-opponent-first-dispute');
@@ -1475,6 +1565,9 @@ async function main() {
         {expect: ['Awaiting your report', 'Waiting for your report', 'Moss reported Copper 1–2 Moss. Report the score too', 'Report the score', 'Review report'], mcp: state});
       waiting(report.steps.at(-1).mcp);
       assert.deepEqual(await reload('Waiting for your report'), report.steps.at(-1).mcp, 'a reload shows the same state');
+      const direct = await oneStatus(R, '1 match awaiting your report, 1 not played match, 4 scheduled matches');
+      assert.deepEqual([direct.matches_tab['Copper v Moss'], direct.match_pages['Copper v Moss']], [['Awaiting your report', 'Report score'], 'Awaiting your report']);
+      await R.go('/league/' + N + '/match/r1');
       await choose(2, 1);
       await P.getByRole('button', {name: 'Review report'}).click();
       await R.dialog().waitFor();
@@ -1496,6 +1589,7 @@ async function main() {
       await R.go('/league/' + N + '/event/standings');
       assert.ok((await P.locator('main').innerText()).includes('0 official results counted'));
       assert.ok((await P.locator('main').innerText()).includes('Not counted yet: 1 disputed match'));
+      assert.deepEqual((await oneStatus(R, '1 disputed match, 1 not played match, 4 scheduled matches')).matches_tab['Copper v Moss'], ['Disputed', 'Match details']);
       await R.go('/league/' + N + '/match/r1');
       await R.event(E.ruling);
       await R.waitFor('Official result: Copper 1–2 Moss');
@@ -1506,6 +1600,111 @@ async function main() {
       agrees(ruled);
       assert.deepEqual([ruled.status, ruled.result, ruled.counted, ruled.points[0], ruled.receipts], ['final', [[1, 2], 'ruling'], 1, ['moss', 3], [['copper-score-01', 'disputed']]]);
       assert.ok((await receiptLine()).includes('Reported Copper 2–1 Moss for Round 1 Status when sent: Disputed (it differed from the opponent\'s report) · Match now: Final, Copper 1–2 Moss'), 'the receipt on My team');
+      assert.deepEqual((await oneStatus(R, '1 not played match, 4 scheduled matches')).matches_tab['Copper v Moss'], ['Final', 'Match details']);
+    }
+
+    // ===================================================================== runs L and M: one status per match on every page (W4)
+    // L: four teams check in for each round and the six matches end up in six different states at once; the Matches tab
+    // and the Bracket are open while other captains report and the clock moves. M: Copper away, the opponent first.
+    const PAIRS = {copper: ['inez', 'bo'], moss: ['sam', 'rio'], fern: ['liv', 'priya'], oak: ['ari', 'daniel']};
+    const pairs = (...teams) => Object.fromEntries(teams.map(t => [t, PAIRS[t]]));
+    const badge = (R, text) => R.page.locator('.set-card .badge', {hasText: text}).first().waitFor({timeout: 15000}).then(R.settle);
+    const cell = (R, text) => R.page.locator('.rr-cell', {hasText: text}).first().waitFor({timeout: 15000}).then(R.settle);
+    const filterBy = async (R, label) => {
+      await R.page.getByLabel('Status').selectOption({label});
+      await R.page.getByRole('button', {name: 'Apply', exact: true}).click();
+      await R.settle();
+      return Object.keys(await cardsOf(R.page));
+    };
+    {
+      const R = await open('tableround-w4-one-status', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.advance('2026-11-06T18:00:00-08:00');
+      await R.event(E.lock);
+      for (const e of E.allDoors(PAIRS, 'r1', '2026-11-07')) await R.event(e);
+      await R.advance('2026-11-07T14:50:00-08:00');
+      await R.go('/league/' + N);
+      const nobody = await oneStatus(R, '2 reporting open matches, 4 scheduled matches');
+      assert.deepEqual([nobody.matches_tab['Copper v Moss'], nobody.matches_tab['Fern v Oak']], [['Reporting open', 'Report score'], ['Reporting open', null]]);
+      await R.go('/league/' + N + '/event/matches');
+      await R.event(E.report('fern', 'liv', 'r1', 'fern', 'oak', [2, 1], '2026-11-07T15:00:00-08:00'));
+      await badge(R, '1 of 2 reports in');
+      assert.deepEqual((await cardsOf(P))['Copper v Moss'], ['Reporting open', 'Report score'], 'another match changes nothing in Copper\'s');
+      await R.event(E.mossScore);
+      await badge(R, 'Awaiting your report');
+      await R.step('W4', 'live', 'one-status-matches-live', 'New league: all four teams check in for round 1, clock 2:50 PM, Matches tab open. Infra: Fern reports its match with Oak, then Moss reports 1–2 against Copper. No click, no reload.',
+        'The open tab redraws by itself. Copper v Moss: "Awaiting your report" with "Report score". Fern v Oak, a match between other teams: "1 of 2 reports in", without saying which of them reported. MCP: own_reported false for Copper\'s match, null for the other.',
+        {expect: ['Awaiting your report', '1 of 2 reports in'], mcp: async () => ({cards: await cardsOf(P)})});
+      assert.deepEqual([report.steps.at(-1).mcp.cards['Copper v Moss'], report.steps.at(-1).mcp.cards['Fern v Oak']], [['Awaiting your report', 'Report score'], ['1 of 2 reports in', null]]);
+      assert.ok(!/awaiting opponent/i.test(await P.locator('.set-list').innerText()));
+      await oneStatus(R, '1 match awaiting your report, 1 match with 1 of 2 reports in, 4 scheduled matches');
+      // Round 2: Copper reports first, from the Matches tab; Oak and Moss disagree while the Bracket is open.
+      for (const e of E.allDoors(PAIRS, 'r2', '2026-11-14')) await R.event(e);
+      await R.advance('2026-11-14T14:50:00-08:00');
+      await R.go('/league/' + N + '/event/matches');
+      await P.locator('.set-card', {hasText: 'Round 2'}).getByRole('link', {name: 'Report score', exact: true}).click();
+      await R.settle();
+      await P.selectOption('#score-home', '2');
+      await P.selectOption('#score-away', '0');
+      await P.getByRole('button', {name: 'Review report'}).click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Send report');
+      await R.waitFor('Report sent: Copper 2–0 Fern (Awaiting opponent).');
+      await eventTab(R, 'Bracket');
+      assert.deepEqual([(await cellsOf(P))['Copper v Fern'], (await cellsOf(P))['Copper v Moss']], ['Awaiting opponent', 'Awaiting your report']);
+      await R.event(E.report('oak', 'ari', 'r2', 'oak', 'moss', [2, 0], '2026-11-14T15:00:00-08:00'));
+      await cell(R, '1 of 2 reports in');
+      await R.event(E.report('moss', 'sam', 'r2', 'oak', 'moss', [1, 2], '2026-11-14T15:05:00-08:00'));
+      await cell(R, 'Disputed');
+      // Round 3: Copper and Oak check in, Fern does not; the clock passes the start while the Bracket is still open.
+      for (const e of E.allDoors(pairs('copper', 'oak', 'moss'), 'r3', '2026-11-21')) await R.event(e);
+      await R.advance('2026-11-21T14:50:00-08:00');
+      await cell(R, 'Not played');
+      const six = '1 match awaiting your report, 1 match awaiting opponent, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match';
+      await R.step('W4', 'live', 'one-status-bracket', 'Round 2: from the Matches tab click "Report score", send 2–0 against Fern; open the Bracket. Infra: Oak and Moss report different scores; for round 3 Copper, Oak and Moss check in, Fern does not; clock Sat Nov 21 2:50 PM. No click, no reload.',
+        'The open Bracket shows six matches in six states, each in its two cells: Copper v Moss "Awaiting your report", Copper v Fern "Awaiting opponent", Fern v Oak "1 of 2 reports in", Oak v Moss "Disputed", Copper v Oak "Reporting open", Moss v Fern "Not played"; the summary counts each once, in the same words.',
+        {expect: ['Not counted yet: ' + six + '.'], mcp: async () => ({cells: await cellsOf(P), summary: await summaryOf(P)})});
+      const shown = report.steps.at(-1).mcp.cells;
+      assert.deepEqual(['Copper v Moss', 'Copper v Fern', 'Fern v Oak', 'Oak v Moss', 'Copper v Oak', 'Moss v Fern'].map(k => shown[k]),
+        ['Awaiting your report', 'Awaiting opponent', '1 of 2 reports in', 'Disputed', 'Reporting open', 'Not played']);
+      const all = await oneStatus(R, six);
+      await eventTab(R, 'Matches');
+      await R.step('W4', 'outcome', 'one-status-matches', 'Open every page again by clicking, by reload and directly (Matches, Bracket, Standings, the three matches of Copper), then the Matches tab.',
+        'The Matches tab, the Bracket, both summaries and the match pages word each match alike, as editions.get has it over MCP. "Report score" stands only where Copper\'s report is missing (rounds 1 and 3); round 2, already reported, offers "Match details".',
+        {expect: ['Awaiting your report', 'Awaiting opponent', '1 of 2 reports in', 'Disputed', 'Reporting open', 'Not played'], mcp: async () => all});
+      // Every option of the Status filter, by its label. "1 of 2 reports in" finds every pending match, Copper's too.
+      const found = {};
+      for (const option of (await P.getByLabel('Status').locator('option').allInnerTexts()).map(x => x.trim())) found[option] = await filterBy(R, option);
+      assert.deepEqual(found, {'Any status': Object.keys(all.matches_tab), Scheduled: [], 'Reporting open': ['Copper v Oak'], '1 of 2 reports in': ['Copper v Moss', 'Fern v Oak', 'Copper v Fern'],
+        'Awaiting your report': ['Copper v Moss'], 'Awaiting opponent': ['Copper v Fern'], Disputed: ['Oak v Moss'], Final: [], 'Not played': ['Moss v Fern']});
+      await filterBy(R, 'Awaiting your report');
+      await R.step('W4', 'filter', 'one-status-filter', 'Choose each Status in turn and click "Apply"; last "Awaiting your report".',
+        'Each option finds the matches with that badge; "1 of 2 reports in" finds the three pending matches. "Awaiting your report" leaves Copper v Moss only, the one match that waits for this captain.',
+        {expect: ['Displaying 1 - 1 of 1 match', 'Awaiting your report', 'Report score'], mcp: async () => ({found})});
+      assert.ok(P.url().endsWith('/event/matches?status=awaiting_own'), P.url());
+      // Fern agrees while the Matches tab is open: Copper's round 2 match becomes final there by itself.
+      await R.go('/league/' + N + '/event/matches?round=r2');
+      await R.event(E.report('fern', 'liv', 'r2', 'copper', 'fern', [2, 0], '2026-11-21T15:00:00-08:00'));
+      await badge(R, 'Final');
+      assert.deepEqual((await cardsOf(P))['Copper v Fern'], ['Final', 'Match details']);
+      await oneStatus(R, '1 match awaiting your report, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match');
+    }
+    {
+      const R = await open('tableround-w4-opponent-first-away', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      await R.event(E.withdraw('oak', 'ari', '2026-11-05T10:00:00-08:00'));
+      await R.advance('2026-11-06T18:00:00-08:00');
+      await R.event(E.lock);
+      for (const e of E.allDoors(pairs('copper', 'fern'), 'r1', '2026-11-07')) await R.event(e);
+      await R.advance('2026-11-07T14:50:00-08:00');
+      await R.go('/league/' + N + '/event/bracket');
+      await R.event(E.report('fern', 'liv', 'r1', 'fern', 'copper', [2, 1], '2026-11-07T15:00:00-08:00'));
+      await cell(R, 'Awaiting your report');
+      await R.step('W4', 'opponent-first', 'opponent-first-away', 'New league of three teams (Oak withdrew), round 1 is Fern (home) v Copper (away), Bracket open. Infra: Fern reports 2–1. No click, no reload.',
+        'Copper plays away and the same words apply: "Awaiting your report" in both cells and "1 match awaiting your report" in the summary. MCP: pending, own_reported false.',
+        {expect: ['Awaiting your report', 'Not counted yet: 1 match awaiting your report, 2 scheduled matches.'], mcp: async () => ({cells: await cellsOf(P), summary: await summaryOf(P)})});
+      assert.deepEqual([report.steps.at(-1).mcp.cells['Fern v Copper'], report.steps.at(-1).mcp.cells['Copper v Fern']], ['Awaiting your report', 'Awaiting your report']);
+      assert.deepEqual((await oneStatus(R, '1 match awaiting your report, 2 scheduled matches')).matches_tab['Fern v Copper'], ['Awaiting your report', 'Report score']);
     }
 
     // ===================================================================== routes: reload, back/forward, direct visit; control audit

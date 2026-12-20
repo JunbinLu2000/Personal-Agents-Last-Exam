@@ -3,7 +3,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
-import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, MATCH, matchLabel, score} from '../format.js';
+import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, matchLabel, score} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
@@ -178,15 +178,13 @@ export async function match(ctx, id, roundId) {
   const body = h('div.page',
     h('p.crumbs', h('a', {href: base + '/event/matches'}, 'Matches'), h('span', '/'), h('span', roundLabel(m.round_id))),
     h('h1.page-title', roundLabel(m.round_id) + ': ' + m.home.name + ' v ' + m.away.name),
-    h('p.muted', dayLong(m.start) + ' · ' + matchLabel(m)),
+    h('p.muted', dayLong(m.start) + ' · ' + matchLabel(m.status, !!latestOwn)),
     h('div.card.scoreboard', side('home'), h('span.vs', 'v'), side('away')),
     state,
     m.reporting_open ? reportForm() : null,
     m.home.reports.length || m.away.reports.length ? section('Reports', null, reportsTable) : null);
   return {title: roundLabel(m.round_id) + ' · ' + m.home.name + ' v ' + m.away.name, sidebar: L, body, watch};
 }
-
-const badgeText = s => MATCH[s] || s;
 
 async function reviewScore(ctx, ed, m, team, draft, status, latestOwn) {
   if (draft.home === '' || draft.away === '') { status.replaceChildren(alertBox('error', null, h('p', 'Choose the games won by both teams.'))); return; }
@@ -208,7 +206,7 @@ async function reviewScore(ctx, ed, m, team, draft, status, latestOwn) {
       ['Report', t.replaces_revision ? 'Correction of your report ' + t.replaces_revision : 'First report'], ['Outcome', outcome]])],
     done: async r => {
       drafts.delete(ed.edition_id + '/' + m.match_id);
-      ctx.flash({tone: 'ok', title: 'Report sent: ' + m.home.name + ' ' + score(r.receipt.score) + ' ' + m.away.name + ' (' + badgeText(r.receipt.match_status) + ').',
+      ctx.flash({tone: 'ok', title: 'Report sent: ' + m.home.name + ' ' + score(r.receipt.score) + ' ' + m.away.name + ' (' + matchLabel(r.receipt.match_status, true) + ').',
         body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
       await ctx.navigate(location.pathname, {replace: true});
     }});

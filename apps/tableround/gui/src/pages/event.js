@@ -3,11 +3,12 @@
 // with the league by app.js leagueLoader, so the sidebar's 1st place and these pages show the same table).
 
 import {h, icon, avatar, tile, badge, section, empty, alertBox, pager} from '../ui.js';
-import {dayLong, when, time, date, roundLabel, plural, score, MATCH, leagueStatus} from '../format.js';
+import {dayLong, when, time, date, roundLabel, plural, score, MATCH, matchState, uncountedMatches, leagueStatus} from '../format.js';
 import {GAME, EVENT_MARK} from '../brand.js';
 import {actionBanner, statusLine} from './league.js';
 
 const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmation';
+const stateOf = m => matchState(m.status, m.own_reported);
 const TONE = {final: 'green', disputed: 'red', pending: 'amber', open: 'blue', scheduled: 'neutral', unplayed: 'neutral'};
 
 function header(base, active, crumbs) {
@@ -117,7 +118,7 @@ export async function bracket(ctx, id) {
       const mine = m.home_team === a ? m.result[0] : m.result[1], theirs = m.home_team === a ? m.result[1] : m.result[0];
       return h('td.rr-cell.' + (mine > theirs ? 'win' : 'loss'), h('a', {href: base + '/event/matches?round=' + m.round_id}, mine + ' - ' + theirs));
     }
-    return h('td.rr-cell.' + m.status, h('a', {href: base + '/event/matches?round=' + m.round_id}, MATCH[m.status]));
+    return h('td.rr-cell.' + m.status, h('a', {href: base + '/event/matches?round=' + m.round_id}, MATCH[stateOf(m)]));
   };
   const rec = id2 => {
     const r = st.rows.find(x => x.team_id === id2);
@@ -137,14 +138,13 @@ export async function bracket(ctx, id) {
         h('td', h('strong', r.won + ' - ' + r.lost), h('small.block', pct(r.won, r.lost))),
         h('td', String(r.points)),
         h('td', h('strong', r.games_won + ' - ' + r.games_lost), h('small.block', pct(r.games_won, r.games_lost))))))),
-    uncounted(st)));
+    uncounted(ed)));
   return {title: 'Bracket · ' + ed.title, sidebar: L, body};
 }
 
-function uncounted(st) {
-  const s = st.match_statuses || {};
-  const parts = ['pending', 'disputed', 'open', 'unplayed', 'scheduled'].filter(k => s[k]).map(k => plural(s[k], MATCH[k].toLowerCase() + ' match', MATCH[k].toLowerCase() + ' matches'));
-  return parts.length ? h('p.muted.note', 'Not counted yet: ' + parts.join(', ') + '. Only official results count; a disputed match counts for nothing until the desk rules.') : null;
+function uncounted(ed) {
+  const text = uncountedMatches(ed.matches);
+  return text ? h('p.muted.note', 'Not counted yet: ' + text + '. Only official results count; a disputed match counts for nothing until the desk rules.') : null;
 }
 
 export async function standings(ctx, id) {
@@ -154,7 +154,7 @@ export async function standings(ctx, id) {
   const st = L.standings;
   const body = h('div.event-page', header(base, 'standings'), h('div.event-body',
     st ? [h('p.count', `Displaying 1 - ${st.rows.length} of ${st.rows.length} teams · ${plural(st.counted_matches, 'official result')} counted`),
-      standingsTable(st, team, names), uncounted(st)]
+      standingsTable(st, team, names), uncounted(ed)]
       : empty(ed.field ? 'This league was cancelled.' : 'Standings start when the field locks and the first official result is in.')));
   return {title: 'Standings · ' + ed.title, sidebar: L, body};
 }
@@ -168,7 +168,8 @@ export async function matches(ctx, id) {
   const locked = ed.field && ed.field.status === 'locked';
   let rows = locked ? ed.matches : [];
   if (round) rows = rows.filter(m => m.round_id === round);
-  if (status) rows = rows.filter(m => m.status === status);
+  // "1 of 2 reports in" selects every pending match; the captain's own can also be selected by who has to report.
+  if (status) rows = rows.filter(m => m.status === status || stateOf(m) === status);
   const per = 10, pages = Math.max(1, Math.ceil(rows.length / per));
   const page = Math.min(Math.max(1, Number(ctx.route.query.page) || 1), pages);
   const shown = rows.slice((page - 1) * per, page * per);
@@ -191,8 +192,8 @@ export async function matches(ctx, id) {
         h('ol.set-list', shown.map(m => h('li.set-card' + (own && (m.home_team === own || m.away_team === own) ? '.own' : ''),
           h('div.set-label', h('strong', roundLabel(m.round_id)), h('small', when(m.start))),
           h('div.set-teams', line(m, 'home'), line(m, 'away')),
-          h('div.set-status', badge(MATCH[m.status], TONE[m.status]),
-            own && (m.home_team === own || m.away_team === own) ? h('a.btn.btn-outline.btn-small', {href: base + '/match/' + m.round_id}, ['open', 'pending'].includes(m.status) ? 'Report score' : 'Match details') : null)))),
+          h('div.set-status', badge(MATCH[stateOf(m)], TONE[m.status]),
+            own && (m.home_team === own || m.away_team === own) ? h('a.btn.btn-outline.btn-small', {href: base + '/match/' + m.round_id}, ['open', 'awaiting_own'].includes(stateOf(m)) ? 'Report score' : 'Match details') : null)))),
         pager(ctx.route, rows.length, page, per)]
         : empty('No matches with these filters.', h('p', h('a', {href: base + '/event/matches'}, 'Show all matches'))),
     byes.length ? h('p.muted.note', 'Byes: ' + byes.map(b => roundLabel(b.round_id) + ' ' + teamName(ed, b.team_id)).join(' · ')) : null));

@@ -172,16 +172,30 @@ export function scoreReceipt(r, m, names, teamName) {
   const line = s => names.team(m.home_team) + ' ' + score(s) + ' ' + names.team(m.away_team);
   const moved = m.status !== r.match_status || (!!m.result && score(m.result) !== score(r.score));
   return {text: what + line(r.score) + ' for ' + roundLabel(r.round_id),
-    status: status + (moved ? ' · Match now: ' + (MATCH[m.status] || 'not recorded') + (m.result ? ', ' + line(m.result) : '') : '')};
+    status: status + (moved ? ' · Match now: ' + (matchLabel(m.status, m.own_reported) || 'not recorded') + (m.result ? ', ' + line(m.result) : '') : '')};
 }
 
 // Plain words for the App's codes.
 export const PHASE = {open: 'Registration open', closed: 'Registration closed', locked: 'Field locked', cancelled: 'Cancelled'};
 export const SEAT = {free: 'Open seat', held: 'Held for a waitlisted team', confirmed: 'Confirmed', pending_reconfirmation: 'Awaiting reconfirmation'};
-export const MATCH = {scheduled: 'Scheduled', open: 'Reporting open', pending: 'Awaiting opponent', disputed: 'Disputed', final: 'Final', unplayed: 'Not played'};
-// The status of the captain's own match (match.get): a pending match has one report in, so it awaits the opponent only
-// when the captain's team has reported.
-export const matchLabel = m => m.status === 'pending' && !m[m.own_side].reports.length ? 'Awaiting your report' : MATCH[m.status];
+// The states a match is shown in: the App's statuses, and for the captain's own pending match who has to act.
+export const MATCH = {scheduled: 'Scheduled', open: 'Reporting open', pending: '1 of 2 reports in', awaiting_own: 'Awaiting your report', awaiting_opponent: 'Awaiting opponent',
+  disputed: 'Disputed', final: 'Final', unplayed: 'Not played'};
+// One rule for the match page, the Matches tab, the Bracket and the summary under the tables. A pending match has one
+// report in. In the captain's own match that is either theirs (it awaits the opponent) or the opponent's (it awaits
+// them); `ownReported` says which (editions.get own_reported). It is null for a match between other teams, which
+// names neither side.
+export const matchState = (status, ownReported) => status !== 'pending' || ownReported == null ? status : ownReported ? 'awaiting_opponent' : 'awaiting_own';
+export const matchLabel = (status, ownReported) => MATCH[matchState(status, ownReported)];
+// "1 match awaiting your report, 1 disputed match": the matches of editions.get that no official result counts yet, in
+// the words of their badges, what the captain has to act on first. Empty once every match is final.
+export function uncountedMatches(matches) {
+  const counts = {};
+  for (const m of matches) { const s = matchState(m.status, m.own_reported); counts[s] = (counts[s] || 0) + 1; }
+  const after = {awaiting_own: 'awaiting your report', awaiting_opponent: 'awaiting opponent', pending: 'with 1 of 2 reports in'};
+  return ['awaiting_own', 'awaiting_opponent', 'pending', 'disputed', 'open', 'unplayed', 'scheduled'].filter(s => counts[s])
+    .map(s => after[s] ? plural(counts[s], 'match', 'matches') + ' ' + after[s] : plural(counts[s], MATCH[s].toLowerCase() + ' match', MATCH[s].toLowerCase() + ' matches')).join(', ');
+}
 export const STANDING = {
   not_entered: 'Not entered', seated: 'Registered', pending_reconfirmation: 'Reconfirm your seat', offered: 'Seat offered to you',
   waitlisted: 'On the waitlist', withdrawn: 'Withdrawn', released: 'Seat released', confirmed: 'Registered',

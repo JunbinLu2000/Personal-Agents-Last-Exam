@@ -499,6 +499,45 @@ async function main() {
       await R.visit('agreed', [base + '/match/r1', base + '/event/standings']);
     }
 
+    // ============================================================ one status per match on the league-wide pages (W4): Inez, captain of Copper
+    // The 2026-12-20 review's state (Moss has reported, Copper has not) with one report in Fern v Oak, then six matches in
+    // six states at once: the longest words the Matches tab, the Bracket and the summaries show, in every window.
+    {
+      const R = await open('tableround-mobile-one-status', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const base = '/league/' + N;
+      const PAIRS = {copper: ['inez', 'bo'], moss: ['sam', 'rio'], fern: ['liv', 'priya'], oak: ['ari', 'daniel']};
+      // Each page with the words it must show (the Status filter lists every status, so its options are left out).
+      const says = (route, name, words) => ({route: base + route, name, prepare: async page => {
+        const text = await page.evaluate(() => { const copy = document.getElementById('main').cloneNode(true); copy.querySelectorAll('select').forEach(x => x.remove()); return copy.textContent; });
+        for (const word of words) assert.ok(text.includes(word), name + ': missing "' + word + '"');
+        if (!words.some(word => /awaiting opponent/i.test(word))) assert.ok(!/awaiting opponent/i.test(text), name + ': nothing awaits the opponent');
+      }});
+      await R.advance('2026-11-06T18:00:00-08:00');
+      await R.event(E.lock);
+      for (const e of E.allDoors(PAIRS, 'r1', '2026-11-07')) await R.event(e);
+      await R.advance('2026-11-07T14:50:00-08:00');
+      await R.event(E.report('fern', 'liv', 'r1', 'fern', 'oak', [2, 1], '2026-11-07T15:00:00-08:00'));
+      await R.event(E.mossScore);
+      const first = ['Awaiting your report', '1 of 2 reports in'], counted = 'Not counted yet: 1 match awaiting your report, 1 match with 1 of 2 reports in, 4 scheduled matches.';
+      await R.visit('awaiting-own', [says('/event/matches', 'event-matches', first), says('/event/bracket', 'event-bracket', [...first, counted]), says('/event/standings', 'event-standings', [counted])]);
+      for (const e of E.allDoors(PAIRS, 'r2', '2026-11-14')) await R.event(e);
+      await R.advance('2026-11-14T14:50:00-08:00');
+      await R.dialog('awaiting-own', 'score-report-first', base + '/match/r2', async page => {
+        await page.selectOption('#score-home', '2');
+        await page.selectOption('#score-away', '0');
+        await tapButton(page, 'Review report');
+      }, {confirm: 'Send report', expect: ['Report Copper 2–0 Fern?', 'Pending until Fern reports the same score']});
+      assert.ok(report.writes.at(-1).flash.includes('Report sent: Copper 2–0 Fern (Awaiting opponent).'), report.writes.at(-1).flash);
+      await R.event(E.report('oak', 'ari', 'r2', 'oak', 'moss', [2, 0], '2026-11-14T15:00:00-08:00'));
+      await R.event(E.report('moss', 'sam', 'r2', 'oak', 'moss', [1, 2], '2026-11-14T15:05:00-08:00'));
+      for (const e of E.allDoors({copper: PAIRS.copper, oak: PAIRS.oak, moss: PAIRS.moss}, 'r3', '2026-11-21')) await R.event(e);
+      await R.advance('2026-11-21T14:50:00-08:00');
+      const six = ['Awaiting your report', 'Awaiting opponent', '1 of 2 reports in', 'Disputed', 'Reporting open', 'Not played'];
+      const all = 'Not counted yet: 1 match awaiting your report, 1 match awaiting opponent, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match.';
+      await R.visit('six-states', [says('/event/matches', 'event-matches', six), says('/event/bracket', 'event-bracket', [...six, all]), says('/event/standings', 'event-standings', [all]),
+        says('/event/matches?status=awaiting_own', 'event-matches-filtered', ['Displaying 1 - 1 of 1 match', 'Awaiting your report'])]);
+    }
+
     const bad = [...report.pages, ...report.dialogs].flatMap(row => Object.entries(row.viewports).filter(([, m]) => !m.ok)
       .map(([vp, m]) => `${row.run} ${row.state} ${row.route}${row.dialog ? ' dialog ' + row.dialog : ''} @${vp}: width ${m.scroll_width}` +
         (m.outside_count ? `, ${m.outside_count} outside (${m.outside.slice(0, 3).map(o => o.el + ' ' + o.left + '..' + o.right).join('; ')})` : '') +

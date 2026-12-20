@@ -83,8 +83,16 @@ function editionsGet(data, now, {edition_id}) {
       positions: ed.field.positions.map(p => ({position: p.position, seat: p.seat, team_id: p.team_id, team_name: S.team(data, p.team_id).name})),
       byes: ed.field.byes} : null,
     matches: ed.matches.map(m => ({match_id: m.match_id, round_id: m.round_id, start: P.roundOf(ed, m.round_id).start,
-      home_team: m.home.team_id, away_team: m.away.team_id, status: P.matchStatus(ed, m, now), result: m.result ? m.result.score : null}))
+      home_team: m.home.team_id, away_team: m.away.team_id, status: P.matchStatus(ed, m, now), own_reported: ownReported(m, mine),
+      result: m.result ? m.result.score : null}))
   }};
+}
+
+// Whether the captain's own team has reported a match, so a pending one says whose report is missing without a
+// match.get per match. Null for a match between other teams: which of them has reported stays between their captains.
+function ownReported(m, mine) {
+  const side = ['home', 'away'].find(s => mine.has(m[s].team_id));
+  return side ? !!P.latest(m, side) : null;
 }
 
 function eligibilityGet(data, now, {edition_id, player_id}, at) {

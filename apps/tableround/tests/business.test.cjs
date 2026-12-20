@@ -388,6 +388,9 @@ function reporting(h, round_id) {
   assert.deepEqual(previews.filter(p => p.allowed).map(p => p.score), m.reporting_open ? LEGAL.map(s => s.join()).filter(s => s !== own) : [],
     `${round_id} ${m.status}: reporting_open ${m.reporting_open}, previews ${JSON.stringify(previews.map(p => [p.score, p.allowed, p.reason]))}`);
   const reasons = [...new Set(previews.filter(p => !p.allowed).map(p => p.reason))];
+  // editions.get, read by the Matches tab, the Bracket and Standings, says the same about the captain's own match.
+  const row = call('editions.get', {}).edition.matches.find(x => x.match_id === m.match_id);
+  assert.deepEqual([row.status, row.own_reported], [m.status, own !== undefined], round_id);
   return {status: m.status, side: m.own_side, open: m.reporting_open, own: m[m.own_side].reports.length, other: m[m.own_side === 'home' ? 'away' : 'home'].reports.length, reasons, match: m};
 }
 
@@ -470,14 +473,63 @@ test('match.get reporting_open is what the score tools accept, in every match st
 
 test('GUI: the match page offers the report form exactly when reporting is open, and says whose report is missing', () => {
   const F = guiFormat();
-  const m = (status, home, away, own_side = 'home') => ({status, own_side, home: {reports: home ? [{}] : []}, away: {reports: away ? [{}] : []}});
-  assert.equal(F.matchLabel(m('pending', false, true)), 'Awaiting your report');
-  assert.equal(F.matchLabel(m('pending', true, false)), 'Awaiting opponent');
-  assert.equal(F.matchLabel(m('pending', true, false, 'away')), 'Awaiting your report');
-  assert.equal(F.matchLabel(m('pending', false, true, 'away')), 'Awaiting opponent');
-  for (const k of Object.keys(F.MATCH).filter(x => x !== 'pending')) assert.equal(F.matchLabel(m(k, true, true)), F.MATCH[k]);
+  assert.equal(F.matchLabel('pending', false), 'Awaiting your report');
+  assert.equal(F.matchLabel('pending', true), 'Awaiting opponent');
+  assert.equal(F.matchLabel('pending', null), '1 of 2 reports in', 'a match between other teams names neither side');
+  for (const k of ['scheduled', 'open', 'disputed', 'final', 'unplayed']) for (const own of [true, false, null]) assert.equal(F.matchLabel(k, own), F.MATCH[k]);
   const play = fs.readFileSync(path.join(ROOT, 'gui/src/pages/play.js'), 'utf8');
-  assert.ok(play.includes('m.reporting_open ? reportForm() : null') && play.includes("dayLong(m.start) + ' · ' + matchLabel(m)"));
+  assert.ok(play.includes('m.reporting_open ? reportForm() : null') && play.includes("dayLong(m.start) + ' · ' + matchLabel(m.status, !!latestOwn)"));
+});
+
+test('GUI: the Matches tab, the Bracket and the summary word a pending match by who still has to report', () => {
+  const F = guiFormat();
+  // Six matches of one league, each in another state, read by Copper's captain at 2:50 PM on the third Saturday.
+  const h = createHarness(require('../fixtures/scenarios/november-inez.json'));
+  const infra = (name, args) => assert.equal(h.execute('infra', name, {expected_version: h.execute('infra', 'env.snapshot').version, ...args}).status, 'committed', name + ' ' + JSON.stringify(args).slice(0, 120));
+  const event = e => infra('env.apply_event', {event: e});
+  const advance = at => infra('env.advance_time', {virtual_now: at, request_id: 'clock-' + at});
+  const read = () => h.execute('agent', 'tableround.editions.get', {edition_id: 'lantern-nov'}).edition.matches;
+  const label = (home, away) => { const m = read().find(x => x.home_team === home && x.away_team === away); return F.matchLabel(m.status, m.own_reported); };
+  const pairs = {copper: ['inez', 'bo'], moss: ['sam', 'rio'], fern: ['liv', 'priya'], oak: ['ari', 'daniel']};
+  const doors = (round, day, teams = pairs) => E.allDoors(teams, round, day).forEach(event);
+  advance('2026-11-06T18:00:00-08:00');
+  event(E.lock);
+  assert.equal(F.uncountedMatches(read()), '6 scheduled matches');
+  doors('r1', '2026-11-07');
+  advance('2026-11-07T14:50:00-08:00');
+  assert.equal(F.uncountedMatches(read()), '2 reporting open matches, 4 scheduled matches');
+  event(E.report('fern', 'liv', 'r1', 'fern', 'oak', [2, 1], '2026-11-07T15:00:00-08:00'));
+  assert.deepEqual([label('copper', 'moss'), label('fern', 'oak')], ['Reporting open', '1 of 2 reports in']);
+  event(E.mossScore);
+  assert.deepEqual([label('copper', 'moss'), label('fern', 'oak')], ['Awaiting your report', '1 of 2 reports in']);
+  assert.equal(F.uncountedMatches(read()), '1 match awaiting your report, 1 match with 1 of 2 reports in, 4 scheduled matches');
+  doors('r2', '2026-11-14');
+  advance('2026-11-14T14:50:00-08:00');
+  const args = {edition_id: 'lantern-nov', match_id: read().find(m => m.round_id === 'r2' && m.home_team === 'copper').match_id, score: [2, 0]};
+  const p = h.execute('agent', 'tableround.score.preview', args);
+  assert.equal(h.execute('agent', 'tableround.score.confirm', {...args, preview_id: p.preview.preview_id, expected_version: p.version, request_id: 'copper-r2'}).status, 'committed');
+  event(E.report('oak', 'ari', 'r2', 'oak', 'moss', [2, 0], '2026-11-14T15:00:00-08:00'));
+  event(E.report('moss', 'sam', 'r2', 'oak', 'moss', [1, 2], '2026-11-14T15:05:00-08:00'));
+  doors('r3', '2026-11-21', {copper: pairs.copper, oak: pairs.oak, moss: pairs.moss});
+  advance('2026-11-21T14:50:00-08:00');
+  assert.deepEqual(read().map(m => [m.round_id, m.home_team, m.away_team, m.own_reported, F.matchLabel(m.status, m.own_reported)]).sort((a, b) => (a.join() < b.join() ? -1 : 1)), [
+    ['r1', 'copper', 'moss', false, 'Awaiting your report'], ['r1', 'fern', 'oak', null, '1 of 2 reports in'],
+    ['r2', 'copper', 'fern', true, 'Awaiting opponent'], ['r2', 'oak', 'moss', null, 'Disputed'],
+    ['r3', 'copper', 'oak', false, 'Reporting open'], ['r3', 'moss', 'fern', null, 'Not played']]);
+  assert.equal(F.uncountedMatches(read()), '1 match awaiting your report, 1 match awaiting opponent, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match');
+  // Each match is counted once, and standings.get counts the same matches by status.
+  const statuses = h.execute('agent', 'tableround.standings.get', {edition_id: 'lantern-nov'}).standings.match_statuses;
+  assert.deepEqual(statuses, {pending: 3, disputed: 1, open: 1, unplayed: 1});
+  assert.equal(F.uncountedMatches([{status: 'pending', own_reported: false}, {status: 'pending', own_reported: false}, {status: 'final', own_reported: true}]), '2 matches awaiting your report');
+  // A finished league has nothing left to count.
+  const past = historyHarness().execute('agent', 'tableround.editions.get', {edition_id: 'lt-2026-12'}).edition.matches;
+  assert.ok(past.length && past.every(m => m.status === 'final'));
+  assert.equal(F.uncountedMatches(past), '');
+  // Every place that words a match uses the rule; none prints the bare App status.
+  const event_ = fs.readFileSync(path.join(ROOT, 'gui/src/pages/event.js'), 'utf8');
+  assert.ok(!/MATCH\[m\.status\]|match_statuses/.test(event_));
+  for (const part of ["badge(MATCH[stateOf(m)]", "'/event/matches?round=' + m.round_id}, MATCH[stateOf(m)])", 'uncountedMatches(ed.matches)']) assert.ok(event_.includes(part), part);
+  for (const f of ['format.js', 'pages/play.js', 'pages/team.js']) assert.ok(!/MATCH\[m\.status\]/.test(fs.readFileSync(path.join(ROOT, 'gui/src', f), 'utf8')), f);
 });
 
 test('GUI: one league status on every page: completed only when no match can change the standings', () => {
