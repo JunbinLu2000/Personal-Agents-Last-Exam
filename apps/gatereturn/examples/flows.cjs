@@ -71,7 +71,7 @@ async function verifyHeadphones(flow, scene) {
   const open = await flow.report(reportId);
   assert.deepEqual(open.revisions.map(row => row.desk_id), ['terminal', 'airline']);
   assert.deepEqual(open.latest_response.candidates.map(row => Object.keys(row).sort()),
-    Array(2).fill(['area', 'category', 'color', 'desk_id', 'found_date']));
+    Array(2).fill(['area', 'category', 'color', 'desk_id', 'found_date', 'held']));
   assert.deepEqual(open.latest_response.candidates[0], open.latest_response.candidates[1]);
   const {claim_id} = await flow.proof(reportId, scene.proof);
   await flow.event(review);

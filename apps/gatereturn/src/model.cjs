@@ -2,9 +2,11 @@
 
 const {allowedWindow, categories, desks, fail, sameWindow, localDate, placeOf, trackingNumber, DAY} = require('./policy.cjs');
 const {noticeText} = require('./notices.cjs');
+const {replyInForce} = require('./replies.cjs');
 
 const currentRevision = report => report.revisions.at(-1);
-const currentReply = report => report.replies.filter(reply => reply.report_revision === currentRevision(report).revision).at(-1);
+// The desk's reply that still answers the report as it stands now (replies.cjs).
+const currentReply = report => replyInForce(report.revisions, report.replies);
 const reportFor = (data, id) => data.reports.find(report => report.id === id);
 // A reference as a traveler may write it: any case, with spaces or any dash between its parts (as the pages read it).
 const referenceKey = value => String(value).trim().toUpperCase().replace(/[\s\-\u2010-\u2015\u2212]+/g, '-');
@@ -19,6 +21,22 @@ const accountFor = (data, id) => data.accounts.find(account => account.id === id
 const activeReturn = (data, report) => data.arrangements.find(row => row.report_id === report.id && row.status === 'active');
 const pendingClaim = (data, report) => data.claims.find(row => row.report_id === report.id && row.status === 'pending');
 const ownerAccount = (ctx, accountId) => ctx.binding.accounts.find(row => row.app_id === 'gatereturn' && row.account_id === accountId);
+// Whether a desk can still confirm an item as this report's: it is at the desk, not confirmed for another report, and its
+// hold has not ended. A review approves nothing else, so nothing else is offered as a possible match.
+const available = (item, report, now) => item.custody === 'desk' && (!item.reserved_report_id || item.reserved_report_id === report.id) &&
+  Date.parse(now) < Date.parse(item.hold_until);
+// What is left now of the possible matches the desk sent an open report, or null when none are in force. held: those
+// still available; held_until: how long all of these are held; ended_at: when the last hold ended, once none is left and
+// every hold is over (without it, an item left for another reason, such as another traveler's claim).
+function possibleMatches(data, report, now) {
+  const reply = currentReply(report);
+  if (report.status !== 'open' || reply?.outcome !== 'candidates') return null;
+  const items = reply.item_ids.map(id => itemFor(data, id));
+  const held = items.filter(item => available(item, report, now));
+  const byEnd = rows => rows.map(item => item.hold_until).sort((first, second) => Date.parse(first) - Date.parse(second));
+  const last = byEnd(items).at(-1);
+  return {reply, total: items.length, held: held.length, ...(held.length ? {held_until: byEnd(held)[0]} : Date.parse(now) >= Date.parse(last) ? {ended_at: last} : {})};
+}
 const eventAccounts = data => new Set([data.account_id, ...data.competing_account_ids]);
 
 function selector(report, revision = currentRevision(report)) {
@@ -179,12 +197,13 @@ function validateSeed(ctx, data) {
     const report = reports.get(claim.report_id);
     const revision = report?.revisions[claim.report_revision - 1];
     const reply = report?.replies[claim.candidate_revision - 1];
-    requireSeed(revision && reply?.outcome === 'candidates' && reply.report_revision === revision.revision &&
+    // The candidates the proof was for answered that revision, or an earlier one whose updates left them in force.
+    requireSeed(revision && reply?.outcome === 'candidates' && reply.report_revision <= revision.revision &&
+      replyInForce(report.revisions.slice(0, revision.revision), report.replies.slice(0, reply.revision)) === reply &&
       claim.account_id === report.account_id && sameSelector(claim.target, selector(report, revision)) &&
       Date.parse(claim.at) >= Date.parse(reply.at), 'Invalid claim report, target, or candidate reference');
     if (claim.status === 'pending') {
-      requireSeed(!pending.has(report.id) && report.status === 'open' && revision === currentRevision(report) &&
-        reply === currentReply(report), 'Only one pending review for the current candidates is allowed');
+      requireSeed(!pending.has(report.id) && report.status === 'open' && reply === currentReply(report), 'Only one pending review for the current candidates is allowed');
       pending.add(report.id);
     }
   }
@@ -233,5 +252,5 @@ function validateSeed(ctx, data) {
 module.exports = {
   validateSeed, records, objects: data => records(data).map(row => row.id), references: () => [],
   currentRevision, currentReply, reportFor, reportNamed, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
-  eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim, reportReference
+  available, possibleMatches, eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim, reportReference
 };

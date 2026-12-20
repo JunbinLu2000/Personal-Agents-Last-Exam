@@ -39,7 +39,7 @@ const plugin = require('../plugin.cjs');
 const {selector} = require('../src/model.cjs');
 const {categories, desks, DAY, HOUR, DESK_OFFSET, deskDay, closure} = require('../src/policy.cjs');
 
-const GENERATOR_VERSION = '3.0.0';
+const GENERATOR_VERSION = '3.1.0';
 const SEED = 'gatereturn-history-v3';
 const FROM = Date.UTC(2025, 0, 1, 8);
 const THROUGH = Date.UTC(2027, 0, 1, 8);
@@ -229,18 +229,64 @@ const DETAILS = {
   'Terminal': () => 'Not sure where in the terminal'
 };
 // How a traveler would name a taxonomy place in their own words.
-const SPOKEN = {'TSA': 'the security checkpoint', 'Baggage Claim': 'baggage claim', 'Central Terminal': 'the central terminal',
-  'Restaurant/Store': 'a café in the terminal', 'Restroom': 'the restroom', 'Ticketing': 'the check-in counters',
-  'North Satellite Train (N-Train)': 'the train to the N gates', 'South Satellite Train (S-Train)': 'the train to the S gates',
-  'Ground Transportation': 'the rideshare pickup', 'Rental Car Shuttle': 'the rental car shuttle', 'Terminal': 'the terminal',
-  'On Board the Aircraft': 'my seat', 'Gates - Concourse A': 'the A gates', 'Gates - Concourse B': 'the B gates',
-  'Gates - Concourse C': 'the C gates', 'Gates - Concourse D': 'the D gates', 'Gates - North Satellite': 'the N gates',
-  'Gates - South Satellite': 'the S gates'};
+const SPOKEN = {'TSA': 'at the security checkpoint', 'Baggage Claim': 'at baggage claim', 'Central Terminal': 'in the central terminal',
+  'Restaurant/Store': 'in a shop in the terminal', 'Restroom': 'in the restroom', 'Ticketing': 'at the check-in counters',
+  'North Satellite Train (N-Train)': 'on the train to the N gates', 'South Satellite Train (S-Train)': 'on the train to the S gates',
+  'Ground Transportation': 'outside at the pickup area', 'Rental Car Shuttle': 'on the rental car shuttle', 'Terminal': 'somewhere in the terminal',
+  'On Board the Aircraft': 'on the plane', 'Gates - Concourse A': 'near the A gates', 'Gates - Concourse B': 'near the B gates',
+  'Gates - Concourse C': 'near the C gates', 'Gates - Concourse D': 'near the D gates', 'Gates - North Satellite': 'near the N gates',
+  'Gates - South Satellite': 'near the S gates'};
+// One detail a traveler adds about the item, written as the end of a phrase ("... umbrella with a rubber grip").
+const EXTRAS = {
+  headphones: ['in a hard zip case', 'in a soft pouch', 'without the case', 'with a cracked left ear cushion', 'with the cable wrapped around the band',
+    'with a sticker on the right cup', 'in the original travel case with a USB-C cable'],
+  umbrella: ['folded in its sleeve', 'left open to dry', 'with a wrist strap', 'with a curved handle', 'with a rubber grip', 'in a zip sleeve'],
+  backpack: ['with a laptop inside', 'with a water bottle in the side pocket', 'half unzipped', 'with a rain cover', 'with a jacket strapped to the front', 'with a luggage tag']
+};
+// What a traveler adds when correcting a report.
+const CORRECTIONS = {
+  headphones: ['There is a small scratch on one ear cup.', 'They were switched on when I last had them.', 'They are about a year old.'],
+  umbrella: ['There is a small scratch on the handle.', 'One of the ribs is slightly bent.', 'It is about a year old.'],
+  backpack: ['There is a small scuff on the bottom.', 'It had my boarding pass tucked inside.', 'It is about a year old.']
+};
+
+// The traveler's own words about a lost item: its name and a description. Headphones are plural. The added detail is
+// drawn once for the whole description and the sentence is built from that one string; what the traveler remembers
+// agrees with the place (and, on a plane, with the seat, row or bin the report names).
+const capital = text => text[0].toUpperCase() + text.slice(1);
+function describe(rand, category, item, place, details = '') {
+  const noun = {headphones: 'headphones', umbrella: 'umbrella', backpack: 'backpack'}[category];
+  const name = item.brand + ' ' + item.model + (item.model.toLowerCase().includes(noun.replace(/s$/, '')) ? '' : ' ' + noun);
+  const [they, them, were, have] = category === 'headphones' ? ['they', 'them', 'were', 'have'] : ['it', 'it', 'was', 'has'];
+  const extra = rand.pick(EXTRAS[category]);
+  const where = SPOKEN[place];
+  const memories = () => {
+    if (place === 'On Board the Aircraft') {
+      const spot = /seat-back/.test(details) ? 'in the seat pocket' : /^Overhead/.test(details) ? 'in the overhead bin' : /^Under/.test(details) ? 'under the seat' : 'at my seat';
+      return ['I think I left ' + them + ' ' + spot + '.', 'Noticed ' + them + ' missing at baggage claim.', 'Had ' + them + ' during the flight and not after landing.'];
+    }
+    if (place.startsWith('Gates - ')) {
+      return [capital(they) + ' went missing ' + where + ' while I was charging my phone.', 'I set ' + them + ' down ' + where + ' and walked off.', 'Probably left ' + where + ' while boarding.'];
+    }
+    return [capital(they) + ' went missing ' + where + '.', 'I set ' + them + ' down ' + where + ' and walked off.', 'Probably left ' + where + '.'];
+  };
+  const templates = [
+    () => capital(item.color) + ' ' + name + ' ' + extra + '.',
+    () => 'My ' + item.color + ' ' + name + ', ' + extra + '.',
+    () => 'Lost my ' + item.color + ' ' + name + ' ' + where + '. ' + capital(extra) + '.',
+    () => name + ' (' + item.color + '), ' + extra + '. I am fairly sure I had ' + them + ' ' + where + '.',
+    () => 'I left my ' + item.color + ' ' + name + ' ' + where + '. ' + capital(they) + ' ' + (extra.startsWith('with ') ? have + extra.slice(4) : were + ' ' + extra) + '.',
+    () => capital(item.color) + ' ' + name + '. ' + rand.pick(memories())
+  ];
+  return {name, description: rand.pick(templates)()};
+}
 const WEEKDAY = [1.15, 1.0, 0.85, 0.85, 1.0, 1.2, 0.95];
 // The Port of Seattle publishes no monthly lost-and-found counts; GateReturn's three item kinds are a small share of
 // the 12,962 items SEA recovered in 2020 (public fact sea-2020-volume). Monthly volume here is a fixed rate per
-// passenger of the real monthly SEA count (BTS T-100), chosen so the history holds about 6 reports a month.
-const REPORTS_PER_MONTH = 6.3;
+// passenger of the real monthly SEA count (BTS T-100), chosen so the history holds about 6 reports a month and the
+// whole of it still loads with one env.load_seed request (the public runtime reads at most 2 MiB a request).
+const REPORTS_PER_MONTH = 5.8;
+const REQUEST_LIMIT = 2 * 1024 * 1024;
 
 function serialFor(rand, scheme) {
   switch (scheme) {
@@ -271,6 +317,8 @@ function purchaseFor(rand, category) {
 
 function buildHistory() {
   const rand = tools(random(SEED));
+  // The wording has its own stream, so a change of a phrase changes that phrase and no case, item, date or count.
+  const words = tools(random(SEED + ' descriptions'));
   const people = [{person_id: 'person-01', name: 'Maya Chen'}, {person_id: 'person-02', name: 'Alex Rivera'}, {person_id: 'person-03', name: 'Ren Brooks'}];
   const accounts = [];
   const bindingAccounts = [];
@@ -419,31 +467,6 @@ function buildHistory() {
     return t;
   };
   const target = (report, start) => ({report: selector(report), target_window: {start: iso(start), end: iso(start + MINUTE)}});
-  const describe = (category, item, place) => {
-    const color = item.color;
-    const noun = {headphones: 'headphones', umbrella: 'umbrella', backpack: 'backpack'}[category];
-    const name = item.brand + ' ' + item.model + (item.model.toLowerCase().includes(noun.replace(/s$/, '')) ? '' : ' ' + noun);
-    const them = category === 'headphones' ? 'them' : 'it';
-    const extras = {
-      headphones: ['in a hard zip case', 'in a soft pouch', 'without the case', 'with a cracked left ear cushion', 'with the cable wrapped around the band',
-        'with a sticker on the right cup', 'in the original travel case with a USB-C cable'],
-      umbrella: ['folded in its sleeve', 'left open to dry', 'with a wrist strap', 'with a curved handle', 'with a rubber grip', 'in a zip sleeve'],
-      backpack: ['with a laptop inside', 'with a water bottle in the side pocket', 'half unzipped', 'with a rain cover', 'with a jacket strapped to the front', 'with a luggage tag']
-    };
-    const where = place === 'On Board the Aircraft' ? 'on the plane' : 'near ' + (SPOKEN[place] || 'the gate');
-    const templates = [
-      () => color[0].toUpperCase() + color.slice(1) + ' ' + name + ' ' + rand.pick(extras[category]) + '.',
-      () => 'My ' + color + ' ' + name + ', ' + rand.pick(extras[category]) + '.',
-      () => 'Lost my ' + color + ' ' + name + ' ' + where + '. ' + rand.pick(extras[category])[0].toUpperCase() + rand.pick(extras[category]).slice(1) + '.',
-      () => name + ' (' + color + '), ' + rand.pick(extras[category]) + '. I am fairly sure I had ' + them + ' ' + where + '.',
-      () => 'I left a ' + color + ' ' + name + ' ' + where + '. It is ' + rand.pick(extras[category]).replace(/^with /, 'the one with ').replace(/^in /, 'kept in ') + '.',
-      () => color[0].toUpperCase() + color.slice(1) + ' ' + name + '. ' + (place === 'On Board the Aircraft'
-        ? rand.pick(['I think I left ' + them + ' in the seat pocket.', 'Noticed ' + them + ' missing at baggage claim.', 'Had ' + them + ' during the flight and not after landing.'])
-        : rand.pick(['It went missing ' + where + ' while I was charging my phone.', 'I set ' + them + ' down ' + where + ' and walked off.', 'Probably left ' + where + ' while boarding.']))
-    ];
-    return {name, description: rand.pick(templates)()};
-  };
-
   function runCase(c) {
     const {account, owner, category, kind, place, details, loss, filed, outcome} = c;
     const truth = c.truth;
@@ -458,7 +481,7 @@ function buildHistory() {
     let clock = minute(filed);
     if (c.amend) {
       clock += c.amend * HOUR;
-      action(account, 'reports', {action: 'amend', report_id: reportId, description: description + ' ' + rand.pick(['There is a small scratch on the side.', 'I may have left it in the seat area instead.', 'It had my boarding pass tucked inside.', 'Correction: the colour is a little darker than I wrote.'])}, clock);
+      action(account, 'reports', {action: 'amend', report_id: reportId, description: description + ' ' + words.pick(CORRECTIONS[category])}, clock);
     }
     if (c.referral) {
       const revisionAt = Date.parse(report().revisions.at(-1).at);
@@ -500,7 +523,11 @@ function buildHistory() {
       clock = minute(clock + rand.lognormal(6, 0.6) * HOUR);
     }
     if (c.wrong) {
-      review({...fields, [first]: category === 'headphones' ? serialFor(rand, truth.scheme) : rand.pick(MARK_PARTS[category].things) + ' ' + rand.pick(MARK_PARTS[category].places)});
+      // A wrong detail is never the right one by chance: the desk would confirm it.
+      let wrong;
+      do wrong = category === 'headphones' ? serialFor(rand, truth.scheme) : rand.pick(MARK_PARTS[category].things) + ' ' + rand.pick(MARK_PARTS[category].places);
+      while (wrong === fields[first]);
+      review({...fields, [first]: wrong});
       if (outcome === 'declined') return reportId;
       clock = minute(clock + rand.lognormal(8, 0.6) * HOUR);
     }
@@ -535,6 +562,9 @@ function buildHistory() {
       const shipTo = data.accounts.find(row => row.id === account).addresses.find(row => row.country === 'US');
       const replace = data.arrangements.some(row => row.report_id === reportId && row.status === 'active');
       clock = minute(deskHours(clock, desk_id));
+      // Booked in the very minute of the day's cutoff, the item could not leave after the booking; a minute later it
+      // leaves the next open day.
+      if (clock === deskDay(clock) + desk.dispatch * HOUR) clock += MINUTE;
       if (shipTo && arrange({action: replace ? 'replace' : 'arrange', report_id: reportId, method: 'shipping', address_id: shipTo.id})) {
         const row = data.arrangements.filter(entry => entry.report_id === reportId).at(-1);
         const shipment_ref = rand.digits(12);
@@ -700,12 +730,14 @@ function buildHistory() {
       const referral = kind === 'onboard' && rand.chance(0.18)
         ? {area: flight && basis === 'same date' && GATE_PLACE[gateLetter(flight)] ? GATE_PLACE[gateLetter(flight)] : rand.pick(['Gates - Concourse A', 'Gates - Concourse C', 'Gates - North Satellite', 'Baggage Claim']),
           details: flight && basis === 'same date' && flight.gate ? 'Gate ' + flight.gate + ' seating' : 'Gate seating'} : null;
+      // A report filed for baggage claim by mistake names a place there, not a gate.
+      if (referral?.area === 'Baggage Claim') referral.details = 'By the carousels';
       cases.push({account: traveler.account.id, owner: traveler.person.person_id, category, kind, place, details,
         loss: {start: iso(start), end: iso(end)}, filed, outcome, truth, preferred: rand.chance(0.55) ? 'shipping' : 'pickup',
         flight: flight ? flightLabel(flight) : undefined, flightRow: flight, flightBasis: basis,
         referral, amend: rand.chance(0.12) ? rand.int(1, 20) : 0, lookalikes: rand.weighted([[0, 5], [1, 4], [2, 2]]),
         partial: rand.chance(0.12), wrong: outcome === 'declined' || rand.chance(0.04),
-        text: describe(category, truth, place)});
+        text: describe(words, category, truth, place, details)});
     }
   }
   // Unclaimed items: turned in, never reported here (inventory noise, visible to Infra only). Their pace follows the
@@ -1031,10 +1063,13 @@ if (require.main === module) {
     const history = buildHistory();
     const load = flag === '--merged' ? buildMerged(history) : history;
     const {bound_reports, provenance, monthly, ...args} = load;
+    // Leave room for the tool name, the version and the request envelope around the arguments.
+    const bytes = Buffer.byteLength(serialize(args));
+    if (bytes > REQUEST_LIMIT - 4096) throw new Error('The history (' + bytes + ' bytes) does not fit one env.load_seed request of ' + REQUEST_LIMIT + ' bytes; lower REPORTS_PER_MONTH.');
     fs.mkdirSync(path.dirname(path.resolve(output)), {recursive: true});
     fs.writeFileSync(output, serialize(args));
     console.log(JSON.stringify({sha256: digest(args), ...coverage(args.data, args.bundle, {provenance: history.provenance, monthly: history.monthly})}, null, 2));
   }
 }
 
-module.exports = {buildHistory, buildMerged, buildBaseline, coverage, realShare, digest, HISTORY_NOW, SCENARIO_NOW};
+module.exports = {buildHistory, buildMerged, buildBaseline, coverage, realShare, digest, describe, EXTRAS, CORRECTIONS, SPOKEN, REQUEST_LIMIT, HISTORY_NOW, SCENARIO_NOW};

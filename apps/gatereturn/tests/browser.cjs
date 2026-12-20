@@ -28,6 +28,10 @@ const registry = path.join(appRoot, 'registry.json');
 const viewport = {width: 1280, height: 900};
 const at = (date, hm) => '2027-02-' + date + 'T' + hm + ':00-08:00';
 const win = (startAt, endAt) => ({start: startAt, end: endAt});
+// A time as the pages write it, in desk time (UTC-08:00): "Wed, Jun 3, 2026, 4:49 PM"; without the clock, its day.
+const deskDay = value => { const d = new Date(Date.parse(value) - 8 * 3600000); const part = options => d.toLocaleString('en-US', {...options, timeZone: 'UTC'});
+  return part({weekday: 'short'}) + ', ' + part({month: 'short'}) + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); };
+const deskWhen = value => deskDay(value) + ', ' + new Date(Date.parse(value) - 8 * 3600000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: 'UTC'}).replace(/\s/, ' ');
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 // Package digest over every file except evidence/: identifies exactly which pages were exercised.
@@ -1568,28 +1572,31 @@ async function main() {
     const panelText = () => S.evaluate(() => document.querySelector('.next').innerText.replace(/\s+/g, ' '));
     const rowOf = reference => S.evaluate(ref => { const li = [...document.querySelectorAll('.report-row')].find(row => row.innerText.includes(ref)); return li && {badge: li.querySelector('.badge').innerText, updated: li.querySelector('.report-side .meta').innerText}; }, reference);
 
-    // Must fix 2: the past report withdrawn on Mon, Jun 15, 2026 and last edited on Fri, May 15.
+    // Must fix 2: the past report, withdrawn weeks after its last edit (both times as the seed holds them).
     const pastWithdrawn = (await E.independent('reports.list', {status: ['withdrawn'], limit: 100})).reports[0];
+    const pastSeed = require('../fixtures/minimal.json').reports.find(row => row.status === 'withdrawn');
+    const [editedAt, withdrawnAt] = [pastSeed.revisions.at(-1).at, pastSeed.withdrawn_at];
+    assert.ok(pastSeed.revisions.length > 1 && deskDay(editedAt) !== deskDay(withdrawnAt));
     await E.go('/reports/' + pastWithdrawn.reference);
     const pastPanel = await panelText();
     const pastDetails = {panel: pastPanel, details_last_changed: await fact('Details last changed'), history: await S.evaluate(() => document.querySelector('.timeline li').innerText.replace(/\s+/g, ' '))};
-    assert.equal(pastPanel, 'Report withdrawn You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.');
-    assert.equal(pastDetails.details_last_changed, 'Fri, May 15, 2026, 6:20 PM');
-    assert.match(pastDetails.history, /^Mon, Jun 15, 2026, 2:27 PM Report GR-260514-3847 withdrawn/);
+    assert.equal(pastPanel, 'Report withdrawn You withdrew this report on ' + deskWhen(withdrawnAt) + '.');
+    assert.equal(pastDetails.details_last_changed, deskWhen(editedAt));
+    assert.ok(pastDetails.history.startsWith(deskWhen(withdrawnAt) + ' Report ' + pastWithdrawn.reference + ' withdrawn'), pastDetails.history);
     const pastReport = (await E.independent('reports.get', {report_id: pastWithdrawn.reference})).report;
-    await E.step('W4', 'outcome', 'withdrawn-past', 'Fresh run: open the past report ' + pastWithdrawn.reference + ', last edited on Fri, May 15 and withdrawn on Mon, Jun 15, 2026.',
-      'The panel gives the withdrawal, "Mon, Jun 15, 2026, 2:27 PM", as the History does; Report details name the edit "Details last changed" (Fri, May 15, 2026, 6:20 PM). reports.get returns withdrawn_at (MCP column).',
-      {expect: ['You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.', 'Details last changed'], absent: ['Last updated', 'You withdrew this report on Fri, May 15'],
+    await E.step('W4', 'outcome', 'withdrawn-past', 'Fresh run: open the past report ' + pastWithdrawn.reference + ', last edited on ' + deskDay(editedAt) + ' and withdrawn on ' + deskDay(withdrawnAt) + '.',
+      'The panel gives the withdrawal, "' + deskWhen(withdrawnAt) + '", as the History does; Report details name the edit "Details last changed" (' + deskWhen(editedAt) + '). reports.get returns withdrawn_at (MCP column).',
+      {expect: ['You withdrew this report on ' + deskWhen(withdrawnAt) + '.', 'Details last changed'], absent: ['Last updated', 'You withdrew this report on ' + deskDay(editedAt)],
         mcp: async () => ({withdrawn_at: pastReport.withdrawn_at, last_revision_at: pastReport.revisions.at(-1).at, updated_at: pastReport.updated_at, page: pastDetails})});
     await E.go('/notices?report=' + pastWithdrawn.reference);
     const pastNotice = (await e.noticesShown())[0];
-    assert.deepEqual([pastNotice.title, pastNotice.shown], ['Report ' + pastWithdrawn.reference + ' withdrawn', 'Mon, Jun 15, 2026, 2:27 PM']);
+    assert.deepEqual([pastNotice.title, pastNotice.shown], ['Report ' + pastWithdrawn.reference + ' withdrawn', deskWhen(withdrawnAt)]);
     await E.go('/reports?show=closed');
     const pastRow = await rowOf(pastWithdrawn.reference);
-    assert.deepEqual(pastRow, {badge: 'Withdrawn', updated: 'Updated Mon, Jun 15, 2026'});
+    assert.deepEqual(pastRow, {badge: 'Withdrawn', updated: 'Updated ' + deskDay(withdrawnAt)});
     await E.step('W4', 'outcome', 'withdrawn-past-list', 'Open Notices for that report, then My reports, Closed.',
-      'The row says "Withdrawn" and "Updated Mon, Jun 15, 2026"; the notice (MCP column) has the same time as the panel.',
-      {expect: ['Withdrawn', 'Updated Mon, Jun 15, 2026'], mcp: async () => ({notice: [pastNotice.shown, pastNotice.title], row: pastRow})});
+      'The row says "Withdrawn" and "Updated ' + deskDay(withdrawnAt) + '"; the notice (MCP column) has the same time as the panel.',
+      {expect: ['Withdrawn', 'Updated ' + deskDay(withdrawnAt)], mcp: async () => ({notice: [pastNotice.shown, pastNotice.title], row: pastRow})});
 
     // Must fix 3: the same report by its reference and by its report_id, in every tool that takes report_id.
     const bose = (await E.independent('reports.list', {status: ['closed'], limit: 100})).reports.find(row => row.item?.brand === 'Bose');
@@ -1600,7 +1607,7 @@ async function main() {
     const closedAnswer = await e.write('reports.preview', {action: 'withdraw', report_id: bose.reference});
     assert.equal(closedAnswer.status, 'report_unavailable');
     const strangers = {};
-    for (const [label, name] of [['unknown', 'GR-260422-5421'], ['last four digits', bose.reference.slice(-4)], ['record ID of no report', 'report-9999']]) {
+    for (const [label, name] of [['unknown', 'GR-' + bose.reference.slice(3, 9) + '-0000'], ['last four digits', bose.reference.slice(-4)], ['record ID of no report', 'report-9999']]) {
       const answers = [await E.independent('reports.get', {report_id: name}), await E.independent('notices.list', {report_id: name}), await e.write('reports.preview', {action: 'withdraw', report_id: name}),
         await e.write('claims.preview', {report_id: name, proof: {serial_number: 'x'}}), await e.write('returns.preview', {action: 'cancel', report_id: name})];
       assert.ok(answers.every(row => row.status === 'not_available' && row.message === answers[0].message), JSON.stringify(answers));
@@ -1684,7 +1691,7 @@ async function main() {
     for (const route of ['/notices', '/notices?report=' + totes.reference, '/reports/' + totes.reference, '/reports?show=all', '/reports/' + pastWithdrawn.reference]) { await E.go(route); phoneWidths[route] = await e.fits(); }
     await E.step('W4', 'outcome', 'withdrawn-past-390', 'Resize the browser to 390 x 844; open Notices, Notices for the umbrella, its report, My reports (All) and the withdrawn report ' + pastWithdrawn.reference + '.',
       'The withdrawn report at phone width with the same two dates; none of the five pages scrolls sideways (MCP column: page widths).',
-      {expect: ['You withdrew this report on Mon, Jun 15, 2026, 2:27 PM.', 'Details last changed'], mcp: async () => ({page_widths: phoneWidths})});
+      {expect: ['You withdrew this report on ' + deskWhen(withdrawnAt) + '.', 'Details last changed'], mcp: async () => ({page_widths: phoneWidths})});
     await S.setViewportSize(viewport);
 
     // The changed pickup is missed too: a second notice of its own. Then a shipment that does not leave on its day.
@@ -1731,6 +1738,227 @@ async function main() {
       'The report is "Hold ended" ("held your item until Wed, Mar 3, 2027, 1:00 PM"); its History lists both notices; nothing scrolls sideways.',
       {expect: ['The hold has ended', 'held your item until Wed, Mar 3, 2027, 1:00 PM', 'Hold ended for ' + held6.reference, 'Action needed for ' + held6.reference], absent: ['Fix your return'],
         mcp: async () => ({page_width: heldWidth, status: (await K.independent('reports.get', {report_id: held6.reference})).report.status})});
+
+    // ===================================================================== runs G and H: the points of the 2026-12-20 review
+    // Must fix 1 (comment 7883462619): an update dropped the desk's referral and possible matches without a word.
+    const G = await open('gatereturn-walkthrough-7');
+    const g = helpers(G);
+    const W = G.page;
+    await G.settle();
+    const wide = session => session.page.evaluate(() => document.querySelector('.next').innerText.replace(/\s+/g, ' '));
+    const reviewed = session => session.page.evaluate(() => ({warning: document.querySelector('dialog .notice-warn')?.innerText || null,
+      rows: Object.fromEntries([...document.querySelectorAll('dialog dt')].map(dt => [dt.innerText, dt.nextElementSibling.innerText]))}));
+    const stands = async (session, id) => {
+      const {report: now} = await session.independent('reports.get', {report_id: id});
+      const row = (await session.independent('reports.list', {limit: 100})).reports.find(entry => entry.report_id === id);
+      return {revision: now.revision, desk_id: now.desk_id, place: now.location.area, desk_reply: [now.desk_reply || null, row.desk_reply || null], referral_needed: now.referral_needed || null,
+        latest_response: now.latest_response && {outcome: now.latest_response.outcome, report_revision: now.latest_response.report_revision,
+          ...(now.latest_response.candidates ? {held: now.latest_response.candidates.map(entry => entry.held), candidates_held: now.latest_response.candidates_held,
+            held_until: now.latest_response.held_until || null, holds_ended_at: now.latest_response.holds_ended_at || null} : {})}, claims: now.claims.map(entry => entry.status)};
+    };
+    const listed = (session, reference) => session.page.evaluate(ref => { const li = [...document.querySelectorAll('.report-row')].find(entry => entry.innerText.includes(ref));
+      return {badge: li.querySelector('.badge').innerText, button: li.querySelector('.button').innerText}; }, reference);
+    const H7 = scenarios['headphones-shipping'];
+    const sony = (await g.confirm('reports', {action: 'file', category: 'headphones', location: H7.location, loss_window: H7.loss_window, description: H7.description,
+      item: {name: 'Sony WH-1000XM5 headphones', brand: 'Sony', model: 'WH-1000XM5', color: 'Black'}, flight: 'AS 1187', preferred_return: 'shipping'})).report;
+    await g.infraEvent(H7.events.referral);
+    await G.go('/reports/' + sony.reference);
+    assert.match(await wide(G), /^Airport Lost and Found referred your report .*Transfer to Airline Cabin Property$/);
+    await G.click('link', 'Update report');
+    await W.fill('#f-description', H7.description.replace('small scuff', 'tiny scuff'));
+    await W.getByRole('button', {name: 'Review changes'}).click();
+    await G.dialog().waitFor();
+    const keptReview = await reviewed(G);
+    assert.deepEqual([keptReview.warning, keptReview.rows['Stays in force']], [null, 'The referral to Airline Cabin Property']);
+    await G.step('W1', 'review', 'update-referral-review', 'Fresh run: file the headphones-shipping report; Infra applies terminal-referral; open the report, press "Update report", change "small scuff" to "tiny scuff" and press "Review changes".',
+      'The review says what stays in force: "The referral to Airline Cabin Property". There is no warning, because the place the desk answered about is the same.',
+      {expect: ['Review your changes', 'Stays in force', 'The referral to Airline Cabin Property'], absent: ['Saving ends'], mcp: async () => ({review: keptReview})});
+    await G.confirmDialog('Save changes');
+    const afterWord = await stands(G, sony.report_id);
+    assert.deepEqual([afterWord.revision, afterWord.desk_reply, afterWord.latest_response.outcome], [2, ['referral', 'referral'], 'referral']);
+    await G.step('W1', 'confirmation', 'update-referral-kept', 'Press "Save changes".',
+      'The report still says "Airport Lost and Found referred your report" with "Transfer to Airline Cabin Property"; it is not back to "Searching". reports.get and reports.list give the same referral, now at revision 2 of the report (MCP column).',
+      {expect: ['The referral still stands', 'referred your report', 'Transfer to Airline Cabin Property', 'Transfer needed'], absent: ['Searching', 'Waiting for a referral'], mcp: () => stands(G, sony.report_id)});
+
+    // A change that does end the referral is announced first; "Back" saves nothing.
+    await G.click('link', 'Update report');
+    await W.selectOption('#f-place', 'Baggage Claim');
+    await W.fill('#f-details', 'Carousel 4');
+    await W.getByRole('button', {name: 'Review changes'}).click();
+    await G.dialog().waitFor();
+    const endsReview = await reviewed(G);
+    assert.match(endsReview.warning, /^Saving ends the referral to Airline Cabin Property: Airport Lost and Found handles the place you chose/);
+    await G.step('W1', 'review', 'update-referral-ends-warning', 'Press "Update report", choose "Baggage Claim" (a place Airport Lost and Found handles itself) and press "Review changes".',
+      'The review warns before anything is saved that saving ends the referral, and why. The same sentence is in the terms of reports.preview over MCP.',
+      {expect: ['Saving ends the referral to Airline Cabin Property'], absent: ['Stays in force'], screen: true, mcp: async () => ({review: endsReview})});
+    await G.dialog().getByRole('button', {name: 'Back', exact: true}).click();
+    await W.waitForFunction(() => !document.querySelector('dialog[open]'));
+    assert.deepEqual(await stands(G, sony.report_id), afterWord);
+    await W.selectOption('#f-place', 'On Board the Aircraft');
+    await W.fill('#f-details', H7.later_location.details);
+    await W.getByRole('button', {name: 'Review changes'}).click();
+    await G.dialog().waitFor();
+    assert.deepEqual([(await reviewed(G)).warning, (await reviewed(G)).rows['Stays in force']], [null, 'The referral to Airline Cabin Property']);
+    await G.confirmDialog('Save changes');
+    const onBoard = await stands(G, sony.report_id);
+    assert.deepEqual([onBoard.place, onBoard.desk_reply[0], onBoard.referral_needed], ['On Board the Aircraft', 'referral', null]);
+    await G.step('W1', 'confirmation', 'update-on-board-referral-kept', 'Press "Back", choose "On Board the Aircraft" instead, press "Review changes" and "Save changes".',
+      'The desk has already referred the report to the desk that serves this place: the transfer is offered at once, and the report does not wait for a second referral.',
+      {expect: ['referred your report', 'Transfer to Airline Cabin Property', 'On board the aircraft'], absent: ['Waiting for a referral', 'Referral pending'], mcp: () => stands(G, sony.report_id)});
+    await G.advance(at('05', '09:00'));
+    await G.go('/notices?report=' + sony.reference);
+    const quiet = await g.noticesShown();
+    assert.deepEqual(quiet.filter(row => /update on /i.test(row.title)), []);
+    await G.step('W4', 'outcome', 'referral-updates-silent', 'Infra advances the clock to Fri, Feb 5, 9:00 AM (day 3); open Notices for the report.',
+      'No "Day 3 update" from the desk that referred the report. The referral and both updates are in the list, and each update says that the referral still stands.',
+      {expect: ['Airport Lost and Found referred report ' + sony.reference, 'The referral to Airline Cabin Property still stands'], absent: ['Day 3 update', 'has not matched'],
+        mcp: async () => ({gui_rows: quiet.map(row => [row.shown, row.title]), mcp_rows: (await G.independent('notices.list', {report_id: sony.reference, order: 'newest', limit: 100})).notices.map(row => [row.at, row.type])})});
+    await G.go('/reports/' + sony.reference);
+    await G.click('link', 'Transfer to Airline Cabin Property');
+    assert.deepEqual(await W.evaluate(() => [document.querySelector('#f-place').value, document.querySelector('#f-details').value]), ['On Board the Aircraft', H7.later_location.details]);
+    await W.getByRole('button', {name: 'Review transfer'}).click();
+    await G.dialog().waitFor();
+    await G.confirmDialog('Transfer report');
+    const movedOn = await stands(G, sony.report_id);
+    assert.deepEqual([movedOn.desk_id, movedOn.revision, movedOn.latest_response], ['airline', 4, null]);
+    await G.step('W1', 'confirmation', 'update-then-transferred', 'Open the report, press "Transfer to Airline Cabin Property" (the form starts from the place and seat of the update), "Review transfer", "Transfer report".',
+      'The transfer goes through after two updates. Airline Cabin Property now has the report.', {expect: ['Report moved.', 'Airline Cabin Property'], mcp: () => stands(G, sony.report_id)});
+
+    // Possible matches: an update over MCP keeps them on the open page; a change of the category is announced.
+    await g.infraEvent({event_id: 'g-airline-candidates', at: at('05', '09:30'), operation: 'gatereturn.desk_replied', payload: {report: {account_id: 'gate-maya', desk_id: 'airline', category: 'headphones', loss_window: H7.loss_window},
+      target_window: win(at('05', '09:00'), at('05', '09:30')), outcome: 'candidates', item_ids: ['item-08']}});
+    await G.waitFor('A possible match');
+    const beforeMcp = await stands(G, sony.report_id);
+    await g.confirm('reports', {action: 'amend', report_id: sony.reference, description: 'Black Sony WH-1000XM5 over-ear headphones in a gray zip case; tiny scuff on the left ear cup; Maya on the case.'});
+    await G.waitFor('Maya on the case');
+    const afterMcp = await stands(G, sony.report_id);
+    assert.deepEqual(afterMcp.latest_response, beforeMcp.latest_response);
+    await G.step('W2', 'outcome', 'mcp-update-keeps-match', 'Infra applies a reply of Airline Cabin Property with one possible match; with the report open, change its description over the separate Agent connection.',
+      'The open page shows the new description by itself and still offers the possible match, with the time until which the desk holds it.',
+      {expect: ['A possible match', 'is holding an item that could be yours until Thu, Mar 4, 7:55 AM', 'Review matches and send proof', 'Maya on the case'], absent: ['Searching'], mcp: async () => ({before: beforeMcp, after: afterMcp})});
+    await W.setViewportSize(phoneSize);
+    await G.click('link', 'Update report');
+    await W.selectOption('#f-category', 'backpack');
+    await W.getByRole('button', {name: 'Review changes'}).click();
+    await G.dialog().waitFor();
+    const categoryReview = await reviewed(G);
+    assert.equal(categoryReview.warning, 'You changed the category, so saving ends the possible match from Airline Cabin Property. You can send proof again only if it finds a new match.');
+    const overMcp = await g.write('reports.preview', {action: 'amend', report_id: sony.reference, category: 'backpack'});
+    assert.equal(overMcp.terms.warning, categoryReview.warning);
+    // The warning is what the traveler sees first: the dialog opens at its top, on a small screen too.
+    const inView = await W.evaluate(() => { const box = document.querySelector('dialog .notice-warn').getBoundingClientRect(); return box.top >= 0 && box.bottom <= window.innerHeight; });
+    assert.ok(inView, 'the warning is scrolled out of sight at 390 x 844');
+    await G.step('W2', 'review', 'update-match-ends-warning-390', 'Resize the browser to 390 x 844, press "Update report", choose another category and press "Review changes"; send the same reports.preview over MCP.',
+      'The review warns that saving ends the possible match, and which change does it. The MCP preview carries the same sentence and current_reply.kept: false. Nothing is saved.',
+      {expect: ['You changed the category, so saving ends the possible match from Airline Cabin Property'], screen: true,
+        mcp: async () => ({review: categoryReview, preview_terms: {current_reply: overMcp.terms.current_reply, warning: overMcp.terms.warning}, page_width: await g.fits(), warning_in_view: inView, stored: await stands(G, sony.report_id)})});
+    assert.deepEqual(await stands(G, sony.report_id), afterMcp);
+    await G.dialog().getByRole('button', {name: 'Back', exact: true}).click();
+    await W.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await G.click('link', 'Cancel');
+    assert.equal(W.url().replace(G.origin, ''), '/reports/' + sony.reference);
+    await W.setViewportSize(viewport);
+
+    // Must fix 2: possible matches after their holds have ended. Two reports: umbrella-owner, and the headphones, whose two
+    // possible matches are held until different times (7:55 and 8:45 AM on Mar 4).
+    const J = await open('gatereturn-walkthrough-8');
+    const j = helpers(J);
+    const V = J.page;
+    await J.settle();
+    const U8 = scenarios['umbrella-owner'];
+    const um8 = (await j.confirm('reports', {action: 'file', category: 'umbrella', location: U8.location, loss_window: U8.loss_window, description: U8.description,
+      item: {name: 'Navy Totes compact umbrella', brand: 'Totes', color: 'Navy'}, preferred_return: 'pickup'})).report;
+    const hp8 = (await j.confirm('reports', {action: 'file', category: 'headphones', location: H7.location, loss_window: H7.loss_window, description: H7.description,
+      item: {name: 'Sony WH-1000XM5 headphones', brand: 'Sony', model: 'WH-1000XM5', color: 'Black'}, preferred_return: 'shipping'})).report;
+    await j.infraEvent(U8.events.candidates);
+    await j.infraEvent(H7.events.referral);
+    await j.confirm('reports', {action: 'transfer', report_id: hp8.reference, location: H7.later_location});
+    await j.infraEvent(H7.events.intake);
+    await j.infraEvent(H7.events.candidates);
+    await J.go('/reports/' + um8.reference);
+    const heldState = await stands(J, um8.report_id);
+    assert.deepEqual([heldState.latest_response.candidates_held, heldState.latest_response.held_until], [2, '2027-03-03T21:00:00.000Z']);
+    await J.step('W2', 'outcome', 'matches-held-until', 'Fresh run: file the umbrella-owner report and the headphones-shipping report; Infra applies the events up to the possible matches of both; open the umbrella report.',
+      'The report says how long the desk holds the two items: at least until Wed, Mar 3, 1:00 PM.',
+      {expect: ['2 possible matches', 'is holding 2 items that could be yours, at least until Wed, Mar 3, 1:00 PM', 'Send proof of ownership before then'], mcp: () => stands(J, um8.report_id)});
+    await J.advance('2027-03-03T12:55:00-08:00');
+    await J.go('/reports/' + um8.reference + '/matches');
+    await V.fill('#p-distinctive_marking', U8.proof.distinctive_marking);
+    await V.fill('#p-purchase_reference', U8.proof.purchase_reference);
+    await V.getByRole('button', {name: 'Review proof'}).click();
+    await J.dialog().waitFor();
+    assert.match((await reviewed(J)).rows['Possible matches'], /^2, held at least until Wed, Mar 3, 1:00 PM$/);
+    await J.advance('2027-03-03T13:00:00-08:00');
+    await J.dialog().getByRole('button', {name: 'Send proof', exact: true}).click();
+    await V.waitForFunction(() => document.querySelector('dialog .dialog-status.is-error'));
+    const atDeadline = await V.evaluate(() => document.querySelector('dialog .dialog-status').innerText);
+    const staleProof = await stands(J, um8.report_id);
+    assert.deepEqual([staleProof.claims, staleProof.desk_reply[0]], [[], 'candidates_ended']);
+    await J.step('W2', 'refused', 'proof-at-the-deadline', 'Infra advances the clock to 12:55 PM on Mar 3; enter the right proof and press "Review proof"; Infra advances the clock to 1:00 PM, the exact end of both holds; press "Send proof".',
+      'The proof is refused in the dialog and nothing is stored: at the deadline itself the items are no longer held (MCP column).',
+      {expect: ['Nothing was saved'], screen: true, mcp: async () => ({dialog: atDeadline, stored: staleProof})});
+    await J.dialog().getByRole('button', {name: 'Back', exact: true}).click();
+    await V.waitForFunction(() => !document.querySelector('dialog[open]'));
+    await V.getByRole('button', {name: 'Review proof'}).click();
+    await J.waitFor('The possible matches are no longer held');
+    assert.equal(await V.locator('.proof-form').count(), 0);
+
+    // One of two holds has ended: 8:00 AM on Mar 4.
+    await J.advance('2027-03-04T08:00:00-08:00');
+    await J.go('/reports/' + hp8.reference);
+    const oneLeft = await wide(J);
+    assert.equal(oneLeft, 'A possible match Airline Cabin Property is holding an item that could be yours until Thu, Mar 4, 8:45 AM. Send proof of ownership before then so the desk can confirm. One other possible match is no longer held. Review matches and send proof');
+    await J.click('link', 'Review matches and send proof');
+    const tagged = await V.evaluate(() => [...document.querySelectorAll('.candidate')].map(li => [li.classList.contains('is-ended'), li.querySelector('.tag')?.innerText || null]));
+    assert.deepEqual(tagged.map(([ended]) => ended).sort(), [false, true]);
+    await J.step('W2', 'outcome', 'one-match-left', 'Infra advances the clock to Thu, Mar 4, 8:00 AM, after the first of the two headphone holds (7:55 AM) and before the second (8:45 AM); open the headphones report, then "Review matches and send proof".',
+      'The report counts one possible match, held until 8:45 AM, and says that the other is no longer held; the matches page marks that one "No longer held" and still takes proof.',
+      {expect: ['No longer held', 'It holds one of them until Thu, Mar 4, 8:45 AM', 'Send proof of ownership'], mcp: async () => ({panel: oneLeft, matches: tagged, report: await stands(J, hp8.report_id)})});
+    await V.fill('#p-serial_number', H7.proof.serial_number);
+    await V.fill('#p-purchase_reference', H7.proof.purchase_reference);
+    await V.getByRole('button', {name: 'Review proof'}).click();
+    await J.dialog().waitFor();
+    assert.equal((await reviewed(J)).rows['Possible matches'], '1, held until Thu, Mar 4, 8:45 AM');
+    await J.confirmDialog('Send proof');
+    await J.event('h-airline-review', '2027-03-04T08:30:00-08:00', 'claim_reviewed', {report: {account_id: 'gate-maya', desk_id: 'airline', category: 'headphones', loss_window: H7.loss_window}, target_window: win('2027-03-04T08:00:00-08:00', '2027-03-04T08:30:00-08:00')});
+    await J.waitFor('is holding your item until');
+    await J.step('W2', 'outcome', 'held-match-confirmed', 'Enter the serial and order number, "Review proof", "Send proof"; Infra reviews the proof at 8:30 AM.',
+      'The item still held is confirmed: proof within the hold works as before.', {expect: ['Ownership confirmed', 'is holding your item until Thu, Mar 4, 8:45 AM'], mcp: () => stands(J, hp8.report_id)});
+
+    // The reviewer's moment: Thu, Mar 4, 9:00 AM, both umbrella holds over.
+    await J.advance('2027-03-04T09:00:00-08:00');
+    await J.go('/reports/' + um8.reference);
+    const endedPanel = await wide(J);
+    const refusedPreview = await j.write('claims.preview', {report_id: um8.reference, proof: U8.proof});
+    assert.deepEqual([refusedPreview.status, /the last hold ended on Wed, Mar 3, 1:00 PM/.test(refusedPreview.message)], ['claim_unavailable', true]);
+    await J.step('W2', 'outcome', 'matches-ended', 'Infra advances the clock to Thu, Mar 4, 9:00 AM; open the umbrella report; send claims.preview over MCP.',
+      'The report says "The possible matches are no longer held" and until when the desk held them, and offers no proof; it stays open. claims.preview is refused with the same reason; reports.get and reports.list say candidates_ended (MCP column).',
+      {expect: ['The possible matches are no longer held', 'held 2 items that could be yours until Wed, Mar 3, 2027, 1:00 PM', 'Proof can no longer be sent for them', 'Your report stays open', 'Matches ended', 'Possible matches no longer held for ' + um8.reference],
+        absent: ['is holding 2 items that could be yours', 'Review matches and send proof', 'Send proof again'],
+        mcp: async () => ({panel: endedPanel, claims_preview: refusedPreview.status + ': ' + refusedPreview.message, report: await stands(J, um8.report_id)})});
+    await J.click('link', 'See the possible matches');
+    assert.deepEqual(await V.evaluate(() => [...document.querySelectorAll('.candidate .tag')].map(tag => tag.innerText)), ['No longer held', 'No longer held']);
+    await J.step('W2', 'outcome', 'matches-page-ended', 'Press "See the possible matches".',
+      'Both items are marked "No longer held"; the page says when the holds ended and has no proof form.',
+      {expect: ['No longer held', 'The possible matches are no longer held'], absent: ['Send proof of ownership', 'Review proof', 'is holding']});
+    await J.go('/reports');
+    const endedRow = await listed(J, um8.reference);
+    assert.deepEqual(endedRow, {badge: 'Matches ended', button: 'View report'});
+    await J.step('W4', 'outcome', 'matches-ended-list', 'Open My reports.', 'The umbrella row says "Matches ended" and offers "View report", not "Review matches and send proof".',
+      {expect: ['Matches ended'], absent: ['Review matches and send proof'], mcp: async () => ({row: endedRow})});
+    await J.go('/notices');
+    const endedNotice = (await j.noticesShown()).find(row => row.title === 'Possible matches no longer held for ' + um8.reference);
+    assert.deepEqual([endedNotice.shown, endedNotice.tag], ['Wed, Mar 3, 1:00 PM', null]);
+    const agreed8 = await j.sameNotices();
+    await J.step('W4', 'outcome', 'matches-ended-notice', 'Open Notices.', 'A notice dated Wed, Mar 3, 1:00 PM, the end of the last hold, says the possible matches are no longer held. Every row of Notices equals notices.list over MCP.',
+      {expect: ['Possible matches no longer held for ' + um8.reference], mcp: async () => ({gui_and_mcp: agreed8})});
+    await V.setViewportSize(phoneSize);
+    const endedWidths = {};
+    for (const route of ['/reports', '/notices', '/reports/' + um8.reference + '/matches', '/reports/' + um8.reference]) { await J.go(route); endedWidths[route] = await j.fits(); }
+    await J.step('W2', 'outcome', 'matches-ended-390', 'Resize the browser to 390 x 844; open My reports, Notices, the matches page and the report.',
+      'The same state at phone width; none of the four pages scrolls sideways (MCP column: page widths).',
+      {expect: ['The possible matches are no longer held', 'Matches ended'], mcp: async () => ({page_widths: endedWidths})});
+    await V.setViewportSize(viewport);
 
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);

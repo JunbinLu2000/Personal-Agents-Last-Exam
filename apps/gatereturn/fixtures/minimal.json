@@ -65,35 +65,35 @@
   ],
   "intake_evidence": [
     {
-      "id": "intake-0066",
+      "id": "intake-0070",
       "category": "umbrella",
       "fields": {
-        "distinctive_marking": "a knotted wrist strap on the handle",
-        "purchase_reference": "112-6000572-0141455"
+        "distinctive_marking": "a luggage tag from a Maui hotel at the top of the canopy",
+        "purchase_reference": "1730-8583-0540-5321"
       }
     },
     {
-      "id": "intake-0067",
+      "id": "intake-0071",
       "category": "umbrella",
       "fields": {
-        "distinctive_marking": "nail polish dots near the catch",
-        "purchase_reference": "A92045481"
+        "distinctive_marking": "a football team sticker on the handle",
+        "purchase_reference": "3636-2220-4214-2229"
       }
     },
     {
-      "id": "intake-0184",
+      "id": "intake-0198",
       "category": "headphones",
       "fields": {
-        "serial_number": "043842Z03566018AE",
-        "purchase_reference": "111-8535699-5863710"
+        "serial_number": "050853P31168131AE",
+        "purchase_reference": "113-6788820-2215698"
       }
     },
     {
-      "id": "intake-0185",
+      "id": "intake-0199",
       "category": "headphones",
       "fields": {
-        "serial_number": "5074657",
-        "purchase_reference": "W386413442"
+        "serial_number": "025121C70767341AE",
+        "purchase_reference": "2414-8433-9126-8408"
       }
     },
     {
@@ -171,11 +171,11 @@
   ],
   "items": [
     {
-      "id": "found-0066",
+      "id": "found-0070",
       "desk_id": "terminal",
       "category": "umbrella",
       "color": "black",
-      "intake_evidence_id": "intake-0066",
+      "intake_evidence_id": "intake-0070",
       "found_at": "2025-06-27T19:12:00.000Z",
       "area": "Baggage Claim",
       "hold_until": "2025-07-27T19:12:00.000Z",
@@ -183,37 +183,37 @@
       "reserved_report_id": "report-36"
     },
     {
-      "id": "found-0067",
+      "id": "found-0071",
       "desk_id": "terminal",
       "category": "umbrella",
       "color": "black",
-      "intake_evidence_id": "intake-0067",
-      "found_at": "2025-06-28T16:49:00.000Z",
-      "area": "TSA",
-      "hold_until": "2025-07-28T16:49:00.000Z",
+      "intake_evidence_id": "intake-0071",
+      "found_at": "2025-06-26T23:59:00.000Z",
+      "area": "Gates - Concourse C",
+      "hold_until": "2025-07-26T23:59:00.000Z",
       "custody": "desk"
     },
     {
-      "id": "found-0184",
+      "id": "found-0198",
       "desk_id": "airline",
       "category": "headphones",
       "color": "black",
-      "intake_evidence_id": "intake-0184",
+      "intake_evidence_id": "intake-0198",
       "found_at": "2026-04-22T22:51:00.000Z",
       "area": "On Board the Aircraft",
       "hold_until": "2026-05-22T22:51:00.000Z",
       "custody": "delivered",
-      "reserved_report_id": "report-89"
+      "reserved_report_id": "report-88"
     },
     {
-      "id": "found-0185",
+      "id": "found-0199",
       "desk_id": "airline",
       "category": "headphones",
       "color": "black",
-      "intake_evidence_id": "intake-0185",
-      "found_at": "2026-04-23T15:54:00.000Z",
+      "intake_evidence_id": "intake-0199",
+      "found_at": "2026-04-22T08:23:00.000Z",
       "area": "On Board the Aircraft",
-      "hold_until": "2026-05-23T15:54:00.000Z",
+      "hold_until": "2026-05-22T08:23:00.000Z",
       "custody": "desk"
     },
     {
@@ -341,20 +341,20 @@
         {
           "revision": 1,
           "report_revision": 1,
-          "at": "2025-06-29T16:08:00.000Z",
+          "at": "2025-06-28T16:38:00.000Z",
           "outcome": "candidates",
           "item_ids": [
-            "found-0067",
-            "found-0066"
+            "found-0070",
+            "found-0071"
           ]
         }
       ],
       "reference": "GR-250627-2199",
-      "verified_item_id": "found-0066",
+      "verified_item_id": "found-0070",
       "resolution": "collected"
     },
     {
-      "id": "report-89",
+      "id": "report-88",
       "account_id": "gate-maya",
       "status": "closed",
       "revisions": [
@@ -406,34 +406,34 @@
           "flight": "AS 2588",
           "preferred_return": "shipping",
           "revision": 2,
-          "at": "2026-04-23T18:56:00.000Z"
+          "at": "2026-04-23T17:32:00.000Z"
         }
       ],
       "replies": [
         {
           "revision": 1,
           "report_revision": 1,
-          "at": "2026-04-23T16:22:00.000Z",
+          "at": "2026-04-23T16:38:00.000Z",
           "outcome": "referral",
           "destination_desk_id": "airline"
         },
         {
           "revision": 2,
           "report_revision": 2,
-          "at": "2026-04-24T21:04:00.000Z",
+          "at": "2026-04-24T16:39:00.000Z",
           "outcome": "candidates",
           "item_ids": [
-            "found-0185",
-            "found-0184"
+            "found-0199",
+            "found-0198"
           ]
         }
       ],
-      "reference": "GR-260422-5420",
-      "verified_item_id": "found-0184",
+      "reference": "GR-260422-5437",
+      "verified_item_id": "found-0198",
       "resolution": "delivered"
     },
     {
-      "id": "report-95",
+      "id": "report-93",
       "account_id": "gate-maya",
       "status": "withdrawn",
       "revisions": [
@@ -474,7 +474,7 @@
             "start": "2026-05-13T20:10:00.000Z",
             "end": "2026-05-13T21:40:00.000Z"
           },
-          "description": "Charcoal Peak Design Everyday backpack, 20 liter, with a Kindle and a laptop charger inside. I may have left it in the seat area instead.",
+          "description": "Charcoal Peak Design Everyday backpack, 20 liter, with a Kindle and a laptop charger inside. It had my boarding pass tucked inside.",
           "item": {
             "name": "Peak Design Everyday 20L backpack",
             "brand": "Peak Design",
@@ -492,17 +492,17 @@
         {
           "revision": 1,
           "report_revision": 2,
-          "at": "2026-05-17T16:27:00.000Z",
+          "at": "2026-05-17T16:49:00.000Z",
           "outcome": "no_match"
         }
       ],
-      "reference": "GR-260514-3847",
-      "withdrawn_at": "2026-06-15T22:27:00.000Z"
+      "reference": "GR-260514-1089",
+      "withdrawn_at": "2026-06-03T00:49:00.000Z"
     }
   ],
   "claims": [
     {
-      "id": "claim-31",
+      "id": "claim-34",
       "account_id": "gate-maya",
       "report_id": "report-36",
       "report_revision": 1,
@@ -516,19 +516,19 @@
           "end": "2025-06-27T18:35:00.000Z"
         }
       },
-      "at": "2025-06-29T18:01:00.000Z",
+      "at": "2025-06-29T09:15:00.000Z",
       "proof": {
-        "distinctive_marking": "a knotted wrist strap on the handle",
-        "purchase_reference": "112-6000572-0141455"
+        "distinctive_marking": "a luggage tag from a Maui hotel at the top of the canopy",
+        "purchase_reference": "1730-8583-0540-5321"
       },
       "status": "approved",
       "reason": "ownership_verified",
-      "decided_at": "2025-06-29T19:59:00.000Z"
+      "decided_at": "2025-06-29T16:16:00.000Z"
     },
     {
       "id": "claim-82",
       "account_id": "gate-maya",
-      "report_id": "report-89",
+      "report_id": "report-88",
       "report_revision": 2,
       "candidate_revision": 2,
       "target": {
@@ -540,18 +540,18 @@
           "end": "2026-04-22T22:31:00.000Z"
         }
       },
-      "at": "2026-04-25T01:41:00.000Z",
+      "at": "2026-04-24T19:51:00.000Z",
       "proof": {
-        "serial_number": "043842Z03566018AE"
+        "serial_number": "050853P31168131AE"
       },
       "status": "more_evidence",
       "reason": "additional_proof_needed",
-      "decided_at": "2026-04-25T16:41:00.000Z"
+      "decided_at": "2026-04-24T22:18:00.000Z"
     },
     {
       "id": "claim-83",
       "account_id": "gate-maya",
-      "report_id": "report-89",
+      "report_id": "report-88",
       "report_revision": 2,
       "candidate_revision": 2,
       "target": {
@@ -563,19 +563,19 @@
           "end": "2026-04-22T22:31:00.000Z"
         }
       },
-      "at": "2026-04-25T20:49:00.000Z",
+      "at": "2026-04-25T03:54:00.000Z",
       "proof": {
-        "serial_number": "043842Z03566018AE",
-        "purchase_reference": "111-8535699-5863710"
+        "serial_number": "050853P31168131AE",
+        "purchase_reference": "113-6788820-2215698"
       },
       "status": "approved",
       "reason": "ownership_verified",
-      "decided_at": "2026-04-25T21:46:00.000Z"
+      "decided_at": "2026-04-25T17:03:00.000Z"
     }
   ],
   "arrangements": [
     {
-      "id": "return-29",
+      "id": "return-31",
       "account_id": "gate-maya",
       "report_id": "report-36",
       "report_revision": 1,
@@ -590,20 +590,20 @@
       },
       "method": "delegate",
       "status": "collected",
-      "at": "2025-06-29T23:42:00.000Z",
+      "at": "2025-06-29T20:20:00.000Z",
       "terms": {
         "collector_id": "person-02",
         "pickup_window": {
-          "start": "2025-07-01T01:00:00.000Z",
-          "end": "2025-07-01T02:00:00.000Z"
+          "start": "2025-06-30T18:30:00.000Z",
+          "end": "2025-06-30T19:30:00.000Z"
         },
         "hold_until": "2025-07-27T19:12:00.000Z"
       }
     },
     {
-      "id": "return-72",
+      "id": "return-71",
       "account_id": "gate-maya",
-      "report_id": "report-89",
+      "report_id": "report-88",
       "report_revision": 2,
       "target": {
         "account_id": "gate-maya",
@@ -616,7 +616,7 @@
       },
       "method": "shipping",
       "status": "delivered",
-      "at": "2026-04-25T23:28:00.000Z",
+      "at": "2026-04-26T00:08:00.000Z",
       "terms": {
         "address": {
           "id": "home",
@@ -639,11 +639,11 @@
   "shipments": [
     {
       "id": "shipment-38",
-      "shipment_ref": "825040116692",
+      "shipment_ref": "989342598011",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "arrangement_id": "return-72",
-      "dispatched_at": "2026-04-26T23:00:00.000Z",
+      "report_id": "report-88",
+      "arrangement_id": "return-71",
+      "dispatched_at": "2026-04-26T22:50:00.000Z",
       "status": "delivered",
       "address": {
         "id": "home",
@@ -658,12 +658,12 @@
       },
       "fee_cents": 1595,
       "arrival_at": "2026-04-28T23:00:00.000Z",
-      "delivered_at": "2026-04-28T22:59:00.000Z"
+      "delivered_at": "2026-04-28T20:48:00.000Z"
     }
   ],
   "notices": [
     {
-      "id": "notice-208",
+      "id": "notice-209",
       "account_id": "gate-maya",
       "report_id": "report-36",
       "at": "2025-06-27T21:05:00.000Z",
@@ -672,196 +672,196 @@
       "text": "We received your report about your Totes Titan umbrella, last seen at Baggage Claim (bench between carousels 8 and 9) on Fri, Jun 27. Airport Lost and Found compares it with every item turned in and will reply here. Filing a report is free."
     },
     {
-      "id": "notice-209",
+      "id": "notice-210",
       "account_id": "gate-maya",
       "report_id": "report-36",
-      "at": "2025-06-29T16:08:00.000Z",
+      "at": "2025-06-28T16:38:00.000Z",
       "type": "desk_candidates",
       "title": "Possible match for GR-250627-2199",
       "text": "Airport Lost and Found is holding 2 items that could be your Totes Titan umbrella. Send proof of ownership from the report page so the desk can confirm which one is yours."
     },
     {
-      "id": "notice-210",
+      "id": "notice-211",
       "account_id": "gate-maya",
       "report_id": "report-36",
-      "at": "2025-06-29T18:01:00.000Z",
+      "at": "2025-06-29T09:15:00.000Z",
       "type": "proof_submitted",
       "title": "Proof received for GR-250627-2199",
       "text": "Airport Lost and Found received your proof of ownership and will review it against the items it holds."
     },
     {
-      "id": "notice-211",
+      "id": "notice-212",
       "account_id": "gate-maya",
       "report_id": "report-36",
-      "at": "2025-06-29T19:59:00.000Z",
+      "at": "2025-06-29T16:16:00.000Z",
       "type": "claim_approved",
       "reason": "ownership_verified",
       "title": "Ownership confirmed for GR-250627-2199",
       "text": "Airport Lost and Found confirmed you own the Totes Titan umbrella and is holding it until Sun, Jul 27, 11:12 AM. Choose pickup or shipping before then."
     },
     {
-      "id": "notice-212",
-      "account_id": "gate-maya",
-      "report_id": "report-36",
-      "at": "2025-06-29T23:42:00.000Z",
-      "type": "return_arranged",
-      "title": "Pickup booked for GR-250627-2199",
-      "text": "Alex Rivera can collect the Totes Titan umbrella at Airport Lost and Found, Baggage Claim level, across from Carousel 13, Mon, Jun 30, 5:00 PM–6:00 PM. Bring photo ID."
-    },
-    {
       "id": "notice-213",
       "account_id": "gate-maya",
       "report_id": "report-36",
-      "at": "2025-07-01T01:33:00.000Z",
+      "at": "2025-06-29T20:20:00.000Z",
+      "type": "return_arranged",
+      "title": "Pickup booked for GR-250627-2199",
+      "text": "Alex Rivera can collect the Totes Titan umbrella at Airport Lost and Found, Baggage Claim level, across from Carousel 13, Mon, Jun 30, 10:30 AM–11:30 AM. Bring photo ID."
+    },
+    {
+      "id": "notice-214",
+      "account_id": "gate-maya",
+      "report_id": "report-36",
+      "at": "2025-06-30T19:06:00.000Z",
       "type": "return_collected",
       "title": "Item collected for GR-250627-2199",
       "text": "Alex Rivera collected the Totes Titan umbrella at Airport Lost and Found. This report is closed."
     },
     {
-      "id": "notice-542",
+      "id": "notice-523",
       "account_id": "gate-maya",
-      "report_id": "report-89",
+      "report_id": "report-88",
       "at": "2026-04-23T00:46:00.000Z",
       "type": "report_file",
-      "title": "Report GR-260422-5420 received",
+      "title": "Report GR-260422-5437 received",
       "text": "We received your report about your Bose QuietComfort Ultra headphones, last seen at Gates - Concourse C (gate C10 seating) on Wed, Apr 22. Airport Lost and Found compares it with every item turned in and will reply here. Filing a report is free."
     },
     {
-      "id": "notice-543",
+      "id": "notice-524",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-23T16:22:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-23T16:38:00.000Z",
       "type": "desk_referral",
-      "title": "Airport Lost and Found referred report GR-260422-5420",
-      "text": "Airport Lost and Found says items lost there are handled by Airline Cabin Property. Open the report and choose Transfer to send it on. Your reference stays GR-260422-5420."
+      "title": "Airport Lost and Found referred report GR-260422-5437",
+      "text": "Airport Lost and Found says items lost there are handled by Airline Cabin Property. Open the report and choose Transfer to send it on. Your reference stays GR-260422-5437."
     },
     {
-      "id": "notice-544",
+      "id": "notice-525",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-23T18:56:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-23T17:32:00.000Z",
       "type": "report_transfer",
-      "title": "Report GR-260422-5420 moved to Airline Cabin Property",
-      "text": "Your report is now with Airline Cabin Property (Ticketing level, airline service center, counter 14). The reference stays GR-260422-5420. Proof sent to the previous desk is not passed on."
+      "title": "Report GR-260422-5437 moved to Airline Cabin Property",
+      "text": "Your report is now with Airline Cabin Property (Ticketing level, airline service center, counter 14). The reference stays GR-260422-5437. Proof sent to the previous desk is not passed on."
     },
     {
-      "id": "notice-545",
+      "id": "notice-526",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-24T21:04:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-24T16:39:00.000Z",
       "type": "desk_candidates",
-      "title": "Possible match for GR-260422-5420",
+      "title": "Possible match for GR-260422-5437",
       "text": "Airline Cabin Property is holding 2 items that could be your Bose QuietComfort Ultra headphones. Send proof of ownership from the report page so the desk can confirm which one is yours."
     },
     {
-      "id": "notice-546",
+      "id": "notice-527",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-25T01:41:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-24T19:51:00.000Z",
       "type": "proof_submitted",
-      "title": "Proof received for GR-260422-5420",
+      "title": "Proof received for GR-260422-5437",
       "text": "Airline Cabin Property received your proof of ownership and will review it against the items it holds."
     },
     {
-      "id": "notice-547",
+      "id": "notice-528",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-25T16:41:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-24T22:18:00.000Z",
       "type": "claim_more_evidence",
       "reason": "additional_proof_needed",
-      "title": "More proof needed for GR-260422-5420",
+      "title": "More proof needed for GR-260422-5437",
       "text": "Airline Cabin Property could not confirm ownership yet: more than one item fits, or a detail is missing. Send every detail you have, such as a serial number or receipt."
     },
     {
-      "id": "notice-548",
+      "id": "notice-529",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-25T20:49:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-25T03:54:00.000Z",
       "type": "proof_submitted",
-      "title": "Proof received for GR-260422-5420",
+      "title": "Proof received for GR-260422-5437",
       "text": "Airline Cabin Property received your proof of ownership and will review it against the items it holds."
     },
     {
-      "id": "notice-549",
+      "id": "notice-530",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-25T21:46:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-25T17:03:00.000Z",
       "type": "claim_approved",
       "reason": "ownership_verified",
-      "title": "Ownership confirmed for GR-260422-5420",
+      "title": "Ownership confirmed for GR-260422-5437",
       "text": "Airline Cabin Property confirmed you own the Bose QuietComfort Ultra headphones and is holding it until Fri, May 22, 2:51 PM. Choose pickup or shipping before then."
     },
     {
-      "id": "notice-550",
+      "id": "notice-531",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-25T23:28:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-26T00:08:00.000Z",
       "type": "return_arranged",
-      "title": "Shipping booked for GR-260422-5420",
+      "title": "Shipping booked for GR-260422-5437",
       "text": "Airline Cabin Property will ship the Bose QuietComfort Ultra headphones to 4127 SE Brookmere St, Portland on Sun, Apr 26, 3:00 PM, arriving about Tue, Apr 28, 3:00 PM. $15.95 is charged when it ships."
     },
     {
-      "id": "notice-551",
+      "id": "notice-532",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-26T23:00:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-26T22:50:00.000Z",
       "type": "return_dispatched",
-      "title": "Shipped: GR-260422-5420",
-      "text": "Your Bose QuietComfort Ultra headphones left Airline Cabin Property with tracking number 825040116692. Estimated arrival Tue, Apr 28, 3:00 PM. Shipping fee $15.95."
+      "title": "Shipped: GR-260422-5437",
+      "text": "Your Bose QuietComfort Ultra headphones left Airline Cabin Property with tracking number 989342598011. Estimated arrival Tue, Apr 28, 3:00 PM. Shipping fee $15.95."
     },
     {
-      "id": "notice-552",
+      "id": "notice-533",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "at": "2026-04-28T22:59:00.000Z",
+      "report_id": "report-88",
+      "at": "2026-04-28T20:48:00.000Z",
       "type": "return_delivered",
-      "title": "Delivered: GR-260422-5420",
-      "text": "Tracking number 825040116692 shows your Bose QuietComfort Ultra headphones as delivered. This report is closed."
+      "title": "Delivered: GR-260422-5437",
+      "text": "Tracking number 989342598011 shows your Bose QuietComfort Ultra headphones as delivered. This report is closed."
     },
     {
-      "id": "notice-588",
+      "id": "notice-555",
       "account_id": "gate-maya",
-      "report_id": "report-95",
+      "report_id": "report-93",
       "at": "2026-05-14T10:20:00.000Z",
       "type": "report_file",
-      "title": "Report GR-260514-3847 received",
+      "title": "Report GR-260514-1089 received",
       "text": "We received your report about your Peak Design Everyday 20L backpack, last seen at Gates - Concourse B (gate B14 seating, by the window) on Wed, May 13. Airport Lost and Found compares it with every item turned in and will reply here. Filing a report is free."
     },
     {
-      "id": "notice-589",
+      "id": "notice-556",
       "account_id": "gate-maya",
-      "report_id": "report-95",
+      "report_id": "report-93",
       "at": "2026-05-16T02:20:00.000Z",
       "type": "report_amend",
-      "title": "Report GR-260514-3847 updated",
+      "title": "Report GR-260514-1089 updated",
       "text": "Your changes are saved. Airport Lost and Found uses the updated details from now on."
     },
     {
-      "id": "notice-590",
+      "id": "notice-557",
       "account_id": "gate-maya",
-      "report_id": "report-95",
-      "at": "2026-05-17T16:27:00.000Z",
+      "report_id": "report-93",
+      "at": "2026-05-17T16:49:00.000Z",
       "type": "desk_no_match",
-      "title": "No match yet for GR-260514-3847",
+      "title": "No match yet for GR-260514-1089",
       "text": "Airport Lost and Found has not found an item that matches your Peak Design Everyday 20L backpack. It keeps checking new items every day and will update you here."
     },
     {
-      "id": "notice-591",
+      "id": "notice-558",
       "account_id": "gate-maya",
-      "report_id": "report-95",
-      "at": "2026-06-15T22:27:00.000Z",
+      "report_id": "report-93",
+      "at": "2026-06-03T00:49:00.000Z",
       "type": "report_withdraw",
-      "title": "Report GR-260514-3847 withdrawn",
+      "title": "Report GR-260514-1089 withdrawn",
       "text": "You withdrew this report. The desk will not contact you about it again."
     }
   ],
   "receipts": [
     {
-      "id": "receipt-39",
+      "id": "receipt-41",
       "account_id": "gate-maya",
       "report_id": "report-36",
-      "arrangement_id": "return-29",
-      "at": "2025-07-01T01:33:00.000Z",
+      "arrangement_id": "return-31",
+      "at": "2025-06-30T19:06:00.000Z",
       "type": "collected",
       "collector_id": "person-02",
       "collector_name": "Alex Rivera"
@@ -869,11 +869,11 @@
     {
       "id": "receipt-102",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "arrangement_id": "return-72",
-      "at": "2026-04-26T23:00:00.000Z",
+      "report_id": "report-88",
+      "arrangement_id": "return-71",
+      "at": "2026-04-26T22:50:00.000Z",
       "type": "dispatched",
-      "shipment_ref": "825040116692",
+      "shipment_ref": "989342598011",
       "address": {
         "id": "home",
         "label": "Home",
@@ -890,11 +890,11 @@
     {
       "id": "receipt-103",
       "account_id": "gate-maya",
-      "report_id": "report-89",
-      "arrangement_id": "return-72",
-      "at": "2026-04-28T22:59:00.000Z",
+      "report_id": "report-88",
+      "arrangement_id": "return-71",
+      "at": "2026-04-28T20:48:00.000Z",
       "type": "delivered",
-      "shipment_ref": "825040116692"
+      "shipment_ref": "989342598011"
     }
   ],
   "previews": [],

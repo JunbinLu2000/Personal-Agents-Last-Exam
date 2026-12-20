@@ -1,6 +1,7 @@
 'use strict';
 
 const {DAY, DESK_OFFSET, categories, desks, deskFor} = require('./policy.cjs');
+const {replyInForce} = require('./replies.cjs');
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -33,6 +34,46 @@ function itemName(revision) {
   return categories[revision.category].label.toLowerCase();
 }
 
+const countOf = (count, one, many) => count === 1 ? one : count + ' ' + many;
+const listOf = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words.at(-1);
+
+// What an update means for the desk's reply (current_reply in the terms, see updateEffect in operations.cjs): the
+// sentence the notice keeps, and the warning shown before saving when the update ends the reply.
+function updateText(desk, effect) {
+  const uses = desk + ' uses the updated details from now on.';
+  if (!effect) return uses;
+  if (effect.outcome === 'referral') {
+    const other = desks[effect.destination_desk_id].name;
+    return effect.kept ? 'The referral to ' + other + ' still stands: open the report and choose Transfer to send it on with the updated details.'
+      : uses + ' The referral to ' + other + ' no longer applies: ' + desk + ' handles the new location and searches for the item there.';
+  }
+  const matches = effect.possible_matches ? 'the ' + countOf(effect.possible_matches, 'possible match', 'possible matches') : null;
+  const proof = effect.proof_pending ? 'the proof under review' : null;
+  const both = listOf([matches, proof].filter(Boolean));
+  const one = effect.possible_matches === 1 ? !proof : !matches;
+  return uses + ' ' + both[0].toUpperCase() + both.slice(1) + (effect.kept ? one ? ' still stands.' : ' still stand.'
+    : (one ? ' no longer applies' : ' no longer apply') + ', because you changed ' + listOf(effect.changed) + '.');
+}
+function updateWarning(desk, effect, referral_needed) {
+  const moved = referral_needed ? desks[referral_needed].name + ' handles the place you chose. ' + desk +
+    ' keeps the report until it refers it; you will then confirm the transfer.' : null;
+  if (!effect || effect.kept) return moved;
+  if (effect.outcome === 'referral') {
+    return 'Saving ends the referral to ' + desks[effect.destination_desk_id].name + ': ' + desk + ' handles the place you chose and searches for the item there. ' +
+      'You can transfer the report only if ' + desk + ' refers it again.';
+  }
+  const {possible_matches: count, proof_pending} = effect;
+  return 'You changed ' + listOf(effect.changed) + ', so saving ends ' + listOf([count ? 'the ' + countOf(count, 'possible match', 'possible matches') + ' from ' + desk : null,
+    proof_pending ? 'the review of the proof you sent' : null].filter(Boolean)) + '. You can send proof again only if it finds a new match.' + (moved ? ' ' + moved : '');
+}
+
+// Why proof can no longer be sent for a report's possible matches (matches: possibleMatches in model.cjs, none held).
+function matchesEndedText(desk, {total, ended_at}) {
+  return desk + ' no longer ' + (ended_at ? 'holds ' : 'has ') + (total === 1 ? 'the possible match' : 'any of the ' + total + ' possible matches') + ' for this report' +
+    (ended_at ? ': the ' + (total === 1 ? '' : 'last ') + 'hold ended on ' + when(ended_at) : ' available') +
+    '. Proof can no longer be sent for ' + (total === 1 ? 'it' : 'them') + '. The report stays open, and ' + desk + ' replies here if another item turns up.';
+}
+
 function noticeText(data, report, type, reason, extra = {}) {
   const revision = report.revisions.at(-1);
   const ref = report.reference || report.id;
@@ -47,7 +88,7 @@ function noticeText(data, report, type, reason, extra = {}) {
           '. ' + desk + ' compares it with every item turned in and will reply here. Filing a report is free.'};
     case 'report_amend':
       return {title: 'Report ' + ref + ' updated',
-        text: 'Your changes are saved. ' + desk + ' uses the updated details from now on.' +
+        text: 'Your changes are saved. ' + updateText(desk, extra.current_reply) +
           (extra.referral_needed ? ' The new location is handled by ' + desks[extra.referral_needed].name + '; ' + desk + ' will refer the report to them.' : '')};
     case 'report_transfer':
       return {title: 'Report ' + ref + ' moved to ' + desk,
@@ -119,51 +160,76 @@ const ACTION_TEXT = {
 };
 
 // The report as it stood when the clock reached a time, before anything done at that moment: the revision in force and
-// the desk's reply to that revision, if any.
+// the desk's reply in force, if any.
 function standing(report, time) {
-  const revision = report.revisions.filter(row => Date.parse(row.at) < time).at(-1) || report.revisions[0];
-  const reply = report.replies.filter(row => row.report_revision === revision.revision && Date.parse(row.at) < time).at(-1);
-  return {revision, reply};
+  const revisions = report.revisions.filter(row => Date.parse(row.at) < time);
+  const replies = report.replies.filter(row => Date.parse(row.at) < time);
+  return {revision: revisions.at(-1) || report.revisions[0], reply: replyInForce(revisions, replies)};
+}
+
+// The search a desk was on when the clock reached a time: the desk, and since when. Null when no desk was searching: the
+// report waited to move to the other desk (its desk referred it, or an update names a place of the other desk), or the
+// desk had sent possible matches. The search starts again when an update or a new reply ends that, or at the new desk.
+function searchAt(report, time) {
+  const moments = [...new Set([...report.revisions, ...report.replies].map(row => Date.parse(row.at)))].filter(at => at < time).sort((first, second) => first - second);
+  let search = null;
+  for (const at of moments) {
+    const {revision, reply} = standing(report, at + 1);
+    const {desk_id} = revision;
+    if (['referral', 'candidates'].includes(reply?.outcome) || deskFor(revision.location) !== desk_id) search = null;
+    else if (search?.desk_id !== desk_id) search = {desk_id, since: at, revision};
+  }
+  return search;
+}
+// Since when, as the month's last update says it: from filing, since the transfer, or since the search started again.
+function searchedFor(report, {desk_id, since, revision}) {
+  if (since === Date.parse(report.revisions[0].at)) return ' for a month without a match.';
+  const before = report.revisions[revision.revision - 2];
+  const at = new Date(since).toISOString();
+  return ' since ' + (Date.parse(revision.at) !== since ? '' : before.desk_id !== desk_id ? 'the report moved to it on ' : 'you updated the report on ') + day(at) + ', without a match.';
 }
 
 // Notices the clock implies but nothing writes: scheduled search updates (day 3, then weekly for a month, as the
-// reference service sends), each problem of a booked return (returns.cjs, returnIssues) and the end of a hold. They
-// are derived on every read and never stored. A notice is dated when its event began and is history from then on: what
-// happens later, or at that same moment, adds notices and never takes one back. The report tells what applies now.
-// Each update speaks for the desk that held the report on its date. None is sent while the report waits to move to the
-// other desk (the holding desk referred it, or the place in an update belongs to the other desk): no desk is searching
-// for the item then. After the transfer the updates go on, from the new desk.
+// reference service sends), the end of the last hold on possible matches nobody proved, each problem of a booked return
+// (returns.cjs, returnIssues) and the end of a hold. They are derived on every read and never stored. A notice is dated
+// when its event began and is history from then on: what happens later, or at that same moment, adds notices and never
+// takes one back. The report tells what applies now.
+// Each update speaks for the desk that was searching on its date; none is sent while no desk was (searchAt).
 function derivedNotices(data, report, now, events) {
   const ref = report.reference || report.id;
   const out = [];
   const filed = Date.parse(report.revisions[0].at);
-  const stops = [Date.parse(now)];
-  const found = report.replies.find(row => row.outcome === 'candidates');
-  if (found) stops.push(Date.parse(found.at));
-  if (report.withdrawn_at) stops.push(Date.parse(report.withdrawn_at));
-  if (report.status !== 'open' && !report.withdrawn_at) {
-    const decided = data.claims.filter(row => row.report_id === report.id && row.decided_at).map(row => Date.parse(row.decided_at));
-    if (decided.length) stops.push(Math.min(...decided));
-  }
-  const stop = Math.min(...stops);
+  const confirmed = data.claims.find(row => row.report_id === report.id && row.status === 'approved');
+  const closed = [report.withdrawn_at, confirmed?.decided_at].filter(Boolean).map(at => Date.parse(at));
+  const stop = Math.min(Date.parse(now), ...closed);
   [3, 10, 17, 24, 31].forEach((offset, index) => {
     const at = filed + offset * DAY;
-    if (at > stop) return;
-    const {revision, reply} = standing(report, at);
-    if (reply?.outcome === 'referral' || deskFor(revision.location) !== revision.desk_id) return;
-    const desk = desks[revision.desk_id].name;
-    const item = itemName(revision);
-    // When the report moved to this desk, the month of searching started at another desk.
-    const moved = revision.desk_id !== report.revisions[0].desk_id && report.revisions.find(row => row.desk_id === revision.desk_id);
+    const search = at > stop ? null : searchAt(report, at);
+    if (!search) return;
+    const desk = desks[search.desk_id].name;
+    const item = itemName(standing(report, at).revision);
     const last = index === 4;
     out.push({id: report.id + '-update-' + offset, account_id: report.account_id, report_id: report.id,
       at: new Date(at).toISOString(), type: 'status_update', derived: true,
       title: (index === 0 ? 'Day 3 update on ' : 'Weekly update on ') + ref,
       text: last
-        ? (moved ? desk + ' has searched for your ' + item + ' since the report moved to it on ' + day(moved.at) + ', without a match.'
-          : desk + ' has searched for your ' + item + ' for a month without a match.') + ' The report stays open; you will hear from the desk if the item turns up.'
+        ? desk + ' has searched for your ' + item + searchedFor(report, search) + ' The report stays open; you will hear from the desk if the item turns up.'
         : desk + ' has not matched your ' + item + ' yet. New items are checked every day; the next update is in a week.'});
   });
+  for (const reply of report.replies.filter(row => row.outcome === 'candidates')) {
+    // An item confirmed for another traveler, or gone from the desk, is not one whose hold ran out.
+    const items = reply.item_ids.map(id => data.items.find(item => item.id === id))
+      .filter(item => item.custody === 'desk' && (!item.reserved_report_id || item.reserved_report_id === report.id));
+    const end = Math.max(...items.map(item => Date.parse(item.hold_until)));
+    const {revision, reply: current} = standing(report, end);
+    if (!items.length || end > Date.parse(now) || current !== reply || closed.some(at => at < end)) continue;
+    const single = reply.item_ids.length === 1;
+    const at = new Date(end).toISOString();
+    out.push({id: report.id + '-matches-ended-' + reply.revision, account_id: report.account_id, report_id: report.id, at, type: 'matches_ended', derived: true,
+      title: 'Possible ' + (single ? 'match' : 'matches') + ' no longer held for ' + ref,
+      text: 'The ' + (single ? 'hold on the item' : 'last hold on the ' + reply.item_ids.length + ' items') + ' at ' + desks[revision.desk_id].name + ' that could be your ' + itemName(revision) +
+        ' ended on ' + when(at) + '. Proof can no longer be sent for ' + (single ? 'it' : 'them') + '. The report stays open; you will hear from the desk if another item turns up.'});
+  }
   for (const {reason, at, return_id} of events) {
     const revision = report.revisions.at(-1);
     const desk = desks[revision.desk_id].name;
@@ -179,4 +245,4 @@ function derivedNotices(data, report, now, events) {
   return out;
 }
 
-module.exports = {noticeText, derivedNotices, when, span, day, money, itemName, whereText};
+module.exports = {noticeText, updateWarning, matchesEndedText, derivedNotices, when, span, day, money, itemName, whereText};

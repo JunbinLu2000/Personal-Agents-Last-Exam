@@ -1,7 +1,7 @@
 'use strict';
 
 const {
-  reportFor, itemFor, currentRevision, currentReply, activeReturn, pendingClaim, accountFor,
+  reportFor, itemFor, currentRevision, currentReply, activeReturn, pendingClaim, accountFor, available,
   eventAccounts, selector, sameSelector, allocate, notice, receipt, supersedeClaim
 } = require('./model.cjs');
 const {returnIssue} = require('./returns.cjs');
@@ -56,6 +56,7 @@ function reply(data, event) {
       const item = itemFor(data, id);
       requireEvent(item?.desk_id === revision.desk_id && item.category === revision.category,
         'Every candidate must belong to the assigned desk and the reported category.');
+      requireEvent(available(item, report, event.at), 'Every candidate must still be held at the desk and not be confirmed for another report.');
     }
   }
   report.replies.push({revision: report.replies.length + 1, report_revision: revision.revision, at: event.at, outcome,
@@ -69,7 +70,7 @@ function review(data, event) {
   const report = reportFor(data, claim.report_id);
   const candidates = currentReply(report);
   requireEvent(report.status === 'open' && pendingClaim(data, report) === claim &&
-    claim.report_revision === currentRevision(report).revision && claim.candidate_revision === candidates?.revision,
+    claim.candidate_revision === candidates?.revision,
   'The proof submission or its candidate set is superseded.');
   const decision = proofDecision(claim.target.category, claim.proof, candidates.item_ids.map(id => {
     const item = itemFor(data, id);
@@ -80,7 +81,7 @@ function review(data, event) {
   let hold_until;
   if (status === 'matched') {
     const {item} = decision;
-    if (item.custody === 'desk' && !item.reserved_report_id && Date.parse(event.at) < Date.parse(item.hold_until)) {
+    if (available(item, report, event.at)) {
       item.reserved_report_id = report.id;
       Object.assign(report, {status: 'verified', verified_item_id: item.id});
       status = 'approved';

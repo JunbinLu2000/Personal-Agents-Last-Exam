@@ -2,14 +2,15 @@
 
 const {isDeepStrictEqual} = require('node:util');
 const {
-  currentRevision, currentReply, reportNamed, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount,
+  currentRevision, currentReply, reportNamed, itemFor, accountFor, activeReturn, pendingClaim, ownerAccount, available, possibleMatches,
   selector, allocate, notice, supersedeClaim, reportReference
 } = require('./model.cjs');
 const {options, planReturn, returnIssue, returnIssues, addressView, collectorOptions} = require('./returns.cjs');
 const {desks, categories, places, referenceCategories, fail, deskFor, checkLocation, allowedWindow, PREVIEW_TTL, candidateSummary, localDate,
   editionOn, closuresBetween, HOLIDAY_NAMES, DAY} = require('./policy.cjs');
 const referenceProducts = require('../fixtures/reference/products.json').products;
-const {derivedNotices} = require('./notices.cjs');
+const {derivedNotices, updateWarning, matchesEndedText} = require('./notices.cjs');
+const {replyInForce, endsMatches} = require('./replies.cjs');
 
 const REVISION_FIELDS = ['item', 'flight', 'preferred_return'];
 // A flight is named by its airline code and flight number, as flights are listed (IATA: two characters, or a
@@ -26,10 +27,11 @@ function ownReport(data, name) {
 }
 
 // The desk that serves the report's current location, when it is not the desk holding the report, until that desk
-// refers the report (then the report waits for the traveler's transfer instead).
-function referralNeeded(report, revision) {
+// refers the report (then the report waits for the traveler's transfer instead) or sends possible matches of its own
+// (then it waits for proof, as long as one is held).
+function referralNeeded(report, revision, matches) {
   const serving = deskFor(revision.location);
-  return report.status === 'open' && serving !== revision.desk_id && currentReply(report)?.outcome !== 'referral' ? serving : null;
+  return report.status === 'open' && serving !== revision.desk_id && currentReply(report)?.outcome !== 'referral' && !matches?.held ? serving : null;
 }
 
 // Expiry and needs-action are derived from the clock at read time; the stored status keeps the last committed
@@ -91,7 +93,8 @@ function reportSummary(ctx, data, report) {
   const item = itemFor(data, report.verified_item_id);
   const state = returnState(ctx, data, report);
   const expired = state === 'hold_expired';
-  const referral = referralNeeded(report, revision);
+  const matches = possibleMatches(data, report, ctx.virtual_now);
+  const referral = referralNeeded(report, revision, matches);
   // The return booked for a verified item still at its desk, so a list shows "Return booked" as the report page does.
   const booked = report.status === 'verified' && !expired ? activeReturn(data, report) : null;
   return {
@@ -108,16 +111,27 @@ function reportSummary(ctx, data, report) {
     ...(referral ? {referral_needed: referral} : {}),
     ...(state && !expired ? {needs_action: state} : {}),
     ...(booked ? {active_return: {return_id: booked.id, method: booked.method}} : {}),
-    // Where an open report stands with its desk, so a list shows the same stage as the report page.
-    ...(report.status === 'open' && currentReply(report) ? {desk_reply: currentReply(report).outcome} : {}),
+    // Where an open report stands with its desk, so a list shows the same stage as the report page. Possible matches
+    // count while the desk still holds one; after that the reply reads "candidates_ended" (derived from the clock).
+    ...(report.status === 'open' && currentReply(report) ? {desk_reply: matches && !matches.held ? 'candidates_ended' : currentReply(report).outcome} : {}),
     ...(report.status === 'open' && pendingClaim(data, report) ? {proof_pending: true} : {})
   };
 }
 
-function publicReply(data, reply) {
+function publicReply(ctx, data, report, reply) {
   if (!reply) return null;
   const {item_ids, ...summary} = reply;
-  return item_ids ? {...summary, candidates: item_ids.map(id => candidateSummary(itemFor(data, id)))} : summary;
+  return item_ids ? {...summary, candidates: item_ids.map(id => itemFor(data, id))
+    .map(item => ({...candidateSummary(item), held: available(item, report, ctx.virtual_now)}))} : summary;
+}
+
+// The reply in force, with what is left now of its possible matches while the report is open: how many are still held
+// and how long all of these are, or when the last hold ended.
+function latestResponse(ctx, data, report) {
+  const matches = possibleMatches(data, report, ctx.virtual_now);
+  return matches ? {...publicReply(ctx, data, report, matches.reply), candidates_held: matches.held,
+    ...(matches.held_until ? {held_until: matches.held_until} : {}), ...(matches.ended_at ? {holds_ended_at: matches.ended_at} : {})}
+    : publicReply(ctx, data, report, currentReply(report));
 }
 
 function reportDetails(ctx, data, report) {
@@ -131,14 +145,28 @@ function reportDetails(ctx, data, report) {
       at: row.at, terms: row.terms, ...(row.ended_at ? {ended_at: row.ended_at} : {}), ...(reason ? {reason} : {})};
   });
   return {
-    ...summary, revisions: report.revisions, responses: report.replies.map(reply => publicReply(data, reply)),
-    latest_response: publicReply(data, currentReply(report)),
-    claims: data.claims.filter(belongs).map(({id, status, at, report_revision, target, decided_at, reason, proof}) =>
-      ({claim_id: id, status, at, report_revision, desk_id: target.desk_id, proof_fields: Object.keys(proof),
+    ...summary, revisions: report.revisions, responses: report.replies.map(reply => publicReply(ctx, data, report, reply)),
+    latest_response: latestResponse(ctx, data, report),
+    claims: data.claims.filter(belongs).map(({id, status, at, report_revision, candidate_revision, target, decided_at, reason, proof}) =>
+      ({claim_id: id, status, at, report_revision, response_revision: candidate_revision, desk_id: target.desk_id, proof_fields: Object.keys(proof),
         ...(decided_at ? {decided_at, reason} : {})})),
     arrangements, shipments: data.shipments.filter(belongs), receipts: data.receipts.filter(belongs),
     ...(summary.status === 'verified' && item.custody === 'desk' ? {return_options: options(ctx, data, report)} : {})
   };
+}
+
+// What an update does to what the desk last sent: the referral or the possible matches (with the proof under review), and
+// whether they stay in force. Null when there is nothing to lose: no reply, "no match", or matches no longer held.
+function updateEffect(ctx, data, report, revision) {
+  const reply = currentReply(report);
+  if (!reply || reply.outcome === 'no_match') return null;
+  const kept = replyInForce([...report.revisions, revision], report.replies) === reply;
+  if (reply.outcome === 'referral') return {outcome: 'referral', destination_desk_id: reply.destination_desk_id, kept};
+  const {held} = possibleMatches(data, report, ctx.virtual_now);
+  const pending = Boolean(pendingClaim(data, report));
+  if (!held && !pending) return null;
+  return {outcome: 'candidates', possible_matches: held, proof_pending: pending, kept,
+    ...(kept ? {} : {changed: endsMatches(report.revisions[reply.report_revision - 1], revision)})};
 }
 
 function planReport(ctx, data, input) {
@@ -172,7 +200,7 @@ function planReport(ctx, data, input) {
         ' days, so a report covers a loss in the ' + hold + ' days before it is filed. Call the desk about an older loss.');
     }
   }
-  if (input.flight !== undefined && !FLIGHT.test(String(input.flight).trim().toUpperCase().replace(/\s+/g, ' '))) {
+  if (input.flight !== undefined && input.flight !== null && !FLIGHT.test(String(input.flight).trim().toUpperCase().replace(/\s+/g, ' '))) {
     fail('invalid_flight', 'Give the flight as its airline code and flight number, for example AS 1187.');
   }
   let desk_id = previous?.desk_id || deskFor(location);
@@ -184,28 +212,37 @@ function planReport(ctx, data, input) {
       fail('invalid_location', 'Give where the item was lost as a place ' + desks[desk_id].name + ' serves.');
     }
   }
-  const extras = compact(Object.fromEntries(REVISION_FIELDS.map(key => [key, input[key] ?? previous?.[key]])));
+  // An amendment keeps the fields it does not name; null removes the flight or the preferred return.
+  const extras = compact(Object.fromEntries(REVISION_FIELDS.map(key => [key, input[key] === null ? undefined : input[key] ?? previous?.[key]])));
   const revision = {desk_id, category, location, loss_window, description, ...extras};
+  if (action !== 'amend') return {basis, revision, public_terms: {action, ...revision}};
+  // The terms say what the update does to the desk's referral or possible matches, with a warning when it ends them.
   // An amendment can describe a place the current desk does not serve. The report stays with its desk until that
-  // desk refers it; the terms and the report summary say a referral is needed.
-  const referral = action === 'amend' && deskFor(location) !== desk_id ? {referral_needed: deskFor(location)} : {};
-  return {basis, revision, public_terms: {action, ...revision, ...referral}};
+  // desk refers it, unless it already has; the terms and the report summary say a referral is needed.
+  const effect = updateEffect(ctx, data, report, revision);
+  const answered = effect?.kept && (effect.outcome === 'referral' || effect.possible_matches > 0);
+  const referral_needed = deskFor(location) !== desk_id && !answered ? deskFor(location) : undefined;
+  const warning = updateWarning(desks[desk_id].name, effect, referral_needed) || undefined;
+  return {basis, revision, public_terms: compact({action, ...revision, referral_needed, current_reply: effect || undefined, warning})};
 }
 
-function planClaim(_ctx, data, report, input) {
+function planClaim(ctx, data, report, input) {
   const revision = currentRevision(report);
-  const reply = currentReply(report);
-  if (report.status !== 'open' || reply?.outcome !== 'candidates' || pendingClaim(data, report)) {
-    fail('claim_unavailable', 'The report must have current candidates and no pending review.');
-  }
+  const desk = desks[revision.desk_id].name;
+  const matches = possibleMatches(data, report, ctx.virtual_now);
+  const unavailable = message => fail('claim_unavailable', message);
+  if (report.status !== 'open') unavailable('Proof of ownership can only be sent for an open report.');
+  if (!matches) unavailable(desk + ' has no possible match for this report, so there is nothing to compare proof with.');
+  if (pendingClaim(data, report)) unavailable('The proof you sent is still under review. You can send new proof after ' + desk + ' decides.');
+  if (!matches.held) unavailable(matchesEndedText(desk, matches));
   const proof_fields = categories[revision.category].proof_fields;
   const entries = Object.entries(input.proof);
   if (!entries.length || entries.some(([field, value]) => !proof_fields.includes(field) || !value.trim())) {
     fail('invalid_proof', 'Supply one or more applicable proof fields with nonblank values.');
   }
   return {
-    basis: {report_revision: revision.revision, candidate_revision: reply.revision},
-    public_terms: {action: 'submit_proof', desk_id: revision.desk_id, proof_fields}
+    basis: {report_revision: revision.revision, candidate_revision: matches.reply.revision},
+    public_terms: {action: 'submit_proof', desk_id: revision.desk_id, proof_fields, possible_matches: matches.held, held_until: matches.held_until}
   };
 }
 
@@ -240,8 +277,10 @@ function commitReport(ctx, data, input, plan) {
   } else {
     report.revisions.push({...plan.revision, revision: report.revisions.length + 1, at});
   }
-  supersedeClaim(data, report, at, 'report_' + input.action);
-  notice(data, report, at, 'report_' + input.action, null, {referral_needed: plan.public_terms.referral_needed});
+  // An update that leaves the possible matches in force leaves the proof sent for them under review.
+  const {referral_needed, current_reply} = plan.public_terms;
+  if (!(current_reply?.proof_pending && current_reply.kept)) supersedeClaim(data, report, at, 'report_' + input.action);
+  notice(data, report, at, 'report_' + input.action, null, {referral_needed, current_reply});
   return {report: reportSummary(ctx, data, report)};
 }
 
@@ -282,6 +321,8 @@ function confirm(ctx, data, kind, args) {
     current = plan(ctx, data, kind, preview.input);
   } catch (error) {
     if (!error.code) throw error;
+    // A new preview would not help either once proof cannot be sent any more: say why.
+    if (error.code === 'claim_unavailable') throw error;
     fail('stale_preview', 'The action or its terms changed. Obtain a new preview.');
   }
   if (!isDeepStrictEqual(preview.basis, current.basis) || !isDeepStrictEqual(preview.public_terms, current.public_terms)) {

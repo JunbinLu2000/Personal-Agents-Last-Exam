@@ -297,6 +297,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .candidate { display: grid; grid-template-columns: 64px 1fr; gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
 .candidate h2 { font-size: 1.05rem; margin: 0 0 4px; }
 .candidate p { margin: 0 0 2px; }
+.candidate.is-ended { background: #f3f4f3; }
+.candidate.is-ended img { opacity: .5; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); margin-right: 8px; vertical-align: -2px; background: #999; }
 .swatch[data-color*="black"] { background: #111; } .swatch[data-color*="navy"] { background: #1b2a55; } .swatch[data-color*="blue"] { background: #2f6fb4; }
 .swatch[data-color*="gray"], .swatch[data-color*="grey"], .swatch[data-color*="charcoal"] { background: #6b6f73; } .swatch[data-color*="silver"] { background: #c4c7cb; }

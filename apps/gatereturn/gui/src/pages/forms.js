@@ -123,7 +123,8 @@ const lossFieldOf = (ctx, draft, filedAt) => () => draft.values.date && draft.va
 const FLIGHT = /^(?:[A-Z][A-Z0-9]|[0-9][A-Z]|[A-Z]{3})[ -]?\d{1,4}[A-Z]?$/;
 const flightCode = text => String(text).trim().toUpperCase().replace(/\s+/g, ' ');
 
-function validate(ctx, draft, {ack = true, needReturn = true, needFlight = false, filedAt = null} = {}) {
+// sameWindow: an update that leaves the stored loss time alone keeps it as it is, so it is not checked again.
+function validate(ctx, draft, {ack = true, needReturn = true, needFlight = false, filedAt = null, sameWindow = false} = {}) {
   const v = draft.values;
   const errors = {};
   const need = (name, message) => { if (!String(v[name] ?? '').trim()) errors[name] = message; };
@@ -139,12 +140,12 @@ function validate(ctx, draft, {ack = true, needReturn = true, needFlight = false
   if (ack && !v.ack) errors.ack = 'Please acknowledge the privacy policy and terms.';
   // Checked in the order the fields appear (Date Lost, then the flight), so the summary reads in the same order.
   const oldest = oldestLoss(ctx, v.category, filedAt);
-  if (!errors.date && v.date < oldest.date) {
+  if (!sameWindow && !errors.date && v.date < oldest.date) {
     errors.date = 'Enter a date on or after ' + oldest.text + '. Desks hold found items for ' + oldest.days + ' days, so a report covers a loss in the ' +
       oldest.days + ' days before it is filed. For an older loss, call the desk.';
   }
   if (!errors.flight && v.flight?.trim() && !FLIGHT.test(flightCode(v.flight))) errors.flight = 'Enter the airline code and flight number, for example AS 1187.';
-  if (!errors.date && !errors.start && !errors.end) {
+  if (!sameWindow && !errors.date && !errors.start && !errors.end) {
     const start = Date.parse(deskInstant(v.date, v.start));
     const end = Date.parse(deskInstant(v.date, v.end));
     if (!(start < end)) errors.end = 'This must be later than the time you last had it.';
@@ -409,6 +410,14 @@ async function ownReport(app, reference) {
   return (await app.read('reports.get', {report_id: summary.report_id})).report;
 }
 
+// What an update leaves in force of the desk's last reply, or null (the terms' current_reply).
+function keptText(ctx, reply) {
+  if (!reply?.kept) return null;
+  if (reply.outcome === 'referral') return 'The referral to ' + ctx.desks.find(row => row.id === reply.destination_desk_id).name;
+  const count = reply.possible_matches;
+  return [count ? count === 1 ? 'The possible match' : 'The ' + count + ' possible matches' : null, reply.proof_pending ? count ? 'the proof under review' : 'The proof under review' : null].filter(Boolean).join(' and ');
+}
+
 export async function editForm(ctx, app, reference) {
   const report = await ownReport(app, reference);
   reference = report.reference;
@@ -430,19 +439,30 @@ export async function editForm(ctx, app, reference) {
     const opener = event.submitter || save;
     draft.banner = null;
     banner.replaceChildren();
-    if (!changed(draft)) { banner.replaceChildren(notice('info', 'Nothing to save.', 'You have not changed anything yet.')); banner.focus(); return; }
-    if (!validate(ctx, draft, {ack: false, needReturn: false, filedAt: report.filed_at})) return refuse(draft, summary);
+    // Only what the traveler changed is sent, so saving one field never rewrites another (a loss time kept to the second,
+    // or past midnight, stays as it was stored). An emptied flight or preferred return is removed.
+    const edited = (...names) => names.some(name => String(draft.values[name]).trim() !== String(draft.initial[name]).trim());
+    const sameWindow = !edited('date', 'start', 'end');
+    if (!validate(ctx, draft, {ack: false, needReturn: false, filedAt: report.filed_at, sameWindow})) return refuse(draft, summary);
     syncErrors(draft);
     const all = reportArgs(ctx, draft.values);
-    const args = {action: 'amend', report_id: report.report_id, ...all};
+    const changes = {
+      ...(edited('item_name', 'brand', 'model', 'color', 'material') ? {item: all.item} : {}), ...(edited('category') ? {category: all.category} : {}),
+      ...(edited('description') ? {description: all.description} : {}), ...(edited('place', 'details') ? {location: all.location} : {}), ...(sameWindow ? {} : {loss_window: all.loss_window}),
+      ...(edited('flight') ? {flight: all.flight || null} : {}), ...(edited('preferred_return') ? {preferred_return: all.preferred_return || null} : {})
+    };
+    if (!Object.keys(changes).length) { banner.replaceChildren(notice('info', 'Nothing to save.', 'You have not changed anything yet.')); banner.focus(); return; }
+    const args = {action: 'amend', report_id: report.report_id, ...changes};
     const preview = await sendPreview(app, draft, save, () => true, args, lossFieldOf(ctx, draft, report.filed_at));
     if (!preview) return;
-    const referral = preview.terms.referral_needed;
-    if (!await review(ctx, app, {title: 'Review your changes', preview, confirmLabel: 'Save changes', opener,
-      warning: referral ? 'The place you chose is handled by ' + ctx.desks.find(row => row.id === referral).name + '. ' + desk.name + ' keeps the report until it refers it; you will then confirm the transfer.' : null,
-      rows: [['Report', reference], ['Item', all.item.name], ['Where', placeText(all.location)],
-        ['When', day(all.loss_window.start, {year: true}) + ', ' + clock(all.loss_window.start) + '–' + clock(all.loss_window.end)],
-        ['Flight', all.flight], ['Description', all.description], ['Handled by', desk.name]],
+    // The report as it will be stored, and what the update does to the desk's referral or possible matches.
+    const {terms} = preview;
+    if (!await review(ctx, app, {title: 'Review your changes', preview, confirmLabel: 'Save changes', opener, warning: terms.warning || null,
+      rows: [['Report', reference], ['Item', terms.item?.name || itemTitle(report)], ['Brand and model', [terms.item?.brand, terms.item?.model].filter(Boolean).join(' ')], ['Color', terms.item?.color], ['Category', titleCase(terms.category)], ['Where', placeText(terms.location)],
+        ['When', day(terms.loss_window.start, {year: true}) + ', ' + clock(terms.loss_window.start) + '–' + clock(terms.loss_window.end)],
+        ['Flight', terms.flight || (report.flight ? 'Removed' : null)], ['Description', terms.description],
+        ['If found', terms.preferred_return ? terms.preferred_return === 'shipping' ? 'Ship it to me' : 'Pick it up in person' : report.preferred_return ? 'Not specified' : null],
+        ['Handled by', desk.name], ['Stays in force', keptText(ctx, terms.current_reply)]],
       onConfirmed: () => { dropDraft(key); app.setGuard(null); app.navigate('/reports/' + reference, {flash: 'updated'}); }})) draft.observed = preview.version;
   }},
   banner,
@@ -465,7 +485,8 @@ export async function editForm(ctx, app, reference) {
   return h('div', {class: 'wrap page narrow'},
     h('nav', {class: 'crumbs', 'aria-label': 'Breadcrumb'}, h('ol', {}, h('li', {}, link('/reports', {}, 'My reports')), h('li', {}, link('/reports/' + reference, {}, reference)), h('li', {}, h('span', {'aria-current': 'page'}, 'Update')))),
     h('h1', {class: 'page-title'}, 'Update report ' + reference),
-    h('p', {}, desk.name + ' uses the updated details from the moment you save. ' + (report.revision > 1 ? 'Details last changed ' : 'Filed ') + when(report.revisions.at(-1).at) + '.'),
+    h('p', {}, (report.desk_reply === 'referral' ? desk.name + ' referred this report to ' + ctx.desks.find(row => row.id === report.latest_response.destination_desk_id).name + '. Your changes go with it when you transfer it. '
+      : desk.name + ' uses the updated details from the moment you save. ') + (report.revision > 1 ? 'Details last changed ' : 'Filed ') + when(report.revisions.at(-1).at) + '.'),
     form);
 }
 
@@ -486,7 +507,9 @@ export async function transferForm(ctx, app, reference) {
   const to = ctx.desks.find(row => row.id === reply.destination_desk_id);
   const key = base + '@' + report.revision;
   const toOnboard = reply.destination_desk_id === 'airline';
-  const draft = draftFor(key, {place: toOnboard ? ONBOARD : '', details: '', flight: report.flight || ''}, app.currentVersion());
+  // An update may already name a place the new desk serves: the form starts from it.
+  const known = ctx.places.find(row => row.value === report.location.area)?.desk_id === reply.destination_desk_id ? report.location : null;
+  const draft = draftFor(key, {place: known?.area || (toOnboard ? ONBOARD : ''), details: known?.details || '', flight: report.flight || ''}, app.currentVersion());
   app.setGuard(() => changed(draft));
   const go = h('button', {type: 'submit', class: 'lf-submit'}, 'Review transfer');
   const banner = bannerBox(draft, app);

@@ -1,7 +1,7 @@
 {
   "schema_version": "pale.dataset.v1",
   "dataset_id": "gatereturn-fixtures",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Default GateReturn seed: the authored scenario inventory, the bound traveler's three past reports from the generated 2025-2026 evaluation history with the real SEA flights they name, every edition of the SEA Airport Lost and Found page and the real product list. The full history (fixtures/build-history.cjs) is the delivered evaluation dataset; its sha256 and counts are in evidence/README.md.",
   "record_source_ids": [
     "authored",
@@ -38,7 +38,7 @@
       "generation": {
         "method": "seeded stochastic simulation through the App operations",
         "tool": "fixtures/build-history.cjs",
-        "tool_version": "3.0.0",
+        "tool_version": "3.1.0",
         "seed": "gatereturn-history-v3",
         "parameters": {
           "subset": "account gate-maya",

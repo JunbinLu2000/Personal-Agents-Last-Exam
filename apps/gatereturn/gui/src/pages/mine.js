@@ -109,7 +109,9 @@ function stage(report) {
 // the report changes again (a desk reply, a review, a shipment).
 const BANNERS = {
   filed: report => ['ok', 'Report ' + report.reference + ' received.', 'We posted a confirmation to Notices. You will get an update in three days, then weekly for a month while the desk is searching.'],
-  updated: report => ['ok', 'Report ' + report.reference + ' updated.', 'The desk now works from your updated details.'],
+  updated: report => ['ok', 'Report ' + report.reference + ' updated.', report.desk_reply === 'referral'
+    ? 'The referral still stands: transfer the report to send it on with the updated details.'
+    : 'The desk now works from your updated details.' + (report.desk_reply === 'candidates' ? ' What it found for you still stands.' : '')],
   transferred: report => ['ok', 'Report moved.', 'Report ' + report.reference + ' is now with ' + ({terminal: 'Airport Lost and Found', airline: 'Airline Cabin Property'})[report.desk_id] + '.'],
   proof: () => ['ok', 'Proof sent.', 'The desk reviews it against the items it is holding and replies here.'],
   returned: () => ['ok', 'Return booked.', 'You can change or cancel it until the item is collected or ships.'],
@@ -118,7 +120,7 @@ const BANNERS = {
 };
 // What a confirmation was given for: any later change to the report ends it.
 const reportState = report => JSON.stringify([report.status, report.revision, report.desk_id, report.needs_action || null, report.updated_at,
-  report.latest_response?.at || null, report.claims.map(row => row.status), report.arrangements.map(row => row.status), report.receipts.length]);
+  report.latest_response?.at || null, report.desk_reply || null, report.latest_response?.candidates_held ?? null, report.claims.map(row => row.status), report.arrangements.map(row => row.status), report.receipts.length]);
 
 export async function detail(ctx, app, reference) {
   const report = await find(app, reference);
@@ -168,6 +170,15 @@ export async function detail(ctx, app, reference) {
         h('div', {class: 'side-card'}, h('h2', {}, 'Need help?'), h('p', {}, 'Quote reference ' + reference + ' when you call the desk.'), link('/help#contact', {class: 'more'}, 'Contact GateReturn')))));
 }
 
+// The desk's last decision on proof for the possible matches it sent last (an earlier reply's decisions are history).
+const lastDecision = report => report.claims.filter(row => row.response_revision === report.latest_response?.revision && ['more_evidence', 'declined'].includes(row.status)).at(-1) || null;
+// The possible matches of a reply none of which the desk can still confirm: every hold has ended (holds_ended_at), or
+// an item is gone for another reason.
+const endedTitle = reply => (reply.candidates.length === 1 ? 'The possible match is' : 'The possible matches are') + ' no longer ' + (reply.holds_ended_at ? 'held' : 'available');
+const endedText = (desk, reply) => reply.holds_ended_at
+  ? desk.name + ' held ' + (reply.candidates.length === 1 ? 'an item' : reply.candidates.length + ' items') + ' that could be yours until ' + when(reply.holds_ended_at, {year: true}) + '.'
+  : (reply.candidates.length === 1 ? 'The item that could be yours is' : 'The ' + reply.candidates.length + ' items that could be yours are') + ' no longer available at ' + desk.name + '.';
+
 function nextPanel(ctx, report) {
   const desk = deskOf(ctx, report.desk_id);
   const base = '/reports/' + report.reference;
@@ -197,13 +208,23 @@ function nextPanel(ctx, report) {
     const to = deskOf(ctx, reply.destination_desk_id);
     return panel('warn', desk.name + ' referred your report', 'Items lost there are handled by ' + to.name + '. Transfer the report to keep the same reference.', link(base + '/transfer', {class: 'button'}, 'Transfer to ' + to.name));
   }
-  if (lastClaim?.status === 'pending') return panel('info', 'Proof under review', desk.name + ' received your proof on ' + when(lastClaim.at) + ' and is comparing it with the items it holds.');
+  if (lastClaim?.status === 'pending') {
+    const received = desk.name + ' received your proof on ' + when(lastClaim.at);
+    return reply?.candidates_held ? panel('info', 'Proof under review', received + ' and is comparing it with the items it holds.')
+      : panel('warn', 'Proof under review', [received + '. ' + endedText(desk, reply) + ' The desk can no longer confirm ' + (reply.candidates.length === 1 ? 'it' : 'one of them') + ' as yours; its answer to your proof will appear here.']);
+  }
   if (reply?.outcome === 'candidates') {
-    const count = reply.candidates.length;
-    const decided = lastClaim && lastClaim.report_revision === report.revision ? lastClaim : null;
+    const count = reply.candidates_held;
+    const gone = reply.candidates.length - count;
+    const decided = lastDecision(report);
     const lead = decided?.status === 'more_evidence' ? 'More proof needed. ' : decided?.status === 'declined' ? 'Your last proof was not accepted. ' : '';
+    if (!count) {
+      return panel('warn', endedTitle(reply), [endedText(desk, reply) + ' Proof can no longer be sent for ' + (gone === 1 ? 'it' : 'them') + '.', 'Your report stays open: ' + desk.name + ' replies here if another item turns up.'],
+        link(base + '/matches', {class: 'button button-quiet'}, gone === 1 ? 'See the possible match' : 'See the possible matches'));
+    }
     return panel(decided ? 'warn' : 'ok', lead + (count === 1 ? 'A possible match' : count + ' possible matches'),
-      desk.name + ' is holding ' + (count === 1 ? 'an item' : count + ' items') + ' that could be yours. Send proof of ownership so the desk can confirm.',
+      [desk.name + ' is holding ' + (count === 1 ? 'an item that could be yours until ' : count + ' items that could be yours, at least until ') + when(reply.held_until) + '. Send proof of ownership before then so the desk can confirm.',
+        ...(gone ? [gone === 1 ? 'One other possible match is no longer held.' : gone + ' other possible matches are no longer held.'] : [])],
       link(base + '/matches', {class: 'button'}, decided ? 'Send proof again' : 'Review matches and send proof'));
   }
   if (reply?.outcome === 'no_match') return panel('info', 'No match yet', desk.name + ' replied on ' + when(reply.at) + ': nothing matches yet. It keeps checking new items every day.');
@@ -264,11 +285,14 @@ export async function matches(ctx, app, reference) {
       report.status === 'open' ? desk.name + ' has not found a possible match yet.' : 'This report is no longer waiting for proof.'), link(base, {class: 'button'}, 'Back to the report'));
   }
   const pending = report.claims.find(row => row.status === 'pending');
-  const last = report.claims.filter(row => row.report_revision === report.revision).at(-1);
+  const last = lastDecision(report);
   const category = ctx.categories.find(row => row.id === report.category);
-  const key = base + '/matches@' + report.revision + ':' + report.claims.length;
+  const held = reply.candidates_held;
+  // What was typed belongs to these possible matches: an update of the report that leaves them in force keeps it.
+  const key = base + '/matches@' + reply.revision + ':' + report.claims.length;
+  if (!held) dropDrafts(base + '/matches');
   const draft = draftFor(key, Object.fromEntries(category.proof_fields.map(name => [name, ''])), app.currentVersion());
-  app.setGuard(() => changed(draft));
+  app.setGuard(() => held > 0 && changed(draft));
   const send = h('button', {type: 'submit', class: 'button'}, 'Review proof');
   const banner = h('div', {class: 'form-banner', tabindex: '-1'}, draft.banner ? conflictBanner(draft, draft.banner, () => app.refresh()) : null);
   const form = h('form', {class: 'card proof-form', novalidate: true, onsubmit: async event => {
@@ -293,7 +317,8 @@ export async function matches(ctx, app, reference) {
     // After Back, keep the version the preview committed (see forms.js).
     if (!await review(app, {title: 'Send proof to ' + desk.name + '?', preview: {...preview, kind: 'claims'}, confirmLabel: 'Send proof', opener,
       rows: [['Report', reference], ['Desk', desk.name], ['You are sending', Object.keys(proof).map(proofLabel).join(', ')],
-        ['Missing', category.proof_fields.filter(f => !proof[f]).map(proofLabel).join(', ') || 'Nothing']],
+        ['Missing', category.proof_fields.filter(f => !proof[f]).map(proofLabel).join(', ') || 'Nothing'],
+        ['Possible matches', preview.terms.possible_matches + ', held ' + (preview.terms.possible_matches === 1 ? '' : 'at least ') + 'until ' + when(preview.terms.held_until)]],
       warning: category.proof_fields.some(f => !proof[f]) ? 'With a detail missing, the desk may ask for more proof.' : null,
       onConfirmed: () => { dropDrafts(base + '/matches'); app.setGuard(null); app.navigate(base, {flash: 'proof'}); }})) draft.observed = preview.version;
   }},
@@ -308,14 +333,18 @@ export async function matches(ctx, app, reference) {
   h('div', {class: 'form-actions'}, link(base, {class: 'button button-quiet'}, 'Back to the report'), send));
   return h('div', {class: 'wrap page'}, ...head,
     h('p', {}, desk.name + ' replied on ' + when(reply.at) + ': ' + (reply.candidates.length === 1 ? 'one item' : reply.candidates.length + ' items') +
-      ' could be your ' + itemTitle(report) + '. To protect owners, the desk shows only the kind of item, its color and where and when it was found.'),
-    h('ul', {class: 'candidates'}, ...reply.candidates.map((row, index) => h('li', {class: 'candidate'},
+      ' could be your ' + itemTitle(report) + '. To protect owners, the desk shows only the kind of item, its color and where and when it was found.' +
+      (held ? ' It holds ' + (held === 1 ? (reply.candidates.length === 1 ? 'it' : 'one of them') + ' until ' : (held === reply.candidates.length ? 'them' : held + ' of them') + ' at least until ') + when(reply.held_until) + '.' : '')),
+    h('ul', {class: 'candidates'}, ...reply.candidates.map((row, index) => h('li', {class: 'candidate' + (row.held ? '' : ' is-ended')},
       img('/media/icons/' + row.category + '.svg', '', {width: 64, height: 64}),
-      h('div', {}, h('h2', {}, 'Possible match ' + (index + 1)),
+      h('div', {}, h('h2', {}, 'Possible match ' + (index + 1), row.held ? null : h('span', {class: 'tag'}, 'No longer held')),
         h('p', {}, h('span', {class: 'swatch', style: null, dataset: {color: row.color}}), titleCase(row.color) + ' ' + CATEGORY[row.category].toLowerCase()),
         h('p', {class: 'meta'}, 'Found ' + day(row.found_date + 'T12:00:00-08:00', {year: true}) + ' · ' + row.area),
         h('p', {class: 'meta'}, deskOf(ctx, row.desk_id).name))))),
-    pending ? notice('info', 'Proof under review', 'You sent proof on ' + when(pending.at) + '. ' + desk.name + ' will reply here. You can send new proof after it decides.')
+    pending ? notice(held ? 'info' : 'warn', 'Proof under review', 'You sent proof on ' + when(pending.at) + '. ' + (held ? desk.name + ' will reply here. You can send new proof after it decides.'
+      : endedText(desk, reply) + ' The desk can no longer confirm ' + (reply.candidates.length === 1 ? 'it' : 'one of them') + ' as yours; its answer to your proof will appear here.'))
+      : !held ? [notice('warn', endedTitle(reply), endedText(desk, reply) + ' Proof can no longer be sent for ' + (reply.candidates.length === 1 ? 'it' : 'them') + '. Your report stays open: ' + desk.name + ' replies here if another item turns up.'),
+        h('p', {}, link(base, {class: 'button'}, 'Back to the report'))]
       : [last?.status === 'more_evidence' ? notice('warn', 'More proof needed', 'More than one item fits, or a detail was missing. Send every detail you have.') : null,
         last?.status === 'declined' ? notice('error', 'Proof not accepted', last.reason === 'item_unavailable' ? 'The matching item is no longer available.' : 'The details did not match the items the desk is holding. Check them and try again.') : null,
         form]);

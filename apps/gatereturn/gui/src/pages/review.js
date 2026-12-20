@@ -35,6 +35,8 @@ function openDialog(labelledBy, opener, build) {
   // so that must be the opener: a button that was briefly disabled while the preview was sent has lost focus.
   if (trigger?.isConnected && !trigger.disabled && trigger !== document.activeElement && trigger !== document.body) trigger.focus({preventScroll: true});
   dialog.showModal();
+  // Opening focuses the first button, below the terms: on a small screen that would scroll a warning out of sight.
+  dialog.scrollTop = 0;
   return result;
 }
 

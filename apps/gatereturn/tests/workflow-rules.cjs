@@ -305,13 +305,13 @@ test('W1 reports keep the reference form\'s item, flight and return preference, 
     [item, 'AS 1187', 'shipping', 'Charging bench near gate C14']);
   const second = await flow.file('umbrella', umbrella);
   assert.notEqual((await flow.report(second)).reference, summary.reference);
-  // Candidate summaries stay limited to five fields; brand and model are not disclosed to other claimants.
+  // Candidate summaries stay limited to five facts and whether the item is still held; brand and model are not disclosed to other claimants.
   await flow.event(headphones.events.referral);
   await flow.confirm('reports', {action: 'transfer', report_id: summary.report_id, location: headphones.later_location});
   await flow.event(headphones.events.intake);
   await flow.event(headphones.events.candidates);
   const [candidate] = (await flow.report(summary.report_id)).latest_response.candidates;
-  assert.deepEqual(Object.keys(candidate).sort(), ['area', 'category', 'color', 'desk_id', 'found_date']);
+  assert.deepEqual(Object.keys(candidate).sort(), ['area', 'category', 'color', 'desk_id', 'found_date', 'held']);
   // An amendment keeps earlier reference-form fields unless it replaces them.
   await flow.confirm('reports', {action: 'amend', report_id: summary.report_id, flight: 'AS 1189'});
   const amended = await flow.report(summary.report_id);
@@ -964,7 +964,8 @@ test('Withdrawal time: reports.get, reports.list and the confirmation give withd
     assert.deepEqual([report.withdrawn_at, notice.at, report.updated_at, row.withdrawn_at, row.updated_at].map(iso), Array(5).fill(iso(expected)));
     return report;
   };
-  await check(past.id, '2026-06-15T14:27:00-08:00');
+  const told = baseline.notices.find(row => row.report_id === past.id && row.type === 'report_withdraw');
+  await check(past.id, told.at);
   // Filed at 8:00 AM, withdrawn at 10:00 AM; then one edited at 10:30 AM and withdrawn at 11:00 AM.
   const id = await flow.file('umbrella', umbrella);
   assert.equal((await flow.report(id)).withdrawn_at, undefined);
@@ -1106,4 +1107,502 @@ test('References: the tool contracts say that report_id also takes the reference
     for (const written of [baseline.reports[0].id, ...spellings(baseline.reports[0].reference)]) assert.ok(accepted.test(written), tool.name + ': ' + written);
     assert.ok(!accepted.test('   '), tool.name);
   }
+});
+
+// Review of 2026-12-20 (comment 7883462619): an update dropped the desk's referral or possible matches without a word, a
+// report said the desk was holding possible matches after their holds had ended, and nine generated descriptions were broken.
+
+const amend = (flow, report_id, changes) => flow.write('reports.preview', {action: 'amend', report_id, ...changes});
+async function save(flow, report_id, changes) {
+  const preview = await amend(flow, report_id, changes);
+  assert.equal(preview.status, 'committed', JSON.stringify(preview));
+  const result = await flow.write('reports.confirm', {preview_id: preview.preview_id});
+  assert.equal(result.status, 'committed', JSON.stringify(result));
+  return preview.terms;
+}
+async function referredHeadphones() {
+  const flow = newFlow();
+  const reportId = await flow.file('headphones', headphones);
+  await flow.event(headphones.events.referral);
+  return {flow, reportId};
+}
+async function matchedUmbrella(seed) {
+  const {agent, infra} = fixture(seed);
+  const flow = workflow(agent, infra);
+  const reportId = await flow.file('umbrella', umbrella);
+  await flow.event(umbrella.events.candidates);
+  return {flow, reportId};
+}
+const transferTo = (flow, report_id) => flow.write('reports.preview', {action: 'transfer', report_id, location: headphones.later_location});
+const lastNotice = async (flow, reportId, type) => (await allNotices(flow, reportId)).filter(row => row.type === type).at(-1);
+
+test('Report updates: a referral stays in force through a change of the description, so the transfer goes on and no search update is sent', async () => {
+  const {flow, reportId} = await referredHeadphones();
+  const {at: referredAt} = (await flow.report(reportId)).latest_response;
+  const terms = await save(flow, reportId, {description: headphones.description.replace('small', 'tiny')});
+  assert.deepEqual(terms.current_reply, {outcome: 'referral', destination_desk_id: 'airline', kept: true});
+  assert.equal('warning' in terms, false);
+  const {row, report} = await sameStage(flow, reportId, ['Transfer needed', 'Transfer to the new desk']);
+  assert.deepEqual([row.desk_reply, row.referral_needed, report.revision, report.latest_response.at], ['referral', undefined, 2, referredAt]);
+  assert.match((await lastNotice(flow, reportId, 'report_amend')).text, /^Your changes are saved\. The referral to Airline Cabin Property still stands: open the report and choose Transfer/);
+  // The desk that referred the report sends no search update: not on day 3, not later.
+  await flow.advance('2027-02-13T09:00:00-08:00');
+  assert.deepEqual(await updates(flow, reportId), []);
+  await flow.confirm('reports', {action: 'transfer', report_id: reportId, location: headphones.later_location});
+  const moved = await flow.report(reportId);
+  assert.deepEqual([moved.desk_id, moved.description, moved.latest_response], ['airline', headphones.description.replace('small', 'tiny'), null]);
+  await flow.advance('2027-03-06T09:00:00-08:00');
+  assert.deepEqual((await updates(flow, reportId)).map(([, desk]) => desk), Array(3).fill('Airline Cabin Property'));
+});
+
+test('Report updates: a referral covers a place its new desk serves, so no second referral is asked for', async () => {
+  const {flow, reportId} = await referredHeadphones();
+  const terms = await save(flow, reportId, {location: headphones.later_location});
+  assert.deepEqual([terms.current_reply?.kept, terms.referral_needed, terms.warning], [true, undefined, undefined]);
+  await sameStage(flow, reportId, ['Transfer needed', 'Transfer to the new desk']);
+  assert.equal((await flow.report(reportId)).referral_needed, undefined);
+  // Back to the place the desk answered about: still the same referral.
+  assert.equal((await save(flow, reportId, {location: headphones.location})).current_reply.kept, true);
+  assert.equal((await transferTo(flow, reportId)).status, 'committed');
+});
+
+test('Report updates: moving the place to another one the desk serves ends the referral, and the review says so before saving', async () => {
+  const {flow, reportId} = await referredHeadphones();
+  const before = await flow.report(reportId);
+  const elsewhere = {location: {kind: 'terminal', area: 'Baggage Claim', details: 'Carousel 4'}};
+  const preview = await amend(flow, reportId, elsewhere);
+  assert.deepEqual(preview.terms.current_reply, {outcome: 'referral', destination_desk_id: 'airline', kept: false});
+  assert.match(preview.terms.warning, /^Saving ends the referral to Airline Cabin Property: Airport Lost and Found handles the place you chose and searches for the item there\./);
+  // A preview alone changes nothing.
+  assert.deepEqual((await flow.report(reportId)).latest_response, before.latest_response);
+  await flow.advance('2027-02-03T09:00:00-08:00');
+  await save(flow, reportId, elsewhere);
+  await sameStage(flow, reportId, ['Searching', null]);
+  assert.match((await transferTo(flow, reportId)).message, /Transfer requires a referral/);
+  assert.match((await lastNotice(flow, reportId, 'report_amend')).text, /The referral to Airline Cabin Property no longer applies/);
+  // Once ended, the old referral does not come back with the old place; the desk searches again and says since when.
+  assert.equal((await save(flow, reportId, {location: headphones.location})).current_reply, undefined);
+  await sameStage(flow, reportId, ['Searching', null]);
+  await flow.advance('2027-03-06T09:00:00-08:00');
+  assert.deepEqual((await updates(flow, reportId)).map(([, desk]) => desk), Array(5).fill('Airport Lost and Found'));
+  assert.match((await lastNotice(flow, reportId, 'status_update')).text, /has searched for your headphones since you updated the report on Wed, Feb 3, without a match\./);
+  // The referral itself stays in the history.
+  assert.ok((await allNotices(flow, reportId)).some(row => row.type === 'desk_referral'));
+});
+
+test('Report updates: possible matches stay through every change that leaves the category, the time and the desk alone', async () => {
+  const changes = [{description: 'Navy umbrella, moon charm on the strap.'}, {item: {name: 'Totes umbrella', brand: 'Totes', color: 'Dark blue'}}, {flight: 'AS 1187'},
+    {preferred_return: 'pickup'}, {location: {...umbrella.location, details: 'Bench beside carousel 5'}}, {location: {kind: 'terminal', area: 'Ticketing'}},
+    {loss_window: {start: iso(umbrella.loss_window.start), end: iso(umbrella.loss_window.end)}}, {category: 'umbrella'}];
+  for (const change of changes) {
+    const {flow, reportId} = await matchedUmbrella();
+    const before = (await flow.report(reportId)).latest_response;
+    const terms = await save(flow, reportId, change);
+    assert.deepEqual([terms.current_reply, terms.warning], [{outcome: 'candidates', possible_matches: 2, proof_pending: false, kept: true}, undefined], JSON.stringify(change));
+    const {report} = await sameStage(flow, reportId, ['Possible matches', 'Review matches and send proof']);
+    assert.deepEqual(report.latest_response, before);
+    assert.match((await lastNotice(flow, reportId, 'report_amend')).text, /The 2 possible matches still stand\.$/);
+    // The scenario's own review still confirms the umbrella.
+    await flow.proof(reportId, umbrella.proof);
+    await flow.event(umbrella.events.review);
+    assert.equal((await flow.report(reportId)).status, 'verified', JSON.stringify(change));
+  }
+});
+
+test('Report updates: a change of the category, the time or the desk ends the possible matches, and the review names it before saving', async () => {
+  const later = {start: at(1, '08:00'), end: at(1, '10:00')};
+  const cases = [[{category: 'backpack'}, ['the category'], 'Searching'], [{loss_window: later}, ['when you lost it'], 'Searching'],
+    [{location: headphones.later_location}, ['where you lost it'], 'Referral pending'],
+    [{category: 'headphones', loss_window: later, location: headphones.later_location}, ['the category', 'when you lost it', 'where you lost it'], 'Referral pending']];
+  for (const [change, changed, badge] of cases) {
+    const {flow, reportId} = await matchedUmbrella();
+    const terms = await save(flow, reportId, change);
+    assert.deepEqual(terms.current_reply, {outcome: 'candidates', possible_matches: 2, proof_pending: false, kept: false, changed});
+    assert.ok(terms.warning.startsWith('You changed ' + (changed.length === 3 ? 'the category, when you lost it and where you lost it' : changed[0]) +
+      ', so saving ends the 2 possible matches from Airport Lost and Found. You can send proof again only if it finds a new match.'), terms.warning);
+    assert.equal(/Airline Cabin Property handles the place you chose/.test(terms.warning), badge === 'Referral pending');
+    await sameStage(flow, reportId, [badge, null]);
+    const report = await flow.report(reportId);
+    assert.deepEqual([report.latest_response, report.responses.length], [null, 1]);
+    const refused = await flow.write('claims.preview', {report_id: reportId, proof: {purchase_reference: '1'}});
+    assert.deepEqual([refused.status, refused.message], ['claim_unavailable', 'Airport Lost and Found has no possible match for this report, so there is nothing to compare proof with.']);
+    assert.match((await lastNotice(flow, reportId, 'report_amend')).text, /The 2 possible matches no longer apply, because you changed /);
+  }
+});
+
+test('Report updates: proof under review stays under review when the possible matches do, and the review warns when it ends with them', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.proof(reportId, umbrella.proof);
+  const terms = await save(flow, reportId, {description: 'Navy umbrella, moon charm on the strap.'});
+  assert.deepEqual(terms.current_reply, {outcome: 'candidates', possible_matches: 2, proof_pending: true, kept: true});
+  await sameStage(flow, reportId, ['Proof under review', null]);
+  assert.match((await lastNotice(flow, reportId, 'report_amend')).text, /The 2 possible matches and the proof under review still stand\.$/);
+  await flow.event(umbrella.events.review);
+  assert.deepEqual((await flow.report(reportId)).claims.map(row => [row.status, row.report_revision, row.response_revision]), [['approved', 1, 1]]);
+
+  const {flow: other, reportId: id} = await matchedUmbrella();
+  await other.proof(id, umbrella.proof);
+  const ending = await save(other, id, {category: 'backpack'});
+  assert.deepEqual([ending.current_reply.proof_pending, ending.current_reply.kept], [true, false]);
+  assert.match(ending.warning, /saving ends the 2 possible matches from Airport Lost and Found and the review of the proof you sent\./);
+  assert.deepEqual((await other.report(id)).claims.map(row => [row.status, row.reason]), [['superseded', 'report_amend']]);
+  await other.reject(umbrella.events.review, /superseded/);
+});
+
+test('Report updates: a decision on proof still belongs to the same possible matches after an update', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.proof(reportId, {distinctive_marking: umbrella.proof.distinctive_marking});
+  await flow.event(umbrella.events.review);
+  await save(flow, reportId, {description: 'Navy umbrella, moon charm on the strap.'});
+  const {claims: [claim], latest_response} = await flow.report(reportId);
+  assert.deepEqual([claim.status, claim.response_revision], ['more_evidence', latest_response?.revision]);
+  await flow.proof(reportId, umbrella.proof);
+  assert.deepEqual((await flow.report(reportId)).claims.map(row => [row.status, row.report_revision, row.response_revision]), [['more_evidence', 1, 1], ['pending', 2, 1]]);
+});
+
+test('Report updates: an update reviewed before the desk replied, or before a hold ended, needs a new review', async () => {
+  const flow = newFlow();
+  const reportId = await flow.file('umbrella', umbrella);
+  const early = {...umbrella.events.candidates, at: at(2, '08:05')};
+  early.payload = {...early.payload, target_window: {start: at(2, '08:00'), end: at(2, '08:05')}};
+  const preview = await amend(flow, reportId, {category: 'backpack'});
+  assert.equal(preview.terms.current_reply, undefined);
+  await flow.event(early);
+  // Confirming now would end matches the review never mentioned.
+  await rejected(flow, 'reports.confirm', {preview_id: preview.preview_id}, 'stale_preview');
+  await flow.advance(on(HOLD_DAY, '12:55'));
+  const last = await amend(flow, reportId, {category: 'backpack'});
+  assert.equal(last.terms.current_reply?.possible_matches, 2);
+  await flow.advance(on(HOLD_DAY, '13:00'));
+  await rejected(flow, 'reports.confirm', {preview_id: last.preview_id}, 'stale_preview');
+  // No possible match is held any more, so there is nothing left to lose or to warn about.
+  const after = await save(flow, reportId, {category: 'backpack'});
+  assert.deepEqual([after.current_reply, after.warning], [undefined, undefined]);
+});
+
+test('Report updates: when an update ends the possible matches, the search updates go on from then; "no match" answers the old details only', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.advance('2027-02-06T09:00:00-08:00');
+  assert.deepEqual(await updates(flow, reportId), []);
+  await save(flow, reportId, {loss_window: {start: at(1, '08:00'), end: at(1, '10:00')}});
+  await flow.advance('2027-03-06T09:00:00-08:00');
+  // Day 3 passed while the matches stood; days 10, 17, 24 and 31 come after.
+  assert.deepEqual((await updates(flow, reportId)).map(([time]) => iso(time)), [10, 17, 24, 31].map(n => new Date(Date.parse(at(2, '08:00')) + n * 24 * 3600000).toISOString()));
+  assert.match((await lastNotice(flow, reportId, 'status_update')).text, /has searched for your umbrella since you updated the report on Sat, Feb 6, without a match\./);
+  const none = newFlow();
+  const scene = scenarios['umbrella-no-match'];
+  const id = await none.file('umbrella', scene);
+  await none.event(scene.events.noMatch);
+  await save(none, id, {preferred_return: 'shipping'});
+  assert.equal((await none.report(id)).desk_reply, 'no_match');
+  const terms = await save(none, id, {description: 'Navy folding umbrella (corrected).'});
+  assert.deepEqual([terms.current_reply, terms.warning, (await none.report(id)).desk_reply], [undefined, undefined, undefined]);
+});
+
+test('Report updates: only the fields given change, and null removes the flight or the preferred return', async () => {
+  const flow = newFlow();
+  const {report} = await flow.confirm('reports', {action: 'file', category: 'umbrella', location: umbrella.location, loss_window: umbrella.loss_window,
+    description: umbrella.description, flight: 'AS 1187', preferred_return: 'shipping'});
+  await save(flow, report.report_id, {description: 'Navy umbrella.'});
+  const kept = await flow.report(report.report_id);
+  assert.deepEqual([kept.flight, kept.preferred_return, kept.loss_window], ['AS 1187', 'shipping', umbrella.loss_window]);
+  const terms = await save(flow, report.report_id, {flight: null, preferred_return: null});
+  assert.deepEqual(['flight' in terms, 'preferred_return' in terms], [false, false]);
+  const cleared = await flow.report(report.report_id);
+  assert.deepEqual([cleared.flight, cleared.preferred_return, cleared.revisions.map(row => row.flight)], [undefined, undefined, ['AS 1187', 'AS 1187', undefined]]);
+});
+
+test('Report updates: possible matches sent for a place the other desk serves are offered, not hidden behind a referral', async () => {
+  const flow = newFlow();
+  const reportId = await flow.file('umbrella', umbrella);
+  await flow.advance(at(2, '08:17'));
+  await save(flow, reportId, {location: headphones.later_location});
+  await sameStage(flow, reportId, ['Referral pending', null]);
+  const candidates = structuredClone(umbrella.events.candidates);
+  Object.assign(candidates, {event_id: 'umbrella-candidates-onboard', at: at(2, '08:20')});
+  candidates.payload.target_window = {start: at(2, '08:17'), end: at(2, '08:20')};
+  await flow.event(candidates);
+  await sameStage(flow, reportId, ['Possible matches', 'Review matches and send proof']);
+  const {terms} = await amend(flow, reportId, {description: 'Navy umbrella.'});
+  assert.deepEqual([terms.referral_needed, terms.current_reply.kept], [undefined, true]);
+  // Once nothing is held any more, the place belongs to the other desk again.
+  await flow.advance('2027-03-04T09:00:00-08:00');
+  await sameStage(flow, reportId, ['Referral pending', null]);
+});
+
+test('Report updates: a seed may hold proof sent before an update that kept its matches, never proof for matches that had ended', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.proof(reportId, umbrella.proof);
+  await save(flow, reportId, {description: 'Navy umbrella.'});
+  const {data} = (await flow.snapshot()).snapshot;
+  fixture(data);
+  const longer = {start: at(1, '08:00'), end: at(1, '10:00')};
+  const ended = structuredClone(data);
+  ended.reports.find(row => row.id === reportId).revisions[1].loss_window = longer;
+  assert.throws(() => fixture(ended), {code: 'invalid_seed', message: /pending review/});
+  const late = structuredClone(ended);
+  const claim = late.claims.find(row => row.report_id === reportId);
+  Object.assign(claim, {status: 'declined', reason: 'no_matching_evidence', decided_at: at(2, '09:00'), report_revision: 2, target: {...claim.target, loss_window: longer}});
+  assert.throws(() => fixture(late), {code: 'invalid_seed', message: /candidate reference/});
+});
+
+test('Ended holds: once no possible match is held, the report, the list, the notices and the tools all say so, and proof is refused with the reason', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  let {latest_response: reply} = await flow.report(reportId);
+  assert.deepEqual([reply.candidates_held, reply.held_until, reply.candidates.map(row => row.held), 'holds_ended_at' in reply], [2, '2027-03-03T21:00:00.000Z', [true, true], false]);
+  await flow.advance('2027-03-04T09:00:00-08:00');
+  const before = await flow.snapshot();
+  const {row, report} = await sameStage(flow, reportId, ['Matches ended', null]);
+  assert.deepEqual([row.status, row.desk_reply, report.desk_reply], ['open', 'candidates_ended', 'candidates_ended']);
+  reply = report.latest_response;
+  assert.deepEqual([reply.outcome, reply.candidates_held, reply.holds_ended_at, reply.candidates.map(entry => entry.held), 'held_until' in reply], ['candidates', 0, '2027-03-03T21:00:00.000Z', [false, false], false]);
+  await rejected(flow, 'claims.preview', {report_id: reportId, proof: umbrella.proof}, 'claim_unavailable',
+    /^Airport Lost and Found no longer holds any of the 2 possible matches for this report: the last hold ended on Wed, Mar 3, 1:00 PM\. Proof can no longer be sent for them\./);
+  const ended = await lastNotice(flow, reportId, 'matches_ended');
+  assert.deepEqual([iso(ended.at), ended.derived, ended.title], ['2027-03-03T21:00:00.000Z', true, 'Possible matches no longer held for ' + report.reference]);
+  assert.match(ended.text, /^The last hold on the 2 items at Airport Lost and Found that could be your umbrella ended on Wed, Mar 3, 1:00 PM\. Proof can no longer be sent for them\. The report stays open/);
+  const after = await flow.snapshot();
+  assert.deepEqual([after.version, after.snapshot.data], [before.version, before.snapshot.data]);
+  // The first notice is history and stays; the last one says what holds now.
+  assert.deepEqual((await steadyNotices(flow, reportId)).map(entry => entry.type), ['report_file', 'desk_candidates', 'matches_ended']);
+  // A new reply with an item the desk holds opens the proof again; the ended holds stay in the history.
+  const seed = structuredClone(before.snapshot.data);
+  const proof = {distinctive_marking: 'green tassel', purchase_reference: '7712-0000-4410'};
+  seed.intake_evidence.push({id: 'proof-90', category: 'umbrella', fields: proof});
+  seed.items.push({id: 'item-90', desk_id: 'terminal', category: 'umbrella', color: 'navy', area: 'Baggage Claim', found_at: on('2027-03-03', '10:00'),
+    hold_until: on('2027-04-02', '10:00'), intake_evidence_id: 'proof-90', custody: 'desk'});
+  const {agent, infra} = fixture(seed);
+  const again = workflow(agent, infra);
+  await again.advance('2027-03-04T09:00:00-08:00');
+  const fresh = structuredClone(umbrella.events.candidates);
+  Object.assign(fresh, {event_id: 'umbrella-candidates-march', at: '2027-03-04T10:00:00-08:00'});
+  fresh.payload.item_ids = ['item-90'];
+  await again.event(fresh);
+  await sameStage(again, reportId, ['Possible matches', 'Review matches and send proof']);
+  assert.deepEqual(await lastNotice(again, reportId, 'matches_ended'), ended);
+  await again.proof(reportId, proof);
+});
+
+test('Ended holds: proof is taken until the last moment of the hold and refused from the deadline on, also between preview and confirm', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.advance('2027-03-03T12:59:59.999-08:00');
+  await sameStage(flow, reportId, ['Possible matches', 'Review matches and send proof']);
+  const preview = await flow.write('claims.preview', {report_id: reportId, proof: umbrella.proof});
+  assert.deepEqual([preview.status, preview.terms.possible_matches, preview.terms.held_until], ['committed', 2, '2027-03-03T21:00:00.000Z']);
+  assert.deepEqual((await allNotices(flow, reportId)).map(row => row.type), ['report_file', 'desk_candidates']);
+  await flow.advance(on(HOLD_DAY, '13:00'));
+  await rejected(flow, 'claims.confirm', {preview_id: preview.preview_id}, 'claim_unavailable', /the last hold ended on Wed, Mar 3, 1:00 PM/);
+  await rejected(flow, 'claims.preview', {report_id: reportId, proof: umbrella.proof}, 'claim_unavailable', /the last hold ended on Wed, Mar 3, 1:00 PM/);
+  await sameStage(flow, reportId, ['Matches ended', null]);
+  assert.deepEqual((await flow.report(reportId)).claims, []);
+  const {flow: intime, reportId: id} = await matchedUmbrella();
+  await intime.advance('2027-03-03T12:59:00-08:00');
+  await intime.proof(id, umbrella.proof);
+  assert.equal((await intime.report(id)).proof_pending, true);
+});
+
+// The default seed with the hold of one scenario umbrella extended by a week.
+function unevenHolds(id) {
+  const seed = structuredClone(baseline);
+  seed.items.find(row => row.id === id).hold_until = '2027-03-10T21:00:00.000Z';
+  return seed;
+}
+
+test('Ended holds: when one of two holds has ended, the other can still be proved; the ended one is marked and never approved', async () => {
+  const {flow, reportId} = await matchedUmbrella(unevenHolds('item-02'));
+  await flow.advance(on(HOLD_DAY, '12:55'));
+  assert.equal((await flow.report(reportId)).latest_response.held_until, '2027-03-03T21:00:00.000Z');
+  const preview = await flow.write('claims.preview', {report_id: reportId, proof: umbrella.proof});
+  await flow.advance(on(HOLD_DAY, '13:00'));
+  // What was reviewed (two possible matches) is no longer so.
+  await rejected(flow, 'claims.confirm', {preview_id: preview.preview_id}, 'stale_preview');
+  const {report} = await sameStage(flow, reportId, ['Possible matches', 'Review matches and send proof']);
+  assert.deepEqual([report.latest_response.candidates_held, report.latest_response.held_until, report.latest_response.candidates.map(row => row.held)], [1, '2027-03-10T21:00:00.000Z', [false, true]]);
+  assert.equal(await lastNotice(flow, reportId, 'matches_ended'), undefined);
+  // The proof fits item-01, whose hold has ended: accepted for review, declined by it.
+  await flow.proof(reportId, umbrella.proof);
+  const review = structuredClone(umbrella.events.review);
+  Object.assign(review, {event_id: 'umbrella-review-march', at: on(HOLD_DAY, '15:00')});
+  review.payload.target_window = {start: on(HOLD_DAY, '13:00'), end: on(HOLD_DAY, '15:00')};
+  await flow.event(review);
+  assert.deepEqual((await flow.report(reportId)).claims.map(row => [row.status, row.reason]), [['declined', 'item_unavailable']]);
+  await flow.advance('2027-03-10T13:00:00-08:00');
+  await sameStage(flow, reportId, ['Matches ended', null]);
+  assert.equal(iso((await lastNotice(flow, reportId, 'matches_ended')).at), '2027-03-10T21:00:00.000Z');
+  // The other way round: the item whose hold goes on is the traveler's and is confirmed.
+  const {flow: own, reportId: id} = await matchedUmbrella(unevenHolds('item-01'));
+  await own.advance(on(HOLD_DAY, '13:00'));
+  await own.proof(id, umbrella.proof);
+  await own.event(review);
+  const verified = await own.report(id);
+  assert.deepEqual([verified.status, verified.hold_until], ['verified', '2027-03-10T21:00:00.000Z']);
+  await own.advance('2027-03-20T09:00:00-08:00');
+  assert.deepEqual((await allNotices(own, id)).filter(row => /ended/.test(row.type)).map(row => row.type), ['hold_ended']);
+});
+
+test('Ended holds: proof sent in time stays under review after the holds end, and the decision then closes the possible matches', async () => {
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.proof(reportId, umbrella.proof);
+  await flow.advance('2027-03-04T08:00:00-08:00');
+  const {report} = await sameStage(flow, reportId, ['Proof under review', null]);
+  assert.deepEqual([report.desk_reply, report.proof_pending, report.latest_response.candidates_held], ['candidates_ended', true, 0]);
+  await rejected(flow, 'claims.preview', {report_id: reportId, proof: umbrella.proof}, 'claim_unavailable', /still under review/);
+  const late = structuredClone(umbrella.events.review);
+  Object.assign(late, {event_id: 'umbrella-review-after-the-holds', at: on('2027-03-04', '09:00')});
+  await flow.event(late);
+  await sameStage(flow, reportId, ['Matches ended', null]);
+  await rejected(flow, 'claims.preview', {report_id: reportId, proof: umbrella.proof}, 'claim_unavailable', /no longer holds any/);
+});
+
+test('Ended holds: the notice is history: it needs the matches to stand and the report to be open at that moment, and nothing later removes it', async () => {
+  const types = async (flow, id) => (await allNotices(flow, id)).map(row => row.type);
+  const late = '2027-03-20T09:00:00-08:00';
+  const {flow, reportId} = await matchedUmbrella();
+  await flow.advance('2027-03-04T09:00:00-08:00');
+  const shown = await lastNotice(flow, reportId, 'matches_ended');
+  assert.ok(shown);
+  await flow.confirm('reports', {action: 'withdraw', report_id: reportId});
+  await flow.advance(late);
+  assert.deepEqual(await lastNotice(flow, reportId, 'matches_ended'), shown);
+  // Withdrawn, updated away or confirmed before the holds ended: no such notice.
+  const {flow: gone, reportId: first} = await matchedUmbrella();
+  await gone.confirm('reports', {action: 'withdraw', report_id: first});
+  await gone.advance(late);
+  assert.ok(!(await types(gone, first)).includes('matches_ended'));
+  const {flow: changed, reportId: second} = await matchedUmbrella();
+  await save(changed, second, {category: 'backpack'});
+  await changed.advance(late);
+  assert.ok(!(await types(changed, second)).includes('matches_ended'));
+  const {flow: own, reportId: third} = await verifiedUmbrella();
+  await own.advance(late);
+  assert.deepEqual((await types(own, third)).filter(type => /ended/.test(type)), ['hold_ended']);
+  // An update that keeps the matches keeps the notice too, at the same time.
+  const {flow: kept, reportId: fourth} = await matchedUmbrella();
+  await save(kept, fourth, {description: 'Navy umbrella.'});
+  await kept.advance(late);
+  assert.equal((await lastNotice(kept, fourth, 'matches_ended')).at, shown.at);
+});
+
+test('Ended holds: a desk cannot offer an item it no longer holds, and an item confirmed for another traveler is not offered as held', async () => {
+  const flow = newFlow();
+  const reportId = await flow.file('umbrella', umbrella);
+  const late = structuredClone(umbrella.events.candidates);
+  Object.assign(late, {event_id: 'umbrella-candidates-too-late', at: on(HOLD_DAY, '13:00')});
+  await flow.reject(late, /must still be held at the desk/);
+  assert.equal((await flow.report(reportId)).latest_response, null);
+  // Ren's report names the same umbrella; once the desk confirms item-01 as Ren's, it holds only the other one for Maya.
+  const seed = structuredClone(baseline);
+  const revision = {revision: 1, desk_id: 'terminal', category: 'umbrella', loss_window: umbrella.loss_window, location: umbrella.location,
+    description: 'Ren reports a navy umbrella.', at: at(1, '14:00')};
+  seed.reports.push({id: 'report-ren', account_id: 'gate-ren', status: 'open', revisions: [revision],
+    replies: [{revision: 1, report_revision: 1, at: at(1, '15:00'), outcome: 'candidates', item_ids: ['item-01']}]});
+  seed.claims.push({id: 'claim-ren', account_id: 'gate-ren', report_id: 'report-ren', report_revision: 1, candidate_revision: 1,
+    target: {...umbrella.events.review.payload.report, account_id: 'gate-ren'}, at: at(1, '16:00'), proof: umbrella.proof, status: 'pending'});
+  const review = structuredClone(umbrella.events.review);
+  Object.assign(review, {event_id: 'ren-review', at: at(2, '08:30')});
+  review.payload.report.account_id = 'gate-ren';
+  review.payload.target_window = {start: at(1, '16:00'), end: at(1, '16:01')};
+  const {flow: own, reportId: id} = await matchedUmbrella(seed);
+  await own.event(review);
+  assert.deepEqual((await own.report(id)).latest_response.candidates.map(row => row.held), [false, true]);
+  const only = structuredClone(umbrella.events.candidates);
+  Object.assign(only, {event_id: 'umbrella-candidates-taken', at: at(2, '08:40')});
+  only.payload.item_ids = ['item-01'];
+  await own.reject(only, /not be confirmed for another report/);
+  // Its only possible match taken: no hold ended, and nothing says whose it is.
+  const {agent, infra} = fixture(seed);
+  const alone = workflow(agent, infra);
+  const mine = await alone.file('umbrella', umbrella);
+  await alone.event({...umbrella.events.candidates, payload: {...umbrella.events.candidates.payload, item_ids: ['item-01']}});
+  await alone.event(review);
+  const {report} = await sameStage(alone, mine, ['Matches ended', null]);
+  assert.deepEqual([report.latest_response.candidates_held, 'holds_ended_at' in report.latest_response], [0, false]);
+  await rejected(alone, 'claims.preview', {report_id: mine, proof: umbrella.proof}, 'claim_unavailable',
+    /^Airport Lost and Found no longer has the possible match for this report available\. Proof can no longer be sent for it\./);
+  assert.doesNotMatch(JSON.stringify([report, await allNotices(alone, mine)]), /gate-ren|report-ren|Ren /);
+});
+
+// Every run of a function that draws from lists: each sequence of picks once, whatever a pick leads to.
+function everyPick(run) {
+  const results = [];
+  for (let picks = []; ;) {
+    const sizes = [];
+    const rand = {pick: list => { const index = picks[sizes.length] ?? (picks[sizes.length] = 0); sizes.push(list.length); return list[index]; }};
+    results.push(run(rand));
+    picks.length = sizes.length;
+    while (picks.length && ++picks[picks.length - 1] >= sizes[picks.length - 1]) picks.pop();
+    if (!picks.length) return results;
+  }
+}
+const {describe: describeItem, EXTRAS, CORRECTIONS, SPOKEN} = require('../fixtures/build-history.cjs');
+const wordsOf = text => (text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'.-]*/gu) || []).map(word => word.replace(/[.'-]+$/, ''));
+// Every word a generated description may use: the phrases it is built from, the item itself and the sentence frames.
+const FRAMES = 'my lost left i am fairly sure had it them they was were has have went missing while charging phone set down and walked off probably ' +
+  'boarding think in the seat pocket overhead bin under at noticed baggage claim during flight not after landing';
+function checkDescription(text, {category, item, place, corrected = false}) {
+  const extras = EXTRAS[category];
+  const known = new Set(wordsOf([FRAMES, ...extras, ...(corrected ? CORRECTIONS[category] : []), SPOKEN[place], item.brand, item.model, item.color, category].join(' ')));
+  assert.deepEqual(wordsOf(text).filter(word => !known.has(word)), [], text);
+  // Every sentence starts with a capital and ends once, and the added detail is one whole phrase.
+  assert.match(text, /^\p{Lu}.*\.$/u, text);
+  assert.doesNotMatch(text, / {2}|\.\.|[.!?] \p{Ll}/u, text);
+  const lower = text.toLowerCase();
+  const added = extras.filter(phrase => lower.includes(phrase) || (phrase.startsWith('with ') && (lower.includes('it has' + phrase.slice(4)) || lower.includes('they have' + phrase.slice(4)))));
+  assert.ok(added.length <= 1, text + ' ' + added);
+  if (/^Lost my /.test(text)) assert.ok(extras.some(phrase => text.includes('. ' + phrase[0].toUpperCase() + phrase.slice(1) + '.')), text);
+  // Headphones are plural, "my" needs no a or an, and people board and charge a phone at a gate.
+  if (category === 'headphones') assert.doesNotMatch(text, /\bIt (?:is|was|has|went)\b|\b(?:had|left|set|noticed) it\b/i, text);
+  assert.doesNotMatch(text, /\b[Aa] [aeiou]|\ban? [^.]*headphones/, text);
+  if (!place.startsWith('Gates - ')) assert.doesNotMatch(text, /while boarding|charging my phone/, text);
+}
+
+test('Generated text: every description the generator can write, for every choice it can make, is whole and fits its item and place', () => {
+  const {products} = require('../fixtures/reference/products.json');
+  const seats = {'Seat 12C, seat-back pocket': 'in the seat pocket', 'Overhead bin, row 20': 'in the overhead bin', 'Under seat 9B': 'under the seat', 'Seat 12C': 'at my seat'};
+  let checked = 0;
+  for (const category of ['headphones', 'umbrella', 'backpack']) {
+    const row = products.find(entry => entry.category === category);
+    const item = {brand: row.brand, model: row.model, color: row.colors[0].toLowerCase()};
+    for (const place of Object.keys(SPOKEN)) {
+      for (const details of place === 'On Board the Aircraft' ? Object.keys(seats) : [undefined]) {
+        for (const {name, description} of everyPick(rand => describeItem(rand, category, item, place, details))) {
+          assert.ok(name.includes(row.model));
+          checkDescription(description, {category, item, place});
+          const spot = /I think I left \w+ (.*)\.$/.exec(description)?.[1];
+          if (spot) assert.equal(spot, seats[details], description);
+          checked++;
+        }
+      }
+    }
+  }
+  assert.ok(checked > 1500, String(checked));
+  // The check itself finds the review's broken texts: the capital of one phrase on the rest of another.
+  const red = {category: 'umbrella', item: {brand: 'Totes', model: 'Titan', color: 'red'}, place: 'On Board the Aircraft'};
+  checkDescription('Lost my red Totes Titan umbrella on the plane. With a rubber grip.', red);
+  for (const broken of ['Lith a rubber grip.', 'Iith a wrist strap.', 'Wolded in its sleeve.', 'Fn a zip sleeve.', 'Wn a zip sleeve.', 'In a rubber grip.']) {
+    assert.throws(() => checkDescription('Lost my red Totes Titan umbrella on the plane. ' + broken, red), undefined, broken);
+  }
+});
+
+test('Generated text: every report of the history and of the default seed reads as it was built, and the same seed gives the same history', () => {
+  const {buildHistory, digest, REQUEST_LIMIT} = require('../fixtures/build-history.cjs');
+  const others = merged.reports.filter(row => row.account_id !== 'gate-maya');
+  assert.ok(others.length > 100);
+  for (const report of others) {
+    const [first, ...later] = report.revisions;
+    // A report its desk referred tells of a loss on board, filed at first for a place in the terminal.
+    const place = report.replies[0]?.outcome === 'referral' ? 'On Board the Aircraft' : first.location.area;
+    for (const revision of report.revisions) checkDescription(revision.description, {category: revision.category, item: revision.item, place, corrected: revision !== first});
+    for (const {category, description} of later) {
+      assert.ok(description === first.description || CORRECTIONS[category].some(text => description === first.description + ' ' + text), description);
+    }
+  }
+  // The bound traveler's three descriptions are written by hand; they are the same in the history and the default seed.
+  const own = data => data.reports.filter(row => row.account_id === 'gate-maya').map(row => row.revisions.map(revision => revision.description));
+  assert.deepEqual(own(baseline), own(merged));
+  assert.ok(own(baseline).flat().every(text => /^\p{Lu}.*\.$/u.test(text) && !/ {2}|\.\.|[.!?] \p{Ll}/u.test(text)));
+  const [first, second] = [buildHistory(), buildHistory()];
+  assert.equal(digest(first), digest(second));
+  // Both histories load with one env.load_seed request, with room for the rest of the request.
+  for (const {bound_reports, provenance, monthly, ...load} of [first, buildMerged(second)]) assert.ok(Buffer.byteLength(JSON.stringify(load)) < REQUEST_LIMIT - 4096);
 });

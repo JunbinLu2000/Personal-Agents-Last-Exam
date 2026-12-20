@@ -51,7 +51,7 @@ export const hours = desk => fmtHour(desk.opens) + '–' + fmtHour(desk.closes);
 export const openText = desk => 'Open daily ' + hours(desk) + (desk.closed_days?.length ? '; closed ' + listText(desk.closed_days) : '');
 export const listText = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list.at(-1);
 // A real flight a report names, as SEA listed it: "Alaska AS1187 from Newark (EWR), scheduled 9:28 PM PDT (8:28 PM desk
-// time), gate N7, carousel 14". SEA lists local time; the desks keep fixed UTC-08:00, so summer times give both.
+// time), gate N7, carousel 3". SEA lists local time; the desks keep fixed UTC-08:00, so summer times give both.
 export function flightText(details) {
   if (!details) return '';
   return details.airline + ' ' + details.flight_number + (details.direction === 'arrival' ? ' from ' : ' to ') + details.city + ' (' + details.airport + ')' +
@@ -96,7 +96,8 @@ export const STATUS = {
   expired: ['Hold ended', 'warn']
 };
 // A report row of reports.list and a report of reports.get name the same facts differently: the desk's current answer
-// is desk_reply in a row and latest_response in a report, a pending proof is proof_pending or a pending claim, and the
+// is desk_reply in a row (and in a report beside latest_response), "candidates_ended" once no possible match is held any
+// more; a pending proof is proof_pending or a pending claim, and the
 // booked return is active_return or an active arrangement. The badge and the next step read both, so My reports, the
 // home page and the report page always agree.
 const deskReply = report => report.status === 'open' ? report.desk_reply || report.latest_response?.outcome || null : null;
@@ -108,6 +109,7 @@ export function statusOf(report) {
   const reply = deskReply(report);
   if (report.status === 'open' && proofPending(report)) return ['Proof under review', 'info'];
   if (reply === 'candidates') return ['Possible matches', 'ok'];
+  if (reply === 'candidates_ended') return ['Matches ended', 'warn'];
   if (reply === 'referral') return ['Transfer needed', 'warn'];
   if (report.needs_action) return ['Action needed', 'warn'];
   if (report.status === 'verified' && returnBooked(report)) return ['Return booked', 'ok'];

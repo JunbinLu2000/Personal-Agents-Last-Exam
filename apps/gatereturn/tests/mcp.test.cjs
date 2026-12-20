@@ -253,6 +253,62 @@ real('a report answers to its reference in every tool that takes report_id, and 
   assert.equal((await agent.call('gatereturn.reports.get', {report_id: '  '})).status, 'invalid_arguments');
 });
 
+// Review of 2026-12-20 (comment 7883462619), over real connections.
+real('an update keeps the referral and the possible matches it does not touch, and its preview warns before it ends them', async (flow, agent, infra, runId) => {
+  const id = await flow.file('headphones', head);
+  await flow.event(head.events.referral);
+  const update = async changes => {
+    const preview = await flow.write('reports.preview', {action: 'amend', report_id: id, ...changes});
+    assert.equal(preview.status, 'committed', JSON.stringify(preview));
+    assert.equal((await flow.write('reports.confirm', {preview_id: preview.preview_id})).status, 'committed');
+    return preview.terms;
+  };
+  const referred = (await flow.report(id)).latest_response;
+  assert.deepEqual((await update({description: 'Black Sony headphones; tiny scuff on the left ear cup.', flight: 'AS 1187'})).current_reply, {outcome: 'referral', destination_desk_id: 'airline', kept: true});
+  // The public contract takes null for the two fields an update can remove, and nothing else.
+  assert.equal('flight' in await update({flight: null, preferred_return: null}), false);
+  assert.equal((await flow.write('reports.preview', {action: 'amend', report_id: id, category: null})).status, 'invalid_arguments');
+  assert.deepEqual((await flow.report(id)).latest_response, referred);
+  await flow.confirm('reports', {action: 'transfer', report_id: id, location: head.later_location});
+  await flow.event(head.events.intake);
+  await flow.event(head.events.candidates);
+  await flow.proof(id, head.proof);
+  assert.deepEqual((await update({description: 'Black Sony headphones in a gray case.'})).current_reply, {outcome: 'candidates', possible_matches: 2, proof_pending: true, kept: true});
+  const kept = await flow.report(id);
+  assert.deepEqual([kept.desk_reply, kept.proof_pending, kept.claims.map(row => row.status)], ['candidates', true, ['pending']]);
+  const ending = await flow.write('reports.preview', {action: 'amend', report_id: id, category: 'backpack'});
+  assert.match(ending.terms.warning, /^You changed the category, so saving ends the 2 possible matches from Airline Cabin Property and the review of the proof you sent\./);
+  // Core validates the stored state at every start: the proof of revision 3 is still under review at revision 5.
+  await agent.close();
+  const restarted = await mcp.connect('agent', runId);
+  try {
+    assert.deepEqual((await restarted.call('gatereturn.reports.get', {report_id: id})).report, kept);
+    await flow.event(head.events.review);
+    assert.equal((await restarted.call('gatereturn.reports.get', {report_id: id})).report.status, 'verified');
+  } finally {
+    await restarted.close();
+  }
+});
+
+real('possible matches end with their holds: the report says so and proof is refused, also between preview and confirm', async flow => {
+  const id = await flow.file('umbrella', umbrella);
+  await flow.event(umbrella.events.candidates);
+  await flow.advance('2027-03-03T12:55:00-08:00');
+  const preview = await flow.write('claims.preview', {report_id: id, proof: umbrella.proof});
+  assert.deepEqual([preview.status, preview.terms.possible_matches], ['committed', 2]);
+  await flow.advance('2027-03-03T13:00:00-08:00');
+  const before = await flow.snapshot();
+  const late = [await flow.write('claims.confirm', {preview_id: preview.preview_id}), await flow.write('claims.preview', {report_id: id, proof: umbrella.proof})];
+  for (const answer of late) assert.deepEqual([answer.status, /no longer holds any of the 2 possible matches for this report: the last hold ended on Wed, Mar 3, 1:00 PM/.test(answer.message)], ['claim_unavailable', true], JSON.stringify(answer));
+  const after = await flow.snapshot();
+  assert.deepEqual([after.version, after.snapshot.data], [before.version, before.snapshot.data]);
+  const report = await flow.report(id);
+  assert.deepEqual([report.status, report.desk_reply, report.latest_response.candidates_held, Date.parse(report.latest_response.holds_ended_at), report.claims],
+    ['open', 'candidates_ended', 0, Date.parse('2027-03-03T13:00:00-08:00'), []]);
+  assert.equal((await flow.read('reports.list', {status: ['open']})).reports.find(row => row.report_id === id).desk_reply, 'candidates_ended');
+  assert.deepEqual((await flow.read('notices.list', {report_id: id})).notices.map(row => row.type), ['report_file', 'desk_candidates', 'matches_ended']);
+});
+
 real('exact hold deadline expires on read and leaves the event unapplied', async flow => {
   const {reportId} = await verifyUmbrella(flow, umbrella);
   await flow.collect(reportId, 'personal', 'person-01', umbrella.pickup_window);
