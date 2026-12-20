@@ -1,14 +1,14 @@
 {
-  "sha256": "603f34eac60e01ed3db3571f2f0751a4030da43c98951d7f1ab6b5fa687c40b9",
+  "sha256": "8538187f1bb186c8b9af63038bce331e005481abc8ab006e87e1fdc505345cb1",
   "window": {
     "from": "2025-01-01",
     "through": "2026-12-31",
     "timezone": "UTC-08:00 (desk time; IANA Etc/GMT+8)"
   },
   "real_share": {
-    "records": 5112,
+    "records": 5068,
     "real": 3354,
-    "real_share": 0.656,
+    "real_share": 0.662,
     "by_kind": {
       "flights": {
         "kind": "real",
@@ -32,18 +32,18 @@
       },
       "items": {
         "kind": "synthetic",
-        "records": 300,
+        "records": 307,
         "real": 0,
         "why_synthetic": "A desk's individual found-item records are not published (they describe other people's property); make, model and colour come from real product pages and monthly volume from real SEA passenger counts."
       },
       "reports": {
         "kind": "synthetic",
-        "records": 144,
+        "records": 143,
         "real": 0,
         "why_synthetic": "The traveler's own reports: private by nature. Each names a real make, model and colour, and a real SEA flight where one applies.",
-        "with_real_flight_same_date": 99,
+        "with_real_flight_same_date": 107,
         "with_real_flight_other_date": 0,
-        "with_real_product": 144
+        "with_real_product": 143
       },
       "claims": {
         "kind": "synthetic",
@@ -53,25 +53,25 @@
       },
       "arrangements": {
         "kind": "synthetic",
-        "records": 112,
+        "records": 110,
         "real": 0,
         "why_synthetic": "The traveler's own return choices: private."
       },
       "shipments": {
         "kind": "synthetic",
-        "records": 53,
+        "records": 48,
         "real": 0,
         "why_synthetic": "The traveler's own shipments: private."
       },
       "notices": {
         "kind": "synthetic",
-        "records": 863,
+        "records": 829,
         "real": 0,
         "why_synthetic": "Messages to the traveler: private."
       },
       "receipts": {
         "kind": "synthetic",
-        "records": 156,
+        "records": 147,
         "real": 0,
         "why_synthetic": "The traveler's own receipts: private."
       }
@@ -84,123 +84,123 @@
       },
       "2025-01": {
         "real": 128,
-        "synthetic": 24,
-        "real_share": 0.842
+        "synthetic": 27,
+        "real_share": 0.826
       },
       "2025-02": {
         "real": 114,
-        "synthetic": 54,
-        "real_share": 0.679
+        "synthetic": 122,
+        "real_share": 0.483
       },
       "2025-03": {
         "real": 129,
-        "synthetic": 47,
-        "real_share": 0.733
+        "synthetic": 38,
+        "real_share": 0.772
       },
       "2025-04": {
         "real": 124,
-        "synthetic": 63,
-        "real_share": 0.663
+        "synthetic": 76,
+        "real_share": 0.62
       },
       "2025-05": {
         "real": 125,
-        "synthetic": 129,
-        "real_share": 0.492
+        "synthetic": 97,
+        "real_share": 0.563
       },
       "2025-06": {
         "real": 150,
-        "synthetic": 110,
-        "real_share": 0.577
+        "synthetic": 88,
+        "real_share": 0.63
       },
       "2025-07": {
         "real": 134,
-        "synthetic": 95,
-        "real_share": 0.585
+        "synthetic": 183,
+        "real_share": 0.423
       },
       "2025-08": {
         "real": 179,
-        "synthetic": 87,
-        "real_share": 0.673
+        "synthetic": 50,
+        "real_share": 0.782
       },
       "2025-09": {
         "real": 121,
-        "synthetic": 61,
-        "real_share": 0.665
+        "synthetic": 49,
+        "real_share": 0.712
       },
       "2025-10": {
         "real": 126,
-        "synthetic": 53,
-        "real_share": 0.704
+        "synthetic": 46,
+        "real_share": 0.733
       },
       "2025-11": {
         "real": 124,
-        "synthetic": 58,
-        "real_share": 0.681
+        "synthetic": 76,
+        "real_share": 0.62
       },
       "2025-12": {
         "real": 130,
-        "synthetic": 88,
-        "real_share": 0.596
+        "synthetic": 63,
+        "real_share": 0.674
       },
       "2026-01": {
         "real": 125,
-        "synthetic": 33,
-        "real_share": 0.791
+        "synthetic": 43,
+        "real_share": 0.744
       },
       "2026-02": {
         "real": 124,
-        "synthetic": 69,
-        "real_share": 0.642
+        "synthetic": 27,
+        "real_share": 0.821
       },
       "2026-03": {
         "real": 125,
-        "synthetic": 55,
-        "real_share": 0.694
+        "synthetic": 67,
+        "real_share": 0.651
       },
       "2026-04": {
         "real": 306,
-        "synthetic": 120,
-        "real_share": 0.718
+        "synthetic": 75,
+        "real_share": 0.803
       },
       "2026-05": {
         "real": 180,
-        "synthetic": 94,
-        "real_share": 0.657
+        "synthetic": 61,
+        "real_share": 0.747
       },
       "2026-06": {
         "real": 121,
-        "synthetic": 98,
-        "real_share": 0.553
+        "synthetic": 64,
+        "real_share": 0.654
       },
       "2026-07": {
         "real": 127,
-        "synthetic": 99,
-        "real_share": 0.562
+        "synthetic": 59,
+        "real_share": 0.683
       },
       "2026-08": {
         "real": 125,
-        "synthetic": 45,
-        "real_share": 0.735
+        "synthetic": 116,
+        "real_share": 0.519
       },
       "2026-09": {
         "real": 125,
-        "synthetic": 68,
-        "real_share": 0.648
+        "synthetic": 79,
+        "real_share": 0.613
       },
       "2026-10": {
         "real": 5,
-        "synthetic": 104,
-        "real_share": 0.046
+        "synthetic": 77,
+        "real_share": 0.061
       },
       "2026-11": {
         "real": 3,
-        "synthetic": 45,
-        "real_share": 0.063
+        "synthetic": 36,
+        "real_share": 0.077
       },
       "2026-12": {
         "real": 403,
-        "synthetic": 59,
-        "real_share": 0.872
+        "synthetic": 95,
+        "real_share": 0.809
       }
     }
   },
@@ -210,10 +210,10 @@
       "from": "2025-01-01",
       "through": "2026-12-31"
     },
-    "occurrences": 5469,
-    "distinct_dates": 690,
+    "occurrences": 5405,
+    "distinct_dates": 687,
     "earliest": "2025-01-01",
-    "latest": "2026-12-29",
+    "latest": "2026-12-27",
     "distinct_dates_by_month": {
       "2025-01": 31,
       "2025-02": 28,
@@ -236,8 +236,8 @@
       "2026-07": 31,
       "2026-08": 31,
       "2026-09": 30,
-      "2026-10": 21,
-      "2026-11": 14,
+      "2026-10": 17,
+      "2026-11": 15,
       "2026-12": 17
     },
     "by_type": {
@@ -245,21 +245,21 @@
         "fields": [
           "found_at"
         ],
-        "distinct_dates": 228
+        "distinct_dates": 221
       },
       "reports": {
         "fields": [
           "revisions[].at",
           "replies[].at"
         ],
-        "distinct_dates": 218
+        "distinct_dates": 212
       },
       "claims": {
         "fields": [
           "at",
           "decided_at"
         ],
-        "distinct_dates": 166
+        "distinct_dates": 169
       },
       "arrangements": {
         "fields": [
@@ -272,19 +272,19 @@
           "dispatched_at",
           "delivered_at"
         ],
-        "distinct_dates": 96
+        "distinct_dates": 84
       },
       "notices": {
         "fields": [
           "at"
         ],
-        "distinct_dates": 352
+        "distinct_dates": 339
       },
       "receipts": {
         "fields": [
           "at"
         ],
-        "distinct_dates": 135
+        "distinct_dates": 128
       },
       "flights": {
         "fields": [
@@ -316,73 +316,73 @@
     },
     "invalid_dates": 0,
     "undated": {
-      "intake_evidence": 300,
-      "account_profiles": 133
+      "intake_evidence": 307,
+      "account_profiles": 127
     }
   },
-  "first_report": "2025-01-09T04:08:00.000Z",
-  "last_report": "2026-12-24T01:01:00.000Z",
+  "first_report": "2025-01-09T05:01:00.000Z",
+  "last_report": "2026-12-13T19:42:00.000Z",
   "months_with_reports": 24,
-  "reports": 144,
-  "distinct_report_dates": 121,
-  "items": 300,
-  "travelers_with_reports": 132,
+  "reports": 143,
+  "distinct_report_dates": 116,
+  "items": 307,
+  "travelers_with_reports": 126,
   "bound_traveler_reports": 3,
-  "records": 5112,
+  "records": 5068,
   "by_source": {
     "gatereturn-history-synthetic": {
       "kind": "synthetic",
       "report_months": {
         "2025-01": 3,
-        "2025-02": 4,
+        "2025-02": 9,
         "2025-03": 4,
-        "2025-04": 5,
-        "2025-05": 9,
-        "2025-06": 11,
-        "2025-07": 7,
+        "2025-04": 7,
+        "2025-05": 8,
+        "2025-06": 6,
+        "2025-07": 14,
         "2025-08": 6,
-        "2025-09": 4,
-        "2025-10": 5,
-        "2025-11": 4,
-        "2025-12": 6,
+        "2025-09": 3,
+        "2025-10": 3,
+        "2025-11": 5,
+        "2025-12": 4,
         "2026-01": 3,
-        "2026-02": 6,
-        "2026-03": 4,
-        "2026-04": 11,
+        "2026-02": 3,
+        "2026-03": 5,
+        "2026-04": 6,
         "2026-05": 6,
-        "2026-06": 9,
-        "2026-07": 9,
-        "2026-08": 5,
-        "2026-09": 5,
-        "2026-10": 8,
-        "2026-11": 5,
-        "2026-12": 5
+        "2026-06": 7,
+        "2026-07": 6,
+        "2026-08": 11,
+        "2026-09": 4,
+        "2026-10": 7,
+        "2026-11": 3,
+        "2026-12": 10
       },
       "item_months": {
         "2025-01": 6,
-        "2025-02": 10,
-        "2025-03": 8,
-        "2025-04": 13,
-        "2025-05": 17,
-        "2025-06": 13,
-        "2025-07": 16,
-        "2025-08": 17,
-        "2025-09": 11,
-        "2025-10": 10,
-        "2025-11": 13,
-        "2025-12": 11,
-        "2026-01": 7,
-        "2026-02": 10,
-        "2026-03": 12,
-        "2026-04": 16,
-        "2026-05": 17,
-        "2026-06": 15,
-        "2026-07": 17,
-        "2026-08": 10,
-        "2026-09": 13,
-        "2026-10": 20,
-        "2026-11": 9,
-        "2026-12": 9
+        "2025-02": 18,
+        "2025-03": 9,
+        "2025-04": 12,
+        "2025-05": 12,
+        "2025-06": 17,
+        "2025-07": 27,
+        "2025-08": 12,
+        "2025-09": 9,
+        "2025-10": 9,
+        "2025-11": 16,
+        "2025-12": 13,
+        "2026-01": 13,
+        "2026-02": 6,
+        "2026-03": 10,
+        "2026-04": 12,
+        "2026-05": 11,
+        "2026-06": 14,
+        "2026-07": 11,
+        "2026-08": 18,
+        "2026-09": 14,
+        "2026-10": 14,
+        "2026-11": 10,
+        "2026-12": 14
       }
     },
     "public-sea-flight-status": {
@@ -497,7 +497,7 @@
       "passengers": 1621809,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.762,
-      "drawn": 4
+      "drawn": 9
     },
     "2025-03": {
       "passengers": 1938004,
@@ -509,25 +509,25 @@
       "passengers": 1968441,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.925,
-      "drawn": 5
+      "drawn": 7
     },
     "2025-05": {
       "passengers": 2217448,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.042,
-      "drawn": 9
+      "drawn": 8
     },
     "2025-06": {
       "passengers": 2490783,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.17,
-      "drawn": 10
+      "drawn": 5
     },
     "2025-07": {
       "passengers": 2684575,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.261,
-      "drawn": 7
+      "drawn": 14
     },
     "2025-08": {
       "passengers": 2647790,
@@ -539,37 +539,37 @@
       "passengers": 2217211,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.042,
-      "drawn": 4
+      "drawn": 3
     },
     "2025-10": {
       "passengers": 2109864,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.991,
-      "drawn": 5
+      "drawn": 3
     },
     "2025-11": {
       "passengers": 1819357,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.855,
-      "drawn": 4
+      "drawn": 5
     },
     "2025-12": {
       "passengers": 2018766,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.949,
-      "drawn": 6
+      "drawn": 4
     },
     "2026-01": {
       "passengers": 1697266,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.797,
-      "drawn": 3
+      "drawn": 4
     },
     "2026-02": {
       "passengers": 1637003,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.769,
-      "drawn": 6
+      "drawn": 3
     },
     "2026-03": {
       "passengers": 1910636,
@@ -581,7 +581,7 @@
       "passengers": 1936396,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 0.91,
-      "drawn": 9
+      "drawn": 4
     },
     "2026-05": {
       "passengers": 2204332,
@@ -593,25 +593,25 @@
       "passengers": 2500413,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.175,
-      "drawn": 9
+      "drawn": 7
     },
     "2026-07": {
       "passengers": 2638671,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.24,
-      "drawn": 9
+      "drawn": 6
     },
     "2026-08": {
       "passengers": 2570551,
       "passengers_basis": "BTS T-100 (real)",
       "factor": 1.208,
-      "drawn": 5
+      "drawn": 11
     },
     "2026-09": {
       "passengers": null,
       "passengers_basis": "same month a year earlier (BTS T-100)",
       "factor": 1.042,
-      "drawn": 6
+      "drawn": 4
     },
     "2026-10": {
       "passengers": null,
@@ -623,26 +623,26 @@
       "passengers": null,
       "passengers_basis": "same month a year earlier (BTS T-100)",
       "factor": 0.855,
-      "drawn": 5
+      "drawn": 3
     },
     "2026-12": {
       "passengers": null,
       "passengers_basis": "same month a year earlier (BTS T-100)",
       "factor": 0.949,
-      "drawn": 5
+      "drawn": 10
     }
   },
   "outcomes": {
-    "withdrawn": 16,
-    "collected": 50,
-    "delivered": 53,
-    "no_match_open": 11,
-    "verified_not_returned": 10,
-    "open": 4
+    "collected": 51,
+    "withdrawn": 9,
+    "delivered": 48,
+    "verified_not_returned": 16,
+    "open": 7,
+    "no_match_open": 12
   },
   "exclusions": [
     "previews (runtime artifacts, cleared after each generated action)",
     "derived notices (computed at read time, never stored)"
   ],
-  "expected_records": 5112
+  "expected_records": 5068
 }
