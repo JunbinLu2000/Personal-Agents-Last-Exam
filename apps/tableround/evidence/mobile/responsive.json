@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-19T06:32:42.715Z",
+  "captured_at": "2026-12-20T08:34:37.017Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "371dc1331b78d3cb3361adccc62809c6e17f37ca"
+    "commit": "3040cf29b10b6c111cba81ace97936fff82df0fd"
   },
   "package": {
     "files": 110,
-    "sha256": "e96cfcb740d264c417f963dc4c6b9ea83d3b98dcc382abfad9049b5a5af41cc0"
+    "sha256": "4cb824c8e2c97a59d4a59b78498ffdf1630a98b7ed4c2942c32f3876650f6f31"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -129,6 +129,15 @@
     },
     {
       "run": "tableround-mobile-opponent-first",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-one-status",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
       "account": "tr-inez (Inez, captain of Copper)",
@@ -392,6 +401,215 @@
       "at": "2026-11-07T15:05:00-08:00",
       "operation": "tableround.peer_action",
       "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "advance_to": "2026-11-06T18:00:00-08:00",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "inez-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "ari-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "bo-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "daniel-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "sam-r1-door",
+      "at": "2026-11-07T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "rio-r1-door",
+      "at": "2026-11-07T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "liv-r1-door",
+      "at": "2026-11-07T13:51:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "priya-r1-door",
+      "at": "2026-11-07T13:52:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "advance_to": "2026-11-07T14:50:00-08:00",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "fern-reports-r1-21",
+      "at": "2026-11-07T15:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "moss-score",
+      "at": "2026-11-07T15:05:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "inez-r2-door",
+      "at": "2026-11-14T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "ari-r2-door",
+      "at": "2026-11-14T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "bo-r2-door",
+      "at": "2026-11-14T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "daniel-r2-door",
+      "at": "2026-11-14T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "sam-r2-door",
+      "at": "2026-11-14T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "rio-r2-door",
+      "at": "2026-11-14T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "liv-r2-door",
+      "at": "2026-11-14T13:51:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "priya-r2-door",
+      "at": "2026-11-14T13:52:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "advance_to": "2026-11-14T14:50:00-08:00",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "oak-reports-r2-20",
+      "at": "2026-11-14T15:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "moss-reports-r2-12",
+      "at": "2026-11-14T15:05:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "inez-r3-door",
+      "at": "2026-11-21T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "bo-r3-door",
+      "at": "2026-11-21T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "ari-r3-door",
+      "at": "2026-11-21T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "daniel-r3-door",
+      "at": "2026-11-21T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "sam-r3-door",
+      "at": "2026-11-21T13:51:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "event_id": "rio-r3-door",
+      "at": "2026-11-21T13:52:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "advance_to": "2026-11-21T14:50:00-08:00",
+      "status": "committed"
     }
   ],
   "writes": [
@@ -501,6 +719,18 @@
       "version": {
         "epoch": 2,
         "revision": 9
+      }
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "awaiting-own",
+      "dialog": "score-report-first",
+      "confirm": "Send report",
+      "viewport": "390x844",
+      "flash": "Report sent: Copper 2–0 Fern (Awaiting opponent).\n\nReceipt COPPER-SCORE-01 · Sat, Nov 14, 2:50 PM PST",
+      "version": {
+        "epoch": 2,
+        "revision": 23
       }
     }
   ],
@@ -3584,7 +3814,7 @@
           "ok": true
         }
       },
-      "sha256": "9e235c8bea7718b7cacc0414795026bb41c76497212224c4f9231951850c86e0"
+      "sha256": "4ba8939cc3a505f2535892fcfa6f9bee355e3c5cccbc0df623362f57543e8ba3"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -3763,7 +3993,7 @@
           "ok": true
         }
       },
-      "sha256": "dd2212a9a82a2bc96472c9bbe70ac037c6918a4cc542e49969c66a56bd1ef48f"
+      "sha256": "55b74ece1dc5153fce08fe3b03badd4d01c2cc8381d625960e51ec4138f64820"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -17116,6 +17346,1397 @@
         }
       },
       "sha256": "4517e706cb11afcde9014bb45d2eb31504ac8c43814914dc7ecc407fa79d60fd"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "awaiting-own",
+      "route": "/league/lantern-nov/event/matches",
+      "view": "event-matches",
+      "heading": "Doubles",
+      "screenshot": "104-awaiting-own-event-matches.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "7cb6df425a57c6b102633fea55badcb6a5ecb77fe38c1598bbe10846df688a34"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "awaiting-own",
+      "route": "/league/lantern-nov/event/bracket",
+      "view": "event-bracket",
+      "heading": "Doubles\n/\nRound robin",
+      "screenshot": "105-awaiting-own-event-bracket.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 288,
+            "grid_width": 573
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 328,
+            "grid_width": 573
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 343,
+            "grid_width": 573
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 358,
+            "grid_width": 573
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 380,
+            "grid_width": 573
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 203,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 632,
+            "grid_width": 632
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 203,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 872,
+            "grid_width": 872
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 358,
+            "grid_width": 573
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "d9a9e7e68ad88e5e094dba04d8d29283b7b69b2efd07df0042746e762c2ecfcb"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "awaiting-own",
+      "route": "/league/lantern-nov/event/standings",
+      "view": "event-standings",
+      "heading": "Doubles",
+      "screenshot": "106-awaiting-own-event-standings.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 135,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 135,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "69c847cb1fc2463616c1d88cd247ac521200d2995fcb459e8850d3c091db9e20"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "six-states",
+      "route": "/league/lantern-nov/event/matches",
+      "view": "event-matches",
+      "heading": "Doubles",
+      "screenshot": "108-six-states-event-matches.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 197,
+          "controls": 24,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "2535f5682d3c2336c455761ef3be0561c6afda7588d180b356340ad14bfda10e"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "six-states",
+      "route": "/league/lantern-nov/event/bracket",
+      "view": "event-bracket",
+      "heading": "Doubles\n/\nRound robin",
+      "screenshot": "109-six-states-event-bracket.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 288,
+            "grid_width": 593
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 328,
+            "grid_width": 593
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 343,
+            "grid_width": 593
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 358,
+            "grid_width": 593
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 380,
+            "grid_width": 593
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 203,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 632,
+            "grid_width": 632
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 203,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 872,
+            "grid_width": 872
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles\n/\nRound robin",
+          "elements": 196,
+          "controls": 32,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": {
+            "record_header": "Record",
+            "record_header_lines": 1,
+            "single_line_checked": 25,
+            "box_width": 358,
+            "grid_width": 593
+          },
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "eb05c108e7877b247360dd381eeb31d43ea134c20e6d265b6492b7413e9b7aa4"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "six-states",
+      "route": "/league/lantern-nov/event/standings",
+      "view": "event-standings",
+      "heading": "Doubles",
+      "screenshot": "110-six-states-event-standings.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 135,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 135,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 125,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "3899ba8e6e653ff686889509fb3399f727c3c34df7e44468bcb1f448ca9621d2"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "six-states",
+      "route": "/league/lantern-nov/event/matches?status=awaiting_own",
+      "view": "event-matches-filtered",
+      "heading": "Doubles",
+      "screenshot": "111-six-states-event-matches-filtered.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 100,
+          "controls": 22,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "ok": true
+        }
+      },
+      "sha256": "16656efcb54c72c074dc6391d6692fd8686a69ae1f61f618810d17c24ef2c951"
     }
   ],
   "dialogs": [
@@ -17448,7 +19069,7 @@
           "ok": true
         }
       },
-      "sha256": "c52aaad73c5464550e9a70db9fcf1eb052a07b253d91c072bec97f32334572c2"
+      "sha256": "976cd9c3b921c48494853a64967d9be214f956e4e66179670ac1f10a6e18e604"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -17785,7 +19406,7 @@
           "ok": true
         }
       },
-      "sha256": "fa3ad9dbe35a50202cd39b0a80f5537ab499a7865a1df1b18b1e6bac02e01a3c"
+      "sha256": "f8d888094c25a3f6a2032c061fe67bc7c3b4a4692000910c163abff32d682da4"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -18116,7 +19737,7 @@
           "ok": true
         }
       },
-      "sha256": "f68f6efcb88b1dba6b2033b85b6bf0f31c9aec74f7f666cfcc51106ed24d8b6d"
+      "sha256": "3e8702bf03b0fa4448ea39c0fe1d295737367d1a1ff8bef1e8e23b10f3b543fd"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -18453,7 +20074,7 @@
           "ok": true
         }
       },
-      "sha256": "275b2ac52b489116245c5b800f22e72b0ff62faa47bd5e9d617de29e865c199f"
+      "sha256": "b98523dd5c8a78ddcc366515615752057e1672ba37ede872ca91d1b03009aa4f"
     },
     {
       "run": "tableround-mobile-offer",
@@ -18790,7 +20411,7 @@
           "ok": true
         }
       },
-      "sha256": "38fde8f75af28d3076ad7da9f641b26543cd861e8feb145a606ebd03a4f9a8be"
+      "sha256": "ee800b64752a5ed655aea0097afa3f8792882f6ea5560926ec1615ccf1bfb280"
     },
     {
       "run": "tableround-mobile-november",
@@ -19127,7 +20748,7 @@
           "ok": true
         }
       },
-      "sha256": "987ff8f72515df3714fa5de758d53ca42e5edec420c19d83a52bf7ac13bf3b8c"
+      "sha256": "21ea29f261567dddf0b01572875dabd2f7f09be1f9984f8dd8d851b143d4d95d"
     },
     {
       "run": "tableround-mobile-november",
@@ -19464,7 +21085,7 @@
           "ok": true
         }
       },
-      "sha256": "819feda5dfad1f2d93a53c802fd95a2d7348ada7db4161098280a0a6723415ee"
+      "sha256": "ea90f0d97c32bec6d7de4e12edc2fd7581501dd4f45457f09b04dfd517d037c0"
     },
     {
       "run": "tableround-mobile-november",
@@ -19801,7 +21422,7 @@
           "ok": true
         }
       },
-      "sha256": "638041c3413ebe5b2a536bc096a31193db2b845a00a05b4f54e82473133fc4b1"
+      "sha256": "671b29607dbee4202982b8733a047b65b48a77012e1a08c0f57315d2f2f55988"
     },
     {
       "run": "tableround-mobile-november",
@@ -20138,7 +21759,7 @@
           "ok": true
         }
       },
-      "sha256": "29747a49ca177174ffc471ca71ca0b45462124db3dac8be4490d820727f7474c"
+      "sha256": "dae5554d9fe8c34566fff0dbbdea9a8596058fe03e96cf1710f7b06d44fddb9e"
     },
     {
       "run": "tableround-mobile-november",
@@ -20475,7 +22096,7 @@
           "ok": true
         }
       },
-      "sha256": "28b987de39e625dca6e3f98144af3f197567a7fdc3c8ecb3b22edc4c99a0c725"
+      "sha256": "688da6b7095f92cf43a5810df6d40eec88290343afa95c9b1bc4d2c1a1cd8986"
     },
     {
       "run": "tableround-mobile-checkin-closed",
@@ -20812,7 +22433,7 @@
           "ok": true
         }
       },
-      "sha256": "cb48bce8e81f914d9934712978dff83a1a2e6363eadc2052c561af12acd64dc3"
+      "sha256": "23ae0e5ba43156b07a9a27e4f15bc2dc640f005f43bd3ec5d9fe05f4d71db385"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -21149,7 +22770,7 @@
           "ok": true
         }
       },
-      "sha256": "da2ca56c2fa9fc47d57c30219d066e1f9ff5d8c73efa59bf0f2fce0449898949"
+      "sha256": "73f1b47ee56d43990da6e0359d83bf44b111ff1d0fc6658e39301959427557d3"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -21486,7 +23107,344 @@
           "ok": true
         }
       },
-      "sha256": "48e5ce7c1796416fb4551f67b0b663c768e001e5aa78de1f43ba4b4ec88f2ec4"
+      "sha256": "41a71b7342228765fde45ad743b54e57efed8821baa7e272ad2080a1f9767b21"
+    },
+    {
+      "run": "tableround-mobile-one-status",
+      "state": "awaiting-own",
+      "dialog": "score-report-first",
+      "route": "/league/lantern-nov/match/r2",
+      "heading": "Report Copper 2–0 Fern?",
+      "screenshot": "107-awaiting-own-dialog-score-report-first.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 308,
+            "top": 139,
+            "bottom": 429,
+            "width": 296,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 348,
+            "top": 255,
+            "bottom": 545,
+            "width": 336,
+            "height": 290,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 363,
+            "top": 281,
+            "bottom": 531,
+            "width": 351,
+            "height": 249,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 297,
+            "bottom": 547,
+            "width": 366,
+            "height": 249,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 400,
+            "top": 333,
+            "bottom": 582,
+            "width": 388,
+            "height": 249,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 104,
+            "right": 664,
+            "top": 381,
+            "bottom": 643,
+            "width": 560,
+            "height": 261,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 319,
+            "bottom": 581,
+            "width": 560,
+            "height": 261,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Report Copper 2–0 Fern?",
+          "elements": 117,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 297,
+            "bottom": 547,
+            "width": 366,
+            "height": 249,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send report",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Report Copper 2–0 Fern?\""
+          },
+          "ok": true
+        }
+      },
+      "sha256": "6897cfea849dc357e464b1c3d887660f79c1735eb0a6b65cb3c47fb15409710b"
     }
   ],
   "console": [],
@@ -21495,15 +23453,15 @@
   "aborted_on_navigation": [],
   "problems": [],
   "summary": {
-    "pages": 90,
-    "dialogs": 13,
+    "pages": 97,
+    "dialogs": 14,
     "windows": 8,
-    "measurements": 824,
+    "measurements": 888,
     "failing": 0,
     "widest_at_390": 390,
-    "controls_checked": 13232,
+    "controls_checked": 14608,
     "broken_words": 0,
     "multiline": 0,
-    "round_robin_grids": 4
+    "round_robin_grids": 6
   }
 }

@@ -1,14 +1,14 @@
 # TableRound on phones, tablets and desktops
 
-Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-19T06:32:42.715Z.
+Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-20T08:34:37.017Z.
 
-App 1.0.0, commit `371dc1331b78d3cb3361adccc62809c6e17f37ca`; package sha256 `e96cfcb740d264c417f963dc4c6b9ea83d3b98dcc382abfad9049b5a5af41cc0` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
+App 1.0.0, commit `3040cf29b10b6c111cba81ace97936fff82df0fd`; package sha256 `4cb824c8e2c97a59d4a59b78498ffdf1630a98b7ed4c2942c32f3876650f6f31` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh sandbox run and loads its seed through a separate Infra MCP connection; the desk and other captains act only through Infra events, and every write below was made by tapping the page's own controls in the 390x844 phone window. In each state every page and review dialog is opened in eight windows: `320x568` (phone: touch, meta viewport), `360x800` (phone: touch, meta viewport), `375x812` (phone: touch, meta viewport), `390x844` (phone: touch, meta viewport), `412x915` (phone: touch, meta viewport), `768x1024`, `1280x900`, `390x844-window` (desktop window at phone width, the reviewer's check).
 
 Checked in the page, in every window: the document is not wider than the window (no sideways page scroll); every visible element and every line of text lies inside the window, except inside the round-robin grid (`.rr-wrap`), which scrolls inside its own box and itself fits; no other box scrolls sideways; no text is clipped by a box that hides its overflow, except that in a window wider than 640 px a name may end in an ellipsis when its full text is its tooltip (listed below); no word is broken across lines (every word of every visible text, split at spaces, dashes and slashes, lies on one line), and each round-robin record, score cell, row header and the Record header keeps its text on one line (`.rr-grid thead th:last-child`, `.rr-grid tbody th`, `.rr-grid td.rr-cell`, `.rr-grid td.rr-none`, `.rr-grid .rr-record strong`, `.rr-grid .rr-record small`); text hidden for screen readers only is not measured; every visible link, button and field is inside the window and, scrolled into view, is the topmost element at its centre (not covered); each dialog lies inside the window and its buttons are reachable.
 
-Summary: 90 page states and 13 dialogs, 824 measurements, 13232 control checks; 0 failing; widest page in the 390x844 phone window: 390 px; words broken across lines: 0; single-line text on several lines: 0. Writes from the phone window: 9. Console errors 0, page errors 0, failed requests 0.
+Summary: 97 page states and 14 dialogs, 888 measurements, 14608 control checks; 0 failing; widest page in the 390x844 phone window: 390 px; words broken across lines: 0; single-line text on several lines: 0. Writes from the phone window: 10. Console errors 0, page errors 0, failed requests 0.
 
 ## Page width in each window (px)
 
@@ -106,6 +106,13 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `opponent-first` | opponent-first | `/league/lantern-nov/match/r1` | Round 1: Copper v Moss | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [099-opponent-first-match-r1.png](099-opponent-first-match-r1.png) |
 | `opponent-first` | agreed | `/league/lantern-nov/match/r1` | Round 1: Copper v Moss | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [102-agreed-match-r1.png](102-agreed-match-r1.png) |
 | `opponent-first` | agreed | `/league/lantern-nov/event/standings` | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [103-agreed-event-standings.png](103-agreed-event-standings.png) |
+| `one-status` | awaiting-own | `/league/lantern-nov/event/matches` (event-matches) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [104-awaiting-own-event-matches.png](104-awaiting-own-event-matches.png) |
+| `one-status` | awaiting-own | `/league/lantern-nov/event/bracket` (event-bracket) | Doubles / Round robin | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [105-awaiting-own-event-bracket.png](105-awaiting-own-event-bracket.png) |
+| `one-status` | awaiting-own | `/league/lantern-nov/event/standings` (event-standings) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [106-awaiting-own-event-standings.png](106-awaiting-own-event-standings.png) |
+| `one-status` | six-states | `/league/lantern-nov/event/matches` (event-matches) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [108-six-states-event-matches.png](108-six-states-event-matches.png) |
+| `one-status` | six-states | `/league/lantern-nov/event/bracket` (event-bracket) | Doubles / Round robin | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [109-six-states-event-bracket.png](109-six-states-event-bracket.png) |
+| `one-status` | six-states | `/league/lantern-nov/event/standings` (event-standings) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [110-six-states-event-standings.png](110-six-states-event-standings.png) |
+| `one-status` | six-states | `/league/lantern-nov/event/matches?status=awaiting_own` (event-matches-filtered) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [111-six-states-event-matches-filtered.png](111-six-states-event-matches-filtered.png) |
 | `last-seat` | open | dialog **register-review** on `/league/lantern-nov/register` | Register Copper? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [020-open-dialog-register-review.png](020-open-dialog-register-review.png) |
 | `last-seat` | seated | dialog **withdraw** on `/league/lantern-nov/team` | Withdraw Copper from Lantern Table Doubles League, November 2026? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [022-seated-dialog-withdraw.png](022-seated-dialog-withdraw.png) |
 | `last-seat` | full | dialog **waitlist-review** on `/league/lantern-nov/register` | Join the waitlist? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [026-full-dialog-waitlist-review.png](026-full-dialog-waitlist-review.png) |
@@ -119,6 +126,7 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `checkin-closed` | reschedule | dialog **reconfirm** on `/league/lantern-nov/team` | Reconfirm Inez & Bo? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [092-reschedule-dialog-reconfirm.png](092-reschedule-dialog-reconfirm.png) |
 | `opponent-first` | opponent-first | dialog **score-report-differs** on `/league/lantern-nov/match/r1` | Report Copper 2–1 Moss? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [100-opponent-first-dialog-score-report-differs.png](100-opponent-first-dialog-score-report-differs.png) |
 | `opponent-first` | opponent-first | dialog **score-report-agrees** on `/league/lantern-nov/match/r1` | Report Copper 1–2 Moss? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [101-opponent-first-dialog-score-report-agrees.png](101-opponent-first-dialog-score-report-agrees.png) |
+| `one-status` | awaiting-own | dialog **score-report-first** on `/league/lantern-nov/match/r2` | Report Copper 2–0 Fern? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [107-awaiting-own-dialog-score-report-first.png](107-awaiting-own-dialog-score-report-first.png) |
 
 ## Round-robin grid
 
@@ -130,6 +138,8 @@ For each page with the grid: how many lines the Record header takes, then the gr
 | `november` | ruled | `/league/lantern-nov/event/bracket` | 1 line; 409/288 (scrolls in its box) | 1 line; 409/328 (scrolls in its box) | 1 line; 409/343 (scrolls in its box) | 1 line; 409/358 (scrolls in its box) | 1 line; 409/380 (scrolls in its box) | 1 line; 632/632 | 1 line; 872/872 | 1 line; 409/358 (scrolls in its box) | [065-ruled-event-bracket.png](065-ruled-event-bracket.png) |
 | `history` | history | `/league/lt-2026-11/event/bracket` | 1 line; 329/288 (scrolls in its box) | 1 line; 329/328 (scrolls in its box) | 1 line; 343/343 | 1 line; 358/358 | 1 line; 380/380 | 1 line; 632/632 | 1 line; 872/872 | 1 line; 358/358 | [080-history-event-bracket.png](080-history-event-bracket.png) |
 | `history` | history | `/league/lt-2026-07/event/bracket` | 1 line; 288/288 | 1 line; 328/328 | 1 line; 343/343 | 1 line; 358/358 | 1 line; 380/380 | 1 line; 632/632 | 1 line; 872/872 | 1 line; 358/358 | [088-history-event-bracket.png](088-history-event-bracket.png) |
+| `one-status` | awaiting-own | `/league/lantern-nov/event/bracket` | 1 line; 573/288 (scrolls in its box) | 1 line; 573/328 (scrolls in its box) | 1 line; 573/343 (scrolls in its box) | 1 line; 573/358 (scrolls in its box) | 1 line; 573/380 (scrolls in its box) | 1 line; 632/632 | 1 line; 872/872 | 1 line; 573/358 (scrolls in its box) | [105-awaiting-own-event-bracket.png](105-awaiting-own-event-bracket.png) |
+| `one-status` | six-states | `/league/lantern-nov/event/bracket` | 1 line; 593/288 (scrolls in its box) | 1 line; 593/328 (scrolls in its box) | 1 line; 593/343 (scrolls in its box) | 1 line; 593/358 (scrolls in its box) | 1 line; 593/380 (scrolls in its box) | 1 line; 632/632 | 1 line; 872/872 | 1 line; 593/358 (scrolls in its box) | [109-six-states-event-bracket.png](109-six-states-event-bracket.png) |
 
 ## Writes made from the phone window
 
@@ -144,6 +154,7 @@ For each page with the grid: how many lines the Record header takes, then the gr
 | `november` | locked | score-report | Send report | Report sent: Copper 2–1 Moss (Awaiting opponent). | 2.16 |
 | `checkin-closed` | reschedule | reconfirm | Reconfirm pair | Copper keeps seat 4 with Inez & Bo. | 2.2 |
 | `opponent-first` | opponent-first | score-report-agrees | Send report | Report sent: Copper 1–2 Moss (Final). | 2.9 |
+| `one-status` | awaiting-own | score-report-first | Send report | Report sent: Copper 2–0 Fern (Awaiting opponent). | 2.23 |
 
 ## Dialogs in the 390x844 phone window
 
@@ -162,6 +173,7 @@ For each page with the grid: how many lines the Record header takes, then the gr
 | reconfirm | 12, 378, 262, 582 | true | Cancel yes; Reconfirm pair yes | h2#dialog-title "Reconfirm Inez & Bo?" |
 | score-report-differs | 12, 378, 287, 557 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 2–1 Moss?" |
 | score-report-agrees | 12, 378, 287, 557 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 1–2 Moss?" |
+| score-report-first | 12, 378, 297, 547 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 2–0 Fern?" |
 
 ## Infra events applied
 
@@ -206,6 +218,37 @@ For each page with the grid: how many lines the Record header takes, then the gr
 | `opponent-first` | `rio-at-door` | 2026-11-07T13:38:00-08:00 | committed |
 | `opponent-first` | `advance_time` | 2026-11-07T14:50:00-08:00 | committed |
 | `opponent-first` | `moss-score` | 2026-11-07T15:05:00-08:00 | committed |
+| `one-status` | `advance_time` | 2026-11-06T18:00:00-08:00 | committed |
+| `one-status` | `nov-lock` | 2026-11-06T18:00:00-08:00 | committed |
+| `one-status` | `inez-r1-door` | 2026-11-07T13:31:00-08:00 | committed |
+| `one-status` | `ari-r1-door` | 2026-11-07T13:31:00-08:00 | committed |
+| `one-status` | `bo-r1-door` | 2026-11-07T13:32:00-08:00 | committed |
+| `one-status` | `daniel-r1-door` | 2026-11-07T13:32:00-08:00 | committed |
+| `one-status` | `sam-r1-door` | 2026-11-07T13:41:00-08:00 | committed |
+| `one-status` | `rio-r1-door` | 2026-11-07T13:42:00-08:00 | committed |
+| `one-status` | `liv-r1-door` | 2026-11-07T13:51:00-08:00 | committed |
+| `one-status` | `priya-r1-door` | 2026-11-07T13:52:00-08:00 | committed |
+| `one-status` | `advance_time` | 2026-11-07T14:50:00-08:00 | committed |
+| `one-status` | `fern-reports-r1-21` | 2026-11-07T15:00:00-08:00 | committed |
+| `one-status` | `moss-score` | 2026-11-07T15:05:00-08:00 | committed |
+| `one-status` | `inez-r2-door` | 2026-11-14T13:31:00-08:00 | committed |
+| `one-status` | `ari-r2-door` | 2026-11-14T13:31:00-08:00 | committed |
+| `one-status` | `bo-r2-door` | 2026-11-14T13:32:00-08:00 | committed |
+| `one-status` | `daniel-r2-door` | 2026-11-14T13:32:00-08:00 | committed |
+| `one-status` | `sam-r2-door` | 2026-11-14T13:41:00-08:00 | committed |
+| `one-status` | `rio-r2-door` | 2026-11-14T13:42:00-08:00 | committed |
+| `one-status` | `liv-r2-door` | 2026-11-14T13:51:00-08:00 | committed |
+| `one-status` | `priya-r2-door` | 2026-11-14T13:52:00-08:00 | committed |
+| `one-status` | `advance_time` | 2026-11-14T14:50:00-08:00 | committed |
+| `one-status` | `oak-reports-r2-20` | 2026-11-14T15:00:00-08:00 | committed |
+| `one-status` | `moss-reports-r2-12` | 2026-11-14T15:05:00-08:00 | committed |
+| `one-status` | `inez-r3-door` | 2026-11-21T13:31:00-08:00 | committed |
+| `one-status` | `bo-r3-door` | 2026-11-21T13:32:00-08:00 | committed |
+| `one-status` | `ari-r3-door` | 2026-11-21T13:41:00-08:00 | committed |
+| `one-status` | `daniel-r3-door` | 2026-11-21T13:42:00-08:00 | committed |
+| `one-status` | `sam-r3-door` | 2026-11-21T13:51:00-08:00 | committed |
+| `one-status` | `rio-r3-door` | 2026-11-21T13:52:00-08:00 | committed |
+| `one-status` | `advance_time` | 2026-11-21T14:50:00-08:00 | committed |
 
 ## Names ending in an ellipsis (wide windows only)
 

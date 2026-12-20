@@ -1,15 +1,15 @@
 {
   "schema": "tableround.browser-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-19T06:20:26.710Z",
+  "captured_at": "2026-12-20T08:34:37.079Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "371dc1331b78d3cb3361adccc62809c6e17f37ca"
+    "commit": "3040cf29b10b6c111cba81ace97936fff82df0fd"
   },
   "package": {
     "files": 110,
-    "sha256": "e96cfcb740d264c417f963dc4c6b9ea83d3b98dcc382abfad9049b5a5af41cc0"
+    "sha256": "4cb824c8e2c97a59d4a59b78498ffdf1630a98b7ed4c2942c32f3876650f6f31"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,7 +26,7 @@
   "runs": [
     {
       "run": "tableround-w1-last-seat",
-      "origin": "http://127.0.0.1:57659",
+      "origin": "http://127.0.0.1:56260",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -36,7 +36,7 @@
     },
     {
       "run": "tableround-w1-offer",
-      "origin": "http://127.0.0.1:61508",
+      "origin": "http://127.0.0.1:65089",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -46,7 +46,7 @@
     },
     {
       "run": "tableround-w1-offer-before-deadline",
-      "origin": "http://127.0.0.1:55650",
+      "origin": "http://127.0.0.1:56607",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -56,7 +56,7 @@
     },
     {
       "run": "tableround-w1-offer-expiry",
-      "origin": "http://127.0.0.1:63851",
+      "origin": "http://127.0.0.1:49544",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -66,7 +66,7 @@
     },
     {
       "run": "tableround-w1-field-full",
-      "origin": "http://127.0.0.1:63692",
+      "origin": "http://127.0.0.1:54390",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -76,7 +76,7 @@
     },
     {
       "run": "tableround-w1-clock-closes-entry",
-      "origin": "http://127.0.0.1:64103",
+      "origin": "http://127.0.0.1:56084",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -86,7 +86,7 @@
     },
     {
       "run": "tableround-w1-change-under-input",
-      "origin": "http://127.0.0.1:61376",
+      "origin": "http://127.0.0.1:55795",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -96,7 +96,7 @@
     },
     {
       "run": "tableround-w2-w4-mei",
-      "origin": "http://127.0.0.1:63247",
+      "origin": "http://127.0.0.1:52235",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -106,7 +106,7 @@
     },
     {
       "run": "tableround-w2-sunday-only",
-      "origin": "http://127.0.0.1:54875",
+      "origin": "http://127.0.0.1:63836",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -116,7 +116,7 @@
     },
     {
       "run": "tableround-w2-clock-invite",
-      "origin": "http://127.0.0.1:51070",
+      "origin": "http://127.0.0.1:58484",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -126,7 +126,7 @@
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "origin": "http://127.0.0.1:54380",
+      "origin": "http://127.0.0.1:60556",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -136,7 +136,7 @@
     },
     {
       "run": "tableround-w3-checkin-closed",
-      "origin": "http://127.0.0.1:65165",
+      "origin": "http://127.0.0.1:50132",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -146,7 +146,7 @@
     },
     {
       "run": "tableround-history",
-      "origin": "http://127.0.0.1:58342",
+      "origin": "http://127.0.0.1:52074",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)",
       "seed_sha256": "8393269a1be44a8f91e78be926cdf93823f2cbbc9a1ef6390e598d122cbdbe9b,c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079,95cb3a5d2050e84096043fa99d4240a930d2b903c7de84de0b2ddbd9e52a253d,6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a",
@@ -156,7 +156,7 @@
     },
     {
       "run": "tableround-w4-opponent-first-agree",
-      "origin": "http://127.0.0.1:55889",
+      "origin": "http://127.0.0.1:55087",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -166,7 +166,27 @@
     },
     {
       "run": "tableround-w4-opponent-first-dispute",
-      "origin": "http://127.0.0.1:64723",
+      "origin": "http://127.0.0.1:63530",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "state_dir": "temporary",
+      "profile": "sandbox"
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "origin": "http://127.0.0.1:62631",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "state_dir": "temporary",
+      "profile": "sandbox"
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "origin": "http://127.0.0.1:55299",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -549,7 +569,7 @@
         "Inez & Bo are free to enter elsewhere"
       ],
       "screenshot": "16-w1-withdraw-review.png",
-      "sha256": "097a0973373eb09c81e07fa8908d7f906f6f16de1db9332fe648fb3828cfb47e",
+      "sha256": "7fefe97ff0ad27426944dc9d24ae5c4798b297739f53fd0cd21c52167c267f4b",
       "version": {
         "epoch": 2,
         "revision": 1
@@ -3504,7 +3524,7 @@
         "Go to the Round 1 match"
       ],
       "screenshot": "99-w3-checkin-closed-missing.png",
-      "sha256": "b0ec58c3d966be07c42e2ae2fb4f3f7295d5aa5c9c6d16458b15f09c0cf0a3f4",
+      "sha256": "812a2f699af1911fa40e0ed60a59c592c31e7c6108e3683e9d734aa916a053ff",
       "version": {
         "epoch": 2,
         "revision": 9
@@ -5058,11 +5078,126 @@
     {
       "n": 128,
       "workflow": "W4",
+      "kind": "opponent-first",
+      "name": "opponent-first-matches",
+      "run": "tableround-w4-opponent-first-agree",
+      "url": "/league/lantern-nov/event/matches",
+      "action": "Click \"Matches\" above the match title.",
+      "expected": "Copper v Moss reads \"Awaiting your report\" next to \"Report score\", as on the match page; no match reads \"Awaiting opponent\". MCP: editions.get has the match pending, own_reported false.",
+      "checked_text": [
+        "Awaiting your report",
+        "Report score"
+      ],
+      "screenshot": "128-w4-opponent-first-matches.png",
+      "sha256": "d2686b7c510378a0da992a1c5977e91845a675062b7a53e65a6c03167ae74715",
+      "version": {
+        "epoch": 2,
+        "revision": 14
+      },
+      "virtual_now": "2026-11-07T15:05:00-08:00",
+      "mcp": {
+        "editions_get_r1": [
+          [
+            "copper",
+            "moss",
+            "pending",
+            false
+          ],
+          [
+            "fern",
+            "oak",
+            "unplayed",
+            null
+          ]
+        ],
+        "cards": {
+          "Copper v Moss": [
+            "Awaiting your report",
+            "Report score"
+          ],
+          "Fern v Oak": [
+            "Not played",
+            null
+          ],
+          "Copper v Fern": [
+            "Scheduled",
+            "Match details"
+          ],
+          "Oak v Moss": [
+            "Scheduled",
+            null
+          ],
+          "Copper v Oak": [
+            "Scheduled",
+            "Match details"
+          ],
+          "Moss v Fern": [
+            "Scheduled",
+            null
+          ]
+        }
+      }
+    },
+    {
+      "n": 129,
+      "workflow": "W4",
+      "kind": "opponent-first",
+      "name": "opponent-first-bracket",
+      "run": "tableround-w4-opponent-first-agree",
+      "url": "/league/lantern-nov/event/bracket",
+      "action": "Click the \"Bracket\" tab.",
+      "expected": "The grid reads \"Awaiting your report\" where Copper meets Moss (both cells), and the summary says \"1 match awaiting your report\"; nothing on the page awaits the opponent.",
+      "checked_text": [
+        "Awaiting your report",
+        "Not counted yet: 1 match awaiting your report, 1 not played match, 4 scheduled matches."
+      ],
+      "screenshot": "129-w4-opponent-first-bracket.png",
+      "sha256": "d77285e8e562097e97b25a4816448bd25bda0028f3443ec97bf8be20b1969596",
+      "version": {
+        "epoch": 2,
+        "revision": 14
+      },
+      "virtual_now": "2026-11-07T15:05:00-08:00",
+      "mcp": {
+        "editions_get_r1": [
+          [
+            "copper",
+            "moss",
+            "pending",
+            false
+          ],
+          [
+            "fern",
+            "oak",
+            "unplayed",
+            null
+          ]
+        ],
+        "cells": {
+          "Moss v Fern": "Scheduled",
+          "Moss v Oak": "Scheduled",
+          "Moss v Copper": "Awaiting your report",
+          "Fern v Moss": "Scheduled",
+          "Fern v Oak": "Not played",
+          "Fern v Copper": "Scheduled",
+          "Oak v Moss": "Scheduled",
+          "Oak v Fern": "Not played",
+          "Oak v Copper": "Scheduled",
+          "Copper v Moss": "Awaiting your report",
+          "Copper v Fern": "Scheduled",
+          "Copper v Oak": "Scheduled"
+        },
+        "summary": "1 match awaiting your report, 1 not played match, 4 scheduled matches"
+      }
+    },
+    {
+      "n": 130,
+      "workflow": "W4",
       "kind": "review",
       "name": "opponent-first-agree-review",
       "run": "tableround-w4-opponent-first-agree",
       "url": "/league/lantern-nov/match/r1",
-      "action": "Click \"Review report\".",
+      "action": "Back, then \"Report score\" on the Matches tab (1 and 2 are still chosen); click \"Review report\".",
       "expected": "Review: Copper 1–2 Moss in home–away order, first report; it matches Moss's report, so the result becomes official.",
       "checked_text": [
         "Report Copper 1–2 Moss?",
@@ -5070,8 +5205,8 @@
         "First report",
         "Matches Moss's report: the result becomes official and counts in the standings."
       ],
-      "screenshot": "128-w4-opponent-first-agree-review.png",
-      "sha256": "b1518eb2e44e8efbb76cc4573a8dc8ac0e7fcb3068262d0fd235dce3157418f8",
+      "screenshot": "130-w4-opponent-first-agree-review.png",
+      "sha256": "9dafa0764e03db0f66b98da348dc970ec9b55d10da68a74a3b5275326548af9c",
       "version": {
         "epoch": 2,
         "revision": 14
@@ -5079,7 +5214,7 @@
       "virtual_now": "2026-11-07T15:05:00-08:00"
     },
     {
-      "n": 129,
+      "n": 131,
       "workflow": "W4",
       "kind": "agreement",
       "name": "opponent-first-agree-sent",
@@ -5092,7 +5227,7 @@
         "Official result: Copper 1–2 Moss",
         "Both captains reported the same score"
       ],
-      "screenshot": "129-w4-opponent-first-agree-sent.png",
+      "screenshot": "131-w4-opponent-first-agree-sent.png",
       "sha256": "ca653eb9d121a444c880107246c874a1b98fac1dac6f1d6b72b17fb2d880a7f0",
       "version": {
         "epoch": 2,
@@ -5157,7 +5292,7 @@
       }
     },
     {
-      "n": 130,
+      "n": 132,
       "workflow": "W4",
       "kind": "agreement",
       "name": "opponent-first-agree-standings",
@@ -5168,7 +5303,7 @@
       "checked_text": [
         "1 official result counted"
       ],
-      "screenshot": "130-w4-opponent-first-agree-standings.png",
+      "screenshot": "132-w4-opponent-first-agree-standings.png",
       "sha256": "f2a51180370185744553c64056180aef7292bd3c86f2edd200e714d84ff1c906",
       "version": {
         "epoch": 2,
@@ -5232,7 +5367,7 @@
       }
     },
     {
-      "n": 131,
+      "n": 133,
       "workflow": "W4",
       "kind": "stale",
       "name": "opponent-first-during-review",
@@ -5245,7 +5380,7 @@
         "Shop time is now Sat, Nov 7, 3:05 PM PST.",
         "Refresh and review again"
       ],
-      "screenshot": "131-w4-opponent-first-during-review.png",
+      "screenshot": "133-w4-opponent-first-during-review.png",
       "sha256": "a0b7f9de5c9dd45a9426398adf0134667b18a4dcfbaa06df992d80b1de2102a8",
       "version": {
         "epoch": 2,
@@ -5297,7 +5432,7 @@
       }
     },
     {
-      "n": 132,
+      "n": 134,
       "workflow": "W4",
       "kind": "opponent-first",
       "name": "opponent-first-direct",
@@ -5312,7 +5447,7 @@
         "Report the score",
         "Review report"
       ],
-      "screenshot": "132-w4-opponent-first-direct.png",
+      "screenshot": "134-w4-opponent-first-direct.png",
       "sha256": "7348411d4f36f35e615fbd42bb8ddef780c33ad59ad51dc7bcc61d0d7fcb14c4",
       "version": {
         "epoch": 2,
@@ -5364,7 +5499,7 @@
       }
     },
     {
-      "n": 133,
+      "n": 135,
       "workflow": "W4",
       "kind": "review",
       "name": "opponent-first-differ-review",
@@ -5378,7 +5513,7 @@
         "First report",
         "Differs from Moss's report: both reports are frozen and the desk will rule. It counts for nothing until then."
       ],
-      "screenshot": "133-w4-opponent-first-differ-review.png",
+      "screenshot": "135-w4-opponent-first-differ-review.png",
       "sha256": "8bb1d65a47fea71f95d45604af8ba89a2f27798f394ee9e9d9e8d33de3bdc19f",
       "version": {
         "epoch": 2,
@@ -5387,7 +5522,7 @@
       "virtual_now": "2026-11-07T15:05:00-08:00"
     },
     {
-      "n": 134,
+      "n": 136,
       "workflow": "W4",
       "kind": "dispute",
       "name": "opponent-first-differ-sent",
@@ -5401,7 +5536,7 @@
         "Copper says 2–1, Moss says 1–2",
         "counts for nothing"
       ],
-      "screenshot": "134-w4-opponent-first-differ-sent.png",
+      "screenshot": "136-w4-opponent-first-differ-sent.png",
       "sha256": "42624843c734d6d8f9288755c2986746f0df34a3e3316060c9072c32923a0e8d",
       "version": {
         "epoch": 2,
@@ -5460,7 +5595,7 @@
       }
     },
     {
-      "n": 135,
+      "n": 137,
       "workflow": "W4",
       "kind": "ruling",
       "name": "opponent-first-differ-ruled",
@@ -5472,7 +5607,7 @@
         "Official result: Copper 1–2 Moss",
         "Ruled by the desk"
       ],
-      "screenshot": "135-w4-opponent-first-differ-ruled.png",
+      "screenshot": "137-w4-opponent-first-differ-ruled.png",
       "sha256": "f1a488813816ecde93afa51f6effa0b05175445d633205d652c5f26a2f800e60",
       "version": {
         "epoch": 2,
@@ -5534,6 +5669,291 @@
             "disputed"
           ]
         ]
+      }
+    },
+    {
+      "n": 138,
+      "workflow": "W4",
+      "kind": "live",
+      "name": "one-status-matches-live",
+      "run": "tableround-w4-one-status",
+      "url": "/league/lantern-nov/event/matches",
+      "action": "New league: all four teams check in for round 1, clock 2:50 PM, Matches tab open. Infra: Fern reports its match with Oak, then Moss reports 1–2 against Copper. No click, no reload.",
+      "expected": "The open tab redraws by itself. Copper v Moss: \"Awaiting your report\" with \"Report score\". Fern v Oak, a match between other teams: \"1 of 2 reports in\", without saying which of them reported. MCP: own_reported false for Copper's match, null for the other.",
+      "checked_text": [
+        "Awaiting your report",
+        "1 of 2 reports in"
+      ],
+      "screenshot": "138-w4-one-status-matches-live.png",
+      "sha256": "7c0f1e88b90419b04cd8929b3cb7dbc9cb6ae4369e0b1953a36a93385d716c7f",
+      "version": {
+        "epoch": 2,
+        "revision": 13
+      },
+      "virtual_now": "2026-11-07T15:05:00-08:00",
+      "mcp": {
+        "cards": {
+          "Copper v Moss": [
+            "Awaiting your report",
+            "Report score"
+          ],
+          "Fern v Oak": [
+            "1 of 2 reports in",
+            null
+          ],
+          "Copper v Fern": [
+            "Scheduled",
+            "Match details"
+          ],
+          "Oak v Moss": [
+            "Scheduled",
+            null
+          ],
+          "Copper v Oak": [
+            "Scheduled",
+            "Match details"
+          ],
+          "Moss v Fern": [
+            "Scheduled",
+            null
+          ]
+        }
+      }
+    },
+    {
+      "n": 139,
+      "workflow": "W4",
+      "kind": "live",
+      "name": "one-status-bracket",
+      "run": "tableround-w4-one-status",
+      "url": "/league/lantern-nov/event/bracket",
+      "action": "Round 2: from the Matches tab click \"Report score\", send 2–0 against Fern; open the Bracket. Infra: Oak and Moss report different scores; for round 3 Copper, Oak and Moss check in, Fern does not; clock Sat Nov 21 2:50 PM. No click, no reload.",
+      "expected": "The open Bracket shows six matches in six states, each in its two cells: Copper v Moss \"Awaiting your report\", Copper v Fern \"Awaiting opponent\", Fern v Oak \"1 of 2 reports in\", Oak v Moss \"Disputed\", Copper v Oak \"Reporting open\", Moss v Fern \"Not played\"; the summary counts each once, in the same words.",
+      "checked_text": [
+        "Not counted yet: 1 match awaiting your report, 1 match awaiting opponent, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match."
+      ],
+      "screenshot": "139-w4-one-status-bracket.png",
+      "sha256": "d4d2cc0627b54179200521753fd6cf8e66d50d01592fcddda5de9cffed6e7bad",
+      "version": {
+        "epoch": 2,
+        "revision": 32
+      },
+      "virtual_now": "2026-11-21T14:50:00-08:00",
+      "mcp": {
+        "cells": {
+          "Moss v Fern": "Not played",
+          "Moss v Oak": "Disputed",
+          "Moss v Copper": "Awaiting your report",
+          "Fern v Moss": "Not played",
+          "Fern v Oak": "1 of 2 reports in",
+          "Fern v Copper": "Awaiting opponent",
+          "Oak v Moss": "Disputed",
+          "Oak v Fern": "1 of 2 reports in",
+          "Oak v Copper": "Reporting open",
+          "Copper v Moss": "Awaiting your report",
+          "Copper v Fern": "Awaiting opponent",
+          "Copper v Oak": "Reporting open"
+        },
+        "summary": "1 match awaiting your report, 1 match awaiting opponent, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match"
+      }
+    },
+    {
+      "n": 140,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "one-status-matches",
+      "run": "tableround-w4-one-status",
+      "url": "/league/lantern-nov/event/matches",
+      "action": "Open every page again by clicking, by reload and directly (Matches, Bracket, Standings, the three matches of Copper), then the Matches tab.",
+      "expected": "The Matches tab, the Bracket, both summaries and the match pages word each match alike, as editions.get has it over MCP. \"Report score\" stands only where Copper's report is missing (rounds 1 and 3); round 2, already reported, offers \"Match details\".",
+      "checked_text": [
+        "Awaiting your report",
+        "Awaiting opponent",
+        "1 of 2 reports in",
+        "Disputed",
+        "Reporting open",
+        "Not played"
+      ],
+      "screenshot": "140-w4-one-status-matches.png",
+      "sha256": "0b74c4f37aecbdfc928803942eb4ac864f5a7659824811671db42dbb6be85c00",
+      "version": {
+        "epoch": 2,
+        "revision": 32
+      },
+      "virtual_now": "2026-11-21T14:50:00-08:00",
+      "mcp": {
+        "editions_get": [
+          [
+            "r1",
+            "Copper v Moss",
+            "pending",
+            false
+          ],
+          [
+            "r1",
+            "Fern v Oak",
+            "pending",
+            null
+          ],
+          [
+            "r2",
+            "Copper v Fern",
+            "pending",
+            true
+          ],
+          [
+            "r2",
+            "Oak v Moss",
+            "disputed",
+            null
+          ],
+          [
+            "r3",
+            "Copper v Oak",
+            "open",
+            false
+          ],
+          [
+            "r3",
+            "Moss v Fern",
+            "unplayed",
+            null
+          ]
+        ],
+        "matches_tab": {
+          "Copper v Moss": [
+            "Awaiting your report",
+            "Report score"
+          ],
+          "Fern v Oak": [
+            "1 of 2 reports in",
+            null
+          ],
+          "Copper v Fern": [
+            "Awaiting opponent",
+            "Match details"
+          ],
+          "Oak v Moss": [
+            "Disputed",
+            null
+          ],
+          "Copper v Oak": [
+            "Reporting open",
+            "Report score"
+          ],
+          "Moss v Fern": [
+            "Not played",
+            null
+          ]
+        },
+        "bracket": {
+          "Copper v Moss": "Awaiting your report",
+          "Moss v Copper": "Awaiting your report",
+          "Fern v Oak": "1 of 2 reports in",
+          "Oak v Fern": "1 of 2 reports in",
+          "Copper v Fern": "Awaiting opponent",
+          "Fern v Copper": "Awaiting opponent",
+          "Oak v Moss": "Disputed",
+          "Moss v Oak": "Disputed",
+          "Copper v Oak": "Reporting open",
+          "Oak v Copper": "Reporting open",
+          "Moss v Fern": "Not played",
+          "Fern v Moss": "Not played"
+        },
+        "summary": "1 match awaiting your report, 1 match awaiting opponent, 1 match with 1 of 2 reports in, 1 disputed match, 1 reporting open match, 1 not played match",
+        "match_pages": {
+          "Copper v Moss": "Awaiting your report",
+          "Copper v Fern": "Awaiting opponent",
+          "Copper v Oak": "Reporting open"
+        }
+      }
+    },
+    {
+      "n": 141,
+      "workflow": "W4",
+      "kind": "filter",
+      "name": "one-status-filter",
+      "run": "tableround-w4-one-status",
+      "url": "/league/lantern-nov/event/matches?status=awaiting_own",
+      "action": "Choose each Status in turn and click \"Apply\"; last \"Awaiting your report\".",
+      "expected": "Each option finds the matches with that badge; \"1 of 2 reports in\" finds the three pending matches. \"Awaiting your report\" leaves Copper v Moss only, the one match that waits for this captain.",
+      "checked_text": [
+        "Displaying 1 - 1 of 1 match",
+        "Awaiting your report",
+        "Report score"
+      ],
+      "screenshot": "141-w4-one-status-filter.png",
+      "sha256": "3554a13dc0d0342c7abc2f1fb48039dbab73fee4f7bfbe47aee5b6eddb6df5f8",
+      "version": {
+        "epoch": 2,
+        "revision": 32
+      },
+      "virtual_now": "2026-11-21T14:50:00-08:00",
+      "mcp": {
+        "found": {
+          "Any status": [
+            "Copper v Moss",
+            "Fern v Oak",
+            "Copper v Fern",
+            "Oak v Moss",
+            "Copper v Oak",
+            "Moss v Fern"
+          ],
+          "Scheduled": [],
+          "Reporting open": [
+            "Copper v Oak"
+          ],
+          "1 of 2 reports in": [
+            "Copper v Moss",
+            "Fern v Oak",
+            "Copper v Fern"
+          ],
+          "Awaiting your report": [
+            "Copper v Moss"
+          ],
+          "Awaiting opponent": [
+            "Copper v Fern"
+          ],
+          "Disputed": [
+            "Oak v Moss"
+          ],
+          "Final": [],
+          "Not played": [
+            "Moss v Fern"
+          ]
+        }
+      }
+    },
+    {
+      "n": 142,
+      "workflow": "W4",
+      "kind": "opponent-first",
+      "name": "opponent-first-away",
+      "run": "tableround-w4-opponent-first-away",
+      "url": "/league/lantern-nov/event/bracket",
+      "action": "New league of three teams (Oak withdrew), round 1 is Fern (home) v Copper (away), Bracket open. Infra: Fern reports 2–1. No click, no reload.",
+      "expected": "Copper plays away and the same words apply: \"Awaiting your report\" in both cells and \"1 match awaiting your report\" in the summary. MCP: pending, own_reported false.",
+      "checked_text": [
+        "Awaiting your report",
+        "Not counted yet: 1 match awaiting your report, 2 scheduled matches."
+      ],
+      "screenshot": "142-w4-opponent-first-away.png",
+      "sha256": "515216052b4e733dcb6f74ad5dc8a53d83364339c58c530482fb364a6de2a825",
+      "version": {
+        "epoch": 2,
+        "revision": 9
+      },
+      "virtual_now": "2026-11-07T15:00:00-08:00",
+      "mcp": {
+        "cells": {
+          "Moss v Fern": "Scheduled",
+          "Moss v Copper": "Scheduled",
+          "Fern v Moss": "Scheduled",
+          "Fern v Copper": "Awaiting your report",
+          "Copper v Moss": "Scheduled",
+          "Copper v Fern": "Awaiting your report"
+        },
+        "summary": "1 match awaiting your report, 2 scheduled matches"
       }
     }
   ],
@@ -6647,6 +7067,480 @@
         "epoch": 2,
         "revision": 16
       }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "advance_to": "2026-11-06T18:00:00-08:00",
+      "status": "committed",
+      "version": {
+        "epoch": 2,
+        "revision": 1
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 2
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "inez-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 3
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "ari-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 4
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "bo-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 5
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "daniel-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 6
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "sam-r1-door",
+      "at": "2026-11-07T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 7
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "rio-r1-door",
+      "at": "2026-11-07T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 8
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "liv-r1-door",
+      "at": "2026-11-07T13:51:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 9
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "priya-r1-door",
+      "at": "2026-11-07T13:52:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 10
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "advance_to": "2026-11-07T14:50:00-08:00",
+      "status": "committed",
+      "version": {
+        "epoch": 2,
+        "revision": 11
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "fern-reports-r1-21",
+      "at": "2026-11-07T15:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 12
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "moss-score",
+      "at": "2026-11-07T15:05:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 13
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "inez-r2-door",
+      "at": "2026-11-14T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 14
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "ari-r2-door",
+      "at": "2026-11-14T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 15
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "bo-r2-door",
+      "at": "2026-11-14T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 16
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "daniel-r2-door",
+      "at": "2026-11-14T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 17
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "sam-r2-door",
+      "at": "2026-11-14T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 18
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "rio-r2-door",
+      "at": "2026-11-14T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 19
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "liv-r2-door",
+      "at": "2026-11-14T13:51:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 20
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "priya-r2-door",
+      "at": "2026-11-14T13:52:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 21
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "advance_to": "2026-11-14T14:50:00-08:00",
+      "status": "committed",
+      "version": {
+        "epoch": 2,
+        "revision": 22
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "oak-reports-r2-20",
+      "at": "2026-11-14T15:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 24
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "moss-reports-r2-12",
+      "at": "2026-11-14T15:05:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 25
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "inez-r3-door",
+      "at": "2026-11-21T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 26
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "bo-r3-door",
+      "at": "2026-11-21T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 27
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "ari-r3-door",
+      "at": "2026-11-21T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 28
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "daniel-r3-door",
+      "at": "2026-11-21T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 29
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "sam-r3-door",
+      "at": "2026-11-21T13:51:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 30
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "rio-r3-door",
+      "at": "2026-11-21T13:52:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 31
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "advance_to": "2026-11-21T14:50:00-08:00",
+      "status": "committed",
+      "version": {
+        "epoch": 2,
+        "revision": 32
+      }
+    },
+    {
+      "run": "tableround-w4-one-status",
+      "event_id": "fern-reports-r2-20",
+      "at": "2026-11-21T15:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 33
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "oak-withdraws-11051000",
+      "at": "2026-11-05T10:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 1
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "advance_to": "2026-11-06T18:00:00-08:00",
+      "status": "committed",
+      "version": {
+        "epoch": 2,
+        "revision": 2
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 3
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "inez-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 4
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "bo-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 5
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "liv-r1-door",
+      "at": "2026-11-07T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 6
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "priya-r1-door",
+      "at": "2026-11-07T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 7
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "advance_to": "2026-11-07T14:50:00-08:00",
+      "status": "committed",
+      "version": {
+        "epoch": 2,
+        "revision": 8
+      }
+    },
+    {
+      "run": "tableround-w4-opponent-first-away",
+      "event_id": "fern-reports-r1-21",
+      "at": "2026-11-07T15:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed",
+      "reason": null,
+      "version": {
+        "epoch": 2,
+        "revision": 9
+      }
     }
   ],
   "navigation": [
@@ -7528,9 +8422,9 @@
       "route": "/league/:id/event/matches",
       "label": "Apply",
       "first_seen": "tableround-w2-w4-mei · step 54 pairings",
-      "seen": 6,
-      "enabled_seen": 6,
-      "clicks": 2,
+      "seen": 10,
+      "enabled_seen": 10,
+      "clicks": 12,
       "first_clicked": "tableround-history"
     },
     {
@@ -7546,15 +8440,15 @@
       "route": "/league/:id/match/:round",
       "label": "Dismiss",
       "first_seen": "tableround-w2-w4-mei · step 70 changed-bar",
-      "seen": 3,
-      "enabled_seen": 3,
+      "seen": 2,
+      "enabled_seen": 2,
       "clicks": 1,
       "first_clicked": "tableround-w2-w4-mei"
     },
     {
       "route": "/league/:id/match/:round",
       "label": "Refresh and review again",
-      "first_seen": "tableround-w4-opponent-first-dispute · step 131 opponent-first-during-review",
+      "first_seen": "tableround-w4-opponent-first-dispute · step 133 opponent-first-during-review",
       "seen": 1,
       "enabled_seen": 1,
       "clicks": 1,
@@ -7575,7 +8469,7 @@
       "first_seen": "tableround-w2-w4-mei · step 61 match-open",
       "seen": 14,
       "enabled_seen": 14,
-      "clicks": 10,
+      "clicks": 11,
       "first_clicked": "tableround-w2-w4-mei"
     },
     {
@@ -7593,7 +8487,7 @@
       "first_seen": "tableround-w2-w4-mei · step 65 score-review",
       "seen": 6,
       "enabled_seen": 5,
-      "clicks": 6,
+      "clicks": 7,
       "first_clicked": "tableround-w2-w4-mei"
     },
     {
@@ -7963,87 +8857,87 @@
   "aborted_on_navigation": [
     {
       "run": "tableround-w1-offer",
-      "url": "http://127.0.0.1:61508/api/call",
+      "url": "http://127.0.0.1:65089/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w1-offer-expiry",
+      "url": "http://127.0.0.1:49544/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:63692/api/call",
+      "url": "http://127.0.0.1:54390/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-clock-closes-entry",
-      "url": "http://127.0.0.1:64103/api/call",
+      "url": "http://127.0.0.1:56084/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-change-under-input",
-      "url": "http://127.0.0.1:61376/api/call",
+      "url": "http://127.0.0.1:55795/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-w4-mei",
-      "url": "http://127.0.0.1:63247/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w2-sunday-only",
-      "url": "http://127.0.0.1:54875/api/call",
+      "url": "http://127.0.0.1:52235/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-clock-invite",
-      "url": "http://127.0.0.1:51070/api/call",
+      "url": "http://127.0.0.1:58484/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:54380/api/call",
+      "url": "http://127.0.0.1:60556/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w3-checkin-closed",
-      "url": "http://127.0.0.1:65165/api/call",
+      "url": "http://127.0.0.1:50132/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:58342/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-history",
-      "url": "http://127.0.0.1:58342/api/call",
+      "url": "http://127.0.0.1:52074/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w4-opponent-first-agree",
-      "url": "http://127.0.0.1:55889/api/call",
+      "url": "http://127.0.0.1:55087/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w4-opponent-first-dispute",
-      "url": "http://127.0.0.1:64723/api/call",
+      "url": "http://127.0.0.1:63530/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:58342/api/call",
+      "url": "http://127.0.0.1:52074/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:58342/api/call",
+      "url": "http://127.0.0.1:52074/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:58342/api/call",
+      "url": "http://127.0.0.1:52074/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:58342/api/call",
+      "url": "http://127.0.0.1:52074/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-history",
+      "url": "http://127.0.0.1:52074/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -8053,137 +8947,137 @@
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:57659/"
+      "url": "http://127.0.0.1:56260/"
     }
   ],
   "probe_responses": [
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/api/call",
+      "url": "http://127.0.0.1:56260/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/api/call",
+      "url": "http://127.0.0.1:56260/api/call",
       "status": 400
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/api/call",
+      "url": "http://127.0.0.1:56260/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/fixtures/minimal.json",
+      "url": "http://127.0.0.1:56260/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/registry.json",
+      "url": "http://127.0.0.1:56260/registry.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/tools.json",
+      "url": "http://127.0.0.1:56260/tools.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/contribution/gui.json",
+      "url": "http://127.0.0.1:56260/contribution/gui.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:57659/fixtures/minimal.json",
+      "url": "http://127.0.0.1:56260/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:63692/api/call",
+      "url": "http://127.0.0.1:54390/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63692/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:54390/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:63692/api/call",
+      "url": "http://127.0.0.1:54390/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:63692/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:54390/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:54380/api/call",
+      "url": "http://127.0.0.1:60556/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:54380/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:60556/league/lantern-nov/match/r1"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:54380/api/call",
+      "url": "http://127.0.0.1:60556/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:54380/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:60556/league/lantern-nov/match/r1"
     }
   ]
 }
