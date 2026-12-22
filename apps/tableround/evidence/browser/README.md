@@ -1,8 +1,8 @@
 # TableRound browser walkthrough
 
-Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-20T08:34:37.079Z.
+Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-22T07:59:57.021Z.
 
-App 1.0.0, commit `3040cf29b10b6c111cba81ace97936fff82df0fd`; package sha256 `4cb824c8e2c97a59d4a59b78498ffdf1630a98b7ed4c2942c32f3876650f6f31` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
+App 1.0.0, commit `c003029f2221c4b22103f2debad47f728b687c29`; package sha256 `06aea7a288e1c1cab4d518d53bfab12732a6594d40be485580ad15377e143d52` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh run and loads its seed through a separate Infra MCP connection; the desk and other captains act only as Infra events (listed under each step that used them). After each write, a separate Agent MCP connection reads the same run back ("MCP read-back").
 
@@ -32,8 +32,8 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 
 | # | Workflow | Kind | Page | Action | Expected | Checked on the page | Core version | MCP read-back | Screenshot |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | W1 | start | `/` | Open the access link printed by the Host (last-seat fixture, shop time Wed Nov 4 7:30 AM). | Find a league: the November league card with its badge, "Upcoming • Nov 7th, 2026", 3 of 4 seats taken and the Registration Open tag. | "Lantern Table Doubles League, November 2026"; "Upcoming • Nov 7th, 2026"; "3 of 4 seats taken"; "Registration Open" | 2.0 |  | [01-w1-leagues.png](01-w1-leagues.png) |
-| 2 | W1 | start | `/league/lantern-nov` | Click the league title. | League home laid out like a start.gg tournament page: banner photo, badge and title, dates and address, Register Now in the sidebar, entry close, rounds, check-in, events, teams, location, admins and rules. | "Register Now"; "Entry closes:"; "Friday, November 6th 2026 at 6:00 PM PST"; "Rules" | 2.0 |  | [02-w1-league-home.png](02-w1-league-home.png) |
+| 1 | W1 | start | `/` | Open the access link printed by the Host (last-seat fixture, shop time Wed Nov 4 7:30 AM). | Find a league: the November league card with its photograph, "Upcoming • Nov 7th, 2026", 3 of 4 seats taken and the Registration Open tag. | "Lantern Table Doubles League, November 2026"; "Upcoming • Nov 7th, 2026"; "3 of 4 seats taken"; "Registration Open" | 2.0 |  | [01-w1-leagues.png](01-w1-leagues.png) |
+| 2 | W1 | start | `/league/lantern-nov` | Click the league title. | League home laid out like a start.gg tournament page: banner photo, the league's picture and title, dates and address, Register Now in the sidebar, entry close, rounds, check-in, events (the Doubles event with its picture), teams, location, admins and rules. | "Register Now"; "Entry closes:"; "Friday, November 6th 2026 at 6:00 PM PST"; "Rules" | 2.0 |  | [02-w1-league-home.png](02-w1-league-home.png) |
 | 3 | W1 | start | `/league/lantern-nov/event` | Click "Doubles event" in the sidebar. | Event overview: summary with Register Now and "Registration closes", the round-robin bracket (not started) with the three round dates and check-in windows, and the teams table. | "Registration closes Fri, Nov 6, 6:00 PM PST"; "Round robin"; "Not Started"; "Check-in 1:30 PM–2:00 PM" | 2.0 |  | [03-w1-event-overview.png](03-w1-event-overview.png) |
 | 4 | W1 | start | `/league/lantern-nov/teams` | Click "Teams" in the sidebar. | Seats table: Fern, Oak and Ember confirmed, seat 4 open, nobody on the waitlist. | "Displaying 1 - 4 of 4 seats"; "nobody on the waitlist"; "Open seat" | 2.0 |  | [04-w1-teams.png](04-w1-teams.png) |
 | 5 | W1 | start | `/league/lantern-nov/register` | Click "Register Now" in the sidebar. | Registration laid out like start.gg's register page (no frame): back link, three steps (Team & partner, Schedule, Review & register) and the entry card with 1 of 4 seats left. | "Register for Lantern Table Doubles League, November 2026"; "1. Team & partner"; "SEATS LEFT"; "1 of 4" | 2.0 |  | [05-w1-register.png](05-w1-register.png) |
@@ -388,37 +388,73 @@ Every link on each route is opened (internal links lead to a real page; file lin
 
 ## Pictures and wording
 
-On every audited route the walkthrough checks that each picture is a credited photograph under `media/photos/` that loaded, and that neither the page text nor the page description presents the shop as fictional, simulated or drawn. Other picture slots show letter avatars.
+On every audited route, and on the first four pages of run A (last seat), the walkthrough checks that each picture is a photograph credited in `gui/media/photos/credits.json` that loaded, and that neither the page text nor the page description presents the shop as fictional, simulated or drawn. Each slot where start.gg shows a tournament's or an event's picture must be there and hold such a photograph, shown at least 24 px each way and cropped to fill the slot (`object-fit: cover`), never stretched (`tests/gui-evidence.cjs` `pictureSlots`): every league card; the banner, profile picture and Doubles event card of League Home; the Doubles overview summary; Register's entry summary; the side panel and the rail on every page with the side panel. On a league's pages every slot shows that league's photograph, no photograph repeats on a list page, and no letter tile is left. People, teams and the organizer keep their letter avatars, as start.gg shows initials for them when they have no picture.
 
-| Run | Route | Photographs | Letter avatars and tiles | Environment wording |
+| Run | Route | Photographs | League and event picture slots (photograph, shown size in px) | Letter avatars | Environment wording |
+| --- | --- | --- | --- | --- | --- |
+| `tableround-w1-last-seat` | `/` | `cards-dominion.jpg` | league card: `cards-dominion.jpg` 128x128 | - | none |
+| `tableround-w1-last-seat` | `/league/lantern-nov` | `cards-dominion.jpg`, `venue-club.jpg` | banner: `cards-dominion.jpg` 952x400; league profile: `cards-dominion.jpg` 128x128; Doubles event card: `cards-dominion.jpg` 64x85; side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | F, O, E, L | none |
+| `tableround-w1-last-seat` | `/league/lantern-nov/event` | `cards-dominion.jpg` | Doubles summary: `cards-dominion.jpg` 64x85; side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | F, O, E | none |
+| `tableround-w1-last-seat` | `/league/lantern-nov/register` | `cards-dominion.jpg` | entry summary banner: `cards-dominion.jpg` 360x100; entry summary picture: `cards-dominion.jpg` 40x40 | C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov` | `cards-dominion.jpg`, `venue-club.jpg` | banner: `cards-dominion.jpg` 952x400; league profile: `cards-dominion.jpg` 128x128; Doubles event card: `cards-dominion.jpg` 64x85; side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | M, F, O, C, L | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/teams` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | M, F, O, C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/teams?view=draw` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | M, F, O, C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/register` | `cards-dominion.jpg` | entry summary banner: `cards-dominion.jpg` 360x100; entry summary picture: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/team` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/checkin` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | I, M | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/checkin?round=r2` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | I, M | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/event` | `cards-dominion.jpg` | Doubles summary: `cards-dominion.jpg` 64x85; side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | M, F, O, C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/event/bracket` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | M, F, O, C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/event/standings` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | M, F, O, C | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/event/matches` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | C, M, F, O | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/event/matches?round=r1` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | C, M, F, O | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/match/r1` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | C, M | none |
+| `tableround-w2-w4-mei` | `/league/lantern-nov/match/r9` | - | - | - | none |
+| `tableround-w2-w4-mei` | `/notices` | - | - | - | none |
+| `tableround-w2-w4-mei` | `/notices?league=lantern-nov` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w2-w4-mei` | `/history` | - | - | - | none |
+| `tableround-w2-w4-mei` | `/help` | - | - | - | none |
+| `tableround-w2-w4-mei` | `/no-such-page` | - | - | - | none |
+| `tableround-history` | `/` | - | - | - | none |
+| `tableround-history` | `/?when=past` | `card-and-game-day.jpg`, `cards-dominion.jpg`, `hall-besancon.jpg`, `table-camel-up.jpg`, `hall-catan-giant.jpg`, `tiles-players.jpg`, `hall-cordoba.jpg`, `table-carcassonne.jpg` | league card: `card-and-game-day.jpg` 128x128; league card: `cards-dominion.jpg` 128x128; league card: `hall-besancon.jpg` 128x128; league card: `table-camel-up.jpg` 128x128; league card: `hall-catan-giant.jpg` 128x128; league card: `tiles-players.jpg` 128x128; league card: `hall-cordoba.jpg` 128x128; league card: `table-carcassonne.jpg` 128x128 | - | none |
+| `tableround-history` | `/?when=past&page=2` | `card-and-game-day.jpg`, `cards-dominion.jpg`, `hall-besancon.jpg`, `table-camel-up.jpg`, `hall-catan-giant.jpg`, `tiles-players.jpg`, `hall-cordoba.jpg`, `table-carcassonne.jpg` | league card: `card-and-game-day.jpg` 128x128; league card: `cards-dominion.jpg` 128x128; league card: `hall-besancon.jpg` 128x128; league card: `table-camel-up.jpg` 128x128; league card: `hall-catan-giant.jpg` 128x128; league card: `tiles-players.jpg` 128x128; league card: `hall-cordoba.jpg` 128x128; league card: `table-carcassonne.jpg` 128x128 | - | none |
+| `tableround-history` | `/?when=past&q=March` | `cards-dominion.jpg`, `tiles-players.jpg` | league card: `cards-dominion.jpg` 128x128; league card: `tiles-players.jpg` 128x128 | - | none |
+| `tableround-history` | `/notices?page=3` | - | - | - | none |
+| `tableround-history` | `/history?month=2025-03` | - | - | - | none |
+| `tableround-history` | `/league/lt-2025-03` | `tiles-players.jpg`, `venue-club.jpg` | banner: `tiles-players.jpg` 952x400; league profile: `tiles-players.jpg` 128x128; Doubles event card: `tiles-players.jpg` 64x85; side panel: `tiles-players.jpg` 40x40; rail: `tiles-players.jpg` 40x40 | H, L, O, S | none |
+| `tableround-history` | `/league/lt-2025-03/event/bracket` | `tiles-players.jpg` | side panel: `tiles-players.jpg` 40x40; rail: `tiles-players.jpg` 40x40 | H, O, L, S | none |
+
+## One photograph per league
+
+Every card of the current and past league lists, page by page, in runs `tableround-w2-w4-mei` (this November) and `tableround-history` (the two-year history), against the pages of its league: the card's photograph is the only one in every league and event picture slot of that league's League Home, Doubles overview and Register pages (each slot checked as above). 25 leagues, 8 photographs.
+
+| Run | League | List page | Photograph | Slots checked on its pages |
 | --- | --- | --- | --- | --- |
-| `tableround-w2-w4-mei` | `/league/lantern-nov` | `cards-dominion.jpg`, `venue-club.jpg` | Nov, D, M, F, O, C, L | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/teams` | - | Nov, M, F, O, C | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/teams?view=draw` | - | Nov, M, F, O, C | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/register` | `cards-dominion.jpg` | Nov | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/team` | - | Nov, C | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/checkin` | - | Nov, I, M | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/checkin?round=r2` | - | Nov, I, M | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/event` | - | Nov, D, M, F, O, C | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/event/bracket` | - | Nov, M, F, O, C | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/event/standings` | - | Nov, M, F, O, C | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/event/matches` | - | Nov, C, M, F, O | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/event/matches?round=r1` | - | Nov, C, M, F, O | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/match/r1` | - | Nov, C, M | none |
-| `tableround-w2-w4-mei` | `/league/lantern-nov/match/r9` | - | - | none |
-| `tableround-w2-w4-mei` | `/notices` | - | - | none |
-| `tableround-w2-w4-mei` | `/notices?league=lantern-nov` | - | Nov | none |
-| `tableround-w2-w4-mei` | `/history` | - | - | none |
-| `tableround-w2-w4-mei` | `/help` | - | - | none |
-| `tableround-w2-w4-mei` | `/no-such-page` | - | - | none |
-| `tableround-history` | `/` | - | - | none |
-| `tableround-history` | `/?when=past` | - | Dec, Nov, Oct, Sep, Aug, Jul, Jun, May | none |
-| `tableround-history` | `/?when=past&page=2` | - | Apr, Mar, Feb, Jan, Dec, Nov, Oct, Sep | none |
-| `tableround-history` | `/?when=past&q=March` | - | Mar | none |
-| `tableround-history` | `/notices?page=3` | - | - | none |
-| `tableround-history` | `/history?month=2025-03` | - | - | none |
-| `tableround-history` | `/league/lt-2025-03` | `tiles-players.jpg`, `venue-club.jpg` | Mar, D, H, L, O, S | none |
-| `tableround-history` | `/league/lt-2025-03/event/bracket` | - | Mar, H, O, L, S | none |
+| `tableround-w2-w4-mei` | Lantern Table Doubles League, November 2026 | `/` | `cards-dominion.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, December 2026 | `/?when=past` | `card-and-game-day.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, November 2026 | `/?when=past` | `cards-dominion.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, October 2026 | `/?when=past` | `hall-besancon.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, September 2026 | `/?when=past` | `table-camel-up.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, August 2026 | `/?when=past` | `hall-catan-giant.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, July 2026 | `/?when=past` | `tiles-players.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, June 2026 | `/?when=past` | `hall-cordoba.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, May 2026 | `/?when=past` | `table-carcassonne.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, April 2026 | `/?when=past&page=2` | `card-and-game-day.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, March 2026 | `/?when=past&page=2` | `cards-dominion.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, February 2026 | `/?when=past&page=2` | `hall-besancon.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, January 2026 | `/?when=past&page=2` | `table-camel-up.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, December 2025 | `/?when=past&page=2` | `hall-catan-giant.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, November 2025 | `/?when=past&page=2` | `tiles-players.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, October 2025 | `/?when=past&page=2` | `hall-cordoba.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, September 2025 | `/?when=past&page=2` | `table-carcassonne.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, August 2025 | `/?when=past&page=3` | `card-and-game-day.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, July 2025 | `/?when=past&page=3` | `cards-dominion.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, June 2025 | `/?when=past&page=3` | `hall-besancon.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, May 2025 | `/?when=past&page=3` | `table-camel-up.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, April 2025 | `/?when=past&page=3` | `hall-catan-giant.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, March 2025 | `/?when=past&page=3` | `tiles-players.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, February 2025 | `/?when=past&page=3` | `hall-cordoba.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
+| `tableround-history` | Lantern Table Doubles League, January 2025 | `/?when=past&page=3` | `table-carcassonne.jpg` | `/` banner, league profile, Doubles event card, side panel, rail; `/event` Doubles summary, side panel, rail; `/register` entry summary banner, entry summary picture |
 
 ## Button ledger
 
@@ -486,4 +522,4 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 
 ## Console and network
 
-Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 17. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.
+Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 15. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.
