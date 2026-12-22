@@ -1315,9 +1315,9 @@ function loginPage() {
     form, otherAuth('Don\u2019t have an account?', 'Sign up.', 'signup'), demoNote())];
 }
 
-// Sign up in two steps. The first is laid out like Rinse's account step (/customers/signup/account/, reference R15).
-// What follows Rinse's Continue was not opened (pressing it submits the form), so the second step is BrightFold's own:
-// the first pickup address. One call to the App creates both.
+// Sign up in two steps. The first is laid out like Rinse's account step (/customers/signup/account/, references R15, R16).
+// On Rinse, Continue leads into scheduling (step 2/3, R17-R20) and the address comes last (step 3/3, R21); BrightFold
+// asks for the first pickup address here instead, so the scheduler can offer saved addresses. One call creates both.
 let signupStep = 'account';
 function signupPage() {
   const cities = [...model.areas.map(a => a.city)].sort((a, b) => a.localeCompare(b));
