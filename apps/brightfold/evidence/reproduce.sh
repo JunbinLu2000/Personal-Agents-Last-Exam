@@ -10,6 +10,7 @@ set -u
 WORK="$1"; REPORTS="$2"
 NODE22="${NODE22:-node}"; NODE18="${NODE18:-}"
 PUBLIC_REF="${PUBLIC_REF:-ee1be4bf7f991443a531f49180a6b27f900ba746}"   # public main merged in review round 4 (2026-12-12; has pale-env:env-real-data)
+SKILL_REF="${SKILL_REF:-a5d737b532bbe3713d831ac755a0a163953011ff}"     # public main after #633 (public_fields): the real-data check and its tests (same runtime tree)
 APPROVED_REF="${APPROVED_REF:-bb07cc902bdf396402a796458599bcf7d63c6d9a}" # approved proposal commit (PR #230 head)
 PR_BASE_REF="${PR_BASE_REF:-a4bce023953061483c41de5a287ba5e43f4a5648}"   # main when PR #230 was opened
 REPO="$(pwd)"
@@ -42,7 +43,7 @@ link_modules() { # reuse the locked Playwright 1.56.1 install instead of downloa
   fi
 }
 : > "$REPORTS/results.tsv"; : > "$REPORTS/commands.log"
-log "repo HEAD $(git rev-parse HEAD); public $PUBLIC_REF; approved $APPROVED_REF; pr-base $PR_BASE_REF"
+log "repo HEAD $(git rev-parse HEAD); public $PUBLIC_REF; skill $SKILL_REF; approved $APPROVED_REF; pr-base $PR_BASE_REF"
 log "node22 $("$NODE22" --version) node18 ${NODE18:+$("$NODE18" --version)}"
 
 # 1. Candidate: clean public main + exact App copy
@@ -54,12 +55,13 @@ run app-schemas-node22     "$C/apps/brightfold" "$NODE22" schemas/build.cjs --ch
 run app-coverage-node22    "$C/apps/brightfold" "$NODE22" data/count.cjs "$REPORTS/coverage.json" "$REPORTS/coverage.md"
 run app-coverage-same      "$C/apps/brightfold" cmp "$REPORTS/coverage.md" evidence/coverage.md
 run app-labels-node22      "$C/apps/brightfold" "$NODE22" data/labels.cjs --check
-if [ -n "${REAL_DATA_PYTHON:-}" ]; then # pale-env:env-real-data: the check's report must match the committed one
-  run app-real-data-check  "$C" "$REAL_DATA_PYTHON" -X utf8 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/brightfold --json "$REPORTS/real-data-check.json"
+if [ -n "${REAL_DATA_PYTHON:-}" ]; then # pale-env:env-real-data from SKILL_REF: the check's report must match the committed one
+  S="$WORK/skill-main"; export_tree "$SKILL_REF" "$S"; copy_app "$S"
+  run app-real-data-check  "$S" "$REAL_DATA_PYTHON" -X utf8 skills/env/skills/env-real-data/scripts/check_real_data.py --app apps/brightfold --json "$REPORTS/real-data-check.json"
   # Python writes CRLF to stdout on Windows; the committed report has LF, as on Linux.
-  run app-real-data-same   "$C" "$NODE22" -e 'const fs=require("fs"),t=f=>fs.readFileSync(f,"utf8").replace(/\r\n/g,"\n");process.exit(t(process.argv[1])===t(process.argv[2])?0:1)' \
+  run app-real-data-same   "$S" "$NODE22" -e 'const fs=require("fs"),t=f=>fs.readFileSync(f,"utf8").replace(/\r\n/g,"\n");process.exit(t(process.argv[1])===t(process.argv[2])?0:1)' \
     "$REPORTS/app-real-data-check.log" apps/brightfold/evidence/data/real-data-report.md
-  run real-data-skill-unit "$C" "$REAL_DATA_PYTHON" -m unittest discover -s tests -p "test_env_real_data*.py"
+  run real-data-skill-unit "$S" "$REAL_DATA_PYTHON" -m unittest discover -s tests -p "test_env_real_data*.py"
 fi
 run app-verify-node22      "$C" "$NODE22" runtime/cli.cjs verify --app apps/brightfold --output "$REPORTS/app-verify-node22.json"
 run contracts-check        "$C" "$NODE22" runtime/build-contracts.cjs --check

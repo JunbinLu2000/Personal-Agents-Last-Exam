@@ -11,9 +11,9 @@
   "inaccessible": [
     {
       "workflow": "W2/W3/W4",
-      "what": "Signed-in Rinse scheduling, order detail, reschedule/cancel and receipt screens",
-      "reason": "Reaching them requires creating a Rinse account (https://www.rinse.com/customers/start/ redirects to signup); the approved proposal excludes production-account collection.",
-      "alternative": "Vendor-published App Store screenshots (R06, R07, R12, R13) plus public FAQ/service pages. Accepted by the reviewer as the reference for these states on 2026-12-03 (PR #230 comment 7395360625)."
+      "what": "Signed-in Rinse scheduling (daily availability), order card, tracking, reschedule/cancel and receipt screens",
+      "reason": "Reaching them requires creating and using a Rinse account (sign-up at /customers/start/ → /customers/signup/account/). Review 7907520099 (item 7) asked for such captures; creating an account and scheduling are external writes outside this delivery's permissions, so none was made.",
+      "alternative": "Vendor-published App Store screenshots (R06, R07, R12, R13), the public FAQ pages (R03, R04, R08, R10, R11) and the public Log in and Sign up pages (R14, R15). The author can capture the signed-in pages by hand and add them with tests/ingest-captures.cjs (evidence/README.md, Limited by external conditions)."
     }
   ],
   "captures": [
@@ -63,7 +63,7 @@
       "workflow": "W1",
       "kind": "page screenshot",
       "url": "https://www.rinse.com/services-pricing/dry-cleaning/",
-      "shows": "Dry Cleaning priced per garment category (tops, bottoms, full body).",
+      "shows": "Dry Cleaning priced per item, in price cards under the list's headings (Tops, Bottoms and Full body in view).",
       "file": "R02-dry-cleaning-prices.png",
       "captured_at": "2026-11-30T04:49:47.171Z",
       "http_status": 200,
@@ -248,6 +248,34 @@
       "content_type": "image/jpeg",
       "sha256": "3fd1449821207cb8541c4b8401ee9022a3b65ce38f8e07e2c61474ef385be31f",
       "status": "captured"
+    },
+    {
+      "id": "R14",
+      "workflow": "Sign-in",
+      "kind": "page screenshot (full page)",
+      "url": "https://www.rinse.com/accounts/login/",
+      "final_url": "https://www.rinse.com/accounts/login/",
+      "shows": "Log in: \"Welcome back!\", email and password, Log in, \"I forgot my password\", \"Don't have an account? Sign up.\", Continue with Google or Apple; header with the logo only.",
+      "file": "R14-login-page.jpg",
+      "captured_at": "2026-12-22T03:32:24.446Z",
+      "title": "Rinse - Login",
+      "sha256": "d0c0bbd77535f50e3de92b72b91974b5ae97dba732580ea020f0b605be849591",
+      "status": "captured",
+      "redactions": []
+    },
+    {
+      "id": "R15",
+      "workflow": "Sign-in",
+      "kind": "page screenshot (full page)",
+      "url": "https://www.rinse.com/customers/start/",
+      "final_url": "https://www.rinse.com/customers/signup/account/",
+      "shows": "Sign up, step 1 (where Pickup / Where and /customers/start/ lead): \"Let's get started!\", first and last name, phone, email, create password, text-update choices, Continue, Sign up with Google or Apple; a Log in link at the top right.",
+      "file": "R15-signup-page.jpg",
+      "captured_at": "2026-12-22T03:32:24.446Z",
+      "title": "Rinse - Signup",
+      "sha256": "fb8e597f64bb2fb50fa51dc83c73ffa584e853358af0f8192ab50a7bf2a8a06c",
+      "status": "captured",
+      "redactions": []
     }
   ],
   "finished_at": "2026-11-30T04:50:37.658Z"

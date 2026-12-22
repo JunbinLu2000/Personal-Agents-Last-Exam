@@ -1,52 +1,52 @@
 {
   "schema": "brightfold.real-data-examples.v1",
-  "made_at": "2026-12-12T21:18:26.335Z",
+  "made_at": "2026-12-22T03:57:13.180Z",
   "app_revision": {
     "state": "committed",
-    "commit": "d1b987e968ebd8b038b22824ce3774b45bb34025",
-    "parent_head": "d1b987e968ebd8b038b22824ce3774b45bb34025",
-    "last_app_commit": "d1b987e968ebd8b038b22824ce3774b45bb34025",
-    "note": "Every App file outside evidence/ is tracked and identical to d1b987e968ebd8b038b22824ce3774b45bb34025."
+    "commit": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
+    "parent_head": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
+    "last_app_commit": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
+    "note": "Every App file outside evidence/ is tracked and identical to 28b4b0db0725fbac83a297da4db4bba4378eb4a9."
   },
   "browser": "Chromium 141.0.7390.37",
   "examples": [
     {
-      "record": "area-danville",
-      "kind": "service_areas",
-      "observation": "city-20261109",
-      "raw_file": "city-20261109.excerpt.txt",
-      "raw_sha256": "fbc251a104c858a49527a5788984e0efd5e45c48e5ab26f5e5a9fbd44b7f9c43",
-      "page_sha256": "1d796cabe039a3b7155786d22ee58584af4ea363e118e8333717e4257838f0ad",
-      "picture": "evidence/data/examples/area-danville.png",
-      "picture_sha256": "fb4cc480bdd6c8e87cf9655159e514d80fbf216f72e0b037d4de14afb7060737",
+      "record": "napkin",
+      "kind": "items",
+      "observation": "city-20260206",
+      "raw_file": "city-20260206.excerpt.txt",
+      "raw_sha256": "71d39499399429b65ea0a300d2eda055197bcd2ea05324db37df8df980641aad",
+      "page_sha256": "0237d698599319771294a33e4cd9c3323c2b40fda471b4162b8d3f0d4ed428dd",
+      "picture": "evidence/data/examples/napkin.png",
+      "picture_sha256": "996e00a06f43ece79bc7258090069a6727613a8853379c8be80f14d4dcf77fa0",
       "highlighted": [
-        "Danville"
+        "Napkin"
       ]
     },
     {
-      "record": "area-pleasant-hill",
+      "record": "area-hayward",
       "kind": "service_areas",
       "observation": "city-20261109",
       "raw_file": "city-20261109.excerpt.txt",
       "raw_sha256": "fbc251a104c858a49527a5788984e0efd5e45c48e5ab26f5e5a9fbd44b7f9c43",
       "page_sha256": "1d796cabe039a3b7155786d22ee58584af4ea363e118e8333717e4257838f0ad",
-      "picture": "evidence/data/examples/area-pleasant-hill.png",
-      "picture_sha256": "530564b16b248d51874c0c55d1e42fe056c29c528197dc3ae1dc64dd713b0b78",
+      "picture": "evidence/data/examples/area-hayward.png",
+      "picture_sha256": "76180755e3bd38b2d8c8f2e0c7f486c227acf822e65fb9e9b393b1a21e44e26a",
       "highlighted": [
-        "Pleasant Hill"
+        "Hayward"
       ]
     },
     {
-      "record": "area-piedmont",
+      "record": "area-union-city",
       "kind": "service_areas",
       "observation": "city-20261109",
       "raw_file": "city-20261109.excerpt.txt",
       "raw_sha256": "fbc251a104c858a49527a5788984e0efd5e45c48e5ab26f5e5a9fbd44b7f9c43",
       "page_sha256": "1d796cabe039a3b7155786d22ee58584af4ea363e118e8333717e4257838f0ad",
-      "picture": "evidence/data/examples/area-piedmont.png",
-      "picture_sha256": "7f479339f4ba513d4d40a4fae107813e29b2dcb7c124923e9839ca7e0ccfaebb",
+      "picture": "evidence/data/examples/area-union-city.png",
+      "picture_sha256": "0397e43a944a7ce248028a2e11ec3383c3b5fe9029fdddcad7cbf3b776074b99",
       "highlighted": [
-        "Piedmont"
+        "Union City"
       ]
     }
   ]

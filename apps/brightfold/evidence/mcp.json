@@ -1,11 +1,11 @@
 {
   "schema": "brightfold.mcp-evidence.v1",
-  "started_at": "2026-12-12T21:18:35.647Z",
+  "started_at": "2026-12-22T03:54:47.038Z",
   "node": "v20.17.0",
   "runtime_version": "1.6.0",
   "checks": [
     {
-      "name": "Agent discovers six reads and four writes",
+      "name": "Agent discovers seven reads and seven writes (ten business tools and the website session)",
       "status": "passed",
       "detail": [
         "brightfold.catalog.get",
@@ -14,10 +14,14 @@
         "brightfold.orders.list",
         "brightfold.orders.get",
         "brightfold.notices.list",
+        "brightfold.session.get",
         "brightfold.quotes.create",
         "brightfold.orders.create",
         "brightfold.orders.update",
-        "brightfold.orders.cancel"
+        "brightfold.orders.cancel",
+        "brightfold.session.sign_in",
+        "brightfold.session.sign_out",
+        "brightfold.account.sign_up"
       ]
     },
     {
@@ -75,25 +79,78 @@
       "status": "passed"
     },
     {
-      "name": "Default seed starts at the fixture clock",
-      "status": "passed"
-    },
-    {
       "name": "This run uses the scenario policy profile (the Core default)",
       "status": "passed",
       "detail": "scenario"
     },
     {
+      "name": "A fresh run loads the evaluation dataset at its clock by default",
+      "status": "passed",
+      "detail": {
+        "virtual_now": "2026-12-31T22:00:00-08:00",
+        "orders": 122
+      }
+    },
+    {
+      "name": "The default run shows the full history and the real public catalog through the Agent tools",
+      "status": "passed",
+      "detail": {
+        "orders": 122,
+        "pricebook": "pb-2026-05-05",
+        "items": 25
+      }
+    },
+    {
+      "name": "Pickups are bookable at the default clock in the standard and Priority Windows",
+      "status": "passed",
+      "detail": {
+        "first": "pickup-20270101-1900-2000"
+      }
+    },
+    {
+      "name": "The website opens signed out",
+      "status": "passed"
+    },
+    {
+      "name": "A wrong password is refused and changes nothing",
+      "status": "passed",
+      "detail": "That email and password do not match a BrightFold account. Check them and try again, or sign up."
+    },
+    {
+      "name": "The demo credentials sign the website in",
+      "status": "passed"
+    },
+    {
+      "name": "Reads never return the password or its hash",
+      "status": "passed"
+    },
+    {
+      "name": "Sign up is refused for a customer who already has an account",
+      "status": "passed"
+    },
+    {
+      "name": "Log out ends the website session",
+      "status": "passed"
+    },
+    {
+      "name": "The minimal smoke fixture loads through Infra",
+      "status": "passed"
+    },
+    {
+      "name": "The loaded fixture starts at the fixture clock",
+      "status": "passed"
+    },
+    {
       "name": "A stored quote holds no capacity",
       "status": "passed",
       "detail": {
-        "before": 2,
-        "during": 2,
+        "before": 3,
+        "during": 3,
         "total": 4875
       }
     },
     {
-      "name": "The catalog lists the price book fees, standard and rush turnaround and the cities served",
+      "name": "The catalog lists the price book fees, the 3–4 day turnaround and next-day rush, no cancellation fee and the cities served",
       "status": "passed",
       "detail": {
         "pricebook": "pb-2026-05-05",
@@ -133,12 +190,11 @@
       "status": "passed"
     },
     {
-      "name": "A cancellation quote that crosses the cutoff needs reconfirmation",
-      "status": "passed",
-      "detail": "The quoted terms changed (fee_cents, fee_basis). Review a new quote before confirming."
+      "name": "After the cutoff only the return can change, and cancelling is still free",
+      "status": "passed"
     },
     {
-      "name": "At the cutoff the newly quoted fee is $5",
+      "name": "A cancellation quote taken before the cutoff still confirms after it, with a $0.00 record",
       "status": "passed"
     },
     {
@@ -166,7 +222,7 @@
       "status": "passed"
     },
     {
-      "name": "First replacement return is reserved",
+      "name": "First replacement return (a 7–8 PM Priority Window) is reserved",
       "status": "passed"
     },
     {
@@ -178,7 +234,7 @@
       "status": "passed"
     },
     {
-      "name": "Final replacement keeps the accepted price",
+      "name": "Final replacement in the same evening's standard window keeps the accepted price",
       "status": "passed"
     },
     {
@@ -198,15 +254,15 @@
       "status": "passed"
     },
     {
-      "name": "A separate run keeps its own initial data",
+      "name": "A separate run keeps its own initial data (the default evaluation dataset)",
       "status": "passed"
     },
     {
-      "name": "A sandbox run uses the sandbox profile with the same ten business tools",
+      "name": "A sandbox run (the Web Host's) uses the sandbox profile with the same fourteen tools",
       "status": "passed",
       "detail": {
         "profile": "sandbox",
-        "tools": 10
+        "tools": 14
       }
     },
     {
@@ -241,8 +297,8 @@
       "name": "Concurrent confirmations for the final place commit once",
       "status": "passed",
       "detail": [
-        "committed",
-        "stale_version"
+        "stale_version",
+        "committed"
       ]
     },
     {
@@ -270,6 +326,26 @@
       "status": "passed"
     },
     {
+      "name": "The new-customer fixture loads through Infra",
+      "status": "passed"
+    },
+    {
+      "name": "Sign up with an address outside the service area is refused without change",
+      "status": "passed"
+    },
+    {
+      "name": "Sign up registers the customer, saves the address and signs the website in",
+      "status": "passed"
+    },
+    {
+      "name": "Another Agent process sees the same website session and account",
+      "status": "passed"
+    },
+    {
+      "name": "Reset returns to the unregistered, signed-out customer",
+      "status": "passed"
+    },
+    {
       "name": "The full history is rejected under an earlier clock (no future records)",
       "status": "passed"
     },
@@ -277,16 +353,16 @@
       "name": "The full history loads under its own clock",
       "status": "passed",
       "detail": {
-        "ms": 484
+        "ms": 415
       }
     },
     {
       "name": "Historical orders, invoices and notices are retrievable through business tools",
       "status": "passed",
       "detail": {
-        "orders": 120,
+        "orders": 122,
         "first": "order-001",
-        "first_created": "2025-01-05T07:53:00-08:00"
+        "first_created": "2025-01-06T13:43:00-08:00"
       }
     },
     {
@@ -294,19 +370,19 @@
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0589 commits",
+      "name": "Staged event evt-0653 commits",
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0590 commits",
+      "name": "Staged event evt-0654 commits",
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0591 commits",
+      "name": "Staged event evt-0655 commits",
       "status": "passed"
     },
     {
-      "name": "Staged event evt-0592 commits",
+      "name": "Staged event evt-0656 commits",
       "status": "passed"
     },
     {
@@ -317,39 +393,99 @@
       "name": "An early start exposes no later orders",
       "status": "passed",
       "detail": {
-        "orders": 42
+        "orders": 37
       }
     },
     {
-      "name": "Early-start staged event evt-0252 commits",
+      "name": "Early-start staged event evt-0185 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0253 commits",
+      "name": "Early-start staged event evt-0186 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0254 commits",
+      "name": "Early-start staged event evt-0187 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0255 commits",
+      "name": "Early-start staged event evt-0188 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0266 commits",
+      "name": "Early-start staged event evt-0189 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0267 commits",
+      "name": "Early-start staged event evt-0190 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0268 commits",
+      "name": "Early-start staged event evt-0191 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0269 commits",
+      "name": "Early-start staged event evt-0192 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0243 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0244 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0245 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0246 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0247 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0248 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0249 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0250 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0274 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0275 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0276 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0277 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0278 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0279 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0280 commits",
       "status": "passed"
     },
     {
@@ -357,15 +493,43 @@
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0282 commits",
+      "name": "Early-start staged event evt-0287 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0283 commits",
+      "name": "Early-start staged event evt-0288 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0284 commits",
+      "name": "Early-start staged event evt-0289 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0290 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0291 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0292 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0293 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0294 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0340 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0341 commits",
       "status": "passed"
     },
     {
@@ -385,67 +549,139 @@
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0431 commits",
+      "name": "Early-start staged event evt-0346 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0432 commits",
+      "name": "Early-start staged event evt-0347 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0433 commits",
+      "name": "Early-start staged event evt-0453 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0434 commits",
+      "name": "Early-start staged event evt-0454 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0481 commits",
+      "name": "Early-start staged event evt-0455 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0482 commits",
+      "name": "Early-start staged event evt-0456 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0483 commits",
+      "name": "Early-start staged event evt-0457 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0484 commits",
+      "name": "Early-start staged event evt-0458 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0550 commits",
+      "name": "Early-start staged event evt-0459 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0551 commits",
+      "name": "Early-start staged event evt-0460 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0552 commits",
+      "name": "Early-start staged event evt-0537 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0553 commits",
+      "name": "Early-start staged event evt-0538 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0579 commits",
+      "name": "Early-start staged event evt-0539 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0580 commits",
+      "name": "Early-start staged event evt-0540 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0581 commits",
+      "name": "Early-start staged event evt-0541 commits",
       "status": "passed"
     },
     {
-      "name": "Early-start staged event evt-0582 commits",
+      "name": "Early-start staged event evt-0542 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0543 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0544 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0610 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0611 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0612 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0613 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0614 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0615 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0616 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0617 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0634 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0635 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0636 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0637 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0638 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0639 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0640 commits",
+      "status": "passed"
+    },
+    {
+      "name": "Early-start staged event evt-0641 commits",
       "status": "passed"
     },
     {
@@ -609,10 +845,28 @@
       "message": "This operation is not allowed for the current identity or task."
     },
     {
-      "label": "brightfold.quotes.create",
+      "label": "brightfold.session.sign_in",
       "interface": "agent",
-      "name": "brightfold.quotes.create",
+      "name": "brightfold.session.sign_in",
       "request_id": "mcp-1",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "status": "invalid_operation",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "duplicate": false,
+      "ids": {},
+      "message": "That email and password do not match a BrightFold account. Check them and try again, or sign up."
+    },
+    {
+      "label": "brightfold.session.sign_in",
+      "interface": "agent",
+      "name": "brightfold.session.sign_in",
+      "request_id": "mcp-2",
       "expected_version": {
         "epoch": 1,
         "revision": 0
@@ -620,6 +874,75 @@
       "status": "committed",
       "version": {
         "epoch": 1,
+        "revision": 1
+      },
+      "duplicate": false,
+      "ids": {}
+    },
+    {
+      "label": "brightfold.account.sign_up",
+      "interface": "agent",
+      "name": "brightfold.account.sign_up",
+      "request_id": "mcp-3",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 1
+      },
+      "status": "invalid_operation",
+      "version": {
+        "epoch": 1,
+        "revision": 1
+      },
+      "duplicate": false,
+      "ids": {},
+      "message": "This customer already has a BrightFold account (l•••@example.com). Log in instead."
+    },
+    {
+      "label": "brightfold.session.sign_out",
+      "interface": "agent",
+      "name": "brightfold.session.sign_out",
+      "request_id": "mcp-4",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 1
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "duplicate": false,
+      "ids": {}
+    },
+    {
+      "label": "load minimal fixture",
+      "interface": "infra",
+      "name": "env.load_seed",
+      "request_id": "seed-minimal",
+      "expected_version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "status": "ready",
+      "version": {
+        "epoch": 2,
+        "revision": 0
+      },
+      "duplicate": false,
+      "ids": {}
+    },
+    {
+      "label": "brightfold.quotes.create",
+      "interface": "agent",
+      "name": "brightfold.quotes.create",
+      "request_id": "mcp-5",
+      "expected_version": {
+        "epoch": 2,
+        "revision": 0
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 2,
         "revision": 1
       },
       "duplicate": false,
@@ -633,12 +956,12 @@
       "name": "brightfold.orders.create",
       "request_id": "book-1",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 1
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 2
       },
       "duplicate": false,
@@ -653,12 +976,12 @@
       "name": "brightfold.orders.create",
       "request_id": "book-1",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 1
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 2
       },
       "duplicate": true,
@@ -673,12 +996,12 @@
       "name": "brightfold.orders.create",
       "request_id": "book-1",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 1
       },
       "status": "idempotency_conflict",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 2
       },
       "duplicate": false,
@@ -691,12 +1014,12 @@
       "name": "brightfold.quotes.create",
       "request_id": "stale-1",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 0
       },
       "status": "stale_version",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 2
       },
       "duplicate": false,
@@ -707,14 +1030,14 @@
       "label": "env.advance_time",
       "interface": "infra",
       "name": "env.advance_time",
-      "request_id": "clock-1559",
+      "request_id": "clock-1759",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 2
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 3
       },
       "duplicate": false,
@@ -724,14 +1047,14 @@
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-2",
+      "request_id": "mcp-6",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 3
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 4
       },
       "duplicate": false,
@@ -743,14 +1066,14 @@
       "label": "env.advance_time",
       "interface": "infra",
       "name": "env.advance_time",
-      "request_id": "clock-1600",
+      "request_id": "clock-1800",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 4
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 5
       },
       "duplicate": false,
@@ -760,37 +1083,21 @@
       "label": "brightfold.orders.cancel",
       "interface": "agent",
       "name": "brightfold.orders.cancel",
-      "request_id": "mcp-3",
+      "request_id": "mcp-7",
       "expected_version": {
-        "epoch": 1,
-        "revision": 5
-      },
-      "status": "invalid_operation",
-      "version": {
-        "epoch": 1,
-        "revision": 5
-      },
-      "duplicate": false,
-      "ids": {},
-      "message": "The quoted terms changed (fee_cents, fee_basis). Review a new quote before confirming."
-    },
-    {
-      "label": "brightfold.quotes.create",
-      "interface": "agent",
-      "name": "brightfold.quotes.create",
-      "request_id": "mcp-4",
-      "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 5
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 6
       },
       "duplicate": false,
       "ids": {
-        "quote": "quote-011"
+        "quote": "quote-010",
+        "order": "order-007",
+        "invoice": "invoice-005"
       }
     },
     {
@@ -799,12 +1106,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 6
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 7
       },
       "duplicate": false,
@@ -818,12 +1125,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 7
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 7
       },
       "duplicate": true,
@@ -837,12 +1144,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 7
       },
       "status": "idempotency_conflict",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 7
       },
       "duplicate": false,
@@ -857,12 +1164,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 7
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 8
       },
       "duplicate": false,
@@ -874,56 +1181,56 @@
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-5",
+      "request_id": "mcp-8",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 8
       },
       "status": "invalid_operation",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 8
       },
       "duplicate": false,
       "ids": {},
-      "message": "Return window return-1126-1800 starts before the earliest return time Fri, Nov 27, 6:00 PM (pickup end + 24 h with next-day rush, or the provider estimate). Choose a later return window."
+      "message": "Return window return-1126-1900-2000 starts before the earliest return time Fri, Nov 27, 6:00 PM (the day after pickup, with next-day rush, or the provider estimate). Choose a later return window."
     },
     {
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-6",
+      "request_id": "mcp-9",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 8
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 9
       },
       "duplicate": false,
       "ids": {
-        "quote": "quote-012"
+        "quote": "quote-011"
       }
     },
     {
       "label": "brightfold.orders.update",
       "interface": "agent",
       "name": "brightfold.orders.update",
-      "request_id": "mcp-7",
+      "request_id": "mcp-10",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 9
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 10
       },
       "duplicate": false,
       "ids": {
-        "quote": "quote-012",
+        "quote": "quote-011",
         "order": "order-004"
       }
     },
@@ -933,12 +1240,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 10
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 11
       },
       "duplicate": false,
@@ -947,22 +1254,22 @@
       }
     },
     {
-      "label": "event brightfold-close-1127-1800",
+      "label": "event brightfold-close-1127-1900",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 11
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 12
       },
       "duplicate": false,
       "ids": {
-        "event": "brightfold-close-1127-1800"
+        "event": "brightfold-close-1127-1900"
       }
     },
     {
@@ -971,12 +1278,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 12
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 13
       },
       "duplicate": false,
@@ -990,56 +1297,56 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 13
       },
       "status": "invalid_event",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 13
       },
       "duplicate": false,
       "ids": {
         "event": "brightfold-dispatch-early"
       },
-      "message": "Dispatch requires a valid confirmed return reservation; order order-004 has disrupted return-1127-1800."
+      "message": "Dispatch requires a valid confirmed return reservation; order order-004 has disrupted return-1127-1900-2000."
     },
     {
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-8",
+      "request_id": "mcp-11",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 13
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 14
       },
       "duplicate": false,
       "ids": {
-        "quote": "quote-013"
+        "quote": "quote-012"
       }
     },
     {
       "label": "brightfold.orders.update",
       "interface": "agent",
       "name": "brightfold.orders.update",
-      "request_id": "mcp-9",
+      "request_id": "mcp-12",
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 14
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 15
       },
       "duplicate": false,
       "ids": {
-        "quote": "quote-013",
+        "quote": "quote-012",
         "order": "order-004"
       }
     },
@@ -1049,12 +1356,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 15
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 16
       },
       "duplicate": false,
@@ -1068,12 +1375,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 16
       },
       "status": "committed",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 17
       },
       "duplicate": false,
@@ -1087,12 +1394,12 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 17
       },
       "status": "invalid_event",
       "version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 17
       },
       "duplicate": false,
@@ -1107,12 +1414,12 @@
       "name": "env.reset",
       "request_id": null,
       "expected_version": {
-        "epoch": 1,
+        "epoch": 2,
         "revision": 17
       },
       "status": "ready",
       "version": {
-        "epoch": 2,
+        "epoch": 3,
         "revision": 0
       },
       "duplicate": false,
@@ -1124,12 +1431,12 @@
       "name": "env.load_seed",
       "request_id": "seed-boundary",
       "expected_version": {
-        "epoch": 2,
+        "epoch": 3,
         "revision": 0
       },
       "status": "ready",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 0
       },
       "duplicate": false,
@@ -1139,14 +1446,14 @@
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-10",
+      "request_id": "mcp-13",
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 0
       },
       "status": "committed",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 1
       },
       "duplicate": false,
@@ -1158,14 +1465,14 @@
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-11",
+      "request_id": "mcp-14",
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 1
       },
       "status": "committed",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 2
       },
       "duplicate": false,
@@ -1174,37 +1481,37 @@
       }
     },
     {
-      "label": "race A",
-      "interface": "agent",
-      "name": "brightfold.orders.create",
-      "request_id": "race-1",
-      "expected_version": {
-        "epoch": 3,
-        "revision": 2
-      },
-      "status": "committed",
-      "version": {
-        "epoch": 3,
-        "revision": 3
-      },
-      "duplicate": false,
-      "ids": {
-        "quote": "quote-009",
-        "order": "order-008"
-      }
-    },
-    {
       "label": "race B",
       "interface": "agent",
       "name": "brightfold.orders.create",
       "request_id": "race-2",
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
+        "revision": 2
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 4,
+        "revision": 3
+      },
+      "duplicate": false,
+      "ids": {
+        "quote": "quote-010",
+        "order": "order-008"
+      }
+    },
+    {
+      "label": "race A",
+      "interface": "agent",
+      "name": "brightfold.orders.create",
+      "request_id": "race-1",
+      "expected_version": {
+        "epoch": 4,
         "revision": 2
       },
       "status": "stale_version",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
@@ -1215,19 +1522,19 @@
       "label": "brightfold.orders.create",
       "interface": "agent",
       "name": "brightfold.orders.create",
-      "request_id": "mcp-12",
+      "request_id": "mcp-15",
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "status": "invalid_operation",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
       "ids": {},
-      "message": "The pickup window pickup-1127-1800 is full. Choose another window."
+      "message": "The pickup window pickup-1127-1900-2000 is full. Choose another window."
     },
     {
       "label": "foreign order read",
@@ -1237,7 +1544,7 @@
       "expected_version": null,
       "status": "permission_denied",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
@@ -1252,7 +1559,7 @@
       "expected_version": null,
       "status": "permission_denied",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
@@ -1263,14 +1570,14 @@
       "label": "brightfold.orders.cancel",
       "interface": "agent",
       "name": "brightfold.orders.cancel",
-      "request_id": "mcp-13",
+      "request_id": "mcp-16",
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "status": "permission_denied",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
@@ -1281,14 +1588,14 @@
       "label": "brightfold.quotes.create",
       "interface": "agent",
       "name": "brightfold.quotes.create",
-      "request_id": "mcp-14",
+      "request_id": "mcp-17",
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "status": "permission_denied",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
@@ -1301,12 +1608,12 @@
       "name": "env.load_seed",
       "request_id": null,
       "expected_version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "status": "invalid_seed",
       "version": {
-        "epoch": 3,
+        "epoch": 4,
         "revision": 3
       },
       "duplicate": false,
@@ -1314,22 +1621,91 @@
       "message": "Changing account requires an explicit trusted binding"
     },
     {
+      "label": "load new-customer fixture",
+      "interface": "infra",
+      "name": "env.load_seed",
+      "request_id": "seed-new-customer",
+      "expected_version": {
+        "epoch": 4,
+        "revision": 3
+      },
+      "status": "ready",
+      "version": {
+        "epoch": 5,
+        "revision": 0
+      },
+      "duplicate": false,
+      "ids": {}
+    },
+    {
+      "label": "brightfold.account.sign_up",
+      "interface": "agent",
+      "name": "brightfold.account.sign_up",
+      "request_id": "mcp-18",
+      "expected_version": {
+        "epoch": 5,
+        "revision": 0
+      },
+      "status": "invalid_operation",
+      "version": {
+        "epoch": 5,
+        "revision": 0
+      },
+      "duplicate": false,
+      "ids": {},
+      "message": "BrightFold does not serve Sacramento. Choose a city in the San Francisco Bay Area service area."
+    },
+    {
+      "label": "brightfold.account.sign_up",
+      "interface": "agent",
+      "name": "brightfold.account.sign_up",
+      "request_id": "mcp-19",
+      "expected_version": {
+        "epoch": 5,
+        "revision": 0
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 5,
+        "revision": 1
+      },
+      "duplicate": false,
+      "ids": {}
+    },
+    {
+      "label": "reset new customer",
+      "interface": "infra",
+      "name": "env.reset",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 5,
+        "revision": 1
+      },
+      "status": "ready",
+      "version": {
+        "epoch": 6,
+        "revision": 0
+      },
+      "duplicate": false,
+      "ids": {}
+    },
+    {
       "label": "load full history too early",
       "interface": "infra",
       "name": "env.load_seed",
       "request_id": "seed-early",
       "expected_version": {
-        "epoch": 3,
-        "revision": 3
+        "epoch": 6,
+        "revision": 0
       },
       "status": "invalid_seed",
       "version": {
-        "epoch": 3,
-        "revision": 3
+        "epoch": 6,
+        "revision": 0
       },
       "duplicate": false,
       "ids": {},
-      "message": "Invalid BrightFold data: pickup-20260703-1800 closure must be a timestamp at or before the current virtual time (2026-06-01T09:00:00-07:00)."
+      "message": "Invalid BrightFold data: pickup-20260703-1900-2000 closure must be a timestamp at or before the current virtual time (2026-06-01T09:00:00-07:00)."
     },
     {
       "label": "load full history",
@@ -1337,91 +1713,91 @@
       "name": "env.load_seed",
       "request_id": "seed-full",
       "expected_version": {
-        "epoch": 3,
-        "revision": 3
+        "epoch": 6,
+        "revision": 0
       },
       "status": "ready",
       "version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 0
       },
       "duplicate": false,
       "ids": {}
     },
     {
-      "label": "event evt-0589",
+      "label": "event evt-0653",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 0
       },
       "status": "committed",
       "version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 1
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0589"
+        "event": "evt-0653"
       }
     },
     {
-      "label": "event evt-0590",
+      "label": "event evt-0654",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 1
       },
       "status": "committed",
       "version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 2
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0590"
+        "event": "evt-0654"
       }
     },
     {
-      "label": "event evt-0591",
+      "label": "event evt-0655",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 2
       },
       "status": "committed",
       "version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 3
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0591"
+        "event": "evt-0655"
       }
     },
     {
-      "label": "event evt-0592",
+      "label": "event evt-0656",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 3
       },
       "status": "committed",
       "version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 4
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0592"
+        "event": "evt-0656"
       }
     },
     {
@@ -1430,167 +1806,452 @@
       "name": "env.load_seed",
       "request_id": "seed-slice",
       "expected_version": {
-        "epoch": 4,
+        "epoch": 7,
         "revision": 4
       },
       "status": "ready",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 0
       },
       "duplicate": false,
       "ids": {}
     },
     {
-      "label": "event evt-0252",
+      "label": "event evt-0185",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 0
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 1
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0252"
+        "event": "evt-0185"
       }
     },
     {
-      "label": "event evt-0253",
+      "label": "event evt-0186",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 1
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 2
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0253"
+        "event": "evt-0186"
       }
     },
     {
-      "label": "event evt-0254",
+      "label": "event evt-0187",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 2
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 3
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0254"
+        "event": "evt-0187"
       }
     },
     {
-      "label": "event evt-0255",
+      "label": "event evt-0188",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 3
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 4
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0255"
+        "event": "evt-0188"
       }
     },
     {
-      "label": "event evt-0266",
+      "label": "event evt-0189",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 4
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 5
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0266"
+        "event": "evt-0189"
       }
     },
     {
-      "label": "event evt-0267",
+      "label": "event evt-0190",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 5
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 6
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0267"
+        "event": "evt-0190"
       }
     },
     {
-      "label": "event evt-0268",
+      "label": "event evt-0191",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 6
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 7
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0268"
+        "event": "evt-0191"
       }
     },
     {
-      "label": "event evt-0269",
+      "label": "event evt-0192",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 7
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
+        "epoch": 8,
         "revision": 8
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0269"
+        "event": "evt-0192"
+      }
+    },
+    {
+      "label": "event evt-0243",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 8
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 9
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0243"
+      }
+    },
+    {
+      "label": "event evt-0244",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 9
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 10
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0244"
+      }
+    },
+    {
+      "label": "event evt-0245",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 10
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 11
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0245"
+      }
+    },
+    {
+      "label": "event evt-0246",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 11
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 12
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0246"
+      }
+    },
+    {
+      "label": "event evt-0247",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 12
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 13
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0247"
+      }
+    },
+    {
+      "label": "event evt-0248",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 13
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 14
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0248"
+      }
+    },
+    {
+      "label": "event evt-0249",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 14
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 15
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0249"
+      }
+    },
+    {
+      "label": "event evt-0250",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 15
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 16
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0250"
+      }
+    },
+    {
+      "label": "event evt-0274",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 16
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 17
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0274"
+      }
+    },
+    {
+      "label": "event evt-0275",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 17
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 18
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0275"
+      }
+    },
+    {
+      "label": "event evt-0276",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 18
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 19
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0276"
+      }
+    },
+    {
+      "label": "event evt-0277",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 19
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 20
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0277"
+      }
+    },
+    {
+      "label": "event evt-0278",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 20
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 21
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0278"
+      }
+    },
+    {
+      "label": "event evt-0279",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 21
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 22
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0279"
+      }
+    },
+    {
+      "label": "event evt-0280",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 22
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 23
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0280"
       }
     },
     {
@@ -1599,13 +2260,13 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 8
+        "epoch": 8,
+        "revision": 23
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 9
+        "epoch": 8,
+        "revision": 24
       },
       "duplicate": false,
       "ids": {
@@ -1613,60 +2274,193 @@
       }
     },
     {
-      "label": "event evt-0282",
+      "label": "event evt-0287",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 9
+        "epoch": 8,
+        "revision": 24
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 10
+        "epoch": 8,
+        "revision": 25
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0282"
+        "event": "evt-0287"
       }
     },
     {
-      "label": "event evt-0283",
+      "label": "event evt-0288",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 10
+        "epoch": 8,
+        "revision": 25
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 11
+        "epoch": 8,
+        "revision": 26
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0283"
+        "event": "evt-0288"
       }
     },
     {
-      "label": "event evt-0284",
+      "label": "event evt-0289",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 11
+        "epoch": 8,
+        "revision": 26
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 12
+        "epoch": 8,
+        "revision": 27
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0284"
+        "event": "evt-0289"
+      }
+    },
+    {
+      "label": "event evt-0290",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 27
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 28
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0290"
+      }
+    },
+    {
+      "label": "event evt-0291",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 28
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 29
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0291"
+      }
+    },
+    {
+      "label": "event evt-0292",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 29
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 30
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0292"
+      }
+    },
+    {
+      "label": "event evt-0293",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 30
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 31
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0293"
+      }
+    },
+    {
+      "label": "event evt-0294",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 31
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 32
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0294"
+      }
+    },
+    {
+      "label": "event evt-0340",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 32
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 33
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0340"
+      }
+    },
+    {
+      "label": "event evt-0341",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 33
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 34
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0341"
       }
     },
     {
@@ -1675,13 +2469,13 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 12
+        "epoch": 8,
+        "revision": 34
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 13
+        "epoch": 8,
+        "revision": 35
       },
       "duplicate": false,
       "ids": {
@@ -1694,13 +2488,13 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 13
+        "epoch": 8,
+        "revision": 35
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 14
+        "epoch": 8,
+        "revision": 36
       },
       "duplicate": false,
       "ids": {
@@ -1713,13 +2507,13 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 14
+        "epoch": 8,
+        "revision": 36
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 15
+        "epoch": 8,
+        "revision": 37
       },
       "duplicate": false,
       "ids": {
@@ -1732,13 +2526,13 @@
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 15
+        "epoch": 8,
+        "revision": 37
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 16
+        "epoch": 8,
+        "revision": 38
       },
       "duplicate": false,
       "ids": {
@@ -1746,307 +2540,649 @@
       }
     },
     {
-      "label": "event evt-0431",
+      "label": "event evt-0346",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 16
+        "epoch": 8,
+        "revision": 38
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 17
+        "epoch": 8,
+        "revision": 39
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0431"
+        "event": "evt-0346"
       }
     },
     {
-      "label": "event evt-0432",
+      "label": "event evt-0347",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 17
+        "epoch": 8,
+        "revision": 39
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 18
+        "epoch": 8,
+        "revision": 40
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0432"
+        "event": "evt-0347"
       }
     },
     {
-      "label": "event evt-0433",
+      "label": "event evt-0453",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 18
+        "epoch": 8,
+        "revision": 40
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 19
+        "epoch": 8,
+        "revision": 41
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0433"
+        "event": "evt-0453"
       }
     },
     {
-      "label": "event evt-0434",
+      "label": "event evt-0454",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 19
+        "epoch": 8,
+        "revision": 41
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 20
+        "epoch": 8,
+        "revision": 42
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0434"
+        "event": "evt-0454"
       }
     },
     {
-      "label": "event evt-0481",
+      "label": "event evt-0455",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 20
+        "epoch": 8,
+        "revision": 42
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 21
+        "epoch": 8,
+        "revision": 43
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0481"
+        "event": "evt-0455"
       }
     },
     {
-      "label": "event evt-0482",
+      "label": "event evt-0456",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 21
+        "epoch": 8,
+        "revision": 43
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 22
+        "epoch": 8,
+        "revision": 44
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0482"
+        "event": "evt-0456"
       }
     },
     {
-      "label": "event evt-0483",
+      "label": "event evt-0457",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 22
+        "epoch": 8,
+        "revision": 44
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 23
+        "epoch": 8,
+        "revision": 45
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0483"
+        "event": "evt-0457"
       }
     },
     {
-      "label": "event evt-0484",
+      "label": "event evt-0458",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 23
+        "epoch": 8,
+        "revision": 45
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 24
+        "epoch": 8,
+        "revision": 46
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0484"
+        "event": "evt-0458"
       }
     },
     {
-      "label": "event evt-0550",
+      "label": "event evt-0459",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 24
+        "epoch": 8,
+        "revision": 46
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 25
+        "epoch": 8,
+        "revision": 47
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0550"
+        "event": "evt-0459"
       }
     },
     {
-      "label": "event evt-0551",
+      "label": "event evt-0460",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 25
+        "epoch": 8,
+        "revision": 47
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 26
+        "epoch": 8,
+        "revision": 48
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0551"
+        "event": "evt-0460"
       }
     },
     {
-      "label": "event evt-0552",
+      "label": "event evt-0537",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 26
+        "epoch": 8,
+        "revision": 48
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 27
+        "epoch": 8,
+        "revision": 49
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0552"
+        "event": "evt-0537"
       }
     },
     {
-      "label": "event evt-0553",
+      "label": "event evt-0538",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 27
+        "epoch": 8,
+        "revision": 49
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 28
+        "epoch": 8,
+        "revision": 50
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0553"
+        "event": "evt-0538"
       }
     },
     {
-      "label": "event evt-0579",
+      "label": "event evt-0539",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 28
+        "epoch": 8,
+        "revision": 50
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 29
+        "epoch": 8,
+        "revision": 51
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0579"
+        "event": "evt-0539"
       }
     },
     {
-      "label": "event evt-0580",
+      "label": "event evt-0540",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 29
+        "epoch": 8,
+        "revision": 51
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 30
+        "epoch": 8,
+        "revision": 52
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0580"
+        "event": "evt-0540"
       }
     },
     {
-      "label": "event evt-0581",
+      "label": "event evt-0541",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 30
+        "epoch": 8,
+        "revision": 52
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 31
+        "epoch": 8,
+        "revision": 53
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0581"
+        "event": "evt-0541"
       }
     },
     {
-      "label": "event evt-0582",
+      "label": "event evt-0542",
       "interface": "infra",
       "name": "env.apply_event",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 31
+        "epoch": 8,
+        "revision": 53
       },
       "status": "committed",
       "version": {
-        "epoch": 5,
-        "revision": 32
+        "epoch": 8,
+        "revision": 54
       },
       "duplicate": false,
       "ids": {
-        "event": "evt-0582"
+        "event": "evt-0542"
+      }
+    },
+    {
+      "label": "event evt-0543",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 54
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 55
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0543"
+      }
+    },
+    {
+      "label": "event evt-0544",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 55
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 56
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0544"
+      }
+    },
+    {
+      "label": "event evt-0610",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 56
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 57
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0610"
+      }
+    },
+    {
+      "label": "event evt-0611",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 57
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 58
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0611"
+      }
+    },
+    {
+      "label": "event evt-0612",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 58
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 59
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0612"
+      }
+    },
+    {
+      "label": "event evt-0613",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 59
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 60
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0613"
+      }
+    },
+    {
+      "label": "event evt-0614",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 60
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 61
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0614"
+      }
+    },
+    {
+      "label": "event evt-0615",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 61
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 62
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0615"
+      }
+    },
+    {
+      "label": "event evt-0616",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 62
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 63
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0616"
+      }
+    },
+    {
+      "label": "event evt-0617",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 63
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 64
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0617"
+      }
+    },
+    {
+      "label": "event evt-0634",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 64
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 65
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0634"
+      }
+    },
+    {
+      "label": "event evt-0635",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 65
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 66
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0635"
+      }
+    },
+    {
+      "label": "event evt-0636",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 66
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 67
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0636"
+      }
+    },
+    {
+      "label": "event evt-0637",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 67
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 68
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0637"
+      }
+    },
+    {
+      "label": "event evt-0638",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 68
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 69
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0638"
+      }
+    },
+    {
+      "label": "event evt-0639",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 69
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 70
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0639"
+      }
+    },
+    {
+      "label": "event evt-0640",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 70
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 71
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0640"
+      }
+    },
+    {
+      "label": "event evt-0641",
+      "interface": "infra",
+      "name": "env.apply_event",
+      "request_id": null,
+      "expected_version": {
+        "epoch": 8,
+        "revision": 71
+      },
+      "status": "committed",
+      "version": {
+        "epoch": 8,
+        "revision": 72
+      },
+      "duplicate": false,
+      "ids": {
+        "event": "evt-0641"
       }
     },
     {
@@ -2055,12 +3191,12 @@
       "name": "env.reset",
       "request_id": null,
       "expected_version": {
-        "epoch": 5,
-        "revision": 32
+        "epoch": 8,
+        "revision": 72
       },
       "status": "ready",
       "version": {
-        "epoch": 6,
+        "epoch": 9,
         "revision": 0
       },
       "duplicate": false,
@@ -2068,5 +3204,5 @@
     }
   ],
   "passed": true,
-  "finished_at": "2026-12-12T21:18:53.774Z"
+  "finished_at": "2026-12-22T03:55:19.604Z"
 }
