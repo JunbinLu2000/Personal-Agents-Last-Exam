@@ -55,7 +55,7 @@ const PAIRS = [
     state: 'Services & Pricing, Dry Cleaning tab: hero, How it works, the price list in cards under its headings (Tops, Bottoms, Full body, Household, Accessories), fees'}
 ];
 // Rinse's Log in and Sign up pages are public too. Their facts and full-page pictures were measured read-only on
-// 2026-12-22 (evidence/layout/auth-reference.json, evidence/reference/R14 and R15). The skill cannot score them (they hold
+// 2026-12-22T03:32Z (evidence/layout/auth-reference.json, evidence/reference/R14 and R15). The skill cannot score them (they hold
 // no content column wider than the form, card grid or list), so the BrightFold pages are measured now and set beside them,
 // unscored (auth-facts.json). In live mode they are measured again.
 const PROBE_PAIRS = [
