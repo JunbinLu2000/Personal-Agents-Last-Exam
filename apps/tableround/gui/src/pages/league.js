@@ -2,10 +2,10 @@
 // and attendee list.
 
 import {read} from '../bridge.js';
-import {h, icon, avatar, tile, badge, section, empty, alertBox, facts} from '../ui.js';
+import {h, icon, avatar, photo, badge, section, empty, alertBox, facts} from '../ui.js';
 import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, errorText, makeNames, SEAT, STANDING, zone, leagueStatus, registerState} from '../format.js';
 import {reviewDialog} from '../review.js';
-import {VENUE, DESK, GAME, leagueMark, bannerFor, VENUE_PHOTO, EVENT_MARK} from '../brand.js';
+import {VENUE, DESK, GAME, leaguePhoto, VENUE_PHOTO} from '../brand.js';
 import {markDirty} from '../app.js';
 
 const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmation';
@@ -13,9 +13,9 @@ const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmati
 export function profileHeader(ed, {banner = true} = {}) {
   const first = ed.rounds[0].start, last = ed.rounds[ed.rounds.length - 1].start;
   return [
-    banner ? h('img.banner', {src: bannerFor(ed.edition_id, first), alt: '', width: 1280, height: 400}) : null,
+    banner ? h('img.banner', {src: leaguePhoto(ed), alt: '', width: 1280, height: 400}) : null,
     h('header.profile',
-      tile(leagueMark(first), '.profile-badge'),
+      photo(leaguePhoto(ed), '.profile-badge'),
       h('div.profile-text',
         h('p.caps.profile-kind', 'League'),
         h('h1.profile-title', ed.title),
@@ -85,7 +85,7 @@ export async function home(ctx, id) {
       h('h2.section-title', 'Events'),
       h('article.event-card',
         h('div.event-card-main',
-          tile(EVENT_MARK, '.event-art'),
+          photo(leaguePhoto(ed), '.event-art'),
           h('div',
             h('h3', h('a', {href: base + '/event'}, 'Doubles')),
             h('p.muted', 'Teams · ' + GAME),
@@ -156,8 +156,8 @@ export async function register(ctx, id) {
 
   const header = h('header.reg-head', h('a.reg-back', {href: base}, icon('back'), 'Back to ' + ed.title), h('h1', 'Register for ' + ed.title));
   const cart = h('aside.reg-cart', {'aria-label': 'Your entry'},
-    h('img.reg-cart-banner', {src: bannerFor(id, ed.rounds[0].start), alt: '', width: 360, height: 112}),
-    h('div.reg-cart-head', tile(leagueMark(ed.rounds[0].start)),
+    h('img.reg-cart-banner', {src: leaguePhoto(ed), alt: '', width: 360, height: 112}),
+    h('div.reg-cart-head', photo(leaguePhoto(ed)),
       h('div', h('strong', ed.title), h('small', span(ed.rounds[0].start, ed.rounds[ed.rounds.length - 1].start)))),
     h('p.reg-cart-place', icon('pin', 'icon icon-accent'), VENUE.name + ', ' + VENUE.city),
     h('h2.reg-cart-title', 'Your entry'),

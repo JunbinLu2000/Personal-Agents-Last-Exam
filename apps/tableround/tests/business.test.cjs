@@ -573,6 +573,42 @@ test('GUI: one league status on every page: completed only when no match can cha
   }
 });
 
+test('GUI: every league and its Doubles event show a credited photograph, the same on every page; no letter tile is left', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'gui/src/brand.js'), 'utf8');
+  const B = new Function(src.replace(/^export /gm, '') + '\nreturn {leaguePhoto};')();
+  const credited = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'gui/media/photos/credits.json'), 'utf8')).photos.map(p => ['/' + p.file, p]));
+  // Each league's photograph, as Past leagues (editions.list) and the league's own pages (editions.get) read the league:
+  // credited as a league photograph, a JPEG in the package, the same from both reads.
+  const h = historyHarness();
+  const listed = h.execute('agent', 'tableround.editions.list', {scope: 'all'}).editions;
+  assert.equal(listed.length, 24);
+  for (const ed of listed) {
+    const photo = B.leaguePhoto(ed);
+    assert.equal(B.leaguePhoto(h.execute('agent', 'tableround.editions.get', {edition_id: ed.edition_id}).edition), photo, ed.edition_id);
+    assert.equal(credited.get(photo)?.use, 'league', ed.edition_id + ': ' + photo);
+    const bytes = fs.readFileSync(path.join(ROOT, 'gui', photo));
+    assert.ok(bytes.length > 10000 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff, photo);
+  }
+  for (const id of ['last-seat', 'november-inez', 'queue-lark-first']) {
+    const seed = require('../fixtures/scenarios/' + id + '.json');
+    const hs = createHarness({data: seed.data, binding: seed.binding, virtual_now: seed.virtual_now});
+    for (const ed of hs.execute('agent', 'tableround.editions.list', {scope: 'all'}).editions) assert.equal(credited.get(B.leaguePhoto(ed))?.use, 'league', id + ' ' + ed.edition_id);
+  }
+  // A list page shows eight leagues of consecutive months: eight different photographs.
+  const photos = [...listed].sort((a, b) => Date.parse(a.rounds[0].start) - Date.parse(b.rounds[0].start)).map(ed => B.leaguePhoto(ed));
+  for (let i = 0; i + 8 <= photos.length; i++) assert.equal(new Set(photos.slice(i, i + 8)).size, 8, 'months ' + (i + 1) + '-' + (i + 8));
+  // Every slot where start.gg shows a tournament's or an event's picture uses the league's photograph: the league card,
+  // the rail and the side panel, the profile, the Doubles event card and the entry summary, the Doubles summary. The
+  // letter tile (tile, leagueMark, EVENT_MARK, .tile) is gone; people and teams keep their letter avatars.
+  const uses = {'pages/leagues.js': 1, 'app.js': 2, 'pages/league.js': 3, 'pages/event.js': 1};
+  for (const [f, n] of Object.entries(uses)) assert.equal(fs.readFileSync(path.join(ROOT, 'gui/src', f), 'utf8').split('photo(leaguePhoto(').length - 1, n, f);
+  for (const f of ['ui.js', 'brand.js', 'app.js', 'pages/leagues.js', 'pages/league.js', 'pages/event.js', 'pages/team.js', 'pages/play.js', 'pages/account.js']) {
+    assert.ok(!/\btile\(|leagueMark|EVENT_MARK|span\.tile/.test(fs.readFileSync(path.join(ROOT, 'gui/src', f), 'utf8')), f);
+  }
+  assert.ok(!/\.tile\b/.test(fs.readFileSync(path.join(ROOT, 'gui/style.css'), 'utf8')), 'style.css');
+  assert.ok(fs.readFileSync(path.join(ROOT, 'gui/src/ui.js'), 'utf8').includes("h('span.avatar.letter.avatar-'"), 'team letter avatars stay');
+});
+
 test('notice subjects name people and teams, never internal IDs', () => {
   const ids = /\b(?:lt-\d{4}-\d{2}|lantern-[a-z]+|offer-\d+|invite-\d+|[a-z0-9-]+:r\d:\d+v\d+)\b/;
   let checked = 0;

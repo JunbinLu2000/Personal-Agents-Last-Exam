@@ -1,9 +1,9 @@
 // "/" Find a league: every edition of the Lantern Table doubles league, laid out like start.gg's tournament search.
 
 import {read} from '../bridge.js';
-import {h, icon, tile, badge, empty, pager} from '../ui.js';
+import {h, icon, photo, badge, empty, pager} from '../ui.js';
 import {day, span, roundLabel, plural, left, finalResult, leagueStatus} from '../format.js';
-import {VENUE, leagueMark} from '../brand.js';
+import {VENUE, leaguePhoto} from '../brand.js';
 
 const PER = 8;
 
@@ -72,10 +72,9 @@ export async function list(ctx) {
         chip('Past leagues', keep('past'), past),
         q ? h('a.chip.chip-query', {href: past ? '/?when=past' : '/', 'aria-label': 'Clear search ' + q}, '“' + q + '”', h('span', {'aria-hidden': 'true'}, ' ×')) : null),
       shown.length ? h('ol.result-list', shown.map(ed => {
-        const first = ed.rounds[0].start;
         const href = '/league/' + ed.edition_id;
         return h('li.result-card',
-          h('a.result-image', {href, tabindex: '-1', 'aria-hidden': 'true'}, tile(leagueMark(first))),
+          h('a.result-image', {href, tabindex: '-1', 'aria-hidden': 'true'}, photo(leaguePhoto(ed))),
           h('div.result-main',
             h('h2.result-title', h('a', {href}, ed.title)),
             h('p.result-status', status(ed, res.as_of, results[ed.edition_id])),

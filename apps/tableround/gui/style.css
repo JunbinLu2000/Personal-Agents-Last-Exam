@@ -69,7 +69,7 @@ small.block { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 .rail-item .icon { width: 24px; height: 24px; }
 .rail-item:hover, .rail-item.active { background: #46506a; color: #fff; text-decoration: none; }
 .rail-league { display: block; width: 40px; height: 40px; border-radius: var(--radius); overflow: hidden; box-shadow: 0 0 0 2px var(--accent); }
-.rail-league .tile { width: 40px; height: 40px; font-size: 13px; border-radius: 0; }
+.rail-league .photo { width: 40px; height: 40px; border-radius: 0; }
 .rail-account { margin-top: auto; width: 56px; height: 70px; display: flex; align-items: center; justify-content: center; background: var(--primary); }
 .rail-avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--primary); font-weight: 700; }
 
@@ -83,7 +83,7 @@ small.block { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 #app.frame-league:not(.with-banner) .side-inner { position: fixed; top: 0; left: 56px; width: 272px; height: 100vh; max-height: none; background: var(--side); border-right: 1px solid var(--line); }
 .side-head { display: flex; align-items: center; gap: 16px; height: 72px; padding: 0 16px; background: var(--head); color: #fff; }
 .side-head:hover { text-decoration: none; }
-.side-badge { width: 40px; height: 40px; border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, .35); background: #fff; }
+.side-badge { width: 40px; height: 40px; border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, .35); }
 .side-title { min-width: 0; }
 .side-title strong { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side-kind { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #aab2c0; }
@@ -185,11 +185,11 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .avatar-md { width: 40px; height: 40px; font-size: 18px; }
 .avatar-lg { width: 64px; height: 64px; font-size: 26px; }
 .avatar.letter { background: #d3d8df; color: #fff; font-weight: 500; }
-/* Square letter tiles where the original shows a league's or event's uploaded picture (sizes per slot below). */
-.tile { display: inline-flex; align-items: center; justify-content: center; flex: none; background: #d3d8df; color: #fff; font-weight: 600;
-  letter-spacing: .02em; border-radius: var(--radius); }
-.side-badge.tile, .reg-cart-head .tile { width: 40px; height: 40px; font-size: 13px; }
-.side-badge.tile { background: #d3d8df; }
+/* League and event pictures where the original shows a tournament's or event's uploaded picture: the league's
+   photograph, cropped to fill each slot without stretching (sizes per slot: rail, side panel, league cards, profile,
+   Doubles event, registration summary). */
+.photo { display: block; flex: none; object-fit: cover; border-radius: var(--radius); }
+.reg-cart-head .photo { width: 40px; height: 40px; }
 .team-cell { display: inline-flex; align-items: center; gap: 12px; }
 .team-cell strong { font-size: 16px; }
 .team-cell small { display: block; color: var(--muted); font-size: 12px; }
@@ -256,7 +256,7 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .chip-query { color: var(--link); }
 .result-list { list-style: none; margin: 0; padding: 0; }
 .result-card { display: grid; grid-template-columns: 128px 1fr auto; gap: 16px; padding: 20px; margin-bottom: 16px; background: #fff; border-radius: var(--radius); box-shadow: 0 1px 3px rgba(18, 24, 38, .12); }
-.result-image .tile { width: 128px; height: 128px; font-size: 34px; }
+.result-image .photo { width: 128px; height: 128px; }
 .result-title { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
 .result-title a { color: var(--ink); }
 .result-status { color: var(--link); margin-bottom: 6px; }
@@ -269,7 +269,7 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .details-page { background: #fff; min-height: 100vh; }
 .banner { display: block; width: 100%; height: 400px; object-fit: cover; }
 .profile { display: flex; gap: 24px; align-items: center; padding: 32px 48px; border-bottom: 1px solid var(--line); }
-.profile-badge { width: 128px; height: 128px; border-radius: var(--radius); flex: none; font-size: 34px; }
+.profile-badge { width: 128px; height: 128px; border-radius: var(--radius); flex: none; }
 .profile-kind { margin: 0 0 4px; }
 .profile-title { font-size: 32px; font-weight: 700; margin: 0 0 6px; }
 .profile-meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; }
@@ -281,7 +281,7 @@ dl.facts dd { margin: 0; font-weight: 500; }
 .event-card-main > div:nth-child(2) { flex: 1; }
 .event-card h3 { font-size: 16px; }
 .event-card h3 a { color: var(--ink); }
-.event-art { width: 64px; height: 85px; flex: none; border-radius: 2px; font-size: 28px; }
+.event-art { width: 64px; height: 85px; flex: none; border-radius: 2px; }
 .event-when { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; }
 .event-card-tabs { display: flex; gap: 24px; padding: 10px 16px; border-top: 1px solid var(--line); }
 .attendee-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -508,7 +508,7 @@ dialog.review h2 { font-size: 19px; margin-bottom: 12px; }
   .rail-inner { position: static; height: 56px; flex-direction: row; }
   .rail-logo { width: 56px; height: 56px; flex: none; font-size: 9px; }
   .rail-group { width: auto; flex-direction: row; gap: 4px; padding: 0 4px; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .14); }
-  .rail-item, .rail-league, .rail-league .tile { width: 36px; height: 36px; }
+  .rail-item, .rail-league, .rail-league .photo { width: 36px; height: 36px; }
   .rail-item .icon { width: 22px; height: 22px; }
   .rail-account { margin: 0 0 0 auto; width: 48px; height: 56px; }
   .skip-link:focus { left: 8px; top: 64px; }
@@ -577,14 +577,14 @@ dialog.review h2 { font-size: 19px; margin-bottom: 12px; }
   .search-bar .btn { flex: none; }
   .search-body { padding: 16px 16px 32px; }
   .result-card { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; padding: 16px; }
-  .result-image .tile { width: 64px; height: 64px; font-size: 20px; }
+  .result-image .photo { width: 64px; height: 64px; }
   .result-tag { grid-column: 2; }
   .result-title { font-size: 17px; }
 
   /* league home */
   .banner { height: 180px; }
   .profile { gap: 16px; align-items: flex-start; padding: 16px; }
-  .profile-badge { width: 72px; height: 72px; font-size: 22px; }
+  .profile-badge { width: 72px; height: 72px; }
   .profile-text { min-width: 0; }
   .profile-title { font-size: 22px; }
   .details-body { padding: 20px 16px 32px; }

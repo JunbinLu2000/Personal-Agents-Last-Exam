@@ -120,12 +120,18 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 
 ## Brand and pictures
 
-The only pictures are photographs: banner and venue photographs from Wikimedia Commons under CC BY, CC BY-SA or
-CC0, cropped; title, author, licence and source are in `media/photos/credits.json` and on the `/help` page.
-Where start.gg shows an uploaded picture that a shop league would not have, the pages use the letter avatar start.gg
-shows for an entrant without a picture: each team shows its first letter, a league its month ("Nov"), the Doubles
-event "D" and the organizer "L". The shop's name stands in plain text where a logo would be (top of the left rail,
-linking home). No start.gg asset, logo or text is used.
+The only pictures are photographs from Wikimedia Commons under CC BY, CC BY-SA or CC0, stored in `media/photos/` (the
+pages request nothing from another site); title, author, licence, source and the changes made are in
+`media/photos/credits.json` and on the `/help` page. Each league has one of eight league photographs, by the month of
+its first round, so the eight leagues of a list page show eight different ones (`src/brand.js` `leaguePhoto`). It is
+the league's banner and also its picture wherever start.gg shows a tournament's or an event's picture: the league card
+on the league lists, the profile picture on League Home, the league in the side panel and the rail, the entry summary
+on Register, and the Doubles event card on League Home and the summary on the Doubles overview. Each slot shows it
+cropped to fill the slot, never stretched (`src/ui.js` `photo`, `style.css` `.photo`), and a league shows the same
+photograph on every page. The venue photograph shows the back room under Location. People, teams and the organizer
+have no picture, so they show their first letter, as start.gg does for a person or team without one (Fern "F", the
+desk "L"). The shop's name stands in plain text where a logo would be (top of the left rail, linking home). No
+start.gg asset, logo or text is used.
 
 ## Out of scope in the GUI
 
@@ -134,11 +140,14 @@ Infra events, not pages. There is no sign-up, payment or organizer console.
 
 ## Evidence
 
-- Browser walkthrough W1-W4 with MCP read-back, control and navigation audit, and a button ledger (every button
-  shown in a step or on an audited route is clicked at least once): `../tests/browser.cjs` -> `../evidence/browser/`.
+- Browser walkthrough W1-W4 with MCP read-back, control and navigation audit, the league and event pictures (every
+  slot there with a credited photograph that loaded, each league's card and pages showing the same one), and a button
+  ledger (every button shown in a step or on an audited route is clicked at least once): `../tests/browser.cjs` ->
+  `../evidence/browser/`.
 - Every page and review dialog in eight windows (320x568, 360x800, 375x812, 390x844, 412x915 as phones, 768x1024,
   1280x900, and 390x844 as a resized desktop window): page width, elements and text inside the window, controls not
-  covered, dialogs inside the screen; writes tapped in the phone window: `../tests/responsive.cjs` -> `../evidence/mobile/`.
+  covered, dialogs inside the screen, league and event pictures shown at their size; writes tapped in the phone window:
+  `../tests/responsive.cjs` -> `../evidence/mobile/`.
 - start.gg reference captures (read-only, redacted): `../tests/reference.cjs` -> `../evidence/reference/`.
 - Layout comparison with the `gui-layout-compare` skill: `../tests/layout.cjs` -> `../evidence/layout/`.
 - Index of all of it: `../evidence/README.md`.

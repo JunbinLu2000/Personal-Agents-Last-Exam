@@ -2,9 +2,9 @@
 // event pages. Results and the table come from official results only (standings.get, read once per render together
 // with the league by app.js leagueLoader, so the sidebar's 1st place and these pages show the same table).
 
-import {h, icon, avatar, tile, badge, section, empty, alertBox, pager} from '../ui.js';
+import {h, icon, avatar, photo, badge, section, empty, alertBox, pager} from '../ui.js';
 import {dayLong, when, time, date, roundLabel, plural, score, MATCH, matchState, uncountedMatches, leagueStatus} from '../format.js';
-import {GAME, EVENT_MARK} from '../brand.js';
+import {GAME, leaguePhoto} from '../brand.js';
 import {actionBanner, statusLine} from './league.js';
 
 const live = s => s.status === 'confirmed' || s.status === 'pending_reconfirmation';
@@ -57,7 +57,7 @@ export async function overview(ctx, id) {
       section('Summary', null,
         h('div.card.summary-card',
           h('div.summary-main',
-            tile(EVENT_MARK, '.event-art'),
+            photo(leaguePhoto(ed), '.event-art'),
             h('div', h('h3', 'Doubles'), h('p.muted', 'Teams · ' + GAME), h('p.event-when', icon('dot', 'icon icon-dot'), dayLong(first.start)))),
           h('div.summary-side',
             canRegister ? h('a.btn.btn-outline.btn-wide', {href: base + '/register'}, 'Register Now') :

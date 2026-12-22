@@ -3,9 +3,9 @@
 // Every page reads the App through the Agent tools on each render; there is no browser-side business store.
 
 import {read, onVersion, currentVersion, currentAsOf, busy, connect} from './bridge.js';
-import {h, icon, alertBox, tile, focusKey, findByKey} from './ui.js';
+import {h, icon, alertBox, photo, focusKey, findByKey} from './ui.js';
 import {makeNames, scheduleEvents, span, when, errorText, finalResult, leagueStatus, changeNote} from './format.js';
-import {VENUE, leagueMark} from './brand.js';
+import {VENUE, leaguePhoto} from './brand.js';
 import * as leagues from './pages/leagues.js';
 import * as league from './pages/league.js';
 import * as event from './pages/event.js';
@@ -286,7 +286,7 @@ function rail(context) {
     h('div.rail-group',
       railLink('/', 'search', 'Find a league', path === '/'),
       context ? h('a.rail-league.active', {href: '/league/' + context.ed.edition_id, title: context.ed.title, 'aria-label': context.ed.title},
-        tile(leagueMark(context.ed.rounds[0].start))) : null),
+        photo(leaguePhoto(context.ed))) : null),
     h('div.rail-group',
       railLink('/notices', 'bell', 'Notifications', path === '/notices'),
       railLink('/history', 'clock', 'History', path === '/history'),
@@ -308,7 +308,7 @@ function sidebar({ed, team, asOf, standings}) {
   const status = leagueStatus(ed, asOf, standings, result);
   return h('aside.sidebar', {'aria-label': 'League'}, h('div.side-inner',
     h('a.side-head', {href: base},
-      tile(leagueMark(first), '.side-badge'),
+      photo(leaguePhoto(ed), '.side-badge'),
       // A long league name is cut with an ellipsis in the narrow desktop panel; the full name is its tooltip.
       h('span.side-title', h('strong', {title: ed.title}, ed.title), h('span.side-kind', 'League'))),
     canRegister ? h('a.btn.btn-primary.btn-block.side-cta', {href: base + '/register'}, team && team.standing === 'waitlisted' ? 'View my entry' : 'Register Now') :

@@ -11,18 +11,14 @@ export const VENUE = {
 export const DESK = 'Lantern Table desk';
 export const GAME = 'Lantern Table house rules · best of three games';
 
-// Photographs (Wikimedia Commons, credits in /media/photos/credits.json) rotate by month, so neighbouring editions
-// show different rooms and tables.
-const BANNERS = ['table-camel-up', 'hall-besancon', 'cards-dominion', 'card-and-game-day', 'table-carcassonne', 'hall-cordoba', 'tiles-players', 'hall-catan-giant'];
+// Each league's photograph (Wikimedia Commons, credits in /media/photos/credits.json), by the month of its first round;
+// the eight rotate, so neighbouring leagues show different rooms and tables. It is the league's banner and also its
+// picture wherever start.gg shows a tournament's or an event's picture: the league card, profile, side panel, rail,
+// registration summary and the Doubles event, cropped to each slot (style.css `.photo`).
+const PHOTOS = ['table-camel-up', 'hall-besancon', 'cards-dominion', 'card-and-game-day', 'table-carcassonne', 'hall-cordoba', 'tiles-players', 'hall-catan-giant'];
 
-// A league has no uploaded picture: its tile shows the month it is played in ("Nov").
-export function leagueMark(firstRoundIso) {
-  return new Date(firstRoundIso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles', month: 'short'});
-}
-export function bannerFor(editionId, firstRoundIso) {
-  const d = new Date(new Date(firstRoundIso).toLocaleString('en-US', {timeZone: 'America/Los_Angeles'}));
-  return '/media/photos/' + BANNERS[(d.getFullYear() * 12 + d.getMonth()) % BANNERS.length] + '.jpg';
+export function leaguePhoto(ed) {
+  const d = new Date(new Date(ed.rounds[0].start).toLocaleString('en-US', {timeZone: 'America/Los_Angeles'}));
+  return '/media/photos/' + PHOTOS[(d.getFullYear() * 12 + d.getMonth()) % PHOTOS.length] + '.jpg';
 }
 export const VENUE_PHOTO = '/media/photos/venue-club.jpg';
-// The Doubles event has no picture either: its tile shows the event's first letter.
-export const EVENT_MARK = 'D';

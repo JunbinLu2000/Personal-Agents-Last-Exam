@@ -73,10 +73,11 @@ export function avatar(teamId, name, size = 'md') {
   return h('span.avatar.letter.avatar-' + size, {'aria-hidden': 'true'}, (name || teamId || '?').slice(0, 1).toUpperCase());
 }
 
-// The same letter avatar, square, where the original shows a league's or event's uploaded picture. `cls` names the
-// slot (e.g. '.profile-badge'), which sets the size.
-export function tile(text, cls = '') {
-  return h('span.tile' + cls, {'aria-hidden': 'true'}, text);
+// A league's or event's picture, where the original shows a tournament's or event's uploaded picture: a credited
+// photograph (brand.js leaguePhoto), cropped to the slot and never stretched. `cls` names the slot (e.g.
+// '.profile-badge'), which sets the size. It stands next to the league's or event's name, so it adds no text.
+export function photo(src, cls = '') {
+  return h('img.photo' + cls, {src, alt: ''});
 }
 
 export function badge(text, tone = 'neutral') {

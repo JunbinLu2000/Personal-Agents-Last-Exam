@@ -29,6 +29,11 @@
 // One status per match (runs F and J to M, the 2026-12-20 review): the Matches tab, the Bracket, the summary under the
 // Bracket and the Standings, and the match page word each match alike, as editions.get has it: "Awaiting your report"
 // or "Awaiting opponent" in the captain's own match, "1 of 2 reports in" in a match between other teams.
+// League and event pictures (the 2026-12-22 review): on the first pages of run A and on every audited route, each slot
+// where start.gg shows a tournament's or event's picture (league cards, profile, Doubles event card and summary, entry
+// summary, side panel, rail) holds a credited photograph that loaded and is shown cropped to its size
+// (gui-evidence.cjs pictureSlots); every league card of the current and past lists shows the same photograph as that
+// league's League Home, Doubles overview and Register pages.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -36,7 +41,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const {appRoot, repo, runtime, sha, packageDigest, revision, scenarioSeed, historySeed} = require('./gui-evidence.cjs');
+const {appRoot, repo, runtime, sha, packageDigest, revision, scenarioSeed, historySeed, creditedPhotos, pictureSlots} = require('./gui-evidence.cjs');
 const {chromium} = require(require.resolve('playwright', {paths: [repo, process.cwd()]}));
 const {start} = require(path.join(runtime, 'web/server.cjs'));
 const {Client} = require(path.join(runtime, 'client.cjs'));
@@ -78,7 +83,7 @@ async function main() {
     playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
     browser: null, node: process.version, os: process.platform, viewport, locale: 'en-US',
     timezone: 'America/Los_Angeles (pages show shop time)',
-    runs: [], steps: [], infra: [], navigation: [], controls: [], pictures: [], buttons: [], host_checks: [], console: [], failed_requests: [], aborted_on_navigation: [],
+    runs: [], steps: [], infra: [], navigation: [], controls: [], pictures: [], league_pictures: [], buttons: [], host_checks: [], console: [], failed_requests: [], aborted_on_navigation: [],
     page_errors: [], probe_console: [], probe_responses: [], injected_failures: []};
   const hosts = [];
   const clients = [];
@@ -176,6 +181,29 @@ async function main() {
       return {run, host, page, origin, infra, agent, snapshot, independent, event, advance, settle, go, click, side, dialog, button, confirmDialog, cancelDialog, waitFor, idle, bar, step};
     }
 
+    // Pictures and wording of the page now: every picture is a credited photograph that loaded; each league and event
+    // picture slot the page must have holds one, shown cropped to its size (gui-evidence.cjs pictureSlots); people,
+    // teams and the organizer keep their letter avatars; no page text or page description presents the shop as a
+    // simulation. Recorded under "Pictures and wording".
+    const credited = creditedPhotos();
+    const auditPictures = async (R, route) => {
+      const seen = await R.page.evaluate(() => ({
+        images: [...document.images].map(img => ({src: new URL(img.currentSrc || img.src).pathname, loaded: img.complete && img.naturalWidth > 0})),
+        text: document.body.innerText, description: document.querySelector('meta[name="description"]')?.content || ''
+      }));
+      const slots = await R.page.evaluate(pictureSlots, {credited});
+      assert.deepEqual(seen.images.filter(img => !img.loaded), [], route + ': a picture did not load');
+      assert.deepEqual(seen.images.filter(img => !credited.includes(img.src)), [], route + ': a picture that is not a credited photograph');
+      assert.deepEqual(slots.problems, [], route + ': league and event pictures');
+      const wording = /fictional|simulat|demonstration|synthetic|drawn for|made up/i;
+      assert.ok(!wording.test(seen.text) && !wording.test(seen.description), route + ': environment wording on the page');
+      const row = {run: R.run, route, photographs: [...new Set(seen.images.map(img => img.src))],
+        picture_slots: slots.slots.map(s => ({slot: s.slot, photo: s.src.replace('/media/photos/', ''), shown: s.shown.join('x'), natural: s.natural.join('x'), fit: s.fit})),
+        letter_avatars: [...new Set(slots.letters)], environment_wording: false};
+      report.pictures.push(row);
+      return row;
+    };
+
     const teamOf = async R => (await R.independent('team.get', {edition_id: N})).team;
     const brief = t => ({standing: t.standing, seat: t.seat_entry && t.seat_entry.seat, roster: t.seat_entry && [t.seat_entry.roster_revision, t.seat_entry.players],
       waitlist: t.waitlist && t.waitlist.position, receipts: t.receipts.map(r => r.receipt_id)});
@@ -241,8 +269,9 @@ async function main() {
       const P = A.page;
       await A.settle();
       await A.step('W1', 'start', 'leagues', 'Open the access link printed by the Host (last-seat fixture, shop time Wed Nov 4 7:30 AM).',
-        'Find a league: the November league card with its badge, "Upcoming • Nov 7th, 2026", 3 of 4 seats taken and the Registration Open tag.',
+        'Find a league: the November league card with its photograph, "Upcoming • Nov 7th, 2026", 3 of 4 seats taken and the Registration Open tag.',
         {expect: ['Lantern Table Doubles League, November 2026', 'Upcoming • Nov 7th, 2026', '3 of 4 seats taken', 'Registration Open']});
+      await auditPictures(A, '/');
 
       // Host boundary probes from the authenticated page. Their refusals are expected and recorded apart.
       probing = true;
@@ -268,12 +297,15 @@ async function main() {
 
       await A.click('link', 'Lantern Table Doubles League, November 2026');
       await A.step('W1', 'start', 'league-home', 'Click the league title.',
-        'League home laid out like a start.gg tournament page: banner photo, badge and title, dates and address, Register Now in the sidebar, entry close, rounds, check-in, events, teams, location, admins and rules.',
+        'League home laid out like a start.gg tournament page: banner photo, the league\'s picture and title, dates and address, Register Now in the sidebar, entry close, rounds, check-in, events (the Doubles event with its picture), teams, location, admins and rules.',
         {expect: ['Register Now', 'Entry closes:', 'Friday, November 6th 2026 at 6:00 PM PST', 'Rules']});
+      // Teams and the organizer keep their letter avatars (Fern, Oak, Ember; the desk "L"); the league's pictures are photographs.
+      assert.deepEqual((await auditPictures(A, '/league/' + N)).letter_avatars, ['F', 'O', 'E', 'L']);
       await A.side('Doubles event');
       await A.step('W1', 'start', 'event-overview', 'Click "Doubles event" in the sidebar.',
         'Event overview: summary with Register Now and "Registration closes", the round-robin bracket (not started) with the three round dates and check-in windows, and the teams table.',
         {expect: ['Registration closes Fri, Nov 6, 6:00 PM PST', 'Round robin', 'Not Started', 'Check-in 1:30 PM–2:00 PM']});
+      await auditPictures(A, '/league/' + N + '/event');
       await A.side('Teams');
       await A.step('W1', 'start', 'teams', 'Click "Teams" in the sidebar.', 'Seats table: Fern, Oak and Ember confirmed, seat 4 open, nobody on the waitlist.',
         {expect: ['Displaying 1 - 4 of 4 seats', 'nobody on the waitlist', 'Open seat']});
@@ -281,6 +313,7 @@ async function main() {
       await A.step('W1', 'start', 'register', 'Click "Register Now" in the sidebar.',
         'Registration laid out like start.gg\'s register page (no frame): back link, three steps (Team & partner, Schedule, Review & register) and the entry card with 1 of 4 seats left.',
         {expect: ['Register for Lantern Table Doubles League, November 2026', '1. Team & partner', 'SEATS LEFT', '1 of 4']});
+      await auditPictures(A, '/league/' + N + '/register');
       // Steps not reached yet have no Edit button: they cannot be opened before step 1 is complete.
       const editButtons = async title => P.locator('.step', {hasText: title}).getByRole('button').count();
       assert.deepEqual([await editButtons('2. Schedule'), await editButtons('3. Review & register')], [0, 0], 'no Edit on a step not reached');
@@ -1746,19 +1779,7 @@ async function main() {
       for (const route of routes) {
         await R.go(route);
         await seeButtons(page, R.run, 'audit ' + route);
-        // Pictures and wording: every picture is a credited photograph that loaded; other slots are letter avatars; no
-        // page text or page description presents the shop as a simulation.
-        const seen = await page.evaluate(() => ({
-          images: [...document.images].map(img => ({src: new URL(img.currentSrc || img.src).pathname, loaded: img.complete && img.naturalWidth > 0})),
-          tiles: [...document.querySelectorAll('.tile, .avatar.letter')].map(el => el.textContent.trim()),
-          text: document.body.innerText, description: document.querySelector('meta[name="description"]')?.content || ''
-        }));
-        assert.deepEqual(seen.images.filter(img => !img.loaded), [], route + ': a picture did not load');
-        assert.deepEqual(seen.images.filter(img => !img.src.startsWith('/media/photos/')), [], route + ': a picture that is not a credited photograph');
-        const wording = /fictional|simulat|demonstration|synthetic|drawn for|made up/i;
-        assert.ok(!wording.test(seen.text) && !wording.test(seen.description), route + ': environment wording on the page');
-        report.pictures.push({run: R.run, route, photographs: [...new Set(seen.images.map(img => img.src))], letter_tiles: [...new Set(seen.tiles)],
-          environment_wording: false});
+        await auditPictures(R, route);
         const controls = await page.evaluate(() => [...document.querySelectorAll('a[href], button, select, input, textarea, summary')].filter(el => el.offsetParent || el.type === 'hidden').filter(el => el.type !== 'hidden').map(el => {
           const label = (el.getAttribute('aria-label') || el.innerText || el.value || el.placeholder || el.name || el.id || '').trim().replace(/\s+/g, ' ').slice(0, 60);
           const disabled = el.disabled === true;
@@ -1790,6 +1811,38 @@ async function main() {
         report.controls.push({run: R.run, route, total: controls.length, links: links.length, buttons: controls.filter(c => c.tag === 'button').length,
           fields: controls.filter(c => ['input', 'select', 'textarea'].includes(c.tag)).length,
           disabled: controls.filter(c => c.disabled).map(c => ({label: c.label, why: c.why})), external_links: controls.filter(c => c.href && /^https?:/.test(c.href)).map(c => c.href)});
+      }
+    }
+
+    // One photograph per league: every card of the current and past lists, page by page (run D: this November's
+    // league; run G: the whole two-year history), holds a credited photograph that loaded, no photograph repeats on a
+    // list page, and the card shows the same photograph as every league and event picture on that league's League
+    // Home, Doubles overview and Register pages (each slot checked by pictureSlots).
+    for (const R of [D, G]) {
+      const cards = new Map();
+      for (const list of ['/', '/?when=past']) {
+        for (let n = 1; ; n++) {
+          const route = n === 1 ? list : list + (list.includes('?') ? '&' : '?') + 'page=' + n;
+          await R.go(route);
+          const seen = await R.page.evaluate(pictureSlots, {credited});
+          assert.deepEqual(seen.problems, [], route + ': league and event pictures');
+          const found = await R.page.evaluate(() => [...document.querySelectorAll('.result-card')].map(card => ({href: card.querySelector('.result-title a').getAttribute('href'),
+            title: card.querySelector('.result-title').innerText.trim(), src: new URL(card.querySelector('.result-image img').src).pathname})));
+          for (const card of found) cards.set(card.href, {...card, list: route});
+          if (!await R.page.locator('a.pager-step[aria-label="Next page"]').count()) break;
+        }
+      }
+      assert.equal(cards.size, (await R.independent('editions.list', {scope: 'all'})).editions.length, R.run + ': a card for every league');
+      for (const [href, card] of cards) {
+        const pages = {};
+        for (const sub of ['', '/event', '/register']) {
+          await R.go(href + sub);
+          const seen = await R.page.evaluate(pictureSlots, {credited});
+          assert.deepEqual(seen.problems, [], href + sub + ': league and event pictures');
+          pages[sub || '/'] = seen.slots.map(s => s.slot);
+          assert.deepEqual([...new Set(seen.slots.map(s => s.src))], [card.src], card.title + ' (' + (sub || 'League Home') + '): the same photograph as its card');
+        }
+        report.league_pictures.push({run: R.run, league: href.replace('/league/', ''), title: card.title, list: card.list, photo: card.src.replace('/media/photos/', ''), slots: pages});
       }
     }
 

@@ -214,16 +214,6 @@ const LOW_PAIRS = {
     },
     outro: 'The low agreements are in where the page\'s text begins and how a match row is divided, a difference in how each site builds the page, not a different page: both show the event\'s Matches tab with filters above one card per match (checked under "Pairs the skill asks to check"). ' +
       'A less blurred capture would make the picture easier to compare but would not change the score, and it would put entrant names into the repository, which the redaction policy avoids; the capture is kept as it is.'
-  },
-  leagues: {
-    intro: ['Each start.gg result card shows the tournament\'s picture at its left. A Lantern Table league has no uploaded picture, so TableRound shows a letter tile with the league\'s month ("Nov") there, in the letter-avatar style start.gg uses for an entrant without a picture (implementation re-review, Must fix 2; the slot held a drawn badge before). The tile is text, not a picture, and that moves three facts:'],
-    why: {
-      'picture share': 'start.gg\'s cards show pictures; TableRound\'s tiles are text, so no picture is measured.',
-      'content starts at': 'The month in each tile is now the leftmost text of every card, so the page\'s text begins at the tiles instead of at the card titles (with the drawn badge it began at the titles, level with start.gg).',
-      'cells per row': 'The tile\'s month is one more column of text in each card.',
-      'content width': 'Follows from the left edge above.'
-    },
-    outro: 'The page, its search band, filter chips and result cards are otherwise as before.'
   }
 };
 
@@ -273,7 +263,7 @@ function readme(meta, text) {
     '- Viewport ' + meta.viewport.width + 'x' + meta.viewport.height + ', settle time ' + meta.settle_ms + ' ms, pass mark ' + meta.pass_mark + ', facts version 9. Browser on both sides: ' + meta.browser + ' (Playwright for Python, `--browser chromium`).',
     '- Host: ' + meta.host + ', runtime ' + meta.runtime_version + ', profile sandbox, fresh temporary state. Runs: ' + meta.runs.map(runLine).join('; ') + '. Seeds are loaded through a separate Infra MCP connection before measuring; the pages are measured in the session of each run\'s access URL (`--first`).',
     '- Read-only originals: the skill\'s `layout_facts.py` runs unchanged through `tests/layout_facts_readonly.py`, which aborts any request to another host that is not GET or HEAD. Blocked during this run: ' + meta.blocked_external_writes.reference + ' on the original side, ' + meta.blocked_external_writes.candidate + ' on the TableRound side.',
-    '- Redaction: the pictures of the start.gg originals (' + meta.redacted_pictures.reference + ') blur entrant and player names, event names in event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every photograph, avatar and background picture; the blur is applied to the picture only, after the layout facts are measured. TableRound pictures are synthetic data and not blurred.',
+    '- Redaction: the pictures of the start.gg originals (' + meta.redacted_pictures.reference + ') blur entrant and player names, event names in event lists, the venue address, every link that leaves start.gg (maps, Discord, forms, social profiles) and every photograph, avatar and background picture; the blur is applied to the picture only, after the layout facts are measured. TableRound pages (synthetic shop data and credited photographs) are not blurred.',
     '- Originals: MHTML files saved by `tests/reference.cjs` (Chromium, `Page.captureSnapshot`) in a live GET-only session: nothing clicked, typed, submitted or signed in; the cookie notice removed from the local copy, not answered. ' +
       'The MHTML files are kept outside the repository (`.artifacts/tableround-originals/`, not committed); their SHA-256 is in `run.json` and `../reference/captures.json`, with redacted first-screen screenshots in `../reference/`.',
     '- Measured at ' + meta.measured_at + '.', '',

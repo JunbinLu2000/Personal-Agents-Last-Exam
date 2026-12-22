@@ -15,7 +15,10 @@
 //    its centre (not covered by another element);
 //  - each review dialog lies inside the window, and its buttons are inside the dialog's visible area once scrolled to;
 //  - no word is broken across lines (a squeezed column must not put one letter per line, as the round-robin grid's
-//    "Record" header did at 390 px), and each round-robin record, score and the Record header keeps to one line.
+//    "Record" header did at 390 px), and each round-robin record, score and the Record header keeps to one line;
+//  - every league and event picture slot the page must have (league cards, profile, Doubles event card and summary,
+//    entry summary, side panel, rail) holds a credited photograph that loaded and is shown cropped to its size in that
+//    window (gui-evidence.cjs pictureSlots).
 // Screenshots of every page and dialog in the 390x844 phone window (rendered at 2x, saved at 1 px per CSS px) go to evidence/mobile/, the measurements to
 // evidence/mobile/responsive.json.
 // Usage: node apps/tableround/tests/responsive.cjs [output-dir]
@@ -25,7 +28,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const {appRoot, repo, runtime, sha, packageDigest, revision, scenarioSeed, historySeed} = require('./gui-evidence.cjs');
+const {appRoot, repo, runtime, sha, packageDigest, revision, scenarioSeed, historySeed, creditedPhotos, pictureSlots} = require('./gui-evidence.cjs');
 const {chromium} = require(require.resolve('playwright', {paths: [repo, process.cwd()]}));
 const {start} = require(path.join(runtime, 'web/server.cjs'));
 const {Client} = require(path.join(runtime, 'client.cjs'));
@@ -49,10 +52,20 @@ const SCROLLERS = ['.rr-wrap'];
 // Text that must keep to one line: each round-robin record ("2 - 1" and its games "5 - 3"), score cell, row header and
 // the Record header. (A column header may put the team's seed number above its name on a phone.)
 const SINGLE_LINE = ['.rr-grid thead th:last-child', '.rr-grid tbody th', '.rr-grid td.rr-cell', '.rr-grid td.rr-none', '.rr-grid .rr-record strong', '.rr-grid .rr-record small'];
+const CREDITED = creditedPhotos();
 
 // A window that is not being measured waits on a blank page, so only one page at a time polls the run (each open page
 // re-reads TableRound every four seconds).
 const park = page => page.goto('about:blank');
+
+// One page in one window: the layout measurement and the league and event pictures.
+async function measurePage(page, vp) {
+  const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS, singleLine: SINGLE_LINE});
+  const pictures = await page.evaluate(pictureSlots, {credited: CREDITED});
+  m.pictures = {slots: pictures.slots.map(p => ({slot: p.slot, photo: p.src.replace('/media/photos/', ''), shown: p.shown.join('x')})), problems: pictures.problems};
+  m.ok = verdict(m, vp.width);
+  return m;
+}
 
 // Runs in the page: page width, elements outside the window, clipped text, controls outside or covered.
 function measure({width, scrollers, singleLine}) {
@@ -191,7 +204,7 @@ function measure({width, scrollers, singleLine}) {
 }
 
 const verdict = (m, width) => m.scroll_width <= width && !m.outside_count && !m.scrolling.length && !m.clipped.length && !m.broken_words_count && !m.multiline.length &&
-  !m.controls_outside.length && !m.covered.length &&
+  !m.controls_outside.length && !m.covered.length && !(m.pictures && m.pictures.problems.length) &&
   (!m.dialog || (m.dialog.inside && m.dialog.buttons.every(b => b.inside)));
 
 async function main() {
@@ -264,8 +277,7 @@ async function main() {
               const page = pages[vp.id];
               await R.go(page, route);
               if (prepare) { await prepare(page); await settle(page); }
-              const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS, singleLine: SINGLE_LINE});
-              m.ok = verdict(m, vp.width);
+              const m = await measurePage(page, vp);
               row.viewports[vp.id] = m;
               if (vp.driver) {
                 row.heading = m.heading;
@@ -289,8 +301,7 @@ async function main() {
             const page = pages[vp.id];
             await page.locator('.changed-bar', {hasText: bar}).waitFor({timeout: 30000});
             await settle(page);
-            const m = await page.evaluate(measure, {width: vp.width, scrollers: SCROLLERS, singleLine: SINGLE_LINE});
-            m.ok = verdict(m, vp.width);
+            const m = await measurePage(page, vp);
             row.viewports[vp.id] = m;
             if (vp.driver) {
               row.heading = m.heading;
@@ -456,7 +467,7 @@ async function main() {
         '/history', '/history?month=2025-07&kind=public_event', '/history?month=2025-03&kind=match_result', '/league/lt-2026-11', '/league/lt-2026-11/teams?view=draw',
         '/league/lt-2026-11/event', '/league/lt-2026-11/event/bracket', '/league/lt-2026-11/event/standings', '/league/lt-2026-11/event/matches', '/league/lt-2026-11/team',
         '/league/lt-2026-11/checkin', '/league/lt-2026-11/match/r1', '/help', '/league/lt-2026-12/event/standings', '/league/lt-2026-07/event/bracket',
-        '/league/lt-2026-12', '/league/lt-2026-12/event', '/league/lt-2026-12/team']);
+        '/league/lt-2026-12', '/league/lt-2026-12/event', '/league/lt-2026-12/team', '/league/lt-2026-12/register', '/league/lt-2025-01']);
     }
 
     // ============================================================ check-in closes without full lineups (W3): Inez, captain of Copper
@@ -545,7 +556,8 @@ async function main() {
         (m.broken_words_count ? `, ${m.broken_words_count} broken words (${m.broken_words.slice(0, 3).map(b => '"' + b.word + '" ' + b.lines + ' lines in ' + b.el).join('; ')})` : '') +
         (m.multiline.length ? ', on several lines: ' + m.multiline.slice(0, 3).map(x => x.el + ' (' + x.lines + ')').join('; ') : '') +
         (m.controls_outside.length ? ', controls outside: ' + m.controls_outside.map(c => c.el).join('; ') : '') + (m.covered.length ? ', covered: ' + m.covered.map(c => c.el + ' by ' + c.by).join('; ') : '') +
-        (m.dialog && !(m.dialog.inside && m.dialog.buttons.every(b => b.inside)) ? ', dialog ' + JSON.stringify(m.dialog) : '')));
+        (m.dialog && !(m.dialog.inside && m.dialog.buttons.every(b => b.inside)) ? ', dialog ' + JSON.stringify(m.dialog) : '') +
+        (m.pictures && m.pictures.problems.length ? ', pictures: ' + m.pictures.problems.join('; ') : '')));
     report.problems = bad;
     assert.deepEqual(bad, [], 'layout problems');
     assert.deepEqual(report.page_errors, []);
@@ -564,14 +576,16 @@ async function main() {
       controls_checked: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + m.controls, 0), 0),
       broken_words: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + (m.broken_words_count || 0), 0), 0),
       multiline: [...report.pages, ...report.dialogs].reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + (m.multiline || []).length, 0), 0),
-      round_robin_grids: [...report.pages, ...report.dialogs].filter(row => /\/event\/bracket$/.test(row.route) && Object.values(row.viewports).some(m => m.round_robin)).length
+      round_robin_grids: [...report.pages, ...report.dialogs].filter(row => /\/event\/bracket$/.test(row.route) && Object.values(row.viewports).some(m => m.round_robin)).length,
+      picture_slots: report.pages.reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + (m.pictures ? m.pictures.slots.length : 0), 0), 0),
+      picture_problems: report.pages.reduce((a, row) => a + Object.values(row.viewports).reduce((b, m) => b + (m.pictures ? m.pictures.problems.length : 0), 0), 0)
     };
     fs.writeFileSync(path.join(dir, 'responsive.json'), JSON.stringify(report, null, 2) + '\n');
     fs.rmSync(stateDir, {recursive: true, force: true});
   }
   console.log(`TableRound responsive check: ${report.summary.pages} page states and ${report.summary.dialogs} dialogs in ${report.summary.windows} windows ` +
     `(${report.summary.measurements} measurements, ${report.summary.controls_checked} control checks); failing ${report.summary.failing}; widest page at 390 px ${report.summary.widest_at_390} px; ` +
-    `broken words ${report.summary.broken_words}, text on several lines ${report.summary.multiline} (${report.summary.round_robin_grids} round-robin grid pages); ${report.writes.length} writes from the phone window; console errors ${report.console.filter(r => r.type === 'error').length}, page errors ${report.page_errors.length}, ` +
+    `broken words ${report.summary.broken_words}, text on several lines ${report.summary.multiline} (${report.summary.round_robin_grids} round-robin grid pages); league and event pictures ${report.summary.picture_slots} slots checked, ${report.summary.picture_problems} problems; ${report.writes.length} writes from the phone window; console errors ${report.console.filter(r => r.type === 'error').length}, page errors ${report.page_errors.length}, ` +
     `failed requests ${report.failed_requests.length}; passed ${report.passed}`);
 }
 
