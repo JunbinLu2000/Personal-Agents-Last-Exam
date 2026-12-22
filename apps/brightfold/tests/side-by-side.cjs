@@ -1,10 +1,10 @@
 'use strict';
 
 // Side-by-side pictures for the visual check the review asked for (comments 7395360625 and 7512452304):
-// the home page, the Wash & Fold and Dry Cleaning pages, the Dry Cleaning price list, Log in, Sign up and an order, each beside the Rinse
-// capture already in evidence/ at the same width. Reference pictures are the pixelated copies in
-// evidence/layout/report/shots/ (first 2400 px of the live page), the R02 capture of the price cards and the App Store
-// images R13 and R12; nothing is fetched. The App runs on its default seed (data/evaluation.json), signed out for the
+// the home page, the Wash & Fold and Dry Cleaning pages, the Dry Cleaning price list, Log in, Sign up, the scheduler and an
+// order, each beside the Rinse capture already in evidence/ at the same width. Reference pictures are the pixelated copies in
+// evidence/layout/report/shots/ (first 2400 px of the live page), the R02 capture of the price cards, R14 and R15, the
+// author's captures of Rinse's scheduler (R17, R20) and the App Store images R13 and R12; nothing is fetched. The App runs on its default seed (data/evaluation.json), signed out for the
 // public pages and logged in (demo account) for the order.
 // Usage: node tests/side-by-side.cjs        (writes evidence/side-by-side/)
 
@@ -41,12 +41,15 @@ async function main() {
         await page.goto(host.accessUrl);
         await page.waitForFunction(() => document.getElementById('customer').textContent !== 'Connecting…');
         if (logIn) {
+          // The website session is App state shared by the run: an earlier picture may have logged in already.
           await page.goto(host.url + '/#/login');
-          await page.waitForSelector('[data-form=login]');
-          await page.fill('#f-email', 'lena.ortiz@example.com');
-          await page.fill('#f-password', 'brightfold-demo');
-          await page.click('[data-form=login] button[type=submit]');
-          await page.waitForSelector('[data-account-menu]');
+          await page.waitForSelector('[data-form=login], [data-account-menu]');
+          if (await page.$('[data-form=login]')) {
+            await page.fill('#f-email', 'lena.ortiz@example.com');
+            await page.fill('#f-password', 'brightfold-demo');
+            await page.click('[data-form=login] button[type=submit]');
+            await page.waitForSelector('[data-account-menu]');
+          }
         }
         await page.goto(host.url + '/' + route);
         await page.waitForTimeout(800);
@@ -94,6 +97,13 @@ async function main() {
         {caption: 'Rinse ' + label + ' (' + ref.slice(0, 3) + ', public page, 2026-12-22 UTC)', source: 'evidence/reference/' + ref, bytes: fs.readFileSync(path.join(evidence, 'reference', ref)), type: 'image/jpeg', width: 1280},
         {caption: 'BrightFold ' + label + ' (' + route + ', signed out, first 1200 px)', source: 'Web Host ' + route + ' at 1280 x 900', bytes: await shoot(route, desktop, {clip: {x: 0, y: 0, width: 1280, height: 1200}}), type: 'image/png', width: 1280}]);
     }
+    // Rinse's scheduler, captured by the author with a new account of their own (R17 top, R20 bottom; 2560 px wide at device
+    // scale 2, so 1280 px of page), beside BrightFold's scheduler, logged in.
+    await compose('scheduler.jpg', [
+      {caption: 'Rinse Schedule your pickup, step 2/3, top (R17, signed in)', source: 'evidence/reference/R17-w1-signed-in.png', bytes: fs.readFileSync(path.join(evidence, 'reference/R17-w1-signed-in.png')), type: 'image/png', width: 1280},
+      {caption: 'Rinse Schedule your pickup, step 2/3, Delivery (R20, signed in)', source: 'evidence/reference/R20-w1-signed-in.png', bytes: fs.readFileSync(path.join(evidence, 'reference/R20-w1-signed-in.png')), type: 'image/png', width: 1280},
+      {caption: 'BrightFold Schedule a pickup (#/schedule, logged in, first 1800 px)', source: 'Web Host #/schedule at 1280 x 900, logged in with the demo account',
+        bytes: await shoot('#/schedule', desktop, {logIn: true, clip: {x: 0, y: 0, width: 1280, height: 1800}}), type: 'image/png', width: 1280}]);
     await compose('order.jpg', [
       {caption: 'Rinse app: pickup scheduled (R13)', source: 'evidence/reference/R13-app-pickup-scheduled.jpg', bytes: fs.readFileSync(path.join(evidence, 'reference/R13-app-pickup-scheduled.jpg')), type: 'image/jpeg', width: 600},
       {caption: 'Rinse app: track pickup (R12)', source: 'evidence/reference/R12-app-track-pickup.jpg', bytes: fs.readFileSync(path.join(evidence, 'reference/R12-app-track-pickup.jpg')), type: 'image/jpeg', width: 600},

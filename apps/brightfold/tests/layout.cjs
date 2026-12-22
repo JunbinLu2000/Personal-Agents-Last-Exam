@@ -64,13 +64,21 @@ const PROBE_PAIRS = [
   {name: 'AUTH-signup', workflow: 'Sign up (where the pickup widget leads)', reference: 'https://www.rinse.com/customers/start/', probe: 'signup', candidate: '#/signup',
     state: 'Sign up step 1, signed out: "Let\'s get started!", one narrow centered column, name, phone, email, password, Continue; a Log in link at the top right'}
 ];
-// States the reference product shows only behind an account: not measured on either side.
+// States the reference product shows only behind an account: not measured on either side. The author captured
+// Rinse's scheduler with a new account of their own (R16 to R21, screenshots in evidence/reference/), but the skill
+// scores only a live page or an MHTML of a session, and none was kept; those pairs are compared by eye
+// (evidence/comparison.md, evidence/side-by-side/scheduler.jpg). The order states exist only after a real order.
+const SCREENSHOT_ONLY = 'The skill scores only a live page or an MHTML of a session; only screenshots were kept, so the pair is compared by eye in evidence/comparison.md and evidence/side-by-side/scheduler.jpg.';
 const NOT_APPLICABLE = [
-  {name: 'W1-schedule', workflow: 'W1 window picker, items and itemized quote', candidate: '#/schedule'},
-  {name: 'W2-review-confirm', workflow: 'W2 review the stored quote and confirm pickup and return', candidate: '#/review'},
-  {name: 'W3-change-cancel', workflow: 'W3 change or cancel an upcoming order', candidate: '#/orders/<id>'},
-  {name: 'W4-track-invoice', workflow: 'W4 progress, delay or closure rebooking and the invoice', candidate: '#/orders/<id>, #/notices/<id>'}
-].map(p => ({...p, reason: 'Rinse shows this state only inside a customer account: the public "Pickup / Where" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery\'s permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it.'}));
+  {name: 'W1-schedule', workflow: 'W1 window picker, items and itemized quote', candidate: '#/schedule',
+    reason: 'Rinse\'s scheduler (/customers/signup/sp-schedule) opens only inside an account. The author captured it with a new account of their own (R17 to R20). ' + SCREENSHOT_ONLY},
+  {name: 'W2-review-confirm', workflow: 'W2 review the stored quote and confirm pickup and return', candidate: '#/review',
+    reason: 'Rinse has no review step: its step 3/3 (/customers/signup/address, R21) asks for the address, and Schedule pickup books at once; it was captured without pressing it. ' + SCREENSHOT_ONLY},
+  {name: 'W3-change-cancel', workflow: 'W3 change or cancel an upcoming order', candidate: '#/orders/<id>',
+    reason: 'Rinse shows an upcoming order only after a real order has been placed. The author went through scheduling without booking (R16 to R21), so no order exists; the App Store images R13 and the FAQ R08 remain the references (agreed 2026-12-03).'},
+  {name: 'W4-track-invoice', workflow: 'W4 progress, delay or closure rebooking and the invoice', candidate: '#/orders/<id>, #/notices/<id>',
+    reason: 'Tracking and receipts exist only for a real order. No order was placed (see W3); the App Store image R12 and the FAQ pages R10 and R11 remain the references (agreed 2026-12-03).'}
+];
 const PROBES = [['signup-wall', 'https://www.rinse.com/customers/start/'], ['login', 'https://www.rinse.com/accounts/login/']];
 
 // Asynchronous on purpose: the Host runs in this process and must keep serving while Python measures.
