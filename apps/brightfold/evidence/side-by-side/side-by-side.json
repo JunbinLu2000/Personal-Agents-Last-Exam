@@ -1,12 +1,12 @@
 {
  "schema": "brightfold.side-by-side.v1",
- "made_at": "2026-12-22T03:56:52.073Z",
+ "made_at": "2026-12-22T04:44:38.950Z",
  "app_revision": {
   "state": "committed",
-  "commit": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-  "parent_head": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-  "last_app_commit": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-  "note": "Every App file outside evidence/ is tracked and identical to 28b4b0db0725fbac83a297da4db4bba4378eb4a9."
+  "commit": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+  "parent_head": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+  "last_app_commit": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+  "note": "Every App file outside evidence/ is tracked and identical to 0657c1d09ffbfb480de4bb93b35ffc5846ead213."
  },
  "browser": "Chromium 141.0.7390.37",
  "seed": "data/evaluation.json (default), clock 2026-12-31T22:00:00-08:00",
@@ -108,6 +108,27 @@
    "sha256": "968a734ad39b0a9038e90c418c17e132ce8b008f149495846f62d29255d5513d"
   },
   {
+   "file": "scheduler.jpg",
+   "panes": [
+    {
+     "caption": "Rinse Schedule your pickup, step 2/3, top (R17, signed in)",
+     "source": "evidence/reference/R17-w1-signed-in.png",
+     "sha256": "fad885af1707a2606bef05050c44b7b139a02a4c84e76330ccba7461e113f784"
+    },
+    {
+     "caption": "Rinse Schedule your pickup, step 2/3, Delivery (R20, signed in)",
+     "source": "evidence/reference/R20-w1-signed-in.png",
+     "sha256": "ff18a69b17d99c8b08cd17ee32e9d6b527c8919573bf5fca8f621ac753a0be2e"
+    },
+    {
+     "caption": "BrightFold Schedule a pickup (#/schedule, logged in, first 1800 px)",
+     "source": "Web Host #/schedule at 1280 x 900, logged in with the demo account",
+     "sha256": "4905b0048e1af2c69a33c7d1effc35114ad38f4375bad910ac642f227f761ad0"
+    }
+   ],
+   "sha256": "196f9339cca535002ab7eb3cd3bac4d8e680607ef1f84eb9d73e2e3474148bd4"
+  },
+  {
    "file": "order.jpg",
    "panes": [
     {
@@ -123,10 +144,10 @@
     {
      "caption": "BrightFold order (#/orders/order-122, logged in, 600 px wide)",
      "source": "Web Host #/orders/order-122 at 600 x 1298, logged in with the demo account",
-     "sha256": "642b9db865891e399f0e7955de3ea9bcbe5bf7aefb46b3fd0b21c4fb29a91f97"
+     "sha256": "13968d83c0a7ae8a1c617fa71ae8325bb8aaf5554844a26a57e37bfcc9e29236"
     }
    ],
-   "sha256": "4a732e8011269f33e22e9e6c6fc6a32999daa02f194c7e86c1cd74a0a2ff44a5"
+   "sha256": "71a042d1f718bba233704d14508a8fbd53c78a41388a0ed34ff78e603abc7bc1"
   }
  ]
 }

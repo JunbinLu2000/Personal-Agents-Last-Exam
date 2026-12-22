@@ -1,18 +1,18 @@
 {
  "schema": "brightfold.layout-run.v1",
- "measured_at": "2026-12-22T03:56:50.655Z",
+ "measured_at": "2026-12-22T04:44:37.559Z",
  "reference_mode": "recorded",
  "reference_measured_at": "2026-12-02T05:43:41.154Z",
  "app": {
   "id": "brightfold",
   "version": "1.0.0",
-  "parent_head": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-  "revision": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
+  "parent_head": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+  "revision": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
   "revision_state": "committed",
-  "revision_note": "Every App file outside evidence/ is tracked and identical to 28b4b0db0725fbac83a297da4db4bba4378eb4a9.",
+  "revision_note": "Every App file outside evidence/ is tracked and identical to 0657c1d09ffbfb480de4bb93b35ffc5846ead213.",
   "gui_sha256": {
    "gui/index.html": "07e60b9c246bd33b18162982679f2a66c0d379eba3daef0624c9825c450d2666",
-   "gui/src/app.js": "28167363f729e4896607ac2eaad2e5d011a3ce3d621a207181255725d83c60a4"
+   "gui/src/app.js": "7d0dbed074b60da681147e1ce5a7a7c828a89467e3d43bef1a8193b31724e3a0"
   }
  },
  "host": {
@@ -99,25 +99,25 @@
    "name": "W1-schedule",
    "workflow": "W1 window picker, items and itemized quote",
    "candidate": "#/schedule",
-   "reason": "Rinse shows this state only inside a customer account: the public \"Pickup / Where\" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery's permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it."
+   "reason": "Rinse's scheduler (/customers/signup/sp-schedule) opens only inside an account. The author captured it with a new account of their own (R17 to R20). The skill scores only a live page or an MHTML of a session; only screenshots were kept, so the pair is compared by eye in evidence/comparison.md and evidence/side-by-side/scheduler.jpg."
   },
   {
    "name": "W2-review-confirm",
    "workflow": "W2 review the stored quote and confirm pickup and return",
    "candidate": "#/review",
-   "reason": "Rinse shows this state only inside a customer account: the public \"Pickup / Where\" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery's permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it."
+   "reason": "Rinse has no review step: its step 3/3 (/customers/signup/address, R21) asks for the address, and Schedule pickup books at once; it was captured without pressing it. The skill scores only a live page or an MHTML of a session; only screenshots were kept, so the pair is compared by eye in evidence/comparison.md and evidence/side-by-side/scheduler.jpg."
   },
   {
    "name": "W3-change-cancel",
    "workflow": "W3 change or cancel an upcoming order",
    "candidate": "#/orders/<id>",
-   "reason": "Rinse shows this state only inside a customer account: the public \"Pickup / Where\" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery's permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it."
+   "reason": "Rinse shows an upcoming order only after a real order has been placed. The author went through scheduling without booking (R16 to R21), so no order exists; the App Store images R13 and the FAQ R08 remain the references (agreed 2026-12-03)."
   },
   {
    "name": "W4-track-invoice",
    "workflow": "W4 progress, delay or closure rebooking and the invoice",
    "candidate": "#/orders/<id>, #/notices/<id>",
-   "reason": "Rinse shows this state only inside a customer account: the public \"Pickup / Where\" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery's permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it."
+   "reason": "Tracking and receipts exist only for a real order. No order was placed (see W3); the App Store image R12 and the FAQ pages R10 and R11 remain the references (agreed 2026-12-03)."
   }
  ],
  "result": {

@@ -1,12 +1,12 @@
 {
   "schema": "brightfold.real-data-examples.v1",
-  "made_at": "2026-12-22T03:57:13.180Z",
+  "made_at": "2026-12-22T04:45:03.487Z",
   "app_revision": {
     "state": "committed",
-    "commit": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-    "parent_head": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-    "last_app_commit": "28b4b0db0725fbac83a297da4db4bba4378eb4a9",
-    "note": "Every App file outside evidence/ is tracked and identical to 28b4b0db0725fbac83a297da4db4bba4378eb4a9."
+    "commit": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+    "parent_head": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+    "last_app_commit": "0657c1d09ffbfb480de4bb93b35ffc5846ead213",
+    "note": "Every App file outside evidence/ is tracked and identical to 0657c1d09ffbfb480de4bb93b35ffc5846ead213."
   },
   "browser": "Chromium 141.0.7390.37",
   "examples": [

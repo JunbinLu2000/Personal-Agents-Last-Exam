@@ -10,10 +10,10 @@
   "method": "Public pages loaded without login; viewport screenshot after scrolling to the named anchor. App Store items are vendor-published listing images saved unmodified. Personal details in page screenshots are pixelated before they are kept: the visitor location the site shows in its header and photographs of real customers or staff (tests/redact.cjs).",
   "inaccessible": [
     {
-      "workflow": "W2/W3/W4",
-      "what": "Signed-in Rinse scheduling (daily availability), order card, tracking, reschedule/cancel and receipt screens",
-      "reason": "Reaching them requires creating and using a Rinse account (sign-up at /customers/start/ → /customers/signup/account/). Review 7907520099 (item 7) asked for such captures; creating an account and scheduling are external writes outside this delivery's permissions, so none was made.",
-      "alternative": "Vendor-published App Store screenshots (R06, R07, R12, R13), the public FAQ pages (R03, R04, R08, R10, R11) and the public Log in and Sign up pages (R14, R15). The author can capture the signed-in pages by hand and add them with tests/ingest-captures.cjs (evidence/README.md, Limited by external conditions)."
+      "workflow": "W3/W4",
+      "what": "Signed-in Rinse order card, tracking, reschedule/cancel and receipt screens",
+      "reason": "They exist only once an order has been placed. The author made a new Rinse account for review 7907520099 (item 7) and went through scheduling to its last step (R16 to R21) without pressing Schedule pickup, so no order and none of these screens exists. Placing and cancelling a real order with a real service only to capture them was declined.",
+      "alternative": "Vendor-published App Store screenshots (R12, R13) and the public FAQ pages (R08, R10, R11), as agreed on 2026-12-03. Scheduling (W1/W2) is now referenced by the website itself: R16 to R21."
     }
   ],
   "captures": [
@@ -274,6 +274,147 @@
       "captured_at": "2026-12-22T03:32:24.446Z",
       "title": "Rinse - Signup",
       "sha256": "fb8e597f64bb2fb50fa51dc83c73ffa584e853358af0f8192ab50a7bf2a8a06c",
+      "status": "captured",
+      "redactions": []
+    },
+    {
+      "id": "R16",
+      "workflow": "AUTH",
+      "kind": "page screenshot, signed in (supplied)",
+      "url": "https://www.rinse.com/customers/signup/account/",
+      "shows": "Sign-up account step, filled in by the author before Continue (name, phone and email pixelated)",
+      "file": "R16-auth-signed-in.png",
+      "captured_at": "2026-12-22T04:31:59Z",
+      "captured_by": "the PR author, in their own browser with a new Rinse account made for this review (no order placed; 'Schedule pickup' was not pressed); captured_at is when the files were handed over, minutes after capture",
+      "sha256_as_captured": "518dff7b18494e877333e83c1b8fbfa535888ea67db65730ebe3ed82c0850168",
+      "sha256": "1df59d7d9728fe6da324ebf79e44a5cc0bc7b56c9d3e58e8442ce9fe5a147129",
+      "status": "captured",
+      "redactions": [
+        {
+          "reason": "first name",
+          "box": [
+            950,
+            240,
+            302,
+            52
+          ],
+          "box_format": "x,y,w,h in screenshot pixels",
+          "method": "solid fill in the field background colour rgb(247,248,250), over the mosaic, so not even the length of a value shows"
+        },
+        {
+          "reason": "last name",
+          "box": [
+            1284,
+            240,
+            302,
+            52
+          ],
+          "box_format": "x,y,w,h in screenshot pixels",
+          "method": "solid fill in the field background colour rgb(247,248,250), over the mosaic, so not even the length of a value shows"
+        },
+        {
+          "reason": "phone number",
+          "box": [
+            950,
+            366,
+            560,
+            50
+          ],
+          "box_format": "x,y,w,h in screenshot pixels",
+          "method": "solid fill in the field background colour rgb(247,248,250), over the mosaic, so not even the length of a value shows"
+        },
+        {
+          "reason": "email address",
+          "box": [
+            950,
+            492,
+            636,
+            50
+          ],
+          "box_format": "x,y,w,h in screenshot pixels",
+          "method": "solid fill in the field background colour rgb(247,248,250), over the mosaic, so not even the length of a value shows"
+        },
+        {
+          "reason": "operating-system tooltip, not part of the page",
+          "box": [
+            1995,
+            1160,
+            196,
+            77
+          ],
+          "box_format": "x,y,w,h in screenshot pixels",
+          "method": "solid white fill"
+        }
+      ],
+      "redaction_note": "First pixelated by tests/redact.cjs on import (2026-12-22), then each field's whole value area filled solid before submission. sha256_as_captured is the file as supplied (already mosaicked by the author)."
+    },
+    {
+      "id": "R17",
+      "workflow": "W1",
+      "kind": "page screenshot, signed in (supplied)",
+      "url": "https://www.rinse.com/customers/signup/sp-schedule",
+      "shows": "Schedule your pickup (step 2/3), top: the pickup is a date (Tomorrow, Dec. 22, Edit), 'We'll always stop by between 7pm and 10pm. At 5:30pm, we'll text you a 30-minute arrival window', a Rinse Drop note, Services: Wash & Fold Added, Dry Cleaning Add",
+      "file": "R17-w1-signed-in.png",
+      "captured_at": "2026-12-22T04:31:59Z",
+      "captured_by": "the PR author, in their own browser with a new Rinse account made for this review (no order placed; 'Schedule pickup' was not pressed); captured_at is when the files were handed over, minutes after capture",
+      "sha256_as_captured": "fad885af1707a2606bef05050c44b7b139a02a4c84e76330ccba7461e113f784",
+      "sha256": "fad885af1707a2606bef05050c44b7b139a02a4c84e76330ccba7461e113f784",
+      "status": "captured",
+      "redactions": []
+    },
+    {
+      "id": "R18",
+      "workflow": "W1",
+      "kind": "page screenshot, signed in (supplied)",
+      "url": "https://www.rinse.com/customers/signup/sp-schedule",
+      "shows": "Order pickup dialog (Edit on the pickup date): 'Your Valet will always stop by between 7pm and 10pm'; dates Tomorrow (Dec. 22), Wed Dec. 23, Sat Dec. 26, Sun Dec. 27, Mon Dec. 28, Tue Dec. 29 (no Dec. 24 or 25); no time-window choice",
+      "file": "R18-w1-signed-in.png",
+      "captured_at": "2026-12-22T04:31:59Z",
+      "captured_by": "the PR author, in their own browser with a new Rinse account made for this review (no order placed; 'Schedule pickup' was not pressed); captured_at is when the files were handed over, minutes after capture",
+      "sha256_as_captured": "587ca2762092213890aab4b574fe75049c3d0a5413d844922dd50a7a03a578d9",
+      "sha256": "587ca2762092213890aab4b574fe75049c3d0a5413d844922dd50a7a03a578d9",
+      "status": "captured",
+      "redactions": []
+    },
+    {
+      "id": "R19",
+      "workflow": "W1",
+      "kind": "page screenshot, signed in (supplied)",
+      "url": "https://www.rinse.com/customers/signup/sp-schedule",
+      "shows": "Order pickup dialog, scrolled: Wed Dec. 30, Fri Jan. 1, Sat Jan. 2, Sun Jan. 3, Mon Jan. 4, Tue Jan. 5, Wed Jan. 6, Thu Jan. 7 (no Dec. 31)",
+      "file": "R19-w1-signed-in.png",
+      "captured_at": "2026-12-22T04:31:59Z",
+      "captured_by": "the PR author, in their own browser with a new Rinse account made for this review (no order placed; 'Schedule pickup' was not pressed); captured_at is when the files were handed over, minutes after capture",
+      "sha256_as_captured": "1c2b774bd9ab10f179613ec4b672c786b0c1e20f9e0a4daeb0b4104cb958c967",
+      "sha256": "1c2b774bd9ab10f179613ec4b672c786b0c1e20f9e0a4daeb0b4104cb958c967",
+      "status": "captured",
+      "redactions": []
+    },
+    {
+      "id": "R20",
+      "workflow": "W1",
+      "kind": "page screenshot, signed in (supplied)",
+      "url": "https://www.rinse.com/customers/signup/sp-schedule",
+      "shows": "Schedule your pickup (step 2/3), bottom: Delivery Wed Dec. 23 for Wash & Fold with Next-Day Rush Service +$9.95 switched on, a $20 new-customer credit, Continue to address details, 'Reschedule or cancel anytime.', 'Add your payment method before delivery.'",
+      "file": "R20-w1-signed-in.png",
+      "captured_at": "2026-12-22T04:31:59Z",
+      "captured_by": "the PR author, in their own browser with a new Rinse account made for this review (no order placed; 'Schedule pickup' was not pressed); captured_at is when the files were handed over, minutes after capture",
+      "sha256_as_captured": "ff18a69b17d99c8b08cd17ee32e9d6b527c8919573bf5fca8f621ac753a0be2e",
+      "sha256": "ff18a69b17d99c8b08cd17ee32e9d6b527c8919573bf5fca8f621ac753a0be2e",
+      "status": "captured",
+      "redactions": []
+    },
+    {
+      "id": "R21",
+      "workflow": "W2",
+      "kind": "page screenshot, signed in (supplied)",
+      "url": "https://www.rinse.com/customers/signup/address",
+      "shows": "Where should we stop by? (step 3/3): Address, Apt # (optional), pickup and delivery instructions, and Schedule pickup (disabled until an address is entered; not pressed, so no order exists)",
+      "file": "R21-w2-signed-in.png",
+      "captured_at": "2026-12-22T04:31:59Z",
+      "captured_by": "the PR author, in their own browser with a new Rinse account made for this review (no order placed; 'Schedule pickup' was not pressed); captured_at is when the files were handed over, minutes after capture",
+      "sha256_as_captured": "38f13d8291fd787c3e9c6ad1ff3f1d8706028756fa017f3fb347447841d5152b",
+      "sha256": "38f13d8291fd787c3e9c6ad1ff3f1d8706028756fa017f3fb347447841d5152b",
       "status": "captured",
       "redactions": []
     }

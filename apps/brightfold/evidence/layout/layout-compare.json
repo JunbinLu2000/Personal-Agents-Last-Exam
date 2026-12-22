@@ -142,7 +142,7 @@
    },
    "urls": {
     "reference": "https://www.rinse.com/services-pricing/dry-cleaning/",
-    "candidate": "http://127.0.0.1:49371/#/services/dry-cleaning"
+    "candidate": "http://127.0.0.1:49699/#/services/dry-cleaning"
    }
   },
   "W1-home": {
@@ -287,7 +287,7 @@
    },
    "urls": {
     "reference": "https://www.rinse.com/",
-    "candidate": "http://127.0.0.1:49371/#/"
+    "candidate": "http://127.0.0.1:49699/#/"
    }
   },
   "W1-wash-fold": {
@@ -432,7 +432,7 @@
    },
    "urls": {
     "reference": "https://www.rinse.com/services-pricing/wash-and-fold/",
-    "candidate": "http://127.0.0.1:49371/#/services/wash-fold"
+    "candidate": "http://127.0.0.1:49699/#/services/wash-fold"
    }
   }
  },
