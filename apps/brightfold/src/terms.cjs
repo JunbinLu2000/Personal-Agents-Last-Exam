@@ -125,7 +125,7 @@ function bookingTerms(data, account, now, action, order, request) {
     ' (' + (days === 1 ? 'the day after pickup, with next-day rush' : days + ' days after the pickup date, the lower end of the ' + service.turnaround_days.join('–') + ' day turnaround') +
     (order?.provider_earliest_return_at ? ', or the provider estimate' : '') + '). ' + (keepReturn ? 'Choose a later return window in the same change.' : 'Choose a later return window.'));
   // New bookings and item or service changes use the rates in effect now; time-only changes keep the
-  // accepted price book, so only the rush fee can follow the new windows.
+  // accepted price book, so only the window fees (next-day rush, Priority Window) can follow the new windows.
   const repriced = !order || changes.some(field => SERVICE_FIELDS.includes(field));
   const book = repriced ? pricebookAt(data, now) : find(data.pricebooks, order.price.pricebook_id);
   const quotedPrice = price(data, choices, book, pickup, ret);

@@ -57,7 +57,7 @@ The website session lives in the App's state, like Lyra's demo accounts: a reloa
 
 ## Revised scope (agreed in review)
 
-These revisions to the approved proposal were requested by the reviewer and are accepted for this delivery. The proposal file itself is unchanged; `contribution/dataset.json` records the same list in `transformations`.
+The first seven revisions to the approved proposal were requested in review 7907520099 and are accepted for this delivery; the last, the seed size, follows from them and is put to the reviewer with them. The proposal file itself is unchanged; `contribution/dataset.json` records the same list in `transformations`.
 
 | Revision | Approved plan | Now | Why |
 | --- | --- | --- | --- |
