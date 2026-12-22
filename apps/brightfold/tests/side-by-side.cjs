@@ -97,8 +97,8 @@ async function main() {
         {caption: 'Rinse ' + label + ' (' + ref.slice(0, 3) + ', public page, 2026-12-22 UTC)', source: 'evidence/reference/' + ref, bytes: fs.readFileSync(path.join(evidence, 'reference', ref)), type: 'image/jpeg', width: 1280},
         {caption: 'BrightFold ' + label + ' (' + route + ', signed out, first 1200 px)', source: 'Web Host ' + route + ' at 1280 x 900', bytes: await shoot(route, desktop, {clip: {x: 0, y: 0, width: 1280, height: 1200}}), type: 'image/png', width: 1280}]);
     }
-    // Rinse's scheduler, captured by the author with a new account of their own (R17 top, R20 bottom; 2560 px wide at device
-    // scale 2, so 1280 px of page), beside BrightFold's scheduler, logged in.
+    // Rinse's scheduler, captured by the author with a new account of their own in their own browser (R17 top, R20 bottom;
+    // 2560 x 1238 px as supplied, scaled to the same width as BrightFold's page), beside BrightFold's scheduler, logged in.
     await compose('scheduler.jpg', [
       {caption: 'Rinse Schedule your pickup, step 2/3, top (R17, signed in)', source: 'evidence/reference/R17-w1-signed-in.png', bytes: fs.readFileSync(path.join(evidence, 'reference/R17-w1-signed-in.png')), type: 'image/png', width: 1280},
       {caption: 'Rinse Schedule your pickup, step 2/3, Delivery (R20, signed in)', source: 'evidence/reference/R20-w1-signed-in.png', bytes: fs.readFileSync(path.join(evidence, 'reference/R20-w1-signed-in.png')), type: 'image/png', width: 1280},
