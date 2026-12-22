@@ -24,7 +24,7 @@ const PAGES = [
   {id: 'R01', workflow: 'W1', file: 'R01-wash-fold-pricing.png', url: 'https://www.rinse.com/services-pricing/wash-and-fold/', anchor: 'Compare Wash & Fold bags',
     shows: 'Wash & Fold priced per bag, chosen before scheduling a pickup.'},
   {id: 'R02', workflow: 'W1', file: 'R02-dry-cleaning-prices.png', url: 'https://www.rinse.com/services-pricing/dry-cleaning/', anchor: 'Tops',
-    shows: 'Dry Cleaning priced per garment category (tops, bottoms, full body).'},
+    shows: 'Dry Cleaning priced per item, in price cards under the list\'s headings (Tops, Bottoms and Full body in view).'},
   {id: 'R03', workflow: 'W1', file: 'R03-detergent-faq.png', url: 'https://www.rinse.com/faqs/wash-fold/what-type-of-detergent-can-i-choose-from/', anchor: 'What type of detergent can I choose from?',
     shows: 'Detergent choice saved on the customer profile and applied to Wash & Fold.'},
   {id: 'R04', workflow: 'W2', file: 'R04-time-window-faq.png', url: 'https://www.rinse.com/faqs/my-first-rinse/what-time-will-you-come-by/', anchor: 'What time will you come by?',

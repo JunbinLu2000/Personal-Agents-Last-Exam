@@ -1,9 +1,11 @@
 'use strict';
 
 // Side-by-side pictures for the visual check the review asked for (comments 7395360625 and 7512452304):
-// the home page, the Wash & Fold and Dry Cleaning pages and an order, each beside the Rinse capture already in evidence/ at
-// the same width. Reference pictures are the pixelated copies in evidence/layout/report/shots/
-// (first 2400 px of the live page) and the App Store images R13 and R12; nothing is fetched.
+// the home page, the Wash & Fold and Dry Cleaning pages, the Dry Cleaning price list and an order, each beside the Rinse
+// capture already in evidence/ at the same width. Reference pictures are the pixelated copies in
+// evidence/layout/report/shots/ (first 2400 px of the live page), the R02 capture of the price cards and the App Store
+// images R13 and R12; nothing is fetched. The App runs on its default seed (data/evaluation.json), signed out for the
+// public pages and logged in (demo account) for the order.
 // Usage: node tests/side-by-side.cjs        (writes evidence/side-by-side/)
 
 const fs = require('node:fs');
@@ -31,16 +33,25 @@ async function main() {
   const host = await start({app: 'brightfold', registry: path.join(appRoot, 'registry.json'), run: 'brightfold-side-by-side', stateDir: state, profile: 'sandbox'});
   const browser = await chromium.launch();
   const record = {schema: 'brightfold.side-by-side.v1', made_at: new Date().toISOString(), app_revision: appRevision(appRoot), browser: 'Chromium ' + browser.version(),
-    seed: 'fixtures/minimal.json (default), clock 2026-11-25T10:00:00-08:00', pictures: []};
+    seed: 'data/evaluation.json (default), clock 2026-12-31T22:00:00-08:00', pictures: []};
   try {
-    const shoot = async (route, viewport, {clip, orderHead} = {}) => {
+    const shoot = async (route, viewport, {clip, orderHead, logIn, scrollTo} = {}) => {
       const page = await browser.newPage({viewport, deviceScaleFactor: 1, locale: 'en-US', timezoneId: 'America/Los_Angeles'});
       try {
         await page.goto(host.accessUrl);
         await page.waitForFunction(() => document.getElementById('customer').textContent !== 'Connecting…');
+        if (logIn) {
+          await page.goto(host.url + '/#/login');
+          await page.waitForSelector('[data-form=login]');
+          await page.fill('#f-email', 'lena.ortiz@example.com');
+          await page.fill('#f-password', 'brightfold-demo');
+          await page.click('[data-form=login] button[type=submit]');
+          await page.waitForSelector('[data-account-menu]');
+        }
         await page.goto(host.url + '/' + route);
         await page.waitForTimeout(800);
-        if (orderHead) await page.evaluate(() => { const top = document.querySelector('.bf-top').offsetHeight; window.scrollTo(0, document.querySelector('.bf-orderhead').getBoundingClientRect().top + scrollY - top - 12); });
+        if (scrollTo) await page.evaluate(sel => { const top = document.querySelector('.bf-top').offsetHeight; window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + scrollY - top); }, scrollTo);
+        else if (orderHead) await page.evaluate(() => { const top = document.querySelector('.bf-top').offsetHeight; window.scrollTo(0, document.querySelector('.bf-orderhead').getBoundingClientRect().top + scrollY - top - 12); });
         else await page.evaluate(() => window.scrollTo(0, 0));
         return await (clip ? page.screenshot({fullPage: true, clip}) : page.screenshot());
       } finally {
@@ -73,10 +84,14 @@ async function main() {
         {caption: 'Rinse ' + label + ' (live page measured ' + measured + ', first 2400 px, pixelated)', source: 'evidence/layout/' + reference[name].shot, bytes: fs.readFileSync(refFile), type: 'image/jpeg', width: 1280},
         {caption: 'BrightFold ' + label + ' (' + route + ', first 2400 px)', source: 'Web Host ' + route + ' at 1280 x 900', bytes: await shoot(route, desktop, {clip: firstScreens}), type: 'image/png', width: 1280}]);
     }
+    await compose('price-list.jpg', [
+      {caption: 'Rinse Dry Cleaning pricing (R02, captured 2026-11-30)', source: 'evidence/reference/R02-dry-cleaning-prices.png', bytes: fs.readFileSync(path.join(evidence, 'reference/R02-dry-cleaning-prices.png')), type: 'image/png', width: 1280},
+      {caption: 'BrightFold Dry Cleaning pricing (#/services/dry-cleaning, the Pricing section)', source: 'Web Host #/services/dry-cleaning at 1280 x 900, scrolled to Pricing',
+        bytes: await shoot('#/services/dry-cleaning', desktop, {scrollTo: '.bf-pricing'}), type: 'image/png', width: 1280}]);
     await compose('order.jpg', [
       {caption: 'Rinse app: pickup scheduled (R13)', source: 'evidence/reference/R13-app-pickup-scheduled.jpg', bytes: fs.readFileSync(path.join(evidence, 'reference/R13-app-pickup-scheduled.jpg')), type: 'image/jpeg', width: 600},
       {caption: 'Rinse app: track pickup (R12)', source: 'evidence/reference/R12-app-track-pickup.jpg', bytes: fs.readFileSync(path.join(evidence, 'reference/R12-app-track-pickup.jpg')), type: 'image/jpeg', width: 600},
-      {caption: 'BrightFold order (#/orders/order-005, 600 px wide)', source: 'Web Host #/orders/order-005 at 600 x 1298', bytes: await shoot('#/orders/order-005', {width: 600, height: 1298}, {orderHead: true}), type: 'image/png', width: 600}]);
+      {caption: 'BrightFold order (#/orders/order-122, logged in, 600 px wide)', source: 'Web Host #/orders/order-122 at 600 x 1298, logged in with the demo account', bytes: await shoot('#/orders/order-122', {width: 600, height: 1298}, {orderHead: true, logIn: true}), type: 'image/png', width: 600}]);
     for (const p of record.pictures) p.sha256 = sha(fs.readFileSync(path.join(out, p.file)));
     fs.writeFileSync(path.join(out, 'side-by-side.json'), JSON.stringify(record, null, 1) + '\n');
     console.log('side-by-side pictures: ' + record.pictures.map(p => p.file).join(', ') + ' -> ' + path.relative(process.cwd(), out));

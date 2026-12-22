@@ -1,8 +1,11 @@
 // BrightFold customer Web interface. Every read and write goes through the Host's fixed
 // Agent MCP connection (/api/call) — the same authorized tools an Agent uses. There is no
 // browser-side business store: Refresh re-reads the App; forms keep the version they observed.
-// Pages are addressed by hash routes (#/, #/services/wash-fold, #/services/dry-cleaning,
-// #/schedule, #/review, #/orders/<id>, #/notices/<id>) so a reload or a deep link reopens them.
+// Pages are addressed by hash routes (#/, #/services/wash-fold, #/services/dry-cleaning, #/login,
+// #/signup, #/schedule, #/review, #/orders/<id>, #/notices/<id>, #/account) so a reload or a deep link
+// reopens them. Like the original site, the public pages (Home, Services & Pricing, Log in, Sign up)
+// open signed out; scheduling, orders, notices and the account need the website's Log in, whose
+// session lives in the App's state (brightfold.session.*), so a reload keeps it and reset clears it.
 // The stylesheet is a constructed sheet owned by this controller (compatible with the Host's
 // style-src 'self' CSP). Photographs are files under gui/media/, served by the Host's App root
 // (pale.web "root": "gui"); their credits are in gui/media/credits.json and in the footer.
@@ -35,8 +38,8 @@ body{font-size:20px}
 #nav button:hover{color:var(--v);background:transparent}
 #nav button[aria-current=page]{color:var(--v);border-bottom-color:var(--v)}
 .bf-account{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute);white-space:nowrap;flex:none}
-.bf-account #customer{font-weight:650;color:var(--ink);font-size:14px}
-.bf-where{white-space:nowrap}.bf-where::before{content:"⌖ ";color:var(--v)}
+.bf-account #customer{font-weight:650;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:12px}
+.bf-where{white-space:nowrap}.bf-where::before{content:"⌖ ";color:var(--v)}.bf-where:empty{display:none}
 .bf-clock{font-size:12px;color:var(--mute);white-space:nowrap}
 #refresh{width:32px;height:32px;padding:0;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center;background:transparent;border:1px solid var(--line);color:var(--ink)}
 .bf-toppill{display:none}
@@ -94,6 +97,7 @@ body{font-size:20px}
 .bf-upcoming small{color:#e5e1ff;font-size:15px;display:block}.bf-upcoming .chev{margin-left:auto;font-size:26px}
 .bf-upcoming.alert{background:#c2413a55;border-color:#ffb4ad88}
 .bf-upcoming.empty{display:block;font-size:17px}
+.bf-hero-login{color:#fff;font-size:17px;text-decoration:underline}.bf-hero-login:hover{color:var(--sun)}
 .bf-strip{position:absolute;z-index:1;left:0;right:0;bottom:0;height:78px;background:#0f0b2acc;display:flex;align-items:center}
 .bf-strip .bf-wrap{display:flex;justify-content:space-between;gap:16px;font-size:15px;color:#d9d4ff}
 .bf-strip b{color:#fff;font-size:22px;font-weight:750;margin-right:4px}
@@ -274,9 +278,51 @@ body{font-size:20px}
 .bf-foot .fine{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:20px;max-width:none;font-size:14px;color:#a49fc4}
 .bf-credits{grid-column:1/-1;font-size:13px;color:#a49fc4}.bf-credits summary{cursor:pointer;color:#cfcae8;font-size:14px}
 .bf-credits ul{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}.bf-credits a{color:#cfcae8}
+/* log in, sign up and account. Rinse's own pages (layout facts recorded by the sign-in probe, evidence/layout/probe.json):
+   Log in is one column over a dark photograph with a large white heading; Sign up is two equal columns, the form beside a
+   full-height photograph. */
+.bf-auth-hero{position:relative;overflow:hidden;background:#453536;color:#fff;min-height:calc(100vh - 70px);display:flex;justify-content:center}
+.bf-auth-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3}
+.bf-auth-in{position:relative;z-index:1;width:min(520px,calc(100% - 48px));padding:48px 0 88px;text-align:center}
+.bf-auth-in h1{color:#fff;font-size:72px;line-height:1.05;font-weight:700;margin:0 0 14px;letter-spacing:-.02em}
+.bf-auth-in .lead{color:#f3efe9;font-size:20px;margin:0 0 28px}
+.bf-auth-in .bf-auth-card{text-align:left;color:var(--ink)}
+.bf-auth-split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 70px);background:#fff}
+.bf-auth-form{padding:44px 64px 72px;max-width:560px;justify-self:end;width:100%;box-sizing:border-box}
+.bf-auth-form h1{font-size:30px;font-weight:650;margin:0 0 8px}
+.bf-auth-form>.bf-hint{font-size:17px}
+.bf-auth-pic{position:relative;overflow:hidden;background:#efedf5;margin:0;min-height:100%}
+.bf-auth-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bf-auth-pic .cap{margin:0;position:absolute;left:32px;right:32px;bottom:32px;color:#fff;font-size:22px;font-weight:650;text-shadow:0 2px 12px #0008}
+.bf-auth-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px 34px 28px;box-shadow:0 12px 32px #1f243314}
+.bf-auth-card h1{font-size:40px;font-weight:650;margin:0 0 8px;line-height:1.15}
+.bf-auth-card>.bf-hint{font-size:17px}
+.bf-auth form{display:grid;gap:16px;margin-top:24px}
+.bf-field{display:grid;gap:6px;font-size:16px;min-width:0}
+.bf-field>span{font-weight:600;color:var(--ink)}
+.bf-field>span i{font-style:normal;font-weight:400;color:var(--mute)}.bf-field>span.bf-hint{font-weight:400;font-size:14px;color:var(--mute)}
+.bf-field input,.bf-field select{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.bf-field input:focus,.bf-field select:focus{outline:none;border-color:var(--v);box-shadow:0 0 0 3px var(--v2)}
+.bf-field[data-invalid] input,.bf-field[data-invalid] select{border-color:var(--bad)}
+.bf-field small{color:var(--bad);font-size:14px}
+.bf-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bf-row3{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.bf-auth .bf-cta{margin-top:4px}
+.bf-auth .bf-alert{margin:0}
+.bf-auth-alt{margin:20px 0 0;font-size:16px;color:var(--mute)}.bf-auth-alt .bf-link{font-size:16px}
+.bf-demo{margin:22px 0 0;padding:12px 14px;border-radius:10px;background:#f4f3f9;font-size:14px;color:#4b4f63}
+.bf-account .bf-signin{border:0;background:none;padding:6px 2px;font-size:16px;font-weight:600;color:var(--ink)}
+.bf-account .bf-signin:hover{background:none;color:var(--v)}
+.bf-account .bf-signup{border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700;background:var(--sun);border:0;color:var(--ink)}
+.bf-account .bf-me{border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px;font-weight:650;background:#fff;color:var(--ink);display:flex;align-items:center;gap:8px}
+.bf-me .av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--v);color:#fff;font-size:12px;font-weight:700}
+.bf-shell.home:not(.scrolled) .bf-account .bf-signin{color:#fff;text-shadow:0 1px 6px #0006}
+.bf-profile{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:17px;margin-top:12px}.bf-profile dt{color:var(--mute)}.bf-profile dd{margin:0;font-weight:600}
+.bf-addr-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:16px}
+.bf-cat{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:650;margin:14px 0 2px}
+.bf-chip .tag{display:inline-block;margin-left:6px;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:var(--v2);color:var(--v)}
 @media (max-width:1100px){.bf-svc-hero,.bf-week,.bf-how{grid-template-columns:1fr}.bf-svc-hero.wash_fold .text{min-height:0}.bf-how aside{display:none}.bf-how-steps{padding-left:0}
   .bf-isteps{grid-template-columns:1fr 1fr}.bf-prices{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}.bf-account .bf-where{display:none}}
-@media (max-width:980px){.bf-split,.bf-split.list{grid-template-columns:1fr}.bf-summary{position:static}.bf-services,.bf-legs{grid-template-columns:1fr}.bf-top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:12px}
+@media (max-width:980px){.bf-auth-split{grid-template-columns:1fr}.bf-auth-pic{display:none}.bf-auth-form{justify-self:stretch;max-width:none;padding:32px 24px}.bf-auth-in h1{font-size:52px}.bf-split,.bf-split.list{grid-template-columns:1fr}.bf-summary{position:static}.bf-services,.bf-legs{grid-template-columns:1fr}.bf-top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:12px}
   #nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto}#nav button{padding:8px 0}.bf-subnav{top:0;position:static}.bf-hero h1{font-size:64px}.bf-foot-in{grid-template-columns:1fr 1fr}.bf-strip{position:static;height:auto;padding:14px 0}.bf-strip .bf-wrap{flex-wrap:wrap}}
 `;
 const sheet = new CSSStyleSheet();
@@ -301,12 +347,20 @@ const monthOf = v => fmt({month: 'long', year: 'numeric'}).format(new Date(v));
 const sinceDate = v => fmt({month: 'long', day: 'numeric', year: 'numeric'}).format(new Date(v));
 const range = s => shortDate(s.start) + ', ' + timeOf(s.start) + '–' + timeOf(s.end);
 const words = v => String(v ?? '').replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());
-const careLabel = c => c === 'fragrance_free' ? 'Fragrance-free' : c === 'standard' ? 'Standard' : 'No detergent selection';
+// Detergents as the original names them (Scented is its default; Hypoallergenic).
+const CARE_LABEL = {scented: 'Scented', hypoallergenic: 'Hypoallergenic'};
+const careLabel = c => CARE_LABEL[c] || 'No detergent selection';
+// Calendar days in the provider's zone, sortable ("2026-12-31"): turnaround counts days, not hours.
+const isoDay = v => new Intl.DateTimeFormat('en-CA', {timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(v));
+const plusDays = (key, n) => { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const keyDate = key => fmt({weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC'}).format(new Date(key + 'T12:00:00Z'));
 const STEPS = ['scheduled', 'picked_up', 'cleaning', 'ready', 'dispatched', 'delivered'];
 const STEP_LABEL = {scheduled: 'Scheduled', picked_up: 'Picked up', cleaning: 'Cleaning', ready: 'Ready', dispatched: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled'};
 const RES_LABEL = {reserved: 'Reserved', fulfilled: 'Completed', released: 'Released', disrupted: 'Needs rebooking'};
 const PROVIDER_TYPES = new Set(['picked_up', 'cleaning', 'ready', 'dispatched', 'delivered', 'delayed', 'window_closed']);
 const NAV = [['services', 'Services & Pricing'], ['build', 'Schedule a pickup'], ['orders', 'My orders'], ['activity', 'Notices & invoices']];
+// Pages that need the website's Log in (the original's scheduler and account pages sit behind its sign-up).
+const PROTECTED = new Set(['build', 'review', 'orders', 'activity', 'account']);
 const SLUG = {wash_fold: 'wash-fold', dry_clean: 'dry-cleaning'};
 
 // ---------------------------------------------------------------- state
@@ -322,6 +376,10 @@ let view = 'home';
 let tab = 'wash_fold';     // Services & Pricing tab
 let selected = null;
 let noticeFilter = 'all';
+let authNext = null;       // the route to return to after Log in or Sign up
+let authForm = {};         // values typed into the Log in / Sign up forms (kept across redraws)
+let authErrors = {};       // field -> message, from checking the form
+let authError = null;      // the App's answer to the last Log in / Sign up
 let noticePage = 1;        // Notices & invoices list page (newest first)
 let orderPage = 1;         // My orders: page of past orders (newest first)
 const PAGE_SIZE = {notices: 12, orders: 8};
@@ -391,13 +449,20 @@ function onRoute() {
   run(applyRoute);
 }
 
+// Signed out, the site reads only what its public pages show (services, prices, windows); signed in, it
+// also reads the customer's account, orders and notices. Every read must come from one App version.
 async function readAll() {
   tools = new Set((await http('/api/tools')).tools.map(t => t.name));
-  const names = ['account.get', 'catalog.get', 'slots.list', 'orders.list', 'notices.list'];
-  const [account, catalog, slots, orders, notices] = await Promise.all(names.map(n => call(n)));
-  const same = [catalog, slots, orders, notices].every(r => JSON.stringify(r.version) === JSON.stringify(account.version));
-  return same ? {version: account.version, asOf: catalog.as_of, provider: catalog.provider, account: account.account, preference: account.preference, addresses: account.addresses,
-    services: catalog.services, areas: catalog.service_areas, pricebook: catalog.pricebook, policy: catalog.policy, slots: slots.slots, orders: orders.orders, notices: notices.notices} : null;
+  const session = await call('session.get');
+  const signedIn = session.session.status === 'signed_in';
+  const names = signedIn ? ['catalog.get', 'slots.list', 'account.get', 'orders.list', 'notices.list'] : ['catalog.get', 'slots.list'];
+  const results = await Promise.all(names.map(n => call(n)));
+  if (!results.every(r => JSON.stringify(r.version) === JSON.stringify(session.version))) return null;
+  const [catalog, slots, account, orders, notices] = results;
+  return {version: session.version, signedIn, session, asOf: catalog.as_of, provider: catalog.provider, services: catalog.services, items: catalog.items, areas: catalog.service_areas,
+    pricebook: catalog.pricebook, policy: catalog.policy, slots: slots.slots,
+    account: account?.account || null, preference: account?.preference || {detergent: null, status: 'unset'}, addresses: account?.addresses || [],
+    orders: orders?.orders || [], notices: notices?.notices || []};
 }
 
 async function refresh() {
@@ -405,9 +470,10 @@ async function refresh() {
   if (!next) next = await readAll();
   if (!next) throw new AppError('Your account changed while loading. Refresh again.', 'busy');
   model = next;
+  // Logged out (here or in another tab) on a page behind the Log in: show the Log in, then come back.
+  if (!model.signedIn && PROTECTED.has(view)) { authNext = routeOf(); view = 'login'; history.replaceState(null, '', location.pathname + routeOf()); }
   if (!selected || !model.orders.some(o => o.id === selected)) selected = attentionOrder()?.id || model.orders.at(-1)?.id || null;
-  detail = selected ? await call('orders.get', {order_id: selected}) : null;
-  $('customer').textContent = model.account.name;
+  detail = selected && model.signedIn ? await call('orders.get', {order_id: selected}) : null;
   $('where').textContent = model.addresses[0] ? model.addresses[0].postal_code : '';
   $('where').title = model.addresses[0] ? model.addresses[0].label + ' · ' + model.addresses[0].line1 + ', ' + model.addresses[0].city : '';
   $('clock').textContent = when(model.asOf);
@@ -443,6 +509,8 @@ async function reload() {
 // and a typed or pasted link all reopen the same page and state.
 function routeOf(v = view) {
   const query = params => { const q = new URLSearchParams(Object.entries(params).filter(([, x]) => x)).toString(); return q ? '?' + q : ''; };
+  if (v === 'login' || v === 'signup') return '#/' + v + query({next: authNext && authNext !== '#/' && authNext});
+  if (v === 'account') return '#/account';
   if (v === 'services') return '#/services/' + SLUG[tab];
   if (v === 'build') return '#/schedule';
   if (v === 'review') return '#/review';
@@ -457,6 +525,8 @@ function parseRoute(hash) {
   const q = new URLSearchParams(search);
   const page = Math.max(1, Number.parseInt(q.get('page'), 10) || 1);
   if (head === 'services') return {view: 'services', tab: id === 'dry-cleaning' ? 'dry_clean' : 'wash_fold'};
+  if (head === 'login' || head === 'signup') return {view: head, next: /^#\/[a-z]/.test(q.get('next') || '') ? q.get('next') : null};
+  if (head === 'account') return {view: 'account'};
   if (head === 'schedule') return {view: 'build'};
   if (head === 'review') return {view: 'review'};
   if (head === 'orders') return {view: 'orders', order: id || null, page};
@@ -468,6 +538,14 @@ function go(next, {keep = false} = {}) {
   // The person navigated (Back/Forward or a typed hash) while this action ran: their route wins
   // and is applied when the action finishes (run → onRoute).
   if (routeQueued) return;
+  // Signed out, a page behind the Log in opens the Log in (or, for scheduling, the Sign up the original's
+  // pickup widget leads to) and comes back to the page afterwards.
+  if (PROTECTED.has(next) && !model.signedIn) {
+    authNext = routeOf(next);
+    next = next === 'build' ? 'signup' : 'login';
+    authError = null; authErrors = {};
+  }
+  if ((next === 'login' || next === 'signup') && view !== 'login' && view !== 'signup' && !PROTECTED.has(view)) authError = null;
   const moved = next !== view;
   view = next;
   if (!keep) status('');
@@ -484,6 +562,19 @@ function go(next, {keep = false} = {}) {
 async function applyRoute() {
   const shown = routeOf();
   const r = parseRoute(location.hash);
+  if (PROTECTED.has(r.view) && !model.signedIn) {
+    // A deep link, reload or Back into a signed-in page after logging out: Log in first, then return there.
+    authNext = location.hash;
+    view = 'login';
+    history.replaceState(null, '', location.pathname + routeOf());
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (r.view === 'login' || r.view === 'signup') {
+    if (model.signedIn) { history.replaceState(null, '', location.pathname + (r.next || '#/')); return applyRoute(); }
+    authNext = r.next;
+  }
   if (r.view === 'services') tab = r.tab;
   if (r.view === 'orders') orderPage = r.page;
   if (r.view === 'activity') { noticePage = r.page; noticeFilter = r.show; }
@@ -524,11 +615,18 @@ const slotById = id => model.slots.find(s => s.id === id) || detail?.slots.find(
 const relDay = key => key === dayKey(model.asOf) ? 'Today' : key === dayKey(Date.parse(model.asOf) + 864e5) ? 'Tomorrow' : '';
 const svcById = id => model.services.find(s => s.id === id);
 const rate = item => model.pricebook.rates[item];
-const offered = s => s.items.filter(i => Number.isInteger(rate(i.id)));
+// The items a service offers under the price book in effect (items are records of their own, with service_id).
+const itemsOf = s => model.items.filter(i => i.service_id === s.id);
+const itemById = id => model.items.find(i => i.id === id);
+const offered = s => itemsOf(s).filter(i => Number.isInteger(rate(i.id)));
 const fromPrice = s => Math.min(...offered(s).map(i => rate(i.id)));
 const fee = key => model.pricebook.fees[key];
-const days = hours => (hours % 24 ? hours + ' hours' : hours / 24 + (hours === 24 ? ' day' : ' days'));
-const turnaroundText = s => days(s.turnaround_hours) + ' turnaround' + (s.rush ? ', next-day rush +' + money(fee('rush_cents')) : '');
+// "3–4 days", as the original publishes its standard turnaround.
+const dayRange = s => s.turnaround_days[0] === s.turnaround_days[1] ? s.turnaround_days[0] + ' days' : s.turnaround_days.join('–') + ' days';
+const turnaroundText = s => dayRange(s) + ' turnaround' + (s.rush ? ', next-day rush +' + money(fee('rush_cents')) : '');
+const priorityFee = () => fee('priority_window_cents');
+// The windows the original offers: the standard 8–10 PM window and narrower 1-hour Priority Windows.
+const windowKind = s => s.type === 'priority' ? 'Priority Window' : 'Standard window';
 const BAGS = {bag: {about: 'For bigger loads, about 30 lb.', photos: ['bag-full-1', 'bag-full-2', 'bag-full-3', 'bag-both']},
   flex_bag: {about: 'For lighter loads, about 15 lb.', photos: ['bag-flex-1', 'bag-flex-2', 'bag-flex-3', 'bag-both']}};
 const nextPickup = () => model.slots.find(s => s.kind === 'pickup' && s.bookable);
@@ -568,7 +666,7 @@ function humanize(text) {
     .replace(/\border-\d+\b/g, id => orderRef(id))
     .replace(/\binvoice invoice-\d+ /g, 'invoice ')
     .replace(/\binvoice-\d+\b/g, 'the invoice')
-    .replace(/\b(?:pickup|return)-\d{4}(?:\d{4})?-\d{4}\b/g, id => { const s = slotById(id); return s ? range(s) : 'that window'; })
+    .replace(/\b(?:pickup|return)-\d{4}(?:\d{4})?-\d{4}-\d{4}\b/g, id => { const s = slotById(id); return s ? range(s) : 'that window'; })
     .replace(/\bis (scheduled|picked_up|cleaning|ready|dispatched|delivered|cancelled)\b/g, (m, s) => 'is ' + STEP_LABEL[s].toLowerCase())
     .replace(/\b(pickup_slot_id|return_slot_id|service_id|address_id)\b/g, f => FIELD_WORDS[f])
     .replace(/\b(wash_fold|dry_clean)\b/g, id => svcById(id)?.name || id);
@@ -594,14 +692,23 @@ function pager(kind, page, pages, total, size, goTo) {
     el('span', {}, from + '–' + to + ' of ' + total + ' · page ' + page + ' of ' + pages),
     el('button', {type: 'button', 'data-page-go': 'older', disabled: page >= pages, onclick: () => goTo(page + 1)}, 'Older ›'));
 }
-const section = view => view === 'home' ? null : view === 'review' || view === 'build'
+const section = view => view === 'home' || view === 'login' || view === 'signup' ? null : view === 'review' || view === 'build'
   ? ((draft?.mode === 'update' || (pending && pending.quote.action !== 'create')) ? 'orders' : 'build') : view;
 
 function render() {
   if (!model) return;
   const current = section(view);
-  $('nav').replaceChildren(...NAV.map(([id, label]) => el('button', {type: 'button', 'aria-current': current === id ? 'page' : false,
+  // Signed out: the public navigation, Log in and Sign up; signed in: the account's pages and the customer's menu.
+  const nav = model.signedIn ? NAV : NAV.slice(0, 2);
+  $('nav').replaceChildren(...nav.map(([id, label]) => el('button', {type: 'button', 'aria-current': current === id ? 'page' : false,
     onclick: () => { if (id === 'build' && draft?.mode === 'update') draft = null; if (id === 'build' && pending && view !== 'review') pending = null; go(id); }}, label)));
+  const initials = name => name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  $('customer').replaceChildren(...(model.signedIn
+    ? [el('button', {type: 'button', class: 'bf-me', 'data-account-menu': '', 'aria-current': view === 'account' ? 'page' : false, onclick: () => go('account')},
+      el('span', {class: 'av', 'aria-hidden': 'true'}, initials(model.account.name)), model.account.name),
+    el('button', {type: 'button', class: 'bf-signin', 'data-logout': '', onclick: () => run(logOut)}, 'Log out')]
+    : [el('button', {type: 'button', class: 'bf-signin', 'data-login-link': '', 'aria-current': view === 'login' ? 'page' : false, onclick: () => { authNext = null; go('login'); }}, 'Log in'),
+      el('button', {type: 'button', class: 'bf-signup', 'data-signup-link': '', 'aria-current': view === 'signup' ? 'page' : false, onclick: () => { authNext = null; go('signup'); }}, 'Sign up')]));
   const sub = $('subnav');
   sub.hidden = view !== 'services';
   sub.replaceChildren(...(view === 'services' ? [el('div', {class: 'bf-tabs', role: 'tablist'}, ...model.services.map(s => el('button', {type: 'button', role: 'tab',
@@ -612,7 +719,7 @@ function render() {
   onScroll();
   const content = $('content');
   content.className = 'bf-main bf-view-' + view;
-  content.replaceChildren(...({home, services, build: builder, review, orders, activity}[view] || home)());
+  content.replaceChildren(...({home, services, login: loginPage, signup: signupPage, account: accountPage, build: builder, review, orders, activity}[view] || home)());
   $('footer').replaceChildren(footer());
 }
 
@@ -623,11 +730,18 @@ function pickupWidget(serviceId = null, compact = false) {
   const address = model.addresses[0];
   return el('button', {type: 'button', class: 'bf-cta-pill' + (compact ? ' compact' : ''), 'data-cta': compact ? 'header' : serviceId || 'any', onclick: () => run(async () => startSchedule(serviceId))},
     el('span', {class: 'seg'}, el('b', {}, 'Pickup'), el('span', {}, next ? (relDay(dayKey(next.start)) || fmt({weekday: 'short', month: 'short', day: 'numeric'}).format(new Date(next.start))) + ', ' + timeOf(next.start) + '–' + timeOf(next.end) : 'No open window')),
-    el('span', {class: 'seg'}, el('b', {}, 'Where'), el('span', {}, address ? address.label + ' · ' + address.line1 : 'No saved address')),
+    el('span', {class: 'seg'}, el('b', {}, 'Where'), el('span', {}, address ? address.label + ' · ' + address.line1 : model.signedIn ? 'No saved address' : 'Add address')),
     el('span', {class: 'go', 'aria-hidden': 'true'}, '→'), el('span', {class: 'sr'}, 'Schedule a pickup'));
 }
 
 function startSchedule(serviceId, care) {
+  // Signed out, the widget leads to Sign up (as on the original) and returns to the scheduler with the service chosen.
+  if (!model.signedIn) {
+    authNext = '#/schedule' + (serviceId ? '?service=' + SLUG[serviceId] : '');
+    authError = null; authErrors = {};
+    go('signup');
+    return;
+  }
   draft = newDraft();
   pending = null;
   const next = nextPickup();
@@ -644,20 +758,22 @@ function startSchedule(serviceId, care) {
 
 // ---------------------------------------------------------------- home
 function home() {
-  const upcoming = attentionOrder();
+  const upcoming = model.signedIn ? attentionOrder() : null;
   const svc = upcoming && svcById(upcoming.service_id);
   const badge = upcoming ? el('button', {type: 'button', class: 'bf-upcoming' + (upcoming.needs_rebooking.length ? ' alert' : ''), 'data-order-link': upcoming.id, onclick: () => run(() => openOrder(upcoming.id))},
     icon(upcoming.needs_rebooking.length ? 'alert' : 'calendar', 40, true),
     el('span', {}, el('b', {}, upcoming.needs_rebooking.length ? 'Action needed · ' + svc.name : (upcoming.status === 'scheduled' ? 'Pickup scheduled' : STEP_LABEL[upcoming.status]) + ' · ' + svc.name),
       el('small', {}, upcoming.needs_rebooking.length ? 'Choose a new ' + upcoming.needs_rebooking.join(' & ') + ' window for the ' + shortDate(upcoming.pickup.start) + ' pickup' : 'Pickup ' + range(upcoming.pickup))),
-    el('span', {class: 'chev', 'aria-hidden': 'true'}, '›')) : el('p', {class: 'bf-upcoming empty'}, 'No upcoming pickups. Choose a window to get started.');
+    el('span', {class: 'chev', 'aria-hidden': 'true'}, '›')) : model.signedIn ? el('p', {class: 'bf-upcoming empty'}, 'No upcoming pickups. Choose a window to get started.')
+    : el('p', {class: 'bf-upcoming empty'}, 'Already a customer? ', el('button', {type: 'button', class: 'bf-link bf-hero-login', 'data-login-link': 'hero',
+      onclick: () => { authNext = null; go('login'); }}, 'Log in'));
   const wfSvc = svcById('wash_fold');
-  const promises = [[days(wfSvc.turnaround_hours), 'standard turnaround'], ['Next day', 'Wash & Fold with rush, +' + money(fee('rush_cents'))], ['2 h', 'free changes until pickup cutoff'],
-    [model.policy.quote_valid_minutes + ' min', 'itemized quotes stay valid'], [String(model.areas.length), 'cities in the ' + model.provider.service_area]];
+  const promises = [[dayRange(wfSvc), 'standard turnaround'], ['Next day', 'Wash & Fold with rush, +' + money(fee('rush_cents'))], ['8–10 PM', 'or a 1-hour Priority Window'],
+    ['Free', 'cancellation until pickup'], [String(model.areas.length), 'cities in the ' + model.provider.service_area]];
   const hero = el('section', {class: 'bf-hero'}, photo('hero', 1280, 830, 'bf-hero-art'),
     el('div', {class: 'bf-hero-in bf-wrap'},
       el('h1', {}, 'Laundry, done. ', el('span', {}, 'Off your list.')),
-      el('p', {class: 'lead'}, 'BrightFold picks up, cleans and returns your laundry and dry cleaning in the two-hour windows you choose.'),
+      el('p', {class: 'lead'}, 'BrightFold picks up, cleans and returns your laundry and dry cleaning in the evening window you choose.'),
       pickupWidget(), badge),
     el('div', {class: 'bf-strip'}, el('div', {class: 'bf-wrap'}, ...promises.map(([k, v]) => el('span', {}, el('b', {}, k), ' ' + v)))));
   const services = el('div', {class: 'bf-mini'}, el('p', {}, el('b', {}, 'Laundry that works for your week: '), 'choose your bag and schedule a pickup.'),
@@ -665,8 +781,8 @@ function home() {
       photo(BAGS[i.id].photos[0], 56, 38, 'bf-mini-art'), el('span', {}, el('b', {}, i.label + ': '), BAGS[i.id].about + ' ' + money(rate(i.id)) + ' / bag.'))),
     link('See pricing & details', async () => { tab = 'wash_fold'; go('services'); }));
   const features = [
-    ['calendar', 'Schedule a pickup', 'Choose a two-hour pickup window and a return window on any day with room. Each window shows how many places are left, and changes are free until two hours before pickup.', null],
-    ['sparkle', 'Cleaning to your preferences', 'Wash & Fold uses your saved detergent preference, or the one you choose for the order. Dry Cleaning is pressed and returned on hangers.', services],
+    ['calendar', 'Schedule a pickup', 'Choose the standard 8–10 PM window, seven nights a week, or a narrower 1-hour Priority Window for ' + money(priorityFee()) + ', then a return window 3–4 days later. Changes are free until two hours before pickup, and cancelling is free until we pick up.', null],
+    ['sparkle', 'Cleaning to your preferences', 'Wash & Fold uses Scented or Hypoallergenic detergent: your saved preference, or the one you choose for the order. Dry Cleaning is pressed and returned on hangers.', services],
     ['truck', 'Track every step', 'Picked up, cleaning, ready, out for delivery and delivered: each step appears on your order with a notice. If BrightFold is delayed or closes a window, the order asks you to choose a new one.', null],
     ['receipt', 'One invoice at delivery', 'Your accepted price is kept for time-only changes. After delivery you get one itemized, simulated invoice with the bag or garment prices and the pickup & delivery fee; nothing is charged.', null]];
   const how = el('section', {class: 'bf-how', 'aria-label': 'How BrightFold works'}, el('aside', {}, photo('how', 512, 400, 'bf-how-art')),
@@ -678,11 +794,12 @@ function home() {
 // ---------------------------------------------------------------- services & pricing (W1 comparison)
 const FAQ = {
   wash_fold: [['Is this a subscription?', 'No. Each pickup is its own order: the Full or Flex bag price plus the pickup & delivery fee on the quote you accept.'],
-    ['Can I change my pickup?', 'Yes. Time, detergent and item changes are free until two hours before the pickup window starts.'],
-    ['When does my laundry come back?', 'In the return window you pick, three days after your pickup window ends, or the next day with next-day rush.']],
+    ['Can I change or cancel my pickup?', 'Yes. Time, detergent and item changes are free until two hours before the pickup window starts, and cancelling is free until we pick up your laundry.'],
+    ['When does my laundry come back?', 'Standard turnaround is 3–4 days: choose a return window from the third evening after pickup, or the next evening with next-day rush.']],
   dry_clean: []
 };
-const GROUPS = [['tops', 'Tops & outerwear', ['shirt', 'jacket', 'coat']], ['bottoms', 'Bottoms', ['trousers', 'skirt']], ['full', 'Dresses', ['dress']]];
+// The band photograph over each price card, by the heading it is listed under.
+const BAND = {tops: 'band-tops', bottoms: 'band-bottoms', full_body: 'band-full', household: 'band-household', accessories: 'band-accessories'};
 
 function services() {
   const s = svcById(tab);
@@ -719,10 +836,10 @@ function carousel(item) {
 
 function bagComparison(s) {
   const bags = offered(s);
-  const std = days(s.turnaround_hours);
+  const std = dayRange(s);
   const rows = [['Price', b => money(rate(b.id)) + ' / bag'], ['Load', b => BAGS[b.id].about.replace(/^For /, '').replace(/\.$/, '')],
     ['Best for', b => (b.id === 'bag' ? 'Laundry that has piled up: a week or more' : 'Smaller, more frequent loads')],
-    ['Detergent', () => 'Standard or fragrance-free, same price'], ['Return', () => std + ' after pickup, or the next day for ' + money(fee('rush_cents')) + ' more'],
+    ['Detergent', () => 'Scented (our default) or Hypoallergenic, same price'], ['Return', () => std + ' after pickup, or the next day for ' + money(fee('rush_cents')) + ' more'],
     ['Pickup & delivery', () => money(fee('pickup_delivery_cents')) + ' per order']];
   return el('section', {class: 'bf-compare', id: 'bag-compare', 'data-compare': 'bags', hidden: !comparing},
     el('h3', {}, 'Compare Wash & Fold bags'), el('p', {class: 'bf-hint'}, 'Both bags are washed, dried and folded the same way; you pay per bag, whatever is inside.'),
@@ -741,45 +858,45 @@ function washFold(s) {
   return [
     // Short paragraphs, as on the reference: two lines each in the 458 px column.
     serviceHero(s, ['Everyday laundry, washed, dried and folded. Priced per bag: Full or Flex.',
-      'Back folded in ' + days(s.turnaround_hours) + ', or the next day with rush for ' + money(fee('rush_cents')) + '.',
-      pref.status === 'saved' ? 'Saved detergent: ' + careLabel(pref.detergent).toLowerCase() + '. You can change it for any order.' : 'No saved detergent: choose standard or fragrance-free each time.',
+      'Back folded in ' + dayRange(s) + ', or the next day with rush for ' + money(fee('rush_cents')) + '.',
+      pref.status === 'saved' ? 'Saved detergent: ' + careLabel(pref.detergent) + '. You can change it for any order.' : 'Detergent: Scented, our default, or Hypoallergenic, chosen for each order.',
       'Rates since ' + sinceDate(model.pricebook.effective_at) + '; pickup & delivery ' + money(fee('pickup_delivery_cents')) + '.'], photo('wash-fold', 550, 365, 'bf-media-art')),
     el('section', {class: 'bf-week bf-wrap'}, el('div', {class: 'intro'}, el('h2', {}, 'Laundry that works for your week'), el('p', {}, 'Simply choose your bag and schedule a pickup.'),
-      toggle, el('p', {class: 'bf-pref'}, icon('drop', 28), pref.status === 'saved' ? 'Saved preference: ' + careLabel(pref.detergent) : 'No saved detergent preference')),
+      toggle, el('p', {class: 'bf-pref'}, icon('drop', 28), pref.status === 'saved' ? 'Saved preference: ' + careLabel(pref.detergent) : model.signedIn ? 'No saved detergent preference' : 'Scented or Hypoallergenic detergent')),
     ...offered(s).map(bagCard), compare),
     el('section', {class: 'bf-faqs bf-wrap'}, ...FAQ.wash_fold.map(([q, a], i) => el('article', {class: 'bf-faq'}, icon(['calendar', 'swap', 'truck'][i], 32), el('h3', {}, q), el('p', {}, a))),
       el('div', {class: 'bf-ask'}, icon('chat', 44, true), el('div', {}, el('h3', {}, 'Have a question about an order?'), el('p', {}, 'Your orders show every window, notice and fee.')),
         el('div', {class: 'acts'}, button('My orders', async () => go('orders')), button('Notices', async () => go('activity'))))),
     howItWorks(s, [['search', 'We check every bag', 'Your driver collects the bags during your pickup window. We confirm the bag count on your order before anything is washed, so the invoice matches what you sent.'],
-      ['sparkle', 'We wash to your choice', 'Standard or fragrance-free detergent, recorded on the order. A saved preference is used by default, and you can choose differently for any order at the same price.'],
-      ['fold', 'We fold everything', 'Clothes are dried and folded so they are ready to put away, ' + days(s.turnaround_hours) + ' after your pickup window ends, or the next day with rush.'],
+      ['sparkle', 'We wash to your choice', 'Scented or Hypoallergenic detergent, recorded on the order. A saved preference is used by default, and you can choose differently for any order at the same price.'],
+      ['fold', 'We fold everything', 'Clothes are dried and folded so they are ready to put away, ' + dayRange(s) + ' after pickup, or the next day with rush.'],
       ['truck', 'We bring it back', 'Delivered in the return window you chose. If we are delayed or close a window, your order shows a notice and asks you to pick a new window at your accepted price.']],
     'BrightFold picks up your laundry, cleans it the way you asked and returns it folded in the window you chose.')];
 }
 
 function dryCleaning(s) {
   const priceRow = (label, value) => el('div', {class: 'bf-prow'}, el('span', {}, label), el('b', {}, value));
-  const priceCard = (kind, title, rows) => el('article', {class: 'bf-pcard', 'data-group': kind}, el('div', {class: 'band'}, photo('band-' + kind, 348, 96, 'bf-band-art'), el('h3', {}, title)), ...rows);
-  const garment = id => s.items.find(i => i.id === id);
-  // Price cards are lists, as on the reference; you book from the Pickup / Where pill.
-  const cards = GROUPS.map(([kind, title, ids]) => priceCard(kind, title, ids.filter(id => Number.isInteger(rate(id))).map(id => priceRow(garment(id).label, money(rate(id))))));
+  const priceCard = (kind, title, rows, band = 'band-' + kind) => el('article', {class: 'bf-pcard', 'data-group': kind}, el('div', {class: 'band'}, photo(band, 348, 96, 'bf-band-art'), el('h3', {}, title)), ...rows);
+  // Price cards are lists under the price list's own headings, as on the reference; you book from the Pickup / Where pill.
+  const cards = s.categories.map(c => priceCard(c.id, c.label, offered(s).filter(i => i.category === c.id).map(i => priceRow(i.label, money(rate(i.id)))), BAND[c.id]));
   cards.push(priceCard('included', 'Included', [priceRow('Pressing', 'Included'), priceRow('Return on hangers', 'Included'), priceRow('Detergent selection', 'Not used')]));
   cards.push(priceCard('fees', 'Changes & fees', [priceRow('Pickup & delivery', money(fee('pickup_delivery_cents'))), ...(fee('service_cents') ? [priceRow('Service fee', money(fee('service_cents')))] : []),
-    priceRow('Minimum order', money(fee('minimum_order_cents'))), priceRow('Late cancellation', money(model.policy.late_cancellation_fee_cents)), priceRow('Window closed by BrightFold', '$0.00')]));
-  cards.push(priceCard('time', 'Timing', [priceRow('Turnaround', days(s.turnaround_hours)), priceRow('Next-day rush', s.rush ? money(fee('rush_cents')) : 'Not available'),
-    priceRow('Pickup cutoff', model.policy.pickup_cutoff_hours + ' hours before'), priceRow('Quote valid for', model.policy.quote_valid_minutes + ' minutes')]));
+    priceRow('Minimum order', money(fee('minimum_order_cents'))), priceRow('1-hour Priority Window', money(priorityFee())), priceRow('Cancellation', 'Free before pickup'),
+    priceRow('Window closed by BrightFold', '$0.00')]));
+  cards.push(priceCard('time', 'Timing', [priceRow('Turnaround', dayRange(s)), priceRow('Next-day rush', s.rush ? money(fee('rush_cents')) : 'Not available'),
+    priceRow('Pickup & delivery', '8–10 PM, 7 nights'), priceRow('Pickup cutoff', model.policy.pickup_cutoff_hours + ' hours before'), priceRow('Quote valid for', model.policy.quote_valid_minutes + ' minutes')]));
   return [
-    serviceHero(s, ['For garments you want professionally cleaned and returned pressed on a hanger, in a BrightFold garment bag. Priced per garment.',
-      'Pick a pickup window and a return window at least ' + days(s.turnaround_hours) + ' later; Dry Cleaning cannot be rushed. We keep every change on your order.'], photo('dry-cleaning', 550, 305, 'bf-media-art')),
+    serviceHero(s, ['For clothes and household items you want professionally cleaned and returned pressed on a hanger, in a BrightFold garment bag. Priced per item.',
+      'Pick a pickup window and a return window ' + dayRange(s) + ' later; Dry Cleaning cannot be rushed. We keep every change on your order.'], photo('dry-cleaning', 550, 305, 'bf-media-art')),
     howItWorks(s, [['tag', 'We count each garment', 'Every garment on your quote is checked at pickup, so the invoice matches what you sent.'],
       ['search', 'We inspect for spots', 'Garments are checked before cleaning and treated by type.'],
       ['sparkle', 'We clean with care', 'Each garment is cleaned according to its care label.'],
       ['hanger', 'We press and hang', 'Returned pressed, on hangers, in the return window you chose.']]),
     el('section', {class: 'bf-pricing bf-wrap'}, el('h2', {}, 'Pricing'), el('div', {class: 'bf-prices'}, ...cards)),
     el('section', {class: 'bf-fees bf-wrap'}, el('h2', {}, 'About our fees'),
-      el('p', {}, 'Your quote lists every garment at the current rate (in effect since ' + sinceDate(model.pricebook.effective_at) + '), then the ' + money(fee('pickup_delivery_cents')) + ' pickup & delivery fee' +
+      el('p', {}, 'Your quote lists every item at the current rate (in effect since ' + sinceDate(model.pricebook.effective_at) + '), then the ' + money(fee('pickup_delivery_cents')) + ' pickup & delivery fee' +
         (fee('service_cents') ? ' and the ' + money(fee('service_cents')) + ' service fee' : '') + '. Orders have a ' + money(fee('minimum_order_cents')) + ' minimum before fees; a smaller order shows the difference as a top-up line. Quotes stay valid for ' + model.policy.quote_valid_minutes + ' minutes and do not hold windows; availability and prices are checked again when you confirm.'),
-      el('p', {}, 'Moving a window keeps your accepted price. Changing garments or the service uses current rates. Cancelling after the pickup cutoff costs ' + money(model.policy.late_cancellation_fee_cents) + ', unless BrightFold closed your pickup window.'))];
+      el('p', {}, 'We pick up and deliver between 8 and 10 PM, seven nights a week. A narrower 1-hour Priority Window (7–8, 8–9 or 9–10 PM) adds ' + money(priorityFee()) + ' for each pickup or return that uses one. Moving a window keeps your accepted rates. Changing items or the service uses current rates. Cancelling is free until we pick up your items.'))];
 }
 
 // ---------------------------------------------------------------- W1: schedule (window picker and items)
@@ -804,18 +921,21 @@ const can = field => draft.mode === 'create' || draft.options.changeable.include
 const service = () => svcById(draft.service_id);
 const draftItems = () => Object.entries(draft.items).filter(([, q]) => q > 0).map(([item, quantity]) => ({item, quantity}));
 
-// The fastest return the service allows (next-day rush for Wash & Fold), and the standard one.
+// Returns are counted in days on the provider's calendar, as the App does: the earliest return is on the
+// evening N days after the pickup date (next-day rush for Wash & Fold, else the lower end of 3–4 days), and
+// never before a provider estimate. Both are {day, at} so a window qualifies by its date and start.
 function earliestReturn() {
   const pickup = slotById(draft.pickup_slot_id);
   if (!pickup || !service()) return null;
-  const hours = service().rush ? service().rush.turnaround_hours : service().turnaround_hours;
-  return Math.max(Date.parse(pickup.end) + hours * 3600000, Date.parse(draft.order?.provider_earliest_return_at) || 0);
+  const days = service().rush ? service().rush.turnaround_days : service().turnaround_days[0];
+  return {day: plusDays(isoDay(pickup.start), days), at: Date.parse(draft.order?.provider_earliest_return_at) || 0};
 }
 function standardReturn() {
   const pickup = slotById(draft.pickup_slot_id);
-  return pickup && service() ? Date.parse(pickup.end) + service().turnaround_hours * 3600000 : null;
+  return pickup && service() ? plusDays(isoDay(pickup.start), service().turnaround_days[0]) : null;
 }
-const isRush = ret => Boolean(service()?.rush && ret && Date.parse(ret.start) < standardReturn());
+const returnFits = (s, earliest) => isoDay(s.start) >= earliest.day && Date.parse(s.start) >= earliest.at;
+const isRush = ret => Boolean(service()?.rush && ret && isoDay(ret.start) < standardReturn());
 
 function windowState(s, leg) {
   const current = draft.mode === 'update' && draft.order.choices[leg + '_slot_id'] === s.id;
@@ -823,11 +943,12 @@ function windowState(s, leg) {
   if (current && reservation?.status === 'reserved') return {ok: true, note: 'Your current window'};
   if (leg === 'return') {
     const earliest = earliestReturn();
-    if (earliest && Date.parse(s.start) < earliest) return {ok: false, note: 'Too early for cleaning'};
+    if (earliest && !returnFits(s, earliest)) return {ok: false, note: 'Too early for cleaning'};
   }
   const note = {available: s.remaining + ' left', full: 'Full', closed: 'Closed by BrightFold', past_cutoff: 'Booking closed', started: 'Started'}[s.availability];
   const rush = leg === 'return' && s.bookable && isRush(s) ? ' · rush +' + money(fee('rush_cents')) : '';
-  return {ok: s.bookable, note: note + rush, warn: s.bookable && s.remaining === 1};
+  const priority = s.type === 'priority' && s.bookable ? ' · +' + money(priorityFee()) : '';
+  return {ok: s.bookable, note: note + priority + rush, warn: s.bookable && s.remaining === 1};
 }
 
 function windowPicker(leg) {
@@ -850,16 +971,16 @@ function windowPicker(leg) {
     const state = windowState(s, leg);
     return el('button', {type: 'button', class: 'bf-chip' + (state.warn ? ' warn' : ''), 'aria-pressed': String(draft[slotField] === s.id), 'data-slot': s.id,
       disabled: !editable || !state.ok, onclick: () => { draft[slotField] = s.id; if (leg === 'pickup') draft.return_slot_id = draft.return_slot_id && windowState(slotById(draft.return_slot_id), 'return').ok ? draft.return_slot_id : null; render(); }},
-    el('b', {}, timeOf(s.start) + ' – ' + timeOf(s.end)), el('span', {}, state.note));
+    el('b', {}, timeOf(s.start) + ' – ' + timeOf(s.end), s.type === 'priority' ? el('span', {class: 'tag'}, 'Priority') : null), el('span', {}, windowKind(s) + ' · ' + state.note));
   });
   return [el('div', {class: 'bf-days', role: 'group', 'aria-label': (leg === 'pickup' ? 'Pickup' : 'Return') + ' date'}, ...dayCards),
     el('div', {class: 'bf-chips', role: 'group', 'aria-label': (leg === 'pickup' ? 'Pickup' : 'Return') + ' window'}, ...(chips.length ? chips : [el('p', {class: 'bf-hint'}, 'No windows on this day.')]))];
 }
 
-function stepper(item, quantity, max, enabled) {
+function stepper(item, quantity, max, enabled, label = item) {
   const set = value => { draft.items[item] = Math.max(0, Math.min(max, value)); render(); };
-  return el('span', {class: 'bf-stepper'}, el('button', {type: 'button', 'aria-label': 'Fewer ' + item, disabled: !enabled || quantity <= 0, onclick: () => set(quantity - 1)}, '−'),
-    el('output', {'aria-label': item + ' quantity'}, String(quantity)), el('button', {type: 'button', 'aria-label': 'More ' + item, disabled: !enabled || quantity >= max, onclick: () => set(quantity + 1)}, '+'));
+  return el('span', {class: 'bf-stepper', 'data-stepper': item}, el('button', {type: 'button', 'aria-label': 'Fewer ' + label, disabled: !enabled || quantity <= 0, onclick: () => set(quantity - 1)}, '−'),
+    el('output', {'aria-label': label + ' quantity'}, String(quantity)), el('button', {type: 'button', 'aria-label': 'More ' + label, disabled: !enabled || quantity >= max, onclick: () => set(quantity + 1)}, '+'));
 }
 
 function pageHead(title, sub, progress) {
@@ -879,25 +1000,30 @@ function builder() {
   const blocks = [];
   if (update) {
     blocks.push(el('div', {class: 'bf-alert ' + (draft.options.must_replace.length ? 'warn' : 'ok')},
-      el('b', {}, 'Changing ' + orderName(draft.order)), el('div', {}, humanize(draft.options.note) || 'Changes before the pickup cutoff are free. Time and detergent changes keep your accepted price; item or service changes use current prices.')));
+      el('b', {}, 'Changing ' + orderName(draft.order)), el('div', {}, humanize(draft.options.note) || 'Changes before the pickup cutoff are free. Time and detergent changes keep your accepted rates (a Priority Window or next-day rush adds its fee); item or service changes use current prices.')));
   }
   const cards = {};
   const addr = model.addresses.map(a => el('button', {type: 'button', 'aria-pressed': String(draft.address_id === a.id), disabled: update, 'data-address': a.id,
     onclick: () => { draft.address_id = a.id; render(); }}, el('b', {}, a.label), el('div', {class: 'bf-hint'}, a.line1)));
-  cards.pickup = (card(step(1, 'Choose your pickup date', 'Your driver arrives during the window you pick. Changes and cancellation are free until 2 hours before it starts.'),
+  cards.pickup = (card(step(1, 'Choose your pickup date', 'Your driver arrives during the window you pick: the standard 8–10 PM window, or a 1-hour Priority Window for ' + money(priorityFee()) + '. Changes are free until 2 hours before it starts; cancelling is free until pickup.'),
     el('div', {class: 'bf-addr', role: 'group', 'aria-label': 'Pickup and return address'}, ...addr), update ? lock('The address of a booked order stays the same. Cancel and rebook to use another address.') : null,
     ...windowPicker('pickup'), can('pickup_slot_id') ? null : lock('Pickup window locked: ' + (humanize(draft.options.note) || 'not changeable now.'))));
   const serviceCards = model.services.map(s => el('button', {type: 'button', class: 'bf-service', 'aria-pressed': String(draft.service_id === s.id), disabled: !can('service_id'), 'data-service': s.id,
     onclick: () => { if (draft.service_id === s.id) return; draft.service_id = s.id; draft.items = s.id === 'wash_fold' ? {bag: 1} : {};
       draft.care = s.care_options.length ? (model.preference.status === 'saved' ? model.preference.detergent : null) : null; render(); }},
   el('div', {class: 'top'}, icon(s.id === 'wash_fold' ? 'bag' : 'hanger', 40), el('span', {class: 'name'}, s.name), pill(draft.service_id === s.id ? '✓ Added' : 'Add', draft.service_id === s.id ? 'on' : '')),
-  el('span', {}, (offered(s).length > 1 ? 'From ' : '') + money(fromPrice(s)) + ' / ' + s.items[0].unit + ' · ' + turnaroundText(s)),
+  el('span', {}, (offered(s).length > 1 ? 'From ' : '') + money(fromPrice(s)) + ' / ' + itemsOf(s)[0].unit + ' · ' + turnaroundText(s)),
   el('span', {class: 'bf-hint'}, s.description)));
-  const itemRows = svc ? offered(svc).map(i => el('div', {class: 'bf-line'}, el('span', {}, el('b', {}, i.label), el('span', {class: 'bf-hint'}, ' ' + money(rate(i.id)) + ' each')),
-    stepper(i.id, draft.items[i.id] || 0, svc.id === 'wash_fold' ? 10 : 20, can('items')), el('span', {}, money((draft.items[i.id] || 0) * rate(i.id))))) : [];
+  // Dry Cleaning items under the price list's headings (Tops, Bottoms, Full body, Household, Accessories).
+  const line = i => el('div', {class: 'bf-line', 'data-item': i.id}, el('span', {}, el('b', {}, i.label), el('span', {class: 'bf-hint'}, ' ' + money(rate(i.id)) + ' each')),
+    stepper(i.id, draft.items[i.id] || 0, svc.id === 'wash_fold' ? 10 : 20, can('items'), i.label), el('span', {}, money((draft.items[i.id] || 0) * rate(i.id))));
+  const itemRows = !svc ? [] : svc.categories.length ? svc.categories.flatMap(c => {
+    const rows = offered(svc).filter(i => i.category === c.id);
+    return rows.length ? [el('div', {class: 'bf-cat', 'data-category': c.id}, c.label), ...rows.map(line)] : [];
+  }) : offered(svc).map(line);
   const careBlock = svc && svc.care_options.length ? el('div', {}, el('p', {class: 'bf-hint'}, model.preference.status === 'saved' ? 'Saved preference: ' + careLabel(model.preference.detergent) + '. You can choose differently for this order.' : 'No saved detergent preference. Choose one for this order.'),
     el('div', {class: 'bf-care', role: 'group', 'aria-label': 'Detergent'}, ...svc.care_options.map(c => el('button', {type: 'button', 'aria-pressed': String(draft.care === c), disabled: !can('care'), 'data-care': c,
-      onclick: () => { draft.care = c; render(); }}, el('b', {}, careLabel(c)), el('div', {class: 'bf-hint'}, (model.preference.detergent === c ? 'Saved preference · ' : '') + 'Same price'))))) : svc ? el('p', {class: 'bf-hint'}, svc.name + ' is pressed on hangers and takes no detergent selection.') : null;
+      onclick: () => { draft.care = c; render(); }}, el('b', {}, careLabel(c)), el('div', {class: 'bf-hint'}, (model.preference.detergent === c ? 'Saved preference · ' : c === svc.default_care ? 'Default · ' : '') + 'Same price'))))) : svc ? el('p', {class: 'bf-hint'}, svc.name + ' is pressed on hangers and takes no detergent selection.') : null;
   cards.services = (card(step(2, 'Services & items', 'One service per order. Prices come from the current BrightFold pricebook.'), el('div', {class: 'bf-services'}, ...serviceCards),
     svc ? el('div', {class: 'bf-lines'}, ...itemRows) : null, careBlock, can('items') ? null : lock('Items and service are locked: ' + (humanize(draft.options.note) || 'not changeable now.'))));
   // Return: once pickup and service are known, open the first day with an eligible window.
@@ -907,9 +1033,10 @@ function builder() {
     if (first) draft.returnDay = dayKey(first.start);
   }
   const standard = standardReturn();
+  const estimate = draft.order?.provider_earliest_return_at;
   const returnHint = !earliest ? 'Choose a pickup window and a service first.'
-    : svc.rush && earliest < standard ? 'Standard return from ' + when(standard) + ' (' + days(svc.turnaround_hours) + ' after pickup). Next-day rush from ' + when(earliest) + ' adds ' + money(fee('rush_cents')) + '.'
-      : 'Earliest return: ' + when(earliest) + ' (' + days(svc.turnaround_hours) + ' after pickup' + (draft.order?.provider_earliest_return_at ? ', or the provider estimate' : '') + ').';
+    : svc.rush && earliest.day < standard ? 'Standard turnaround is ' + dayRange(svc) + ': returns from the evening of ' + keyDate(standard) + '. Next-day rush from ' + keyDate(earliest.day) + ' adds ' + money(fee('rush_cents')) + '.'
+      : 'Standard turnaround is ' + dayRange(svc) + ': returns from the evening of ' + keyDate(earliest.day) + (estimate ? ', and not before the provider estimate (' + when(estimate) + ')' : '') + '.';
   cards.return = (card(step(3, 'Your delivery is scheduled for', returnHint),
     ...windowPicker('return'), can('return_slot_id') ? null : lock('Return window locked: ' + (humanize(draft.options.note) || 'not changeable now.'))));
   const order = draft.focus === 'return' ? ['return', 'pickup', 'services'] : ['pickup', 'services', 'return'];
@@ -927,24 +1054,25 @@ function summary() {
   const subtotal = lines.reduce((n, l) => n + l.quantity * rate(l.item), 0);
   const fees = !svc || !lines.length ? [] : [
     ...(subtotal < fee('minimum_order_cents') ? [['Minimum order top-up', fee('minimum_order_cents') - subtotal]] : []),
-    ...(isRush(ret) ? [['Next-day rush', fee('rush_cents')]] : []), ['Pickup & delivery', fee('pickup_delivery_cents')],
-    ...(fee('service_cents') ? [['Service fee', fee('service_cents')]] : [])];
+    ...(isRush(ret) ? [['Next-day rush', fee('rush_cents')]] : []),
+    ...(pickup?.type === 'priority' ? [['Priority Window (pickup)', priorityFee()]] : []), ...(ret?.type === 'priority' ? [['Priority Window (return)', priorityFee()]] : []),
+    ['Pickup & delivery', fee('pickup_delivery_cents')], ...(fee('service_cents') ? [['Service fee', fee('service_cents')]] : [])];
   const estimate = subtotal + fees.reduce((n, [, c]) => n + c, 0);
   const update = draft.mode === 'update';
   const repriced = update && (draft.service_id !== draft.order.choices.service_id || JSON.stringify(lines) !== JSON.stringify(draft.order.choices.items));
   const ready = svc && lines.length && (!svc.care_options.length || draft.care) && pickup && ret && address;
   const body = [el('h3', {}, update ? 'Your changes' : 'Order summary'),
-    row('Service', svc?.name || 'Choose a service'), ...lines.map(l => row(l.quantity + ' × ' + svc.items.find(i => i.id === l.item).label, money(l.quantity * rate(l.item)))),
+    row('Service', svc?.name || 'Choose a service'), ...lines.map(l => row(l.quantity + ' × ' + itemById(l.item).label, money(l.quantity * rate(l.item)))),
     ...(update && !(draft.service_id !== draft.order.choices.service_id || JSON.stringify(lines) !== JSON.stringify(draft.order.choices.items)) ? [] : fees.map(([k, c]) => row(k, money(c)))),
     svc?.care_options.length ? row('Detergent', draft.care ? careLabel(draft.care) : 'Choose') : null,
     row('Pickup', pickup ? range(pickup) : 'Choose a window'), row('Return', ret ? range(ret) : 'Choose a window'), row('Address', address?.line1 || '—')];
   if (update && !repriced) body.push(el('div', {class: 'bf-total'}, el('span', {}, 'Accepted price kept'), el('span', {}, money(draft.order.price.total_cents))),
-    svc?.rush ? el('p', {class: 'bf-hint'}, 'A return earlier than ' + days(svc.turnaround_hours) + ' after pickup adds the next-day rush fee; a later one removes it. The quote shows the result.') : null);
+    el('p', {class: 'bf-hint'}, (svc?.rush ? 'A return before the standard ' + dayRange(svc) + ' adds the next-day rush fee; ' : '') + 'a 1-hour Priority Window adds ' + money(priorityFee()) + '. The quote shows the result.'));
   else body.push(el('div', {class: 'bf-total'}, el('span', {}, update ? 'New estimate' : 'Estimated total'), el('span', {}, money(estimate))));
   body.push(el('p', {class: 'bf-hint'}, 'Quotes are valid for ' + model.policy.quote_valid_minutes + ' minutes and do not hold windows; availability and prices are checked again when you confirm.'));
   body.push(el('button', {type: 'button', class: 'primary bf-cta', disabled: !ready, onclick: () => run(requestQuote)}, update ? 'Review changes' : 'Get itemized quote'));
   if (update) body.push(button('Back to order', () => { draft = null; go('orders'); }, {class: 'bf-cta'}));
-  body.push(el('ul', {class: 'bf-perks'}, el('li', {}, icon('calendar', 28), 'Reschedule or cancel free until 2 hours before pickup.'), el('li', {}, icon('receipt', 28), 'Simulated invoice after delivery; nothing is charged.')));
+  body.push(el('ul', {class: 'bf-perks'}, el('li', {}, icon('calendar', 28), 'Reschedule free until 2 hours before pickup; cancel free any time before pickup.'), el('li', {}, icon('receipt', 28), 'Simulated invoice after delivery; nothing is charged.')));
   return el('aside', {class: 'bf-card bf-summary', 'aria-label': 'Summary'}, ...body);
 }
 
@@ -970,7 +1098,7 @@ async function requestCancel() {
   const result = await write('quotes.create', {action: 'cancel', order_id: detail.order.id}, detail.version);
   pending = {quote: result.quote, version: result.version, draft: null};
   go('review', {keep: true});
-  status('Cancellation quote saved. Review the fee before confirming.');
+  status('Cancellation quote saved. Cancelling is free; review it before confirming.');
 }
 
 // ---------------------------------------------------------------- W2: review & confirm
@@ -986,26 +1114,26 @@ function review() {
     left.push(card(el('h3', {}, 'Cancel ' + orderName({id: t.order_id})), el('p', {class: 'bf-hint'}, 'Both reserved windows are released when you confirm.'),
       el('table', {class: 'bf-table'}, el('tbody', {}, el('tr', {}, el('td', {}, 'Accepted order total'), el('td', {class: 'r'}, money(t.accepted_total_cents))),
         el('tr', {}, el('td', {}, el('b', {}, 'Cancellation fee')), el('td', {class: 'r'}, el('b', {}, money(t.fee_cents)))))),
-      el('div', {class: 'bf-alert ' + (t.fee_cents ? 'warn' : 'ok')}, {before_cutoff: 'Free: you are cancelling before the ' + timeOf(t.cutoff_at) + ' pickup cutoff.',
-        after_cutoff: 'The pickup cutoff (' + when(t.cutoff_at) + ') has passed, so the late cancellation fee applies.',
-        provider_closed_pickup: 'Free: BrightFold closed your pickup window, so no fee applies even after the cutoff.'}[t.fee_basis]),
+      el('div', {class: 'bf-alert ok'}, 'Free: BrightFold does not charge for cancelling. You can cancel until we pick up your items; the earlier you tell us, the better.'),
       order ? el('p', {class: 'bf-hint'}, 'Releases: ' + t.releases.map(id => range(slotById(order.reservations.find(r => r.id === id).slot_id))).join(' and ')) : null));
   } else {
     const rows = [...t.price.lines, ...t.price.fees].map(l => el('tr', {'data-line': l.item}, el('td', {}, l.label), el('td', {class: 'r'}, String(l.quantity)), el('td', {class: 'r'}, money(l.unit_cents)), el('td', {class: 'r'}, money(l.amount_cents))));
     if (t.choices.care) rows.push(el('tr', {}, el('td', {}, careLabel(t.choices.care) + ' detergent'), el('td', {class: 'r'}, ''), el('td', {class: 'r'}, ''), el('td', {class: 'r'}, 'Included')));
+    const turnaround = t.service.turnaround_days.join('–') + ' day turnaround';
     left.push(card(el('h3', {}, quote.action === 'create' ? 'Your itemized quote' : 'Your changes to ' + orderName({id: t.order_id})),
-      el('p', {class: 'bf-hint'}, t.service.name + ' · ' + (t.rush ? 'next-day rush' : days(t.service.turnaround_hours) + ' turnaround') + ' · ' + (t.price_basis === 'accepted_price' ? 'accepted price kept'
-        : t.price_basis === 'accepted_rates' ? 'accepted rates kept; the rush fee follows the new return window' : t.price.pricebook_id === model.pricebook.id ? 'current rates, in effect since ' + sinceDate(model.pricebook.effective_at) : 'current rates')),
+      el('p', {class: 'bf-hint'}, t.service.name + ' · ' + (t.rush ? 'next-day rush' : turnaround) + ' · ' + (t.price_basis === 'accepted_price' ? 'accepted price kept'
+        : t.price_basis === 'accepted_rates' ? 'accepted rates kept; the window fees follow the new windows' : t.price.pricebook_id === model.pricebook.id ? 'current rates, in effect since ' + sinceDate(model.pricebook.effective_at) : 'current rates')),
       el('table', {class: 'bf-table'}, el('thead', {}, el('tr', {}, el('th', {}, 'Item'), el('th', {class: 'r'}, 'Qty'), el('th', {class: 'r'}, 'Unit'), el('th', {class: 'r'}, 'Amount'))), el('tbody', {}, ...rows)),
       el('div', {class: 'bf-total'}, el('span', {}, 'Total'), el('span', {}, money(t.price.total_cents))),
       quote.action === 'update' ? el('p', {class: 'bf-hint'}, 'Changing: ' + t.changes.map(c => ({service_id: 'service', items: 'items', care: 'detergent', pickup_slot_id: 'pickup window', return_slot_id: 'return window'}[c])).join(', ')) : null,
-      el('div', {class: 'bf-legs'}, el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Pickup'), el('div', {class: 'v'}, range(t.pickup)), el('div', {class: 'bf-hint'}, t.address.label + ' · ' + t.address.line1)),
+      el('div', {class: 'bf-legs'}, el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Pickup'), el('div', {class: 'v'}, range(t.pickup)), el('div', {class: 'bf-hint'}, windowKind(t.pickup) + ' · ' + t.address.label + ' · ' + t.address.line1)),
         el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Return delivery'), el('div', {class: 'v'}, range(t.return)),
-          el('div', {class: 'bf-hint'}, t.rush ? 'Next-day rush; standard return from ' + when(t.standard_return_at) : 'Earliest possible ' + when(t.earliest_return_at))))));
+          el('div', {class: 'bf-hint'}, windowKind(t.return) + ' · ' + (t.rush ? 'next-day rush; the standard ' + turnaround + ' returns from ' + shortDate(t.standard_return_at)
+            : 'returns from the evening of ' + shortDate(t.earliest_return_at)))))));
   }
   right.push(el('h3', {}, 'Before you confirm'), row('Quote saved', when(quote.created_at)), row('Valid until', when(quote.expires_at)),
     ...(quote.action === 'cancel' ? [] : quote.action === 'update' && detail?.order.status !== 'scheduled' ? [row('Cancellation', 'Not available after pickup')]
-      : [row('Free cancellation until', when(t.cancellation.free_until)), row('Late cancellation fee', money(t.cancellation.late_fee_cents))]),
+      : [row('Cancellation', 'Free until pickup'), row('Changes', 'Free until ' + when(t.pickup.cutoff_at))]),
     el('p', {class: 'bf-hint'}, 'Windows and prices are checked again when you confirm. If anything changed, you will be asked to review a new quote.'),
     el('button', {type: 'button', class: 'primary bf-cta', onclick: () => run(confirmQuote)}, confirmLabel),
     button(quote.action === 'cancel' ? 'Keep my order' : 'Edit choices', () => { const back = pending.draft; pending = null; if (back) { draft = back; go('build'); } else go('orders'); }, {class: 'bf-cta'}));
@@ -1032,13 +1160,13 @@ async function confirmQuote() {
   await refresh();
   go('orders', {keep: true});
   status({create: 'Booking confirmed', update: 'Changes confirmed', cancel: 'Order cancelled'}[quote.action] + ' · ' + orderName(result.order) +
-    (result.invoice ? ' · ' + (result.invoice.total_cents ? money(result.invoice.total_cents) + ' fee recorded' : 'no fee') : ''));
+    (result.invoice ? ' · no charge' : ''));
 }
 
 // ---------------------------------------------------------------- W3/W4: orders
 function orderCard(o) {
   const svc = svcById(o.service_id);
-  const items = o.items.map(i => i.quantity + ' × ' + svc.items.find(x => x.id === i.item).label.toLowerCase()).join(', ');
+  const items = o.items.map(i => i.quantity + ' × ' + itemById(i.item).label).join(', ');
   return el('button', {type: 'button', class: 'bf-order', 'aria-pressed': String(o.id === selected), 'data-order': o.id, onclick: () => run(() => openOrder(o.id))},
     icon(o.service_id === 'wash_fold' ? 'bag' : 'hanger', 36),
     el('span', {class: 'body'}, el('span', {class: 't'}, el('span', {}, svc.name), o.needs_rebooking.length ? pill('Rebook ' + o.needs_rebooking.join(' & '), 'bad') : pill(STEP_LABEL[o.status], statusTone(o.status))),
@@ -1090,7 +1218,7 @@ function orderDetail() {
   const leg = (name, key) => {
     const r = reservation(key);
     const s = slotById(r.slot_id);
-    return el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, name), el('div', {class: 'v'}, range(s)), pill(RES_LABEL[r.status], r.status === 'disrupted' ? 'bad' : r.status === 'fulfilled' ? 'ok' : 'info'),
+    return el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, name), el('div', {class: 'v'}, range(s)), el('div', {class: 'bf-hint'}, windowKind(s)), pill(RES_LABEL[r.status], r.status === 'disrupted' ? 'bad' : r.status === 'fulfilled' ? 'ok' : 'info'),
       key === 'return' && order.provider_earliest_return_at ? el('div', {class: 'bf-hint'}, 'Provider estimate: earliest ' + when(order.provider_earliest_return_at)) : null);
   };
   const blocks = [];
@@ -1107,7 +1235,7 @@ function orderDetail() {
   el('div', {class: 'bf-actions'},
     button('Change order', () => { draft = newDraft(order); go('build'); }, {disabled: !options.can_change}),
     button('Change return window', () => { draft = newDraft(order, 'return'); go('build'); }, {disabled: !options.changeable.includes('return_slot_id')}),
-    button(options.can_cancel ? 'Cancel order · ' + (options.cancellation_fee_cents ? money(options.cancellation_fee_cents) + ' fee' : 'free') : 'Cancel order', requestCancel, {disabled: !options.can_cancel}),
+    button(options.can_cancel ? 'Cancel order · free' : 'Cancel order', requestCancel, {disabled: !options.can_cancel}),
     button('Notices & invoice', () => go('activity'))),
   options.note ? el('p', {class: 'bf-hint'}, humanize(options.note)) : null));
   blocks.push(card(el('h3', {}, 'Windows on this order'), el('div', {class: 'bf-res'}, ...order.reservations.flatMap(r => [el('span', {}, r.leg === 'pickup' ? 'Pickup' : 'Return'),
@@ -1130,14 +1258,14 @@ function invoiceView() {
     const address = model.addresses.find(a => a.id === order.choices.address_id);
     blocks.push(el('article', {class: 'bf-invoice', 'aria-label': 'Simulated invoice'},
       el('header', {}, el('div', {}, el('div', {class: 'bf-brand'}, el('span', {class: 'bf-glyph', 'aria-hidden': 'true'}), el('span', {class: 'bf-word'}, el('b', {}, 'Bright'), 'Fold')),
-        el('p', {class: 'bf-hint'}, doc.kind === 'service' ? 'Simulated service invoice' : 'Cancellation fee record')), el('span', {class: 'bf-stamp'}, 'Simulated · not a payment')),
+        el('p', {class: 'bf-hint'}, doc.kind === 'service' ? 'Simulated service invoice' : 'Cancellation record · no charge')), el('span', {class: 'bf-stamp'}, 'Simulated · not a payment')),
       el('div', {class: 'bf-legs'}, el('div', {}, el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Billed to'), el('div', {class: 'v'}, model.account.name), el('div', {class: 'bf-hint'}, address?.line1 + ', ' + address?.city))),
         el('div', {class: 'bf-leg'}, el('div', {class: 'k'}, 'Order'), el('div', {class: 'v'}, orderName(order)), el('div', {class: 'bf-hint'}, 'Issued ' + when(doc.issued_at)))),
       el('table', {class: 'bf-table'}, el('thead', {}, el('tr', {}, el('th', {}, 'Description'), el('th', {class: 'r'}, 'Qty'), el('th', {class: 'r'}, 'Unit'), el('th', {class: 'r'}, 'Amount'))),
         el('tbody', {}, ...doc.lines.map(l => el('tr', {}, el('td', {}, l.label), el('td', {class: 'r'}, String(l.quantity)), el('td', {class: 'r'}, money(l.unit_cents)), el('td', {class: 'r'}, money(l.amount_cents)))))),
       el('div', {class: 'bf-total'}, el('span', {}, 'Total'), el('span', {}, money(doc.total_cents))),
       el('p', {class: 'bf-hint'}, doc.label + ' Based on ' + (doc.quote_ids.length === 1 ? 'the quote you accepted' : 'the ' + doc.quote_ids.length + ' quotes you accepted') + '.')));
-  } else blocks.push(card(el('h3', {}, orderName(order) + ' · ' + STEP_LABEL[order.status]), el('p', {class: 'bf-hint'}, 'The simulated invoice appears after delivery. A cancelled order shows its fee record here.')));
+  } else blocks.push(card(el('h3', {}, orderName(order) + ' · ' + STEP_LABEL[order.status]), el('p', {class: 'bf-hint'}, 'The simulated invoice appears after delivery. A cancelled order shows its $0.00 cancellation record here.')));
   blocks.push(card(el('h3', {}, 'Order history'), timeline(detail), button('Open order', () => go('orders'))));
   return el('div', {}, ...blocks);
 }
@@ -1145,7 +1273,7 @@ function invoiceView() {
 // Notices newest first, a page at a time, under day headings; each row names its order by
 // service and pickup day.
 function activity() {
-  const filters = [['all', 'All'], ['changes', 'Delays & closures'], ['billing', 'Invoices & fees']];
+  const filters = [['all', 'All'], ['changes', 'Delays & closures'], ['billing', 'Invoices & records']];
   const pick = {all: () => true, changes: n => n.type === 'delayed' || n.type === 'window_closed', billing: n => n.type === 'delivered' || n.type === 'cancelled'}[noticeFilter];
   const rows = [...model.notices].filter(pick).reverse();
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE.notices));
@@ -1161,19 +1289,160 @@ function activity() {
   return [pageHead('Notices & invoices', model.notices.length + ' notices for ' + model.account.name), el('div', {class: 'bf-split list'}, list, invoiceView())];
 }
 
+// ---------------------------------------------------------------- Log in, Sign up and Account
+// The website's own sign-in, as on the original: Log in and Sign up are separate pages, the pickup widget
+// leads to Sign up, and a page behind the Log in returns to where the person was going. The App checks
+// the credentials (brightfold.session.sign_in, brightfold.account.sign_up) and keeps the session.
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function field(name, label, {type = 'text', optional = false, autocomplete = 'off', options = null, hint = null} = {}) {
+  const attrs = {name, id: 'f-' + name, autocomplete, 'aria-invalid': authErrors[name] ? 'true' : false, 'aria-describedby': authErrors[name] ? 'e-' + name : false,
+    oninput: e => { authForm[name] = e.target.value; }, onchange: e => { authForm[name] = e.target.value; }};
+  const control = options
+    ? el('select', attrs, el('option', {value: ''}, 'Choose…'), ...options.map(o => el('option', {value: o, selected: authForm[name] === o ? 'selected' : false}, o)))
+    : el('input', {...attrs, type, value: type === 'password' ? false : authForm[name] ?? false});
+  return el('label', {class: 'bf-field', 'data-field': name, 'data-invalid': authErrors[name] ? '' : false}, el('span', {}, label, optional ? el('i', {}, ' (optional)') : null), control,
+    hint ? el('span', {class: 'bf-hint'}, hint) : null, authErrors[name] ? el('small', {id: 'e-' + name, role: 'alert'}, authErrors[name]) : null);
+}
+const otherAuth = (text, label, target) => el('p', {class: 'bf-auth-alt'}, text + ' ', el('button', {type: 'button', class: 'bf-link', 'data-auth-switch': target,
+  onclick: () => { authErrors = {}; authError = null; go(target); }}, label));
+
+function loginPage() {
+  const form = el('form', {novalidate: true, 'data-form': 'login', onsubmit: e => { e.preventDefault(); run(submitLogin); }},
+    authError ? el('div', {class: 'bf-alert bad', role: 'alert'}, authError) : null,
+    field('email', 'Email', {type: 'email', autocomplete: 'email'}), field('password', 'Password', {type: 'password', autocomplete: 'current-password'}),
+    el('button', {type: 'submit', class: 'primary bf-cta'}, 'Log in'));
+  return [el('section', {class: 'bf-auth-hero bf-auth', 'data-auth-page': 'login'}, photo('how', 1280, 900, 'bf-auth-bg'),
+    el('div', {class: 'bf-auth-in'}, el('h1', {}, 'Log in'),
+      el('p', {class: 'lead'}, authNext ? 'Log in to continue to ' + routeName(authNext) + '.' : 'Welcome back. Schedule a pickup, follow your orders and see your invoices.'),
+      el('div', {class: 'bf-auth-card'}, form, otherAuth('New to BrightFold?', 'Sign up', 'signup'),
+        el('p', {class: 'bf-demo'}, 'Simulated site: seeded customers log in with the demo password brightfold-demo (in the delivered evaluation data: lena.ortiz@example.com). No real account is used.'))))];
+}
+
+function signupPage() {
+  const cities = [...model.areas.map(a => a.city)].sort((a, b) => a.localeCompare(b));
+  const registered = model.session?.registered;
+  const form = el('form', {novalidate: true, 'data-form': 'signup', onsubmit: e => { e.preventDefault(); run(submitSignup); }},
+    authError ? el('div', {class: 'bf-alert bad', role: 'alert'}, authError, /Log in/.test(authError) ? el('div', {}, el('button', {type: 'button', 'data-auth-switch': 'login', onclick: () => { authError = null; go('login'); }}, 'Log in')) : null) : null,
+    el('div', {class: 'bf-row2'}, field('first_name', 'First name', {autocomplete: 'given-name'}), field('last_name', 'Last name', {autocomplete: 'family-name'})),
+    field('email', 'Email', {type: 'email', autocomplete: 'email'}),
+    field('password', 'Password', {type: 'password', autocomplete: 'new-password', hint: 'At least 8 characters.'}),
+    field('phone', 'Mobile phone', {type: 'tel', optional: true, autocomplete: 'tel'}),
+    field('line1', 'Pickup address', {autocomplete: 'street-address'}),
+    el('div', {class: 'bf-row3'}, field('city', 'City', {options: cities}), field('postal_code', 'ZIP code', {autocomplete: 'postal-code'})),
+    field('instructions', 'Notes for your driver', {optional: true}),
+    el('button', {type: 'submit', class: 'primary bf-cta'}, 'Create account'));
+  return [el('section', {class: 'bf-auth-split bf-auth', 'data-auth-page': 'signup'},
+    el('div', {class: 'bf-auth-form'}, el('h1', {}, 'Sign up'),
+      el('p', {class: 'bf-hint'}, 'Create your BrightFold account to schedule your first pickup. We serve ' + model.areas.length + ' cities in the ' + model.provider.service_area + '.'),
+      registered ? el('div', {class: 'bf-alert warn', 'data-registered': ''}, 'This BrightFold run\'s customer already has an account, so signing up again is refused: log in instead. (A run that starts with a new customer, fixtures/new-customer.json, signs up here.)') : null,
+      form, otherAuth('Already have an account?', 'Log in', 'login')),
+    el('div', {class: 'bf-auth-pic'}, photo('wash-fold', 640, 900, ''), el('p', {class: 'cap'}, 'Laundry and dry cleaning, picked up 8–10 PM and back in 3–4 days.')))];
+}
+
+function routeName(route) {
+  const head = parseRoute(route).view;
+  return {build: 'scheduling your pickup', review: 'your quote', orders: 'My orders', activity: 'Notices & invoices', account: 'your account'}[head] || 'BrightFold';
+}
+
+function checkForm(fields) {
+  const v = name => String(authForm[name] ?? '').trim();
+  const rules = {email: () => !v('email') ? 'Enter your email.' : !EMAIL.test(v('email')) ? 'Enter a valid email address.' : null,
+    password: () => !authForm.password ? 'Enter your password.' : view === 'signup' && authForm.password.length < 8 ? 'Choose a password of at least 8 characters.' : null,
+    first_name: () => v('first_name') ? null : 'Enter your first name.', last_name: () => v('last_name') ? null : 'Enter your last name.',
+    phone: () => !v('phone') || /^[0-9()+.\-\s]{7,20}$/.test(v('phone')) ? null : 'Enter a valid phone number, or leave it empty.',
+    line1: () => v('line1') ? null : 'Enter the street address for pickups.', city: () => v('city') ? null : 'Choose your city.',
+    postal_code: () => /^\d{5}$/.test(v('postal_code')) ? null : 'Enter a 5-digit ZIP code.', instructions: () => null};
+  authErrors = Object.fromEntries(fields.map(f => [f, rules[f]()]).filter(([, message]) => message));
+  return !Object.keys(authErrors).length;
+}
+
+// Log in and Sign up change only the website session, so they use the version current at the moment of
+// sending: another session's booking in between is no reason to refuse them.
+async function freshVersion() {
+  return (await call('session.get')).version;
+}
+async function authWrite(name, args) {
+  try {
+    await write(name, args, await freshVersion());
+    return true;
+  } catch (error) {
+    if (error.code !== 'invalid_operation' && error.code !== 'invalid_arguments') throw error;
+    authError = humanize(error.message);
+    render();
+    return false;
+  }
+}
+
+async function submitLogin() {
+  authError = null;
+  if (!checkForm(['email', 'password'])) { render(); return; }
+  if (await authWrite('session.sign_in', {email: String(authForm.email).trim(), password: authForm.password})) await afterAuth('Welcome back. You are logged in.');
+}
+
+async function submitSignup() {
+  authError = null;
+  if (!checkForm(['first_name', 'last_name', 'email', 'password', 'phone', 'line1', 'city', 'postal_code'])) { render(); return; }
+  const v = name => String(authForm[name] ?? '').trim();
+  const args = {first_name: v('first_name'), last_name: v('last_name'), email: v('email'), password: authForm.password,
+    address: {line1: v('line1'), city: v('city'), postal_code: v('postal_code'), ...(v('instructions') ? {instructions: v('instructions')} : {})}, ...(v('phone') ? {phone: v('phone')} : {})};
+  if (await authWrite('account.sign_up', args)) await afterAuth('Welcome to BrightFold. Your account is ready.');
+}
+
+// Back to where the person was going: the scheduler (with the service chosen on the widget), the page
+// they opened, or Home.
+async function afterAuth(message) {
+  const next = authNext;
+  authNext = null; authForm = {}; authErrors = {}; authError = null;
+  await refresh();
+  if (next && next.startsWith('#/schedule')) {
+    const slug = new URLSearchParams(next.split('?')[1] || '').get('service');
+    startSchedule(Object.keys(SLUG).find(k => SLUG[k] === slug) || null);
+  } else if (next && next !== '#/') {
+    history.pushState(null, '', location.pathname + next);
+    await applyRoute();
+  } else go('home');
+  status(message);
+}
+
+async function logOut() {
+  await write('session.sign_out', {}, await freshVersion());
+  pending = null; draft = null; detail = null; selected = null;
+  view = 'home';
+  await refresh();
+  go('home');
+  status('You are logged out.');
+}
+
+function accountPage() {
+  const a = model.account;
+  const pref = model.preference;
+  return [pageHead('Your account', a.name + (a.registered_at ? ' · customer since ' + sinceDate(a.registered_at) : '')),
+    el('div', {class: 'bf-split'}, el('div', {},
+      card(el('h3', {}, 'Profile'), el('dl', {class: 'bf-profile'}, el('dt', {}, 'Name'), el('dd', {}, a.name), el('dt', {}, 'Email'), el('dd', {}, a.email || '—'),
+        el('dt', {}, 'Mobile phone'), el('dd', {}, a.phone || '—'), el('dt', {}, 'Detergent'), el('dd', {}, pref.status === 'saved' ? careLabel(pref.detergent) + ' (saved preference)' : 'No saved preference'))),
+      card(el('h3', {}, 'Pickup addresses'), ...model.addresses.map(ad => el('div', {class: 'bf-addr-card', 'data-address-card': ad.id}, el('b', {}, ad.label), el('div', {}, ad.line1 + ', ' + ad.city + ' ' + ad.postal_code),
+        ad.instructions ? el('div', {class: 'bf-hint'}, 'Driver note: ' + ad.instructions) : null)),
+      model.addresses.length ? null : el('p', {class: 'bf-hint'}, 'No saved address yet.'))),
+    el('aside', {class: 'bf-card bf-summary', 'aria-label': 'Account'}, el('h3', {}, 'Your BrightFold'),
+      row('Orders', String(model.orders.length)), row('Open orders', String(model.orders.filter(o => !['delivered', 'cancelled'].includes(o.status)).length)), row('Notices', String(model.notices.length)),
+      button('My orders', () => go('orders'), {class: 'bf-cta'}), button('Notices & invoices', () => go('activity'), {class: 'bf-cta'}),
+      el('button', {type: 'button', class: 'primary bf-cta', 'data-logout': 'account', onclick: () => run(logOut)}, 'Log out')))];
+}
+
 // ---------------------------------------------------------------- footer
 function footer() {
   const col = (title, ...links) => el('div', {}, el('h4', {}, title), ...links.map(([label, fn]) => el('button', {type: 'button', onclick: () => run(fn)}, label)));
   return el('div', {class: 'bf-foot-in bf-wrap'},
     el('div', {class: 'bf-foot-brand'}, el('div', {class: 'bf-brand'}, el('span', {class: 'bf-glyph', 'aria-hidden': 'true'}), el('span', {class: 'bf-word'}, el('b', {}, 'Bright'), 'Fold')),
-      el('p', {}, model.provider.name + ' serves ' + model.areas.length + ' cities in the ' + model.provider.service_area + ', from ' + model.areas[0].city + ' to ' + model.areas.at(-1).city + '. Pickup and return in two-hour windows.')),
+      el('p', {}, model.provider.name + ' serves ' + model.areas.length + ' cities in the ' + model.provider.service_area + ', from ' + model.areas[0].city + ' to ' + model.areas.at(-1).city + '. Pickup and delivery 8–10 PM, seven nights a week.')),
     col('Services', ['Wash & Fold', async () => { tab = 'wash_fold'; go('services'); }], ['Dry Cleaning', async () => { tab = 'dry_clean'; go('services'); }]),
-    col('Your account', ['Schedule a pickup', async () => startSchedule(null)], ['My orders', async () => go('orders')], ['Notices & invoices', async () => go('activity')]),
+    model.signedIn ? col('Your account', ['Schedule a pickup', async () => startSchedule(null)], ['My orders', async () => go('orders')], ['Notices & invoices', async () => go('activity')], ['Account', async () => go('account')])
+      : col('Your account', ['Log in', async () => { authNext = null; go('login'); }], ['Sign up', async () => { authNext = null; go('signup'); }], ['Schedule a pickup', async () => startSchedule(null)]),
     col('About this site', ['How BrightFold works', async () => go('home')]),
     credits.length ? el('details', {class: 'bf-credits'}, el('summary', {}, 'Photo credits'), el('ul', {}, ...credits.map(c => el('li', {},
       el('a', {href: c.page, target: '_blank', rel: 'noopener noreferrer'}, c.title), ' · ' + c.author + ' · ',
       el('a', {href: c.license_url, target: '_blank', rel: 'noopener noreferrer'}, c.license), ' · ' + c.changes)))) : null,
-    el('p', {class: 'fine'}, 'BrightFold is a fictional laundry service in a synthetic PALE environment. Times are simulated (' + model.provider.time_zone + '). Invoices and fees are simulated records, not payments. Prices, fees, turnaround times and cities served follow public prices of a real Bay Area laundry service. Photographs are from Wikimedia Commons under the licences listed in Photo credits; the BrightFold label was added to the bag photographs.'));
+    el('p', {class: 'fine'}, 'BrightFold is a fictional laundry service in a synthetic PALE environment. Times are simulated (' + model.provider.time_zone + '). Invoices and cancellation records are simulated, not payments; sign-in uses demo accounts. Prices, item names, fees, turnaround times, windows and cities served follow the public pages of Rinse (rinse.com), San Francisco Bay Area. Photographs are from Wikimedia Commons under the licences listed in Photo credits; the BrightFold label was added to the bag photographs.'));
 }
 
 // ---------------------------------------------------------------- photographs

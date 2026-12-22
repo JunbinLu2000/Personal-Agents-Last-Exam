@@ -15,6 +15,7 @@
     "test:mcp": "node tests/mcp.cjs",
     "test:browser": "node tests/browser.cjs",
     "capture:reference": "node tests/reference.cjs",
-    "test:layout": "node tests/layout.cjs"
+    "test:layout": "node tests/layout.cjs",
+    "ingest:captures": "node tests/ingest-captures.cjs"
   }
 }

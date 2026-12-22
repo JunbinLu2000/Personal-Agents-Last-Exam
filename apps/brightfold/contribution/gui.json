@@ -47,6 +47,21 @@
       "route_id": "notices",
       "path": "/#/notices",
       "asset_bindings": []
+    },
+    {
+      "route_id": "login",
+      "path": "/#/login",
+      "asset_bindings": []
+    },
+    {
+      "route_id": "signup",
+      "path": "/#/signup",
+      "asset_bindings": []
+    },
+    {
+      "route_id": "account",
+      "path": "/#/account",
+      "asset_bindings": []
     }
   ],
   "content_policy": {

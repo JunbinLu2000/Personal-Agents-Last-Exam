@@ -14,7 +14,7 @@
 //                     scores them against the reference facts, pictures, capture log and probe already in
 //                     evidence/layout/, so rinse.com is not loaded again; run.json keeps both dates.
 //
-// It starts the App on the public Web Host in a fresh sandbox run (default fixture and clock),
+// It starts the App on the public Web Host in a fresh sandbox run (default seed data/evaluation.json and its clock, signed out),
 // measures each candidate page and each live reference page at the evidence viewport, retries a
 // reference page that fails (keeping every attempt in capture-log.json), probes the sign-in wall
 // behind the N/A pairs, scores the pairs and writes everything to evidence/layout/. The facts files
@@ -48,11 +48,21 @@ if (!['live', 'recorded'].includes(referenceMode)) throw new Error('LAYOUT_REFER
 // One pair per page the reference product shows without an account. Names match on both sides.
 const PAIRS = [
   {name: 'W1-home', workflow: 'W1 start: services, prices and the pickup entry point', reference: 'https://www.rinse.com/', candidate: '#/',
-    state: 'Signed-in customer home: header, hero with the pickup widget (next open window, saved address), promise strip, How it works'},
+    state: 'Public home, signed out: header with Log in and Sign up, hero with the pickup widget (next open window, "Add address"), promise strip, How it works'},
   {name: 'W1-wash-fold', workflow: 'W1 service comparison: Wash & Fold', reference: 'https://www.rinse.com/services-pricing/wash-and-fold/', candidate: '#/services/wash-fold',
-    state: 'Services & Pricing, Wash & Fold tab: hero, per-bag price cards by detergent, questions, How it works'},
+    state: 'Services & Pricing, Wash & Fold tab: hero, per-bag price cards, questions, How it works'},
   {name: 'W1-dry-cleaning', workflow: 'W1 service comparison: Dry Cleaning', reference: 'https://www.rinse.com/services-pricing/dry-cleaning/', candidate: '#/services/dry-cleaning',
-    state: 'Services & Pricing, Dry Cleaning tab: hero, How it works, per-garment price cards, fees'}
+    state: 'Services & Pricing, Dry Cleaning tab: hero, How it works, the price list in cards under its headings (Tops, Bottoms, Full body, Household, Accessories), fees'}
+];
+// Rinse's Log in and Sign up pages are public too, but no picture of them was kept: the sign-in probe of the last live
+// run recorded their layout facts (probe.json). The skill cannot score those facts (they hold no content column, card
+// grid or list), so these pages are measured on the BrightFold side and set beside the recorded facts, unscored
+// (auth-facts.json), without loading rinse.com.
+const PROBE_PAIRS = [
+  {name: 'AUTH-login', workflow: 'Log in (its own page, as on Rinse)', reference: 'https://www.rinse.com/login/', probe: 'login', candidate: '#/login',
+    state: 'Log in, signed out: one column over a dark photograph, large white heading, the form on a card'},
+  {name: 'AUTH-signup', workflow: 'Sign up (where the pickup widget leads)', reference: 'https://www.rinse.com/customers/signup/', probe: 'signup-wall', candidate: '#/signup',
+    state: 'Sign up, signed out: the form beside a full-height photograph, two equal columns'}
 ];
 // States the reference product shows only behind an account: not measured on either side.
 const NOT_APPLICABLE = [
@@ -60,7 +70,7 @@ const NOT_APPLICABLE = [
   {name: 'W2-review-confirm', workflow: 'W2 review the stored quote and confirm pickup and return', candidate: '#/review'},
   {name: 'W3-change-cancel', workflow: 'W3 change or cancel an upcoming order', candidate: '#/orders/<id>'},
   {name: 'W4-track-invoice', workflow: 'W4 progress, delay or closure rebooking and the invoice', candidate: '#/orders/<id>, #/notices/<id>'}
-].map(p => ({...p, reason: 'Rinse shows this state only inside a customer account: the public "Pickup / Where" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). The approved proposal excludes creating production accounts, so no live page or MHTML of a real session exists for it.'}));
+].map(p => ({...p, reason: 'Rinse shows this state only inside a customer account: the public "Pickup / Where" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery\'s permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it.'}));
 const PROBES = [['signup-wall', 'https://www.rinse.com/customers/start/'], ['login', 'https://www.rinse.com/login/']];
 
 // Asynchronous on purpose: the Host runs in this process and must keep serving while Python measures.
@@ -117,9 +127,13 @@ async function main() {
     await Promise.all([infra.close(), agent.close()]);
 
     // Candidate: the App pages in one Host session (--first opens the access link).
-    const cand = await facts(path.join(work, 'candidate.json'), PAIRS.map(p => [p.name, host.url + '/' + p.candidate]), {first: host.accessUrl, shots: path.join(work, 'shots-app')});
-    for (const p of PAIRS) {
-      const f = cand.data[p.name];
+    const cand = await facts(path.join(work, 'candidate.json'), [...PAIRS, ...PROBE_PAIRS].map(p => [p.name, host.url + '/' + p.candidate]), {first: host.accessUrl, shots: path.join(work, 'shots-app')});
+    // The Log in and Sign up pages go to auth-facts.json, not to the scored candidate file.
+    const authCandidate = Object.fromEntries(PROBE_PAIRS.map(p => [p.name, cand.data[p.name]]));
+    for (const p of PROBE_PAIRS) delete cand.data[p.name];
+    fs.writeFileSync(path.join(work, 'candidate.json'), JSON.stringify(cand.data, null, 1));
+    for (const p of [...PAIRS, ...PROBE_PAIRS]) {
+      const f = cand.data[p.name] || authCandidate[p.name];
       if (f.measurement_error) throw new Error('candidate ' + p.name + ' not measured: ' + f.measurement_error);
       if (!/BrightFold/.test(titleOf(cand.log, p.name) || '')) throw new Error('candidate ' + p.name + ' is not the BrightFold page');
     }
@@ -194,6 +208,14 @@ async function main() {
       log.reference_source = {mode: 'live', measured_at: referenceMeasuredAt};
     }
 
+    // Log in and Sign up: the BrightFold page's facts beside the probe's recorded facts of Rinse's page (unscored).
+    const probeFacts = JSON.parse(fs.readFileSync(path.join(work, 'probe.json'), 'utf8'));
+    const pick = f => f && {columns: f.columns, top_h: f.top?.h, side_w: f.side?.w, pictures: f.pictures, type: f.type, palette: f.palette, scroll_h: f.scroll_h};
+    const authFacts = {schema: 'brightfold.auth-layout-facts.v1', note: 'Not scored by gui-layout-compare: Rinse\'s facts are the sign-in probe\'s (probe.json, measured at ' + referenceMeasuredAt +
+      '; no picture was kept and they hold no content column, card grid or list). The BrightFold pages are measured now, signed out, at the same viewport.',
+      pairs: PROBE_PAIRS.map(p => ({name: p.name, workflow: p.workflow, reference: p.reference, candidate: p.candidate, state: p.state,
+        rinse: pick(probeFacts[p.probe]), brightfold: pick(authCandidate[p.name]), brightfold_shot: authCandidate[p.name].shot ? 'report/shots/auth-' + p.name + path.extname(authCandidate[p.name].shot) : null}))};
+
     // Score and write the report page beside the facts.
     const title = 'BrightFold and Rinse (public pages)';
     const text = await py([path.join(scripts, 'layout_compare.py'), path.join(work, 'reference.json'), path.join(work, 'candidate.json'), '--title', title, '--report', path.join(work, 'report')], 'compare');
@@ -202,7 +224,7 @@ async function main() {
     const result = JSON.parse(json.stdout);
 
     // Publish: facts, comparison text, report (with its copies of the pictures), logs and metadata.
-    for (const f of ['reference.json', 'candidate.json', 'probe.json', 'layout-compare.txt', 'layout-compare.json', 'capture-log.json', 'run.json']) fs.rmSync(path.join(out, f), {force: true});
+    for (const f of ['reference.json', 'candidate.json', 'probe.json', 'auth-facts.json', 'layout-compare.txt', 'layout-compare.json', 'capture-log.json', 'run.json']) fs.rmSync(path.join(out, f), {force: true});
     fs.rmSync(path.join(out, 'report'), {recursive: true, force: true});
     fs.cpSync(path.join(work, 'report'), path.join(out, 'report'), {recursive: true});
     // layout_report.py names each copy shots/<side>-sha256(NAME + NUL + original path); point the facts at it.
@@ -217,6 +239,8 @@ async function main() {
     };
     publish('reference.json', 'ref');
     publish('candidate.json', 'app');
+    for (const p of authFacts.pairs) if (p.brightfold_shot) fs.copyFileSync(path.join(work, authCandidate[p.name].shot), path.join(out, p.brightfold_shot));
+    fs.writeFileSync(path.join(out, 'auth-facts.json'), JSON.stringify(authFacts, null, 1) + '\n');
     fs.writeFileSync(path.join(out, 'probe.json'), JSON.stringify(JSON.parse(fs.readFileSync(path.join(work, 'probe.json'), 'utf8')), null, 1) + '\n');
     // Python on Windows prints CRLF; keep the committed text LF like the rest of the package.
     fs.writeFileSync(path.join(out, 'layout-compare.txt'), text.stdout.replace(/\r\n/g, '\n'));
@@ -246,14 +270,15 @@ async function main() {
         revision: revision.commit || 'uncommitted working copy', revision_state: revision.state, revision_note: revision.note,
         gui_sha256: {'gui/index.html': sha(path.join(appRoot, 'gui/index.html')), 'gui/src/app.js': sha(path.join(appRoot, 'gui/src/app.js'))}},
       host: {file: 'runtime/web/server.cjs', runtime_version: require(path.join(runtime, 'package.json')).version, profile: 'sandbox', run, account: account.id,
-        seed: 'fixtures/minimal.json (default)', virtual_now: account.virtual_now, core_version: account.version},
+        seed: 'data/evaluation.json (default seed, signed out)', virtual_now: account.virtual_now, core_version: account.version},
       tool: {skill: 'pale-env:gui-layout-compare', scripts: path.relative(repo, scripts).split(path.sep).join('/'), source: process.env.LAYOUT_SKILL_SOURCE || 'skills/env/skills/gui-layout-compare in this checkout', skill_sha256: Object.fromEntries(['layout_facts.py', 'layout_compare.py', 'layout_report.py'].map(f => [f, sha(path.join(scripts, f))])),
         python: pythonVersion, playwright_python: playwrightPy, browser: (browser === 'chrome' ? 'Google Chrome ' : 'Chromium ') + browserVersion, headless: true, viewport, device_scale_factor: 1, settle_ms: settleMs},
       pairs: PAIRS.map(p => ({...p, candidate_url: 'http://127.0.0.1:<port>/' + p.candidate, score: result.pages[p.name].score, reference_final_url: ref.data[p.name].url})),
+      unscored_facts: PROBE_PAIRS.map(p => ({name: p.name, candidate: p.candidate, reference: p.reference, file: 'auth-facts.json'})),
       not_applicable: NOT_APPLICABLE,
       result: {average: result.average, status: result.status, pass: result.pass, complete: result.complete, pass_mark: result.pass_mark, ceiling: result.ceiling},
       commands: {
-        candidate: 'python layout_facts.py candidate.json --width 1280 --height 900 --browser ' + browser + ' --settle-ms ' + settleMs + ' --shots shots-app --first "http://127.0.0.1:<port>/#access=<token printed by the Host>" ' + PAIRS.map(p => p.name + '="http://127.0.0.1:<port>/' + p.candidate + '"').join(' '),
+        candidate: 'python layout_facts.py candidate.json --width 1280 --height 900 --browser ' + browser + ' --settle-ms ' + settleMs + ' --shots shots-app --first "http://127.0.0.1:<port>/#access=<token printed by the Host>" ' + [...PAIRS, ...PROBE_PAIRS].map(p => p.name + '="http://127.0.0.1:<port>/' + p.candidate + '"').join(' '),
         reference: (referenceMode === 'recorded' ? '(not run in this measurement: LAYOUT_REFERENCE=recorded reused the facts measured at ' + referenceMeasuredAt + ' with) ' : '') +
           'python layout_facts.py reference.json --width 1280 --height 900 --browser ' + browser + ' --settle-ms ' + settleMs + ' --shots shots-ref ' + PAIRS.map(p => p.name + '=' + p.reference).join(' '),
         compare: 'python layout_compare.py reference.json candidate.json --title "' + title + '" --report report > layout-compare.txt'

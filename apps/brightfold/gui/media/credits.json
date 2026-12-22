@@ -188,5 +188,25 @@
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Clothes_hangers_on_railing_(Unsplash).jpg",
   "changes": "cropped and resized to 696x192"
+ },
+ {
+  "file": "media/photos/band-household.jpg",
+  "alt": "Stacks of folded towels",
+  "title": "HSY- Folded Towels.jpg",
+  "author": "HanSangYoon",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HSY-_Folded_Towels.jpg",
+  "changes": "cropped and resized to 696x192; this adaptation is shared under CC BY-SA 4.0"
+ },
+ {
+  "file": "media/photos/band-accessories.jpg",
+  "alt": "Neckties and bow ties laid out on shirts",
+  "title": "Johannes Meiner 10 Krawatten.jpg",
+  "author": "Johannes Meiner",
+  "license": "Public domain",
+  "license_url": "https://commons.wikimedia.org/wiki/File:Johannes_Meiner_10_Krawatten.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Meiner_10_Krawatten.jpg",
+  "changes": "cropped and resized to 696x192"
  }
 ]
