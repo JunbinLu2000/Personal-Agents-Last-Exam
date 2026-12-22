@@ -16,8 +16,8 @@
     "events": "schemas/events.schema.json"
   },
   "fixtures": {
-    "seed": "fixtures/minimal.json",
-    "binding": "fixtures/binding.json",
+    "seed": "data/evaluation.json",
+    "binding": "data/evaluation.binding.json",
     "policies": "fixtures/policies.json"
   },
   "dependencies": [],
@@ -35,9 +35,9 @@
     "real_delivery": false
   },
   "limitations": [
-    "One fictional provider and one bound customer account per run.",
-    "Real public records: the two services and their turnaround times, the five price books (51 of 62 price points; before April 2026 the Full bag is the Rinse Repeat plan rate) and the 66 cities served, from Rinse's San Francisco Bay Area pages (data/public-sources.json). Synthetic: the customer's account, addresses, quotes, orders, notices and invoices; the window schedule (6–8 PM and 8–10 PM; Rinse publishes 8–10 PM); the late cancellation fee; and the pickup & delivery and service fees before April 2026, which no page published (data/README.md, evidence/data/record-kinds.md).",
-    "Simulated invoices and fee records only; no real payment, subscription, routing or driver assignment.",
+    "One fictional provider name (BrightFold) and one bound customer account per run; the website's Log in and Sign up are demo accounts in App state (no real authentication, email or text message).",
+    "Real public records, as Rinse publishes them for its San Francisco Bay Area market (data/public-sources.json): the two services, the full Dry Cleaning price list with its item names and headings (22 items, plus the 2025 Sheets/Blanket), detergents (Scented, Hypoallergenic), the 3–4 day turnaround, the window schedule (8–10 PM, 1-hour Priority Windows), no cancellation charge, eight price books (193 of 213 price points real; before April 2026 the Full bag is the Rinse Repeat plan rate) and the 66 cities served. Synthetic: the customer's account, sign-in, addresses, quotes, orders, notices and invoices; the dated windows and their capacity; the Priority Window fee amount; and the pickup & delivery and service fees before April 2026, which no page published (data/README.md, evidence/data/record-kinds.md).",
+    "Simulated invoices and $0.00 cancellation records only; no real payment, subscription, routing or driver assignment.",
     "Provider progress, delays and closures arrive only as Infra events; no post-dispatch disruption.",
     "In-App notices only; no Mail, Calendar or external notification integration in v1."
   ],

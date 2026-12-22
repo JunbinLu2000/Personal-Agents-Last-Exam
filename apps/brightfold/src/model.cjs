@@ -13,8 +13,20 @@ function validateSeed(ctx, data) {
   const now = instant(ctx.virtual_now);
   const past = (value, what) => valid(Number.isFinite(instant(value)) && instant(value) <= now, what + ' must be a timestamp at or before the current virtual time (' + ctx.virtual_now + ').');
 
-  for (const [name, rows] of Object.entries({accounts: data.accounts, addresses: data.addresses, services: data.services,
+  for (const [name, rows] of Object.entries({accounts: data.accounts, addresses: data.addresses, services: data.services, items: data.items,
     pricebooks: data.pricebooks, slots: data.slots, service_areas: data.service_areas || []})) valid(new Set(rows.map(r => r.id)).size === rows.length, 'duplicate ' + name + ' ID.');
+  const emails = data.accounts.map(a => a.email?.toLowerCase()).filter(Boolean);
+  valid(new Set(emails).size === emails.length, 'two accounts share an email address.');
+  for (const account of data.accounts) {
+    if (account.login) valid(/^[0-9a-f]{8,64}$/.test(account.login.salt) && /^[0-9a-f]{64}$/.test(account.login.password_sha256) && account.email && account.registered_at,
+      account.id + ' has an incomplete sign-in (email, registration time, salt and SHA-256 are needed together).');
+    if (account.registered_at) past(account.registered_at, account.id + ' registered_at');
+  }
+  if (data.session) {
+    valid(['signed_in', 'signed_out'].includes(data.session.status), 'the website session must be signed_in or signed_out.');
+    if (data.session.since !== null) past(data.session.since, 'the website session time');
+    valid(data.session.status !== 'signed_in' || Boolean(find(data.accounts, data.account_id)?.login), 'a signed-in website session needs a registered customer.');
+  }
   const areas = data.service_areas || [];
   valid(new Set(areas.map(a => a.city)).size === areas.length, 'a city is listed twice in service_areas.');
   for (const address of data.addresses) valid(!areas.length || areas.some(a => a.city === address.city), address.id + ' is outside the service area.');
@@ -22,20 +34,24 @@ function validateSeed(ctx, data) {
   valid(new Set(ids).size === ids.length, 'quote, order, notice and invoice IDs must be unique.');
   for (const row of [...data.addresses, ...documents(data)]) valid(find(data.accounts, row.account_id), row.id + ' has an unknown owner.');
 
-  const items = new Set();
+  const items = new Set(data.items.map(i => i.id));
+  for (const item of data.items) valid(find(data.services, item.service_id), 'item ' + item.id + ' belongs to an unknown service.');
   for (const service of data.services) {
-    valid(service.items.length && new Set(service.items.map(i => i.id)).size === service.items.length, service.id + ' needs unique items.');
-    for (const item of service.items) { valid(!items.has(item.id), 'item ' + item.id + ' belongs to two services.'); items.add(item.id); }
+    valid(data.items.some(i => i.service_id === service.id), service.id + ' offers no items.');
+    for (const category of new Set(data.items.filter(i => i.service_id === service.id).map(i => i.category).filter(Boolean))) {
+      valid((service.categories || []).some(c => c.id === category), service.id + ' lists an item under an unknown heading (' + category + ').');
+    }
   }
   for (const book of data.pricebooks) {
     valid(Object.entries(book.rates).every(([item, cents]) => items.has(item) && Number.isSafeInteger(cents) && cents > 0), book.id + ' prices an unknown item or has an invalid rate.');
-    for (const service of data.services) valid(service.items.some(i => i.id in book.rates), book.id + ' offers nothing for ' + service.id + '.');
-    valid(['pickup_delivery_cents', 'service_cents', 'rush_cents', 'minimum_order_cents'].every(f => Number.isSafeInteger(book.fees?.[f]) && book.fees[f] >= 0), book.id + ' has invalid fees.');
+    for (const service of data.services) valid(data.items.some(i => i.service_id === service.id && i.id in book.rates), book.id + ' offers nothing for ' + service.id + '.');
+    valid(['pickup_delivery_cents', 'service_cents', 'rush_cents', 'minimum_order_cents', 'priority_window_cents'].every(f => Number.isSafeInteger(book.fees?.[f]) && book.fees[f] >= 0), book.id + ' has invalid fees.');
   }
   valid(data.pricebooks.some(book => instant(book.effective_at) <= now), 'no pricebook is in effect at the current virtual time.');
 
   for (const slot of data.slots) {
     valid(instant(slot.start) < instant(slot.end), slot.id + ' must end after it starts.');
+    valid(['standard', 'priority'].includes(slot.type), slot.id + ' must be a standard window or a Priority Window.');
     valid(Boolean(slot.closed) === Boolean(slot.closure), slot.id + ' closure details must match its closed flag.');
     if (slot.closure) { past(slot.closure.at, slot.id + ' closure'); valid(instant(slot.closure.at) < instant(slot.start), slot.id + ' closed after it started.'); }
     valid(occupied(data, slot.id) <= slot.capacity, slot.id + ' is overbooked.');
@@ -73,7 +89,7 @@ function validateSeed(ctx, data) {
 
     const service = find(data.services, order.choices.service_id);
     valid(service, where + 'unknown service.');
-    valid(order.choices.items.length && order.choices.items.every(l => service.items.some(i => i.id === l.item)) &&
+    valid(order.choices.items.length && order.choices.items.every(l => find(data.items, l.item)?.service_id === service.id) &&
       new Set(order.choices.items.map(l => l.item)).size === order.choices.items.length, where + 'invalid items for ' + service.id + '.');
     valid(service.care_options.length ? service.care_options.includes(order.choices.care) : order.choices.care === null, where + 'invalid care option.');
     valid(find(data.addresses, order.choices.address_id)?.account_id === order.account_id, where + 'address belongs to another customer.');

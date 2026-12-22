@@ -1,14 +1,83 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const {isDeepStrictEqual} = require('node:util');
 const {instant, iso, moment} = require('./time.cjs');
 const {QUOTE_TTL, PICKUP_CUTOFF, rule, find, boundAccount, owned, nextId, remaining, activeReservation, pricebookAt,
-  windowStatus, needsRebooking, pickupCutoff} = require('./domain.cjs');
+  windowStatus, needsRebooking, pickupCutoff, servedCity} = require('./domain.cjs');
 const {termsFor, orderOptions} = require('./terms.cjs');
 const {record} = require('./notices.cjs');
 
 const POLICY = {quote_valid_minutes: QUOTE_TTL / 60000, pickup_cutoff_hours: PICKUP_CUTOFF / 3600000,
-  quote_holds_capacity: false, window_interval: 'start inclusive, end exclusive'};
+  quote_holds_capacity: false, window_interval: 'start inclusive, end exclusive', cancellation_fee_cents: 0, cancellation_available_until: 'pickup'};
+
+// ---------------------------------------------------------------- website sign-in
+// The website's own session, like the original site's Log in and Sign up: one browser session per run, kept in
+// the App's state so a reload, another tab and the MCP tools see the same thing, and reset restores the seed's.
+// It only gates the website's pages. Which customer a run acts for is decided by the PALE binding, never by
+// this session, so the Agent's business tools need no web sign-in. Passwords are demo credentials, stored as
+// a salted SHA-256 and never returned by any read.
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const clean = value => (typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '');
+const passwordHash = (salt, password) => crypto.createHash('sha256').update(salt + ':' + password).digest('hex');
+const masked = email => email.replace(/^(.)[^@]*(@.*)$/, '$1•••$2');
+
+function publicAccount(account) {
+  return {id: account.id, name: account.name, email: account.email ?? null, phone: account.phone ?? null, preferred_detergent: account.preferred_detergent,
+    registered_at: account.registered_at ?? null, registered: Boolean(account.login)};
+}
+
+function sessionView(data, account) {
+  const session = data.session || {status: 'signed_out', since: null};
+  return {session: {status: session.status, since: session.since}, registered: Boolean(account.login),
+    customer: session.status === 'signed_in' ? {name: account.name, email: account.email} : null};
+}
+
+function signIn(ctx, data, account, args) {
+  const email = clean(args.email).toLowerCase();
+  const password = typeof args.password === 'string' ? args.password : '';
+  rule(email && password, 'Enter your email and password.');
+  rule(account.login && account.email?.toLowerCase() === email && passwordHash(account.login.salt, password) === account.login.password_sha256,
+    'That email and password do not match a BrightFold account. Check them and try again, or sign up.');
+  data.session = {status: 'signed_in', since: ctx.virtual_now};
+  return sessionView(data, account);
+}
+
+function signOut(ctx, data, account) {
+  if (data.session?.status === 'signed_in') data.session = {status: 'signed_out', since: ctx.virtual_now};
+  else data.session = data.session || {status: 'signed_out', since: null};
+  return sessionView(data, account);
+}
+
+// Sign-up registers the run's customer: it gives the account its name, email, phone and password and saves the
+// first pickup address, which must be in a city BrightFold serves. A run whose customer already has an account
+// asks them to log in instead (one customer account per run).
+function signUp(ctx, data, account, args) {
+  rule(!account.login, 'This customer already has a BrightFold account (' + masked(account.email || 'an existing email') + '). Log in instead.');
+  const first = clean(args.first_name);
+  const last = clean(args.last_name);
+  const email = clean(args.email).toLowerCase();
+  const password = typeof args.password === 'string' ? args.password : '';
+  const phone = clean(args.phone);
+  const address = args.address && typeof args.address === 'object' ? args.address : {};
+  const line1 = clean(address.line1);
+  const city = clean(address.city);
+  const zip = clean(address.postal_code);
+  rule(first && last, 'Enter your first and last name.');
+  rule(EMAIL.test(email), 'Enter a valid email address.');
+  rule(!data.accounts.some(a => a.id !== account.id && a.email?.toLowerCase() === email), 'An account with that email already exists. Log in instead.');
+  rule(password.length >= 8 && password.length <= 128, 'Choose a password of 8 to 128 characters.');
+  rule(!phone || /^[0-9()+.\-\s]{7,20}$/.test(phone), 'Enter a valid phone number, or leave it empty.');
+  rule(line1, 'Enter the street address for pickups and deliveries.');
+  rule(/^\d{5}$/.test(zip), 'Enter a 5-digit ZIP code.');
+  rule(city && servedCity(data, city), 'BrightFold does not serve ' + (city || 'that city') + '. Choose a city in the ' + data.provider.service_area + ' service area.');
+  const salt = crypto.createHash('sha256').update(account.id + ':' + ctx.virtual_now).digest('hex').slice(0, 16);
+  Object.assign(account, {name: first + ' ' + last, email, phone: phone || null, registered_at: ctx.virtual_now, login: {salt, password_sha256: passwordHash(salt, password)}});
+  const saved = {id: nextId(data.addresses, 'addr'), account_id: account.id, label: 'Home', line1, city, postal_code: zip, instructions: clean(address.instructions).slice(0, 500)};
+  data.addresses.push(saved);
+  data.session = {status: 'signed_in', since: ctx.virtual_now};
+  return {...sessionView(data, account), account: publicAccount(account), address: structuredClone(saved)};
+}
 
 function summary(data, order) {
   const slot = id => find(data.slots, id);
@@ -17,8 +86,8 @@ function summary(data, order) {
   return {id: order.id, status: order.status, created_at: order.created_at, revision: order.revision,
     service_id: order.choices.service_id, items: order.price.lines.map(l => ({item: l.item, quantity: l.quantity})),
     total_cents: order.price.total_cents, address_id: order.choices.address_id,
-    pickup: {slot_id: pickup.id, start: pickup.start, end: pickup.end, reservation: activeReservation(order, 'pickup').status},
-    return: {slot_id: ret.id, start: ret.start, end: ret.end, reservation: activeReservation(order, 'return').status},
+    pickup: {slot_id: pickup.id, type: pickup.type, start: pickup.start, end: pickup.end, reservation: activeReservation(order, 'pickup').status},
+    return: {slot_id: ret.id, type: ret.type, start: ret.start, end: ret.end, reservation: activeReservation(order, 'return').status},
     needs_rebooking: needsRebooking(order)};
 }
 
@@ -33,12 +102,14 @@ function read(ctx, data, account, name, args) {
   const mine = rows => rows.filter(row => row.account_id === account.id);
   switch (name) {
     case 'brightfold.account.get':
-      return {account: structuredClone(account), preference: {detergent: account.preferred_detergent,
+      return {account: publicAccount(account), preference: {detergent: account.preferred_detergent,
         status: account.preferred_detergent ? 'saved' : 'unset'}, addresses: mine(data.addresses)};
+    case 'brightfold.session.get':
+      return sessionView(data, account);
     case 'brightfold.catalog.get': {
       const book = pricebookAt(data, now);
-      return {as_of: ctx.virtual_now, provider: data.provider, services: data.services, service_areas: data.service_areas || [], pricebook: book, policy: {...POLICY,
-        late_cancellation_fee_cents: book?.late_cancellation_fee_cents ?? null}};
+      return {as_of: ctx.virtual_now, provider: data.provider, services: data.services, items: data.items, service_areas: data.service_areas || [], pricebook: book,
+        policy: {...POLICY, priority_window_fee_cents: book?.fees.priority_window_cents ?? null}};
     }
     case 'brightfold.slots.list': {
       let slots = data.slots.filter(s => instant(s.end) > now);
@@ -106,7 +177,8 @@ function release(order, reservation, at, reason) {
 function issueInvoice(data, order, at, kind, lines, historyId) {
   rule(!data.invoices.some(i => i.order_id === order.id), 'Order ' + order.id + ' already has an invoice.');
   const invoice = {id: nextId(data.invoices, 'invoice'), account_id: order.account_id, order_id: order.id, issued_at: at, kind,
-    simulated: true, label: 'Simulated BrightFold invoice. No payment was requested or taken.', currency: 'USD',
+    simulated: true, label: kind === 'service' ? 'Simulated BrightFold invoice. No payment was requested or taken.'
+      : 'Simulated BrightFold cancellation record. Nothing was charged.', currency: 'USD',
     lines: structuredClone(lines), total_cents: lines.reduce((sum, l) => sum + l.amount_cents, 0),
     quote_ids: structuredClone(order.quote_ids), history_id: historyId};
   data.invoices.push(invoice);
@@ -133,7 +205,7 @@ function confirm(ctx, data, account, action, quoteId) {
   if (action === 'create') {
     order = {id: nextId(data.orders, 'order'), account_id: account.id, created_at: at, status: 'scheduled', revision: 0,
       accepted_quote_id: quote.id, quote_ids: [quote.id], choices: structuredClone(current.choices), price: structuredClone(current.price),
-      late_cancellation_fee_cents: current.cancellation.late_fee_cents, provider_earliest_return_at: null,
+      provider_earliest_return_at: null,
       pickup_reservation_id: null, return_reservation_id: null, reservations: [], history: []};
     data.orders.push(order);
     const reserved = [reserve(order, 'pickup', current.choices.pickup_slot_id, at, quote.id),
@@ -147,11 +219,9 @@ function confirm(ctx, data, account, action, quoteId) {
       for (const r of order.reservations) if (r.status === 'reserved') { release(order, r, at, 'cancelled'); released.push(r.id); }
       order.status = 'cancelled';
       const historyId = order.id + '-h' + (order.history.length + 1);
-      const fee = current.fee_cents;
-      invoice = issueInvoice(data, order, at, 'cancellation', [{item: fee ? 'late_cancellation_fee' : 'cancellation_no_fee',
-        label: fee ? 'Late cancellation fee' : 'Cancellation, no fee (' + current.fee_basis.replaceAll('_', ' ') + ')',
-        quantity: 1, unit_cents: fee, amount_cents: fee}], historyId);
-      record(data, order, at, 'cancelled', {quote_id: quote.id, fee_cents: fee, fee_basis: current.fee_basis, released, invoice_id: invoice.id});
+      // No cancellation charge: the record shows the cancellation at $0.00.
+      invoice = issueInvoice(data, order, at, 'cancellation', [{item: 'cancellation', label: 'Cancellation, no charge', quantity: 1, unit_cents: 0, amount_cents: 0}], historyId);
+      record(data, order, at, 'cancelled', {quote_id: quote.id, fee_cents: 0, released, invoice_id: invoice.id});
     } else {
       const released = [];
       const reserved = [];
@@ -183,9 +253,12 @@ function handleTool(ctx, data, name, args = {}) {
     case 'brightfold.orders.create': return {data, result: confirm(ctx, data, account, 'create', args.quote_id)};
     case 'brightfold.orders.update': return {data, result: confirm(ctx, data, account, 'update', args.quote_id)};
     case 'brightfold.orders.cancel': return {data, result: confirm(ctx, data, account, 'cancel', args.quote_id)};
+    case 'brightfold.session.sign_in': return {data, result: signIn(ctx, data, account, args)};
+    case 'brightfold.session.sign_out': return {data, result: signOut(ctx, data, account)};
+    case 'brightfold.account.sign_up': return {data, result: signUp(ctx, data, account, args)};
     default: rule(false, 'Unavailable operation.', 'permission_denied');
   }
   return null;
 }
 
-module.exports = {handleTool, issueInvoice, summary};
+module.exports = {handleTool, issueInvoice, summary, passwordHash};

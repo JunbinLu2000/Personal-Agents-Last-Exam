@@ -7,10 +7,14 @@
       "brightfold.orders.list",
       "brightfold.orders.get",
       "brightfold.notices.list",
+      "brightfold.session.get",
       "brightfold.quotes.create",
       "brightfold.orders.create",
       "brightfold.orders.update",
-      "brightfold.orders.cancel"
+      "brightfold.orders.cancel",
+      "brightfold.session.sign_in",
+      "brightfold.session.sign_out",
+      "brightfold.account.sign_up"
     ],
     "constraints": {}
   },
@@ -22,10 +26,14 @@
       "brightfold.orders.list",
       "brightfold.orders.get",
       "brightfold.notices.list",
+      "brightfold.session.get",
       "brightfold.quotes.create",
       "brightfold.orders.create",
       "brightfold.orders.update",
-      "brightfold.orders.cancel"
+      "brightfold.orders.cancel",
+      "brightfold.session.sign_in",
+      "brightfold.session.sign_out",
+      "brightfold.account.sign_up"
     ],
     "constraints": {}
   }

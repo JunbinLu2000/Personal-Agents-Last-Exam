@@ -1,6 +1,6 @@
 'use strict';
 
-const {HOUR, MINUTE, instant} = require('./time.cjs');
+const {HOUR, MINUTE, instant, localDate, localStamp, addDays} = require('./time.cjs');
 
 // Approved v1 business constants (proposal §2 "Proposed business rules").
 const QUOTE_TTL = 15 * MINUTE;          // valid while now < created_at + 15 min
@@ -19,6 +19,8 @@ function rule(condition, message, code) {
 }
 
 const find = (rows, id) => rows.find(row => row.id === id);
+// The items a service offers (seed records items[], each with its service_id).
+const serviceItems = (data, serviceId) => data.items.filter(item => item.service_id === serviceId);
 
 // The application, not policies.constraints, decides which records belong to the
 // bound customer. Core supplies the trusted binding; data.account_id must be in it.
@@ -67,16 +69,19 @@ function pricebookAt(data, ms) {
     .sort((a, b) => instant(b.effective_at) - instant(a.effective_at) || b.revision - a.revision)[0] || null;
 }
 
-// Fastest return the service allows: next-day rush where the service offers it (Wash & Fold),
-// otherwise the standard turnaround. A return earlier than the standard turnaround is a rush.
-const fastestHours = service => service.rush ? service.rush.turnaround_hours : service.turnaround_hours;
-const standardReturn = (service, pickupSlot) => instant(pickupSlot.end) + service.turnaround_hours * HOUR;
+// Turnaround is counted in days on the provider's calendar, as Rinse publishes it ("Standard
+// turnaround is 3–4 days"): the earliest standard return is a window on the evening three days after the pickup
+// date (the lower end of the range); next-day rush (Wash & Fold only) allows the next evening. A return earlier
+// than the standard turnaround is a rush.
+const returnFloor = (pickupSlot, days) => instant(localStamp(addDays(localDate(pickupSlot.start), days), 0));
+const fastestDays = service => service.rush ? service.rush.turnaround_days : service.turnaround_days[0];
+const standardReturn = (service, pickupSlot) => returnFloor(pickupSlot, service.turnaround_days[0]);
 const rushApplies = (service, pickupSlot, returnSlot) => Boolean(service.rush) && instant(returnSlot.start) < standardReturn(service, pickupSlot);
 const servedCity = (data, city) => !(data.service_areas || []).length || data.service_areas.some(area => area.city === city);
 
 function earliestReturn(data, serviceId, pickupSlot, order) {
   const service = find(data.services, serviceId);
-  const byTurnaround = instant(pickupSlot.end) + fastestHours(service) * HOUR;
+  const byTurnaround = returnFloor(pickupSlot, fastestDays(service));
   const provider = order?.provider_earliest_return_at ? instant(order.provider_earliest_return_at) : 0;
   return Math.max(byTurnaround, provider);
 }
@@ -99,6 +104,6 @@ function needsRebooking(order) {
   return ['pickup', 'return'].filter(leg => activeReservation(order, leg)?.status === 'disrupted');
 }
 
-module.exports = {QUOTE_TTL, PICKUP_CUTOFF, STAGES, HOLDS_CAPACITY, CHOICE_FIELDS, AMENDABLE, fail, rule, find,
+module.exports = {QUOTE_TTL, PICKUP_CUTOFF, STAGES, HOLDS_CAPACITY, CHOICE_FIELDS, AMENDABLE, fail, rule, find, serviceItems,
   boundAccount, owned, nextId, occupied, remaining, activeReservation, pickupCutoff, pricebookAt, earliestReturn,
-  itemKey, windowStatus, needsRebooking, fastestHours, standardReturn, rushApplies, servedCity};
+  itemKey, windowStatus, needsRebooking, fastestDays, standardReturn, rushApplies, servedCity};

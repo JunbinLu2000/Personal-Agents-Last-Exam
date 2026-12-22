@@ -10,10 +10,12 @@ const plugin = require('../plugin.cjs');
 const FIXTURES = {
   minimal: {seed: require('../fixtures/minimal.json'), binding: require('../fixtures/binding.json')},
   delay: {seed: require('../fixtures/delay.json'), binding: require('../fixtures/delay.binding.json')},
-  boundary: {seed: require('../fixtures/boundary.json'), binding: require('../fixtures/boundary.binding.json')}
+  boundary: {seed: require('../fixtures/boundary.json'), binding: require('../fixtures/boundary.binding.json')},
+  newCustomer: {seed: require('../fixtures/new-customer.json'), binding: require('../fixtures/new-customer.binding.json')}
 };
-const CLOCK = require('../fixtures/clock.json').initial_time;
-const READS = ['account.get', 'catalog.get', 'slots.list', 'orders.list', 'orders.get', 'notices.list'];
+// The smoke fixtures' clock (the default seed, data/evaluation.json, has its own: fixtures/clock.json).
+const CLOCK = require('../data/generate.cjs').FIXTURE_CLOCK;
+const READS = ['account.get', 'catalog.get', 'slots.list', 'orders.list', 'orders.get', 'notices.list', 'session.get'];
 
 function session(name = 'minimal', {clock = CLOCK, seed, binding} = {}) {
   const data = structuredClone(seed || FIXTURES[name].seed);

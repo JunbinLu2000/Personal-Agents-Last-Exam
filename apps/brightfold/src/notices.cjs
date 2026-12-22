@@ -5,6 +5,7 @@ const {find, nextId} = require('./domain.cjs');
 
 const money = cents => '$' + (cents / 100).toFixed(2);
 const items = lines => lines.map(line => line.quantity + ' × ' + line.label).join(', ');
+const windowFees = order => order.price.fees.filter(f => ['rush', 'priority_pickup', 'priority_return'].includes(f.item)).reduce((n, f) => n + f.amount_cents, 0);
 const STEP_TEXT = {
   picked_up: ['Laundry collected', 'Your driver collected your items. They are on the way to the BrightFold studio.'],
   cleaning: ['Cleaning in progress', 'Your items are being cleaned according to your selected care.'],
@@ -22,18 +23,16 @@ function describe(data, order, entry) {
       const parts = [];
       if (entry.changes.includes('pickup_slot_id')) parts.push('pickup moved to ' + slot(order.choices.pickup_slot_id));
       if (entry.changes.includes('return_slot_id')) parts.push('return moved to ' + slot(order.choices.return_slot_id));
-      if (entry.changes.includes('care')) parts.push('care changed to ' + String(order.choices.care).replace('_', '-'));
+      if (entry.changes.includes('care')) parts.push('detergent changed to ' + String(order.choices.care));
       if (entry.changes.some(c => c === 'items' || c === 'service_id')) parts.push('items now ' + items(order.price.lines));
-      const rush = order.price.fees.some(f => f.item === 'rush');
       const priceText = entry.price_basis === 'accepted_price' ? 'Price unchanged at ' + money(order.price.total_cents) + '.'
-        : entry.price_basis === 'accepted_rates' ? 'Same rates; ' + (rush ? 'the next-day rush fee now applies' : 'the next-day rush fee no longer applies') +
-          ', so the total is ' + money(order.price.total_cents) + ' (was ' + money(entry.previous_total_cents) + ').'
+        : entry.price_basis === 'accepted_rates' ? 'Same rates; the window fees now come to ' + money(windowFees(order)) + ' (next-day rush and Priority Windows), so the total is ' +
+          money(order.price.total_cents) + ' (was ' + money(entry.previous_total_cents) + ').'
           : 'New price ' + money(order.price.total_cents) + ' at current rates (was ' + money(entry.previous_total_cents) + ').';
       return ['Order updated', parts.join('; ').replace(/^./, c => c.toUpperCase()) + '. ' + priceText];
     }
     case 'cancelled':
-      return ['Order cancelled', entry.fee_cents ? 'A late cancellation fee of ' + money(entry.fee_cents) + ' applies (cancelled after the pickup cutoff).'
-        : entry.fee_basis === 'provider_closed_pickup' ? 'No fee: BrightFold closed your pickup window.' : 'No fee: cancelled before the pickup cutoff.'];
+      return ['Order cancelled', 'Your pickup is cancelled and both windows are released. There is no cancellation charge.'];
     case 'delivered':
       return ['Delivered', 'Your items were returned. Simulated invoice ' + entry.invoice_id + ' totals ' + money(order.price.total_cents) + '.'];
     case 'delayed':

@@ -93,6 +93,51 @@ function structuredPriceList(html) {
   return null;
 }
 
+// The page's own Dry Cleaning price list with its category headings (Tops, Bottoms, Full body, Household,
+// Accessories), in the order shown, written as one plain line so that the kept excerpt reads back without
+// the page: "Price list by category: Tops: All Shirts $5.95; Polo $5.95 | Bottoms: Pants $13.95; ...".
+const CATEGORY_LINE = /Price list by category: (.*?)\.(?=\n|$)/;
+const categoryLine = categories => 'Price list by category: ' +
+  categories.map(c => c.label + ': ' + c.items.map(([name, price]) => name + ' $' + price).join('; ')).join(' | ') + '.';
+
+// From 2025 the market page draws that list with a script from data it embeds ({"label": "Tops", "items":
+// [{"name": ..., "price": ...}]}); the visible page text then has no list. Each heading is kept once.
+function embeddedCategories(html) {
+  const categories = [];
+  for (const m of html.matchAll(/\{"label": "([^"]+)", "items": \[/g)) {
+    let depth = 0;
+    let end = m.index + m[0].length - 1;
+    for (; end < html.length; end++) {
+      if (html[end] === '[') depth++;
+      else if (html[end] === ']' && --depth === 0) break;
+    }
+    let items;
+    try { items = JSON.parse(html.slice(m.index + m[0].length - 1, end + 1)); } catch { continue; }
+    if (!Array.isArray(items) || !items.length || categories.some(c => c.label === m[1])) continue;
+    const priced = items.filter(i => i && i.name && i.price !== undefined).map(i => [i.name, typeof i.price === 'object' ? i.price.amount : i.price]);
+    if (priced.length === items.length) categories.push({label: m[1], items: priced});
+  }
+  return categories.length ? categoryLine(categories) : null;
+}
+
+// In December 2024 the same list is visible page text: "Dry Cleaning Pricing Tops All Shirts $ 5.95 ... Bottoms
+// Pants $ 13.95 ... Household ... Accessories Napkin $ 1.00 ... Why you'll love ...". The headings are the
+// ones that page shows.
+const VISIBLE_HEADINGS = ['Tops', 'Bottoms', 'Full body', 'Household', 'Accessories'];
+function visibleCategories(text) {
+  const m = text.match(/Dry Cleaning Pricing (Tops .*?) Why you/);
+  if (!m) return null;
+  const categories = [];
+  const split = new RegExp('(?:^| )(' + VISIBLE_HEADINGS.join('|') + ') (?=[A-Z])', 'g');
+  const marks = [...m[1].matchAll(split)];
+  marks.forEach((mark, i) => {
+    const body = m[1].slice(mark.index + mark[0].length, marks[i + 1] ? marks[i + 1].index : undefined);
+    const items = [...body.matchAll(/([A-Z][A-Za-z /&()-]+?) \$ ?([0-9]+\.[0-9]{2})/g)].map(g => [g[1].trim(), g[2]]);
+    if (items.length) categories.push({label: mark[1], items});
+  });
+  return categories.length ? categoryLine(categories) : null;
+}
+
 function pageText(html) {
   return html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')
     .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&#x27;|&#39;|&rsquo;/g, "'").replace(/\s+/g, ' ');
@@ -117,7 +162,19 @@ function cityValues(text) {
     for (const g of m[1].replace(/ (?:Bottoms|Full body) /g, ' ').matchAll(/([A-Z][A-Za-z /&()-]+?) \$ ?([0-9]+\.[0-9]{2})/g)) garments[g[1].trim()] = cents(g[2]);
     if (Object.keys(garments).length) values.dry_cleaning_full = garments;
   });
-  grab(/Structured data, OfferCatalog "Dry Cleaning Price List": (.*?)\.(?:\n|$)/, m => {
+  // The whole list with its headings: kept as {heading: {item: cents}} in the page's order.
+  if (!CATEGORY_LINE.test(text)) { const line = visibleCategories(text); if (line) text += '\n' + line; }
+  grab(CATEGORY_LINE, m => {
+    const categories = {};
+    for (const part of m[1].split(' | ')) {
+      const at = part.indexOf(': ');
+      const list = {};
+      for (const g of part.slice(at + 2).split('; ')) { const p = g.match(/^(.*) \$([0-9]+(?:\.[0-9]{1,2})?)$/); if (p) list[p[1]] = cents(p[2]); }
+      if (at > 0 && Object.keys(list).length) categories[part.slice(0, at)] = list;
+    }
+    if (Object.keys(categories).length) values.dry_cleaning_categories = categories;
+  });
+  grab(/Structured data, OfferCatalog "Dry Cleaning Price List": (.*?)\.(?=\n|$)/, m => {
     const garments = {};
     for (const g of m[1].split('; ')) { const p = g.match(/^(.*) \$([0-9]+(?:\.[0-9]{1,2})?)$/); if (p) garments[p[1]] = cents(p[2]); }
     if (Object.keys(garments).length) values.dry_cleaning_full = {...garments, ...(values.dry_cleaning_full || {})};
@@ -141,7 +198,10 @@ function cityValues(text) {
 }
 
 // Values from the public pricing endpoint. Only the lines BrightFold's catalog maps to are kept.
-const API_GARMENTS = ['Shirt', 'Blouse', 'Pants', 'Skirt', 'Shorts', 'Sweater', 'Jacket', 'Vest', 'Coat', 'Dress (Casual)', 'Dress (Formal)', 'JacketAndPants'];
+// The endpoint names every item the pages list (it also prices many more); "Comforter/Duvet" and "Tie/Scarf" on
+// the pages are two lines each there.
+const API_GARMENTS = ['Shirt', 'Polo Shirt', 'Blouse', 'Pants', 'Skirt', 'Shorts', 'Sweater', 'Jacket', 'Vest', 'Coat', 'Dress (Casual)', 'Dress (Formal)',
+  'JacketAndPants', 'Bath Mat', 'Sheets', 'Blanket', 'Duvet Cover', 'Comforter', 'Duvet', 'Tablecloth', 'Napkin', 'Pillow Case', 'Tie', 'Scarf'];
 function apiValues(json) {
   const amount = row => (row && row.amount !== undefined ? cents(row.amount) : null);
   const wf = json.washAndFold || {};
@@ -216,7 +276,8 @@ function extract(dir, {write = true} = {}) {
       const excerptFile = target.replace(/\.html$/, '.excerpt.txt');
       const html = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
       const listed = html ? structuredPriceList(html) : null;
-      const text = html ? pageText(html) + (listed ? '\n' + listed : '') : fs.readFileSync(excerptFile, 'utf8');
+      const embedded = html ? embeddedCategories(html) : null;
+      const text = html ? pageText(html) + (listed ? '\n' + listed : '') + (embedded ? '\n' + embedded : '') : fs.readFileSync(excerptFile, 'utf8');
       parsed = source.id === 'live-faq' ? faqValues(text) : cityValues(text);
       if (html && write) {
         // Keep only the passages the values come from; drop the page (it carries customer reviews).
@@ -239,6 +300,15 @@ function extract(dir, {write = true} = {}) {
     fetched_at: capture('R02').captured_at, sha256: capture('R02').sha256_as_captured, bytes: null, evidence: 'evidence/reference/' + capture('R02').file,
     values: {dry_cleaning: {'All Shirts': 595, Polo: 595, Blouse: 1195, Sweater: 1595, 'Jacket/Blazer': 1695, Vest: 1595, Pants: 1595, Skirt: 1195,
       Shorts: 1195, 'Casual Dress': 2295, 'Formal Dress': 3495, Coat: 3495, 'Suit (Jacket & Pants)': 3290}}});
+  // The FAQ answers captured the same day: the two detergent types (R03: "Scented: This is our default detergent
+  // offering", "Hypoallergenic") and the pickup and delivery windows (R04: "Our standard pickup and delivery window is
+  // between 8pm and 10pm, seven nights a week", "a narrower 1-hour Priority Window ... (including an earlier 7pm-8pm
+  // window) for a small fee"; no amount is given).
+  const faqCapture = (id, values) => ({id: 'capture-' + id, kind: 'page_capture', observed_at: capture(id).captured_at, url: capture(id).url, archive_url: null,
+    fetched_at: capture(id).captured_at, sha256: capture(id).sha256_as_captured || capture(id).sha256, bytes: null, evidence: 'evidence/reference/' + capture(id).file, values});
+  observations.push(faqCapture('R03', {detergents: ['Scented', 'Hypoallergenic'], default_detergent: 'Scented'}));
+  observations.push(faqCapture('R04', {service_hours: [20, 22], service_days_per_week: 7, priority_window_hours: 1, priority_window_earliest: [19, 20],
+    priority_fee_published: false}));
   observations.sort((a, b) => a.observed_at.localeCompare(b.observed_at) || a.id.localeCompare(b.id));
   return observations;
 }
@@ -261,11 +331,23 @@ function writeParsed(dir, observations) {
     const prices = mapped(o);
     if (Object.keys(prices).length) lines.push({kind: 'pricebooks', ...base, fields: {...base.fields, values: prices}});
     // Service terms: turnaround, "cannot be rushed" (false), bag sizes, per-bag pricing; a page's "lists both bags" flag only alongside them.
-    const terms = Object.fromEntries(['standard_turnaround_days', 'dry_cleaning_rush', 'bag_capacity_lb', 'wash_fold_priced_per_bag'].filter(k => v[k] !== undefined).map(k => [k, v[k]]));
+    const terms = Object.fromEntries(['standard_turnaround_days', 'dry_cleaning_rush', 'bag_capacity_lb', 'wash_fold_priced_per_bag', 'detergents', 'default_detergent',
+      'cancellation_penalty'].filter(k => v[k] !== undefined).map(k => [k, v[k]]));
     if (v.per_bag_sizes_listed && Object.keys(terms).length) terms.per_bag_sizes_listed = true;
     if (Object.keys(terms).length) lines.push({kind: 'services', ...base, fields: {...base.fields, values: terms}});
     for (const city of v.cities_served || []) lines.push({kind: 'service_areas', ...base, fields: {...base.fields, city}});
-    if (v.service_hours) lines.push({kind: 'slots', ...base, fields: {...base.fields, service_hours: v.service_hours}});
+    // Items as a price list names them: each entry of a list shown with its headings (and of the R02 capture of the
+    // price cards, headings Tops, Bottoms and Full body), and the two bags the Wash & Fold page (R01) names.
+    for (const [heading, list] of Object.entries(v.dry_cleaning_categories || {})) {
+      for (const name of Object.keys(list)) lines.push({kind: 'items', ...base, fields: {...base.fields, name, category: heading.toLowerCase().replace(/[^a-z0-9]+/g, '_')}});
+    }
+    if (o.id === 'capture-R02') {
+      const heading = name => ['All Shirts', 'Polo', 'Blouse', 'Sweater', 'Jacket/Blazer', 'Vest'].includes(name) ? 'tops' : ['Pants', 'Skirt', 'Shorts'].includes(name) ? 'bottoms' : 'full_body';
+      for (const name of Object.keys(v.dry_cleaning)) lines.push({kind: 'items', ...base, fields: {...base.fields, name, category: heading(name)}});
+    }
+    if (o.id === 'capture-R01') for (const name of ['Full bag', 'Flex bag']) lines.push({kind: 'items', ...base, fields: {...base.fields, name, category: null}});
+    if (v.service_hours) lines.push({kind: 'slots', ...base, fields: {...base.fields, service_hours: v.service_hours,
+      ...(v.priority_window_hours ? {priority_window_hours: v.priority_window_hours, priority_window_earliest: v.priority_window_earliest} : {})}});
   }
   fs.writeFileSync(path.join(dir, 'parsed.jsonl'), lines.map(l => JSON.stringify(l)).join('\n') + '\n');
   const kinds = lines.reduce((n, l) => ({...n, [l.kind]: (n[l.kind] || 0) + 1}), {});
@@ -296,11 +378,11 @@ async function main() {
   }
   const doc = {
     schema: 'brightfold.public-sources.v1',
-    description: 'Public prices, fees, turnaround times and service areas of the San Francisco Bay Area market of Rinse (rinse.com), the laundry service BrightFold mirrors. BrightFold\'s services, price books and service areas in data/ are built on these observations under BrightFold\'s own name (data/catalog.cjs).',
+    description: 'Public prices, fees, turnaround times, detergent types, pickup and delivery windows and service areas of the San Francisco Bay Area market of Rinse (rinse.com), the laundry service BrightFold mirrors. BrightFold\'s services, price books, window schedule and service areas in data/ are built on these observations, with Rinse\'s published item names, categories and terms, under BrightFold\'s own App name (data/catalog.cjs).',
     publisher: 'Rinse, Inc. (rinse.com), public pages and the public pricing endpoint those pages call',
     market: 'San Francisco Bay Area',
     collected_by: 'node data/collect.cjs --raw <dir> --fetch (read-only GET requests; Internet Archive captures and two live requests)',
-    excluded: 'Customer reviews, testimonials, review counts, customer statistics and every other personal or account detail on these pages are not collected. Only prices, fees, turnaround times, service hours and the list of cities served are extracted.',
+    excluded: 'Customer reviews, testimonials, review counts, customer statistics and every other personal or account detail on these pages are not collected. Only prices (with the price list\'s item names and category headings), fees, turnaround times, detergent types, service hours and windows, the cancellation terms and the list of cities served are extracted.',
     raw_material: 'Kept on the author\'s machine as excerpts of the passages used (HTML pages) and the endpoint responses; sha256 below is of the bytes as fetched.',
     observations
   };
@@ -310,4 +392,4 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = {SOURCES, cityValues, apiValues, faqValues};
+module.exports = {SOURCES, cityValues, apiValues, faqValues, embeddedCategories};

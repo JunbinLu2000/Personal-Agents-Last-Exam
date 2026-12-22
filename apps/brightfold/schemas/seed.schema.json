@@ -54,11 +54,75 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "preferred_detergent": {
             "enum": [
-              "standard",
-              "fragrance_free",
+              "scented",
+              "hypoallergenic",
               null
+            ]
+          },
+          "registered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "login": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "salt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[0-9a-f]+$"
+                  },
+                  "password_sha256": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "salt",
+                  "password_sha256"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
@@ -145,24 +209,29 @@
             "type": "string",
             "maxLength": 500
           },
-          "turnaround_hours": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 336
+          "turnaround_days": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14
+            },
+            "minItems": 2,
+            "maxItems": 2
           },
           "rush": {
             "anyOf": [
               {
                 "type": "object",
                 "properties": {
-                  "turnaround_hours": {
+                  "turnaround_days": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 336
+                    "maximum": 14
                   }
                 },
                 "required": [
-                  "turnaround_hours"
+                  "turnaround_days"
                 ],
                 "additionalProperties": false
               },
@@ -175,13 +244,20 @@
             "type": "array",
             "items": {
               "enum": [
-                "standard",
-                "fragrance_free"
+                "scented",
+                "hypoallergenic"
               ]
             },
             "uniqueItems": true
           },
-          "items": {
+          "default_care": {
+            "enum": [
+              "scented",
+              "hypoallergenic",
+              null
+            ]
+          },
+          "categories": {
             "type": "array",
             "items": {
               "type": "object",
@@ -196,31 +272,39 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200
-                },
-                "unit": {
-                  "enum": [
-                    "bag",
-                    "garment"
-                  ]
                 }
               },
               "required": [
                 "id",
-                "label",
-                "unit"
+                "label"
               ],
               "additionalProperties": false
-            },
-            "minItems": 1,
-            "maxItems": 20
+            }
           },
           "provenance": {
             "type": "object",
             "properties": {
+              "publisher": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
               "market": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 200
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "pattern": "^https://"
+              },
+              "archive_url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "pattern": "^https://"
               },
               "observations": {
                 "type": "array",
@@ -249,7 +333,9 @@
               }
             },
             "required": [
+              "publisher",
               "market",
+              "url",
               "observations",
               "real",
               "synthetic"
@@ -261,15 +347,70 @@
           "id",
           "name",
           "description",
-          "turnaround_hours",
+          "turnaround_days",
           "rush",
           "care_options",
-          "items",
+          "default_care",
+          "categories",
           "provenance"
         ],
         "additionalProperties": false
       },
       "minItems": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+          },
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "unit": {
+            "enum": [
+              "bag",
+              "item"
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "service_id",
+          "label",
+          "unit",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 200
     },
     "service_areas": {
       "type": "array",
@@ -317,11 +458,6 @@
           "currency": {
             "const": "USD"
           },
-          "late_cancellation_fee_cents": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000000
-          },
           "rates": {
             "type": "object",
             "additionalProperties": {
@@ -352,23 +488,46 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 100000000
+              },
+              "priority_window_cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
               }
             },
             "required": [
               "pickup_delivery_cents",
               "service_cents",
               "rush_cents",
-              "minimum_order_cents"
+              "minimum_order_cents",
+              "priority_window_cents"
             ],
             "additionalProperties": false
           },
           "provenance": {
             "type": "object",
             "properties": {
+              "publisher": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
               "market": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 200
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "pattern": "^https://"
+              },
+              "archive_url": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "pattern": "^https://"
               },
               "opened_by": {
                 "type": "string",
@@ -411,7 +570,9 @@
               }
             },
             "required": [
+              "publisher",
               "market",
+              "url",
               "opened_by",
               "observations",
               "real",
@@ -425,7 +586,6 @@
           "revision",
           "effective_at",
           "currency",
-          "late_cancellation_fee_cents",
           "rates",
           "fees",
           "provenance"
@@ -449,6 +609,12 @@
             "enum": [
               "pickup",
               "return"
+            ]
+          },
+          "type": {
+            "enum": [
+              "standard",
+              "priority"
             ]
           },
           "start": {
@@ -497,6 +663,7 @@
         "required": [
           "id",
           "kind",
+          "type",
           "start",
           "end",
           "capacity",
@@ -595,12 +762,12 @@
                   "additionalProperties": false
                 },
                 "minItems": 1,
-                "maxItems": 20
+                "maxItems": 40
               },
               "care": {
                 "enum": [
-                  "standard",
-                  "fragrance_free",
+                  "scented",
+                  "hypoallergenic",
                   null
                 ]
               },
@@ -700,12 +867,12 @@
                           "additionalProperties": false
                         },
                         "minItems": 1,
-                        "maxItems": 20
+                        "maxItems": 40
                       },
                       "care": {
                         "enum": [
-                          "standard",
-                          "fragrance_free",
+                          "scented",
+                          "hypoallergenic",
                           null
                         ]
                       },
@@ -765,11 +932,16 @@
                         "minLength": 1,
                         "maxLength": 200
                       },
-                      "turnaround_hours": {
-                        "type": "integer",
-                        "minimum": 1
+                      "turnaround_days": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
                       },
-                      "rush_turnaround_hours": {
+                      "rush_turnaround_days": {
                         "anyOf": [
                           {
                             "type": "integer",
@@ -784,8 +956,8 @@
                     "required": [
                       "id",
                       "name",
-                      "turnaround_hours",
-                      "rush_turnaround_hours"
+                      "turnaround_days",
+                      "rush_turnaround_days"
                     ],
                     "additionalProperties": false
                   },
@@ -837,6 +1009,12 @@
                         "maxLength": 80,
                         "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
                       },
+                      "type": {
+                        "enum": [
+                          "standard",
+                          "priority"
+                        ]
+                      },
                       "start": {
                         "type": "string",
                         "format": "date-time"
@@ -852,6 +1030,7 @@
                     },
                     "required": [
                       "slot_id",
+                      "type",
                       "start",
                       "end",
                       "cutoff_at"
@@ -867,6 +1046,12 @@
                         "maxLength": 80,
                         "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
                       },
+                      "type": {
+                        "enum": [
+                          "standard",
+                          "priority"
+                        ]
+                      },
                       "start": {
                         "type": "string",
                         "format": "date-time"
@@ -878,6 +1063,7 @@
                     },
                     "required": [
                       "slot_id",
+                      "type",
                       "start",
                       "end"
                     ],
@@ -959,7 +1145,7 @@
                           "additionalProperties": false
                         },
                         "minItems": 1,
-                        "maxItems": 20
+                        "maxItems": 40
                       },
                       "subtotal_cents": {
                         "type": "integer",
@@ -1007,7 +1193,7 @@
                           ],
                           "additionalProperties": false
                         },
-                        "maxItems": 4
+                        "maxItems": 6
                       },
                       "total_cents": {
                         "type": "integer",
@@ -1029,19 +1215,16 @@
                   "cancellation": {
                     "type": "object",
                     "properties": {
-                      "free_until": {
-                        "type": "string",
-                        "format": "date-time"
+                      "fee_cents": {
+                        "const": 0
                       },
-                      "late_fee_cents": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 100000000
+                      "available_until": {
+                        "const": "pickup"
                       }
                     },
                     "required": [
-                      "free_until",
-                      "late_fee_cents"
+                      "fee_cents",
+                      "available_until"
                     ],
                     "additionalProperties": false
                   }
@@ -1089,20 +1272,7 @@
                     "minimum": 1
                   },
                   "fee_cents": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 100000000
-                  },
-                  "fee_basis": {
-                    "enum": [
-                      "before_cutoff",
-                      "after_cutoff",
-                      "provider_closed_pickup"
-                    ]
-                  },
-                  "cutoff_at": {
-                    "type": "string",
-                    "format": "date-time"
+                    "const": 0
                   },
                   "releases": {
                     "type": "array",
@@ -1125,8 +1295,6 @@
                   "order_id",
                   "order_revision",
                   "fee_cents",
-                  "fee_basis",
-                  "cutoff_at",
                   "releases",
                   "accepted_total_cents"
                 ],
@@ -1260,12 +1428,12 @@
                   "additionalProperties": false
                 },
                 "minItems": 1,
-                "maxItems": 20
+                "maxItems": 40
               },
               "care": {
                 "enum": [
-                  "standard",
-                  "fragrance_free",
+                  "scented",
+                  "hypoallergenic",
                   null
                 ]
               },
@@ -1356,7 +1524,7 @@
                   "additionalProperties": false
                 },
                 "minItems": 1,
-                "maxItems": 20
+                "maxItems": 40
               },
               "subtotal_cents": {
                 "type": "integer",
@@ -1404,7 +1572,7 @@
                   ],
                   "additionalProperties": false
                 },
-                "maxItems": 4
+                "maxItems": 6
               },
               "total_cents": {
                 "type": "integer",
@@ -1422,11 +1590,6 @@
               "total_cents"
             ],
             "additionalProperties": false
-          },
-          "late_cancellation_fee_cents": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 100000000
           },
           "provider_earliest_return_at": {
             "anyOf": [
@@ -1624,16 +1787,7 @@
                   }
                 },
                 "fee_cents": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100000000
-                },
-                "fee_basis": {
-                  "enum": [
-                    "before_cutoff",
-                    "after_cutoff",
-                    "provider_closed_pickup"
-                  ]
+                  "const": 0
                 },
                 "invoice_id": {
                   "type": "string",
@@ -1702,7 +1856,6 @@
           "quote_ids",
           "choices",
           "price",
-          "late_cancellation_fee_cents",
           "provider_earliest_return_at",
           "pickup_reservation_id",
           "return_reservation_id",
@@ -1907,6 +2060,33 @@
         ],
         "additionalProperties": false
       }
+    },
+    "session": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "signed_in",
+            "signed_out"
+          ]
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "since"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -1915,6 +2095,7 @@
     "accounts",
     "addresses",
     "services",
+    "items",
     "service_areas",
     "pricebooks",
     "slots",

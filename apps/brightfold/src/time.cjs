@@ -45,6 +45,13 @@ function localStamp(date, hour, minute = 0) {
   return date + 'T' + pad(hour) + ':' + pad(minute) + ':00' + (offset === -7 ? '-07:00' : '-08:00');
 }
 
+// A provider calendar date n days later ("2026-11-25" + 3 → "2026-11-28").
+function addDays(date, n) {
+  const [y, m, d] = date.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + n));
+  return next.getUTCFullYear() + '-' + pad(next.getUTCMonth() + 1) + '-' + pad(next.getUTCDate());
+}
+
 function wall(ms) {
   const shifted = new Date(ms + pacificOffsetAt(ms) * HOUR);
   return {year: shifted.getUTCFullYear(), month: shifted.getUTCMonth(), day: shifted.getUTCDate(),
@@ -84,5 +91,5 @@ function iso(ms) {
     pad(w.getUTCMinutes()) + ':' + pad(w.getUTCSeconds()) + (offset === -7 ? '-07:00' : '-08:00');
 }
 
-module.exports = {MINUTE, HOUR, DAY, ZONE, STAMP, instant, pacificOffsetAt, pacificOffsetFor, localStamp, localDate,
+module.exports = {MINUTE, HOUR, DAY, ZONE, STAMP, instant, pacificOffsetAt, pacificOffsetFor, localStamp, localDate, addDays,
   day, moment, windowLabel, iso, pad};

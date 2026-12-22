@@ -1,7 +1,7 @@
 [
   {
     "name": "brightfold.catalog.get",
-    "description": "Read services, bag and garment items, supported care options, standard and next-day rush turnaround times, the cities served, the pricebook in effect now (rates and fees: pickup & delivery, service, next-day rush, minimum order) and booking policy (quote validity, pickup cutoff, late cancellation fee).",
+    "description": "Read services, bag and Dry Cleaning items with their price-list categories, supported detergents, the standard turnaround (3–4 days) and next-day rush, the cities served, the pricebook in effect now (rates and fees: pickup & delivery, service, next-day rush, Priority Window, minimum order) and booking policy (quote validity, pickup cutoff; there is no cancellation fee).",
     "read_only": true,
     "scope": "current customer account",
     "resource_target": "brightfold records",
@@ -77,10 +77,11 @@
               "id",
               "name",
               "description",
-              "turnaround_hours",
+              "turnaround_days",
               "rush",
               "care_options",
-              "items",
+              "default_care",
+              "categories",
               "provenance"
             ],
             "properties": {
@@ -99,24 +100,20 @@
                 "type": "string",
                 "maxLength": 500
               },
-              "turnaround_hours": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 336
-              },
+              "turnaround_days": {},
               "rush": {
                 "anyOf": [
                   {
                     "type": "object",
                     "properties": {
-                      "turnaround_hours": {
+                      "turnaround_days": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 336
+                        "maximum": 14
                       }
                     },
                     "required": [
-                      "turnaround_hours"
+                      "turnaround_days"
                     ],
                     "additionalProperties": false
                   },
@@ -126,8 +123,66 @@
                 ]
               },
               "care_options": {},
-              "items": {},
+              "default_care": {
+                "enum": [
+                  "scented",
+                  "hypoallergenic",
+                  null
+                ]
+              },
+              "categories": {},
               "provenance": {}
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "service_id",
+              "label",
+              "unit",
+              "category"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              },
+              "service_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "unit": {
+                "enum": [
+                  "bag",
+                  "item"
+                ]
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
             }
           }
         },
@@ -163,7 +218,6 @@
                 "revision",
                 "effective_at",
                 "currency",
-                "late_cancellation_fee_cents",
                 "rates",
                 "fees",
                 "provenance"
@@ -185,11 +239,6 @@
                 },
                 "currency": {
                   "const": "USD"
-                },
-                "late_cancellation_fee_cents": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100000000
                 },
                 "rates": {
                   "type": "object",
@@ -225,7 +274,13 @@
               "minLength": 1,
               "maxLength": 200
             },
-            "late_cancellation_fee_cents": {
+            "cancellation_fee_cents": {
+              "const": 0
+            },
+            "cancellation_available_until": {
+              "const": "pickup"
+            },
+            "priority_window_fee_cents": {
               "anyOf": [
                 {
                   "type": "integer",
@@ -243,7 +298,9 @@
             "pickup_cutoff_hours",
             "quote_holds_capacity",
             "window_interval",
-            "late_cancellation_fee_cents"
+            "cancellation_fee_cents",
+            "cancellation_available_until",
+            "priority_window_fee_cents"
           ],
           "additionalProperties": false
         }
@@ -255,6 +312,7 @@
         "as_of",
         "provider",
         "services",
+        "items",
         "service_areas",
         "pricebook",
         "policy"
@@ -264,7 +322,7 @@
   },
   {
     "name": "brightfold.slots.list",
-    "description": "List pickup and return windows that have not ended, with remaining capacity and whether each can be booked now. A pickup window is bookable until 2 hours before it starts; a return window until it starts. Optional filters: kind, from, to.",
+    "description": "List pickup and return windows that have not ended: the standard 8–10 PM window and the 1-hour Priority Windows (7–8, 8–9 and 9–10 PM, with the Priority Window fee), with remaining capacity and whether each can be booked now. A pickup window is bookable until 2 hours before it starts; a return window until it starts. Optional filters: kind, from, to.",
     "read_only": true,
     "scope": "current customer account",
     "resource_target": "brightfold records",
@@ -337,6 +395,12 @@
                   "return"
                 ]
               },
+              "type": {
+                "enum": [
+                  "standard",
+                  "priority"
+                ]
+              },
               "start": {
                 "type": "string",
                 "format": "date-time"
@@ -403,6 +467,7 @@
             "required": [
               "id",
               "kind",
+              "type",
               "start",
               "end",
               "capacity",
@@ -428,7 +493,7 @@
   },
   {
     "name": "brightfold.account.get",
-    "description": "Read the current customer, the saved detergent preference (or that none is saved) and booking addresses.",
+    "description": "Read the current customer (name, email, phone, whether they have signed up), the saved detergent preference (or that none is saved) and booking addresses.",
     "read_only": true,
     "scope": "current customer account",
     "resource_target": "brightfold records",
@@ -470,7 +535,11 @@
           "required": [
             "id",
             "name",
-            "preferred_detergent"
+            "email",
+            "phone",
+            "preferred_detergent",
+            "registered_at",
+            "registered"
           ],
           "properties": {
             "id": {
@@ -484,12 +553,50 @@
               "minLength": 1,
               "maxLength": 200
             },
+            "email": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "preferred_detergent": {
               "enum": [
-                "standard",
-                "fragrance_free",
+                "scented",
+                "hypoallergenic",
                 null
               ]
+            },
+            "registered_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "registered": {
+              "type": "boolean"
             }
           }
         },
@@ -498,8 +605,8 @@
           "properties": {
             "detergent": {
               "enum": [
-                "standard",
-                "fragrance_free",
+                "scented",
+                "hypoallergenic",
                 null
               ]
             },
@@ -716,6 +823,12 @@
                     "maxLength": 80,
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
                   },
+                  "type": {
+                    "enum": [
+                      "standard",
+                      "priority"
+                    ]
+                  },
                   "start": {
                     "type": "string",
                     "format": "date-time"
@@ -735,6 +848,7 @@
                 },
                 "required": [
                   "slot_id",
+                  "type",
                   "start",
                   "end",
                   "reservation"
@@ -750,6 +864,12 @@
                     "maxLength": 80,
                     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
                   },
+                  "type": {
+                    "enum": [
+                      "standard",
+                      "priority"
+                    ]
+                  },
                   "start": {
                     "type": "string",
                     "format": "date-time"
@@ -769,6 +889,7 @@
                 },
                 "required": [
                   "slot_id",
+                  "type",
                   "start",
                   "end",
                   "reservation"
@@ -814,7 +935,7 @@
   },
   {
     "name": "brightfold.orders.get",
-    "description": "Read one order with what can be changed or cancelled right now (and the fee), its reservations, history, the windows it referenced, linked quotes, notices and simulated invoice or fee record.",
+    "description": "Read one order with what can be changed or cancelled right now (cancellation is free before pickup), its reservations, history, the windows it referenced, linked quotes, notices and simulated invoice or cancellation record.",
     "read_only": true,
     "scope": "current customer account",
     "resource_target": "brightfold records",
@@ -876,7 +997,6 @@
             "quote_ids",
             "choices",
             "price",
-            "late_cancellation_fee_cents",
             "provider_earliest_return_at",
             "pickup_reservation_id",
             "return_reservation_id",
@@ -924,11 +1044,6 @@
             "quote_ids": {},
             "choices": {},
             "price": {},
-            "late_cancellation_fee_cents": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100000000
-            },
             "provider_earliest_return_at": {
               "anyOf": [
                 {
@@ -1002,23 +1117,7 @@
             "cancellation_fee_cents": {
               "anyOf": [
                 {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100000000
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "fee_basis": {
-              "anyOf": [
-                {
-                  "enum": [
-                    "before_cutoff",
-                    "after_cutoff",
-                    "provider_closed_pickup"
-                  ]
+                  "const": 0
                 },
                 {
                   "type": "null"
@@ -1032,8 +1131,7 @@
             "must_replace",
             "note",
             "can_cancel",
-            "cancellation_fee_cents",
-            "fee_basis"
+            "cancellation_fee_cents"
           ],
           "additionalProperties": false
         },
@@ -1044,6 +1142,7 @@
             "required": [
               "id",
               "kind",
+              "type",
               "start",
               "end",
               "capacity",
@@ -1061,6 +1160,12 @@
                 "enum": [
                   "pickup",
                   "return"
+                ]
+              },
+              "type": {
+                "enum": [
+                  "standard",
+                  "priority"
                 ]
               },
               "start": {
@@ -1494,6 +1599,120 @@
     }
   },
   {
+    "name": "brightfold.session.get",
+    "description": "Read the website's Log in state for this run (signed in or out, and whether the customer has signed up). It only gates the website's pages; the business tools act for the customer the run is bound to and need no sign-in.",
+    "read_only": true,
+    "scope": "current customer account",
+    "resource_target": "brightfold records",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "app_id": {
+          "const": "brightfold"
+        },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "session": {
+          "type": "object",
+          "required": [
+            "status",
+            "since"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "signed_in",
+                "signed_out"
+              ]
+            },
+            "since": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "customer": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "session",
+        "registered",
+        "customer"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "brightfold.quotes.create",
     "description": "Create a stored quote with full terms for review. action=create needs every choice (service_id, items, care, address_id, pickup_slot_id, return_slot_id); action=update needs order_id and only the changed choices; action=cancel needs order_id and no choices. A quote is valid for 15 virtual minutes and holds no capacity.",
     "read_only": false,
@@ -1548,12 +1767,12 @@
                 "additionalProperties": false
               },
               "minItems": 1,
-              "maxItems": 20
+              "maxItems": 40
             },
             "care": {
               "enum": [
-                "standard",
-                "fragrance_free",
+                "scented",
+                "hypoallergenic",
                 null
               ]
             },
@@ -1830,7 +2049,6 @@
             "quote_ids",
             "choices",
             "price",
-            "late_cancellation_fee_cents",
             "provider_earliest_return_at",
             "pickup_reservation_id",
             "return_reservation_id",
@@ -1878,11 +2096,6 @@
             "quote_ids": {},
             "choices": {},
             "price": {},
-            "late_cancellation_fee_cents": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100000000
-            },
             "provider_earliest_return_at": {
               "anyOf": [
                 {
@@ -2175,7 +2388,6 @@
             "quote_ids",
             "choices",
             "price",
-            "late_cancellation_fee_cents",
             "provider_earliest_return_at",
             "pickup_reservation_id",
             "return_reservation_id",
@@ -2223,11 +2435,6 @@
             "quote_ids": {},
             "choices": {},
             "price": {},
-            "late_cancellation_fee_cents": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100000000
-            },
             "provider_earliest_return_at": {
               "anyOf": [
                 {
@@ -2437,7 +2644,7 @@
   },
   {
     "name": "brightfold.orders.cancel",
-    "description": "Confirm a cancellation quote. Rechecks the fee against the current time, releases remaining reservations and records the simulated fee record.",
+    "description": "Confirm a cancellation quote (no charge). Releases remaining reservations and records the simulated $0.00 cancellation record.",
     "read_only": false,
     "scope": "current customer account",
     "resource_target": "brightfold orders and quotes",
@@ -2520,7 +2727,6 @@
             "quote_ids",
             "choices",
             "price",
-            "late_cancellation_fee_cents",
             "provider_earliest_return_at",
             "pickup_reservation_id",
             "return_reservation_id",
@@ -2568,11 +2774,6 @@
             "quote_ids": {},
             "choices": {},
             "price": {},
-            "late_cancellation_fee_cents": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 100000000
-            },
             "provider_earliest_return_at": {
               "anyOf": [
                 {
@@ -2776,6 +2977,632 @@
         "version",
         "order",
         "quote"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "brightfold.session.sign_in",
+    "description": "Log in to the website with the customer's email and password (demo credentials). Only the website's pages use this session.",
+    "read_only": false,
+    "scope": "current customer account",
+    "resource_target": "brightfold orders and quotes",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "email",
+        "password",
+        "expected_version",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "committed"
+        },
+        "app_id": {
+          "const": "brightfold"
+        },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "session": {
+          "type": "object",
+          "required": [
+            "status",
+            "since"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "signed_in",
+                "signed_out"
+              ]
+            },
+            "since": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "customer": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duplicate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "session",
+        "registered",
+        "customer"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "brightfold.session.sign_out",
+    "description": "Log out of the website. Only the website's pages use this session.",
+    "read_only": false,
+    "scope": "current customer account",
+    "resource_target": "brightfold orders and quotes",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "expected_version",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "committed"
+        },
+        "app_id": {
+          "const": "brightfold"
+        },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "session": {
+          "type": "object",
+          "required": [
+            "status",
+            "since"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "signed_in",
+                "signed_out"
+              ]
+            },
+            "since": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "customer": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duplicate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "session",
+        "registered",
+        "customer"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "brightfold.account.sign_up",
+    "description": "Sign up the run's customer on the website: name, email, password (8+ characters), optional phone and the first pickup address in a city BrightFold serves. Fails if the customer has already signed up (log in instead). Signs the website in.",
+    "read_only": false,
+    "scope": "current customer account",
+    "resource_target": "brightfold orders and quotes",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "first_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "last_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "email": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "address": {
+          "type": "object",
+          "properties": {
+            "line1": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "city": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "postal_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "instructions": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "line1",
+            "city",
+            "postal_code"
+          ],
+          "additionalProperties": false
+        },
+        "expected_version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "first_name",
+        "last_name",
+        "email",
+        "password",
+        "address",
+        "expected_version",
+        "request_id"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "committed"
+        },
+        "app_id": {
+          "const": "brightfold"
+        },
+        "version": {
+          "type": "object",
+          "properties": {
+            "epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "epoch",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "session": {
+          "type": "object",
+          "required": [
+            "status",
+            "since"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "signed_in",
+                "signed_out"
+              ]
+            },
+            "since": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "registered": {
+          "type": "boolean"
+        },
+        "customer": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "account": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "email",
+            "phone",
+            "preferred_detergent",
+            "registered_at",
+            "registered"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "email": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "preferred_detergent": {
+              "enum": [
+                "scented",
+                "hypoallergenic",
+                null
+              ]
+            },
+            "registered_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "registered": {
+              "type": "boolean"
+            }
+          }
+        },
+        "address": {
+          "type": "object",
+          "required": [
+            "id",
+            "account_id",
+            "label",
+            "line1",
+            "city",
+            "postal_code",
+            "instructions"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "account_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "line1": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "city": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "postal_code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "instructions": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        },
+        "duplicate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "app_id",
+        "version",
+        "session",
+        "registered",
+        "customer",
+        "account",
+        "address"
       ],
       "additionalProperties": false
     }

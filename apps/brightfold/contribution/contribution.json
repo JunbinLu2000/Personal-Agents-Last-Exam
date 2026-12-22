@@ -47,6 +47,11 @@
           "caller": "agent"
         },
         {
+          "name": "brightfold.session.get",
+          "effect": "read",
+          "caller": "agent"
+        },
+        {
           "name": "brightfold.quotes.create",
           "effect": "write",
           "caller": "agent"
@@ -63,6 +68,21 @@
         },
         {
           "name": "brightfold.orders.cancel",
+          "effect": "write",
+          "caller": "agent"
+        },
+        {
+          "name": "brightfold.session.sign_in",
+          "effect": "write",
+          "caller": "agent"
+        },
+        {
+          "name": "brightfold.session.sign_out",
+          "effect": "write",
+          "caller": "agent"
+        },
+        {
+          "name": "brightfold.account.sign_up",
           "effect": "write",
           "caller": "agent"
         }
@@ -147,7 +167,7 @@
     "trigger_owner": "task_and_infra"
   },
   "shared_data": {
-    "identity_binding_ref": "fixtures/binding.json",
+    "identity_binding_ref": "data/evaluation.binding.json",
     "account_model_ref": "schemas/seed.schema.json",
     "cross_app_references": false,
     "asset_catalog_refs": [

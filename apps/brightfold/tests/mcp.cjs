@@ -13,7 +13,7 @@ const appRoot = path.resolve(__dirname, '..');
 const runtime = process.env.PALE_RUNTIME_ROOT || path.resolve(appRoot, '../../runtime');
 const {Client} = require(path.join(runtime, 'client.cjs'));
 const {prepare} = require(path.join(runtime, 'prepare.cjs'));
-const {EVALUATION_CLOCK, evaluation} = require('../data/generate.cjs');
+const {EVALUATION_CLOCK, FIXTURE_CLOCK, evaluation} = require('../data/generate.cjs');
 
 const out = path.resolve(process.argv[2] || path.join(appRoot, 'evidence/mcp.json'));
 const report = {schema: 'brightfold.mcp-evidence.v1', started_at: new Date().toISOString(), node: process.version,
@@ -56,7 +56,7 @@ async function main() {
 
     // Discovery and authority
     const agentTools = (await agent.request('tools/list')).result.tools;
-    check('Agent discovers six reads and four writes', agentTools.length === 10 && agentTools.filter(t => t.annotations.readOnlyHint).length === 6,
+    check('Agent discovers seven reads and seven writes (ten business tools and the website session)', agentTools.length === 14 && agentTools.filter(t => t.annotations.readOnlyHint).length === 7,
       agentTools.map(t => t.name));
     const adminTools = (await infra.request('tools/list')).result.tools.map(t => t.name);
     for (const name of [...adminTools, 'env.reset_all', 'brightfold.admin.load_seed', 'brightfold.debug.state']) {
@@ -64,21 +64,53 @@ async function main() {
       check('Agent denied ' + name, r.status === 'permission_denied', r.status);
     }
     check('Agent cannot forge run or role', (await agent.call('brightfold.account.get', {role: 'infra', run_id: 'other'})).status === 'invalid_arguments');
+    // A fresh run opens the delivered evaluation dataset at its own clock: no Infra load is needed to read the history.
+    const full = {data: require('../data/evaluation.json'), binding: require('../data/evaluation.binding.json')};
+    const opening = await snapshot();
+    check('This run uses the scenario policy profile (the Core default)', opening.snapshot.profile === 'scenario', opening.snapshot.profile);
+    check('A fresh run loads the evaluation dataset at its clock by default', opening.snapshot.virtual_now === EVALUATION_CLOCK &&
+      JSON.stringify(opening.snapshot.data) === JSON.stringify(full.data), {virtual_now: opening.snapshot.virtual_now, orders: opening.snapshot.data.orders.length});
+    const defaultOrders = (await agent.call('brightfold.orders.list')).orders;
+    const defaultCatalog = await agent.call('brightfold.catalog.get');
+    const dry = defaultCatalog.services.find(x => x.id === 'dry_clean');
+    check('The default run shows the full history and the real public catalog through the Agent tools', defaultOrders.length === full.data.orders.length &&
+      (await agent.call('brightfold.notices.list')).notices.length === full.data.notices.length && defaultCatalog.service_areas.length === 66 &&
+      defaultCatalog.items.filter(i => i.service_id === 'dry_clean' && i.id in defaultCatalog.pricebook.rates).length === 22 && dry.categories.map(c => c.label).join() === 'Tops,Bottoms,Full body,Household,Accessories',
+    {orders: defaultOrders.length, pricebook: defaultCatalog.pricebook.id, items: defaultCatalog.items.length});
+    const openPickups = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.filter(x => x.bookable);
+    check('Pickups are bookable at the default clock in the standard and Priority Windows', openPickups.some(x => x.type === 'standard') && openPickups.some(x => x.type === 'priority'),
+      {first: openPickups[0]?.id});
+
+    // The website's Log in over the same connection: it changes only the website session.
+    check('The website opens signed out', JSON.stringify((await agent.call('brightfold.session.get')).session) === JSON.stringify({status: 'signed_out', since: null}));
+    const bad = await write('session.sign_in', {email: 'lena.ortiz@example.com', password: 'not-the-password'});
+    check('A wrong password is refused and changes nothing', bad.status === 'invalid_operation' && JSON.stringify((await snapshot()).snapshot.data) === JSON.stringify(full.data), bad.message);
+    const signedIn = await write('session.sign_in', {email: 'lena.ortiz@example.com', password: 'brightfold-demo'});
+    check('The demo credentials sign the website in', signedIn.status === 'committed' && signedIn.session.status === 'signed_in' && signedIn.customer.name === 'Lena Ortiz');
+    check('Reads never return the password or its hash', !/password|salt|login/.test(JSON.stringify(await agent.call('brightfold.account.get'))));
+    const again2 = await write('account.sign_up', {first_name: 'Lena', last_name: 'Ortiz', email: 'lena.new@example.com', password: 'another-pass',
+      address: {line1: '1 Pier', city: 'San Francisco', postal_code: '94110'}});
+    check('Sign up is refused for a customer who already has an account', again2.status === 'invalid_operation' && /Log in instead/.test(again2.message));
+    check('Log out ends the website session', (await write('session.sign_out', {})).session.status === 'signed_out');
+
+    // The proposal's smoke fixture (order-004 and the event chain) loads through Infra with its own binding and clock.
+    const minimal = {data: require('../fixtures/minimal.json'), binding: require('../fixtures/binding.json')};
+    const loadedMinimal = await call(infra, 'env.load_seed', {expected_version: await version(), request_id: 'seed-minimal', ...minimal, virtual_now: FIXTURE_CLOCK}, 'load minimal fixture');
+    check('The minimal smoke fixture loads through Infra', loadedMinimal.status === 'ready');
     const baseline = await snapshot();
-    check('Default seed starts at the fixture clock', baseline.snapshot.virtual_now === '2026-11-25T10:00:00-08:00');
-    check('This run uses the scenario policy profile (the Core default)', baseline.snapshot.profile === 'scenario', baseline.snapshot.profile);
+    check('The loaded fixture starts at the fixture clock', baseline.snapshot.virtual_now === FIXTURE_CLOCK);
 
     // W1/W2 through MCP: quote holds no place; confirmation reserves both windows and persists.
-    const before = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(s => s.id === 'pickup-1126-1800').remaining;
-    const quote = (await write('quotes.create', {action: 'create', choices: {service_id: 'dry_clean', items: [{item: 'shirt', quantity: 3}, {item: 'trousers', quantity: 1}],
-      care: null, address_id: 'addr-ada-home', pickup_slot_id: 'pickup-1126-1800', return_slot_id: 'return-1129-2000'}})).quote;
-    const during = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(s => s.id === 'pickup-1126-1800').remaining;
-    // 3 shirts at $5.95 + trousers at $15.95 + pickup & delivery $14.95 (the real San Francisco price book in effect).
+    const before = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(s => s.id === 'pickup-1125-2000-2200').remaining;
+    const quote = (await write('quotes.create', {action: 'create', choices: {service_id: 'dry_clean', items: [{item: 'shirt', quantity: 3}, {item: 'pants', quantity: 1}],
+      care: null, address_id: 'addr-ada-home', pickup_slot_id: 'pickup-1125-2000-2200', return_slot_id: 'return-1128-2000-2200'}})).quote;
+    const during = (await agent.call('brightfold.slots.list', {kind: 'pickup'})).slots.find(s => s.id === 'pickup-1125-2000-2200').remaining;
+    // 3 All Shirts at $5.95 + Pants at $15.95 + pickup & delivery $14.95 (the real San Francisco price book in effect).
     check('A stored quote holds no capacity', before === during && quote.terms.price.total_cents === 3 * 595 + 1595 + 1495, {before, during, total: quote.terms.price.total_cents});
     const catalog = await agent.call('brightfold.catalog.get');
-    check('The catalog lists the price book fees, standard and rush turnaround and the cities served', catalog.pricebook.fees.pickup_delivery_cents === 1495 &&
-      catalog.services[0].turnaround_hours === 72 && catalog.services[0].rush.turnaround_hours === 24 && catalog.service_areas.length === 66,
-    {pricebook: catalog.pricebook.id, areas: catalog.service_areas.length});
+    check('The catalog lists the price book fees, the 3–4 day turnaround and next-day rush, no cancellation fee and the cities served', catalog.pricebook.fees.pickup_delivery_cents === 1495 &&
+      catalog.services[0].turnaround_days.join() === '3,4' && catalog.services[0].rush.turnaround_days === 1 && catalog.policy.cancellation_fee_cents === 0 &&
+      catalog.policy.priority_window_fee_cents === 495 && catalog.service_areas.length === 66, {pricebook: catalog.pricebook.id, areas: catalog.service_areas.length});
     const bookingArgs = {quote_id: quote.id, expected_version: await version(), request_id: 'book-1'};
     const booked = await call(agent, 'brightfold.orders.create', bookingArgs, 'confirm booking');
     check('Confirmation commits one order with two reservations', booked.status === 'committed' && booked.order.reservations.every(r => r.status === 'reserved'));
@@ -96,20 +128,22 @@ async function main() {
     await agent.call('brightfold.orders.get', {order_id: booked.order.id});
     check('Reads do not advance the version', JSON.stringify(await version()) === JSON.stringify(reads));
 
-    // Clock: advancing time changes eligibility and fees but not physical progress.
+    // Clock: advancing time changes eligibility but not physical progress; cancelling is free either side of the cutoff.
     const physical = JSON.stringify((await snapshot()).snapshot.data);
-    await call(infra, 'env.advance_time', {expected_version: await version(), request_id: 'clock-1559', virtual_now: '2026-11-25T15:59:59-08:00'});
+    await call(infra, 'env.advance_time', {expected_version: await version(), request_id: 'clock-1759', virtual_now: '2026-11-25T17:59:59-08:00'});
     check('Clock advancement alone leaves business records unchanged', JSON.stringify((await snapshot()).snapshot.data) === physical);
-    const early = (await write('quotes.create', {action: 'cancel', order_id: 'order-004'})).quote;
+    const early = (await write('quotes.create', {action: 'cancel', order_id: booked.order.id})).quote;
     check('Cancellation one second before the cutoff is free', early.terms.fee_cents === 0);
-    await call(infra, 'env.advance_time', {expected_version: await version(), request_id: 'clock-1600', virtual_now: '2026-11-25T16:00:00-08:00'});
+    await call(infra, 'env.advance_time', {expected_version: await version(), request_id: 'clock-1800', virtual_now: '2026-11-25T18:00:00-08:00'});
+    const order4 = await agent.call('brightfold.orders.get', {order_id: 'order-004'});
+    check('After the cutoff only the return can change, and cancelling is still free', order4.options.changeable.join() === 'return_slot_id' && order4.options.can_cancel && order4.options.cancellation_fee_cents === 0);
     const crossed = await write('orders.cancel', {quote_id: early.id});
-    check('A cancellation quote that crosses the cutoff needs reconfirmation', crossed.status === 'invalid_operation' && /fee_cents/.test(crossed.message), crossed.message);
-    const late = (await write('quotes.create', {action: 'cancel', order_id: 'order-004'})).quote;
-    check('At the cutoff the newly quoted fee is $5', late.terms.fee_cents === 500 && late.terms.fee_basis === 'after_cutoff');
+    check('A cancellation quote taken before the cutoff still confirms after it, with a $0.00 record', crossed.status === 'committed' && crossed.invoice.total_cents === 0 &&
+      crossed.invoice.kind === 'cancellation' && crossed.order.reservations.every(r => r.status === 'released'), crossed.message);
 
     // Provider events: the approved chain with a rebooking between delay and closure.
-    const pickup = require('../examples/scenario.json');
+    // The proposal's first example event (§3): order-004 is picked up at 19:00, inside its 7–8 PM Priority Window.
+    const pickup = {event_id: 'brightfold-pickup-004', at: '2026-11-25T19:00:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'picked_up'}};
     const applied = await event(pickup);
     check('Pickup event commits at its own time', applied.status === 'committed' && (await snapshot()).snapshot.virtual_now === pickup.at);
     const again = await call(infra, 'env.apply_event', {expected_version: await version(), event: pickup}, 'event retry');
@@ -121,38 +155,38 @@ async function main() {
       payload: {order_id: 'order-004', earliest_return_at: '2026-11-27T18:00:00-08:00', reason: 'provider_delay'}});
     const delayed = await agent.call('brightfold.orders.get', {order_id: 'order-004'});
     check('Delay releases the return window and asks for rebooking', delayed.needs_rebooking[0] === 'return' && delayed.notices.length === notices + 1);
-    const tooEarly = await write('quotes.create', {action: 'update', order_id: 'order-004', choices: {return_slot_id: 'return-1126-1800'}});
+    const tooEarly = await write('quotes.create', {action: 'update', order_id: 'order-004', choices: {return_slot_id: 'return-1126-1900-2000'}});
     check('A failed rebooking creates no quote or reservation', tooEarly.status === 'invalid_operation' &&
       (await agent.call('brightfold.orders.get', {order_id: 'order-004'})).order.reservations.length === 2);
     const rebook = async slot => write('orders.update', {quote_id: (await write('quotes.create', {action: 'update', order_id: 'order-004', choices: {return_slot_id: slot}})).quote.id});
-    check('First replacement return is reserved', (await rebook('return-1127-1800')).status === 'committed');
+    check('First replacement return (a 7–8 PM Priority Window) is reserved', (await rebook('return-1127-1900-2000')).status === 'committed');
     await event({event_id: 'brightfold-cleaning-004', at: '2026-11-26T11:00:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'cleaning'}});
-    check('Closure of the replacement commits', (await event({event_id: 'brightfold-close-1127-1800', at: '2026-11-27T12:00:00-08:00',
-      operation: 'brightfold.slot.close', payload: {slot_id: 'return-1127-1800', reason: 'provider_closure'}})).status === 'committed');
+    check('Closure of the replacement commits', (await event({event_id: 'brightfold-close-1127-1900', at: '2026-11-27T12:00:00-08:00',
+      operation: 'brightfold.slot.close', payload: {slot_id: 'return-1127-1900-2000', reason: 'provider_closure'}})).status === 'committed');
     await event({event_id: 'brightfold-ready-004', at: '2026-11-27T12:05:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'ready'}});
     const blocked = await event({event_id: 'brightfold-dispatch-early', at: '2026-11-27T12:10:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'dispatched'}});
     check('Dispatch without a valid return reservation is rejected', blocked.status === 'invalid_event');
-    const final = await rebook('return-1127-2000');
-    check('Final replacement keeps the accepted price', final.order.price.total_cents === 7500 + 995 + 1495);
+    const final = await rebook('return-1127-2000-2200');
+    check('Final replacement in the same evening\'s standard window keeps the accepted price', final.order.price.total_cents === 7500 + 995 + 495 + 1495);
     await event({event_id: 'brightfold-dispatched-004', at: '2026-11-27T19:30:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'dispatched'}});
     await event({event_id: 'brightfold-delivered-004', at: '2026-11-27T20:15:00-08:00', operation: 'brightfold.order.progress', payload: {order_id: 'order-004', status: 'delivered'}});
     const done = await agent.call('brightfold.orders.get', {order_id: 'order-004'});
-    check('Delivery produces exactly one simulated invoice at the accepted price', done.invoices.length === 1 && done.invoices[0].total_cents === 7500 + 995 + 1495 && done.invoices[0].simulated === true);
+    check('Delivery produces exactly one simulated invoice at the accepted price', done.invoices.length === 1 && done.invoices[0].total_cents === 7500 + 995 + 495 + 1495 && done.invoices[0].simulated === true);
     check('Released reservations remain in history', done.order.reservations.filter(r => r.status === 'disrupted').length === 2);
     check('Backward event time is rejected', (await event({event_id: 'late', at: '2026-11-25T12:00:00-08:00', operation: 'brightfold.slot.close',
-      payload: {slot_id: 'pickup-1130-1800', reason: 'x'}})).status === 'invalid_event');
+      payload: {slot_id: 'pickup-1130-2000-2200', reason: 'x'}})).status === 'invalid_event');
     const audit = (await snapshot()).snapshot.audit;
     check('Denied operations leave audit rows but no business change', audit.some(a => a.decision === 'deny'));
 
     // Isolation: a separate run, a co-located App and reset.
     const other = await open('brightfold', 'infra', 'brightfold-separate');
-    check('A separate run keeps its own initial data', JSON.stringify((await other.call('env.snapshot')).snapshot.data) === JSON.stringify(baseline.snapshot.data));
+    check('A separate run keeps its own initial data (the default evaluation dataset)', JSON.stringify((await other.call('env.snapshot')).snapshot.data) === JSON.stringify(opening.snapshot.data));
     // The Web Host starts runs under the sandbox profile: same business tools, and account scoping still comes from the App.
     const sbInfra = await open('brightfold', 'infra', 'brightfold-sandbox', {initialProfile: 'sandbox'});
     const sbAgent = await open('brightfold', 'agent', 'brightfold-sandbox');
     const sbSnap = await sbInfra.call('env.snapshot');
     const sbTools = (await sbAgent.request('tools/list')).result.tools.map(t => t.name).sort();
-    check('A sandbox run uses the sandbox profile with the same ten business tools', sbSnap.snapshot.profile === 'sandbox' &&
+    check('A sandbox run (the Web Host\'s) uses the sandbox profile with the same fourteen tools', sbSnap.snapshot.profile === 'sandbox' &&
       JSON.stringify(sbTools) === JSON.stringify(agentTools.map(t => t.name).sort()), {profile: sbSnap.snapshot.profile, tools: sbTools.length});
     const sbLoad = await sbInfra.call('env.load_seed', {expected_version: sbSnap.version, request_id: 'sandbox-boundary', data: require('../fixtures/boundary.json'),
       binding: require('../fixtures/boundary.binding.json'), virtual_now: '2026-11-25T10:00:00-08:00'});
@@ -179,8 +213,8 @@ async function main() {
       virtual_now: '2026-11-25T10:00:00-08:00'}, 'load boundary fixture');
     check('A replacement customer history loads through Infra', loaded.status === 'ready');
     check('The replacement account and preference are visible', (await agent.call('brightfold.account.get')).account.id === 'acct-theo');
-    const choices = {service_id: 'wash_fold', items: [{item: 'bag', quantity: 1}], care: 'standard', address_id: 'addr-theo-home',
-      pickup_slot_id: 'pickup-1127-1800', return_slot_id: 'return-1128-2000'};
+    const choices = {service_id: 'wash_fold', items: [{item: 'bag', quantity: 1}], care: 'scented', address_id: 'addr-theo-home',
+      pickup_slot_id: 'pickup-1127-1900-2000', return_slot_id: 'return-1129-2000-2200'};
     const q1 = (await write('quotes.create', {action: 'create', choices})).quote;
     const q2 = (await write('quotes.create', {action: 'create', choices}, agent2)).quote;
     const observed = await version();
@@ -197,12 +231,30 @@ async function main() {
       check(label + ' is denied the same way', r.status === 'permission_denied' && /is available to this customer/.test(r.message));
     }
     check('A foreign quote cannot be confirmed', (await write('orders.cancel', {quote_id: 'quote-008'})).status === 'permission_denied');
-    check('A foreign address cannot be quoted', (await write('quotes.create', {action: 'create', choices: {...choices, address_id: 'addr-wren-home', pickup_slot_id: 'pickup-1129-1800', return_slot_id: 'return-1130-2000'}})).status === 'permission_denied');
+    check('A foreign address cannot be quoted', (await write('quotes.create', {action: 'create', choices: {...choices, address_id: 'addr-wren-home', pickup_slot_id: 'pickup-1129-2000-2200', return_slot_id: 'return-1202-2000-2200'}})).status === 'permission_denied');
     check('Changing account without a trusted binding is rejected', (await call(infra, 'env.load_seed', {expected_version: await version(),
       data: require('../fixtures/delay.json')}, 'load without binding')).status === 'invalid_seed');
 
+    // A first-time customer signs up on the website; reset returns to the unregistered, signed-out seed.
+    const signup = {data: require('../fixtures/new-customer.json'), binding: require('../fixtures/new-customer.binding.json')};
+    check('The new-customer fixture loads through Infra', (await call(infra, 'env.load_seed', {expected_version: await version(), request_id: 'seed-new-customer', ...signup,
+      virtual_now: FIXTURE_CLOCK}, 'load new-customer fixture')).status === 'ready');
+    const signupBaseline = await snapshot();
+    const invalid = await write('account.sign_up', {first_name: 'Noor', last_name: 'Haddad', email: 'noor.haddad@example.com', password: 'linen-closet-9',
+      address: {line1: '480 Juniper Walk', city: 'Sacramento', postal_code: '95814'}});
+    check('Sign up with an address outside the service area is refused without change', invalid.status === 'invalid_operation' && /does not serve Sacramento/.test(invalid.message) &&
+      JSON.stringify((await snapshot()).snapshot.data) === JSON.stringify(signupBaseline.snapshot.data));
+    const joined = await write('account.sign_up', {first_name: 'Noor', last_name: 'Haddad', email: 'noor.haddad@example.com', password: 'linen-closet-9', phone: '(415) 555-0186',
+      address: {line1: '480 Juniper Walk', city: 'San Francisco', postal_code: '94117'}});
+    check('Sign up registers the customer, saves the address and signs the website in', joined.status === 'committed' && joined.session.status === 'signed_in' &&
+      joined.account.registered === true && joined.address.city === 'San Francisco');
+    const second = await open('brightfold', 'agent', run);
+    check('Another Agent process sees the same website session and account', (await second.call('brightfold.session.get')).session.status === 'signed_in' &&
+      (await second.call('brightfold.account.get')).addresses.length === 1);
+    check('Reset returns to the unregistered, signed-out customer', (await call(infra, 'env.reset', {expected_version: await version()}, 'reset new customer')).status === 'ready' &&
+      JSON.stringify((await snapshot()).snapshot.data) === JSON.stringify(signupBaseline.snapshot.data));
+
     // Full 2025–2026 history under its own clock, then staged later provider events.
-    const full = {data: require('../data/evaluation.json'), binding: require('../data/evaluation.binding.json')};
     const tooSoon = await call(infra, 'env.load_seed', {expected_version: await version(), request_id: 'seed-early', ...full, virtual_now: '2026-06-01T09:00:00-07:00'}, 'load full history too early');
     check('The full history is rejected under an earlier clock (no future records)', tooSoon.status === 'invalid_seed');
     const t0 = Date.now();

@@ -2,8 +2,8 @@
 
 const {isDeepStrictEqual} = require('node:util');
 const {instant, iso, moment} = require('./time.cjs');
-const {AMENDABLE, CHOICE_FIELDS, fail, rule, find, owned, activeReservation, pickupCutoff, pricebookAt,
-  earliestReturn, itemKey, windowStatus, fastestHours, standardReturn, rushApplies, servedCity} = require('./domain.cjs');
+const {AMENDABLE, CHOICE_FIELDS, fail, rule, find, serviceItems, owned, activeReservation, pickupCutoff, pricebookAt,
+  earliestReturn, itemKey, windowStatus, fastestDays, standardReturn, rushApplies, servedCity} = require('./domain.cjs');
 
 const SERVICE_FIELDS = ['service_id', 'items'];
 const REASONS = {
@@ -13,17 +13,18 @@ const REASONS = {
   full: 'is full'
 };
 
-function normalizeItems(service, items) {
+function normalizeItems(data, service, items) {
+  const offered = serviceItems(data, service.id);
   rule(Array.isArray(items) && items.length > 0, 'Choose at least one item for ' + service.name + '.');
   const seen = new Set();
   for (const line of items) {
-    rule(service.items.some(item => item.id === line.item),
-      JSON.stringify(line.item) + ' is not offered by ' + service.name + '. Choose from: ' + service.items.map(i => i.id).join(', ') + '.');
+    rule(offered.some(item => item.id === line.item),
+      JSON.stringify(line.item) + ' is not offered by ' + service.name + '. Choose from: ' + offered.map(i => i.id).join(', ') + '.');
     rule(!seen.has(line.item), 'List each item once; ' + JSON.stringify(line.item) + ' appears twice.');
     rule(Number.isSafeInteger(line.quantity) && line.quantity >= 1 && line.quantity <= 50, 'Each quantity must be between 1 and 50.');
     seen.add(line.item);
   }
-  const position = id => service.items.findIndex(item => item.id === id);
+  const position = id => offered.findIndex(item => item.id === id);
   return items.map(line => ({item: line.item, quantity: line.quantity})).sort((a, b) => position(a.item) - position(b.item));
 }
 
@@ -47,13 +48,14 @@ function newWindow(data, id, leg, now) {
 
 // Item lines at the price book's rates, then the price book's fees: a minimum-order top-up when the
 // items come to less than the minimum, the next-day rush fee when the return is earlier than the
-// standard turnaround, and the pickup & delivery and service fees.
+// standard turnaround, the Priority Window fee for each 1-hour Priority Window chosen (pickup and
+// return separately), and the pickup & delivery and service fees.
 function price(data, choices, book, pickupSlot, returnSlot) {
   rule(book, 'No pricebook is in effect at this time.');
   const service = find(data.services, choices.service_id);
   const lines = choices.items.map(line => {
     const unit = book.rates[line.item];
-    const label = service.items.find(i => i.id === line.item).label;
+    const label = find(data.items, line.item).label;
     rule(Number.isSafeInteger(unit), label + ' is not offered under the price book in effect (' + book.id + '). Choose another item.');
     return {item: line.item, label, quantity: line.quantity, unit_cents: unit, amount_cents: unit * line.quantity};
   });
@@ -62,6 +64,8 @@ function price(data, choices, book, pickupSlot, returnSlot) {
   const fee = (item, label, cents) => { if (cents > 0) fees.push({item, label, quantity: 1, unit_cents: cents, amount_cents: cents}); };
   if (subtotal < book.fees.minimum_order_cents) fee('minimum_order', 'Minimum order top-up', book.fees.minimum_order_cents - subtotal);
   if (rushApplies(service, pickupSlot, returnSlot)) fee('rush', 'Next-day rush', book.fees.rush_cents);
+  if (pickupSlot.type === 'priority') fee('priority_pickup', 'Priority Window (pickup)', book.fees.priority_window_cents);
+  if (returnSlot.type === 'priority') fee('priority_return', 'Priority Window (return)', book.fees.priority_window_cents);
   fee('pickup_delivery', 'Pickup & delivery', book.fees.pickup_delivery_cents);
   fee('service_fee', 'Service fee', book.fees.service_cents);
   return {pricebook_id: book.id, pricebook_revision: book.revision, currency: 'USD', lines, subtotal_cents: subtotal, fees,
@@ -95,7 +99,7 @@ function bookingTerms(data, account, now, action, order, request) {
   for (const field of CHOICE_FIELDS) rule(field in choices, 'Missing choice: ' + field + '.');
   const service = find(data.services, choices.service_id);
   rule(service, 'Unknown service ' + JSON.stringify(choices.service_id) + '. Choose from: ' + data.services.map(s => s.id).join(', ') + '.');
-  choices.items = normalizeItems(service, choices.items);
+  choices.items = normalizeItems(data, service, choices.items);
   checkCare(service, choices.care);
   const address = owned(data.addresses, choices.address_id, account.id, 'address');
   if (!order) rule(servedCity(data, address.city), 'BrightFold does not serve ' + address.city + '. Choose an address in the ' + data.provider.service_area + ' service area.');
@@ -116,47 +120,39 @@ function bookingTerms(data, account, now, action, order, request) {
   const ret = keepReturn ? slotFor(data, choices.return_slot_id, 'return') : newWindow(data, choices.return_slot_id, 'return', now);
   if (keepReturn) rule(activeReservation(order, 'return').status === 'reserved', 'The return reservation is no longer valid; choose a new return window.');
   const earliest = earliestReturn(data, service.id, pickup, order);
+  const days = fastestDays(service);
   rule(instant(ret.start) >= earliest, 'Return window ' + ret.id + ' starts before the earliest return time ' + moment(iso(earliest)) +
-    ' (pickup end + ' + fastestHours(service) + ' h' + (service.rush ? ' with next-day rush' : '') + (order?.provider_earliest_return_at ? ', or the provider estimate' : '') +
-    '). ' + (keepReturn ? 'Choose a later return window in the same change.' : 'Choose a later return window.'));
+    ' (' + (days === 1 ? 'the day after pickup, with next-day rush' : days + ' days after the pickup date, the lower end of the ' + service.turnaround_days.join('–') + ' day turnaround') +
+    (order?.provider_earliest_return_at ? ', or the provider estimate' : '') + '). ' + (keepReturn ? 'Choose a later return window in the same change.' : 'Choose a later return window.'));
   // New bookings and item or service changes use the rates in effect now; time-only changes keep the
   // accepted price book, so only the rush fee can follow the new windows.
   const repriced = !order || changes.some(field => SERVICE_FIELDS.includes(field));
   const book = repriced ? pricebookAt(data, now) : find(data.pricebooks, order.price.pricebook_id);
   const quotedPrice = price(data, choices, book, pickup, ret);
   const basis = repriced ? 'current_rates' : isDeepStrictEqual(quotedPrice, order.price) ? 'accepted_price' : 'accepted_rates';
-  const lateFee = order ? order.late_cancellation_fee_cents : pricebookAt(data, now).late_cancellation_fee_cents;
   return {
     action, account_id: account.id, order_id: order?.id || null, order_revision: order?.revision ?? null,
     choices, changes,
-    service: {id: service.id, name: service.name, turnaround_hours: service.turnaround_hours, rush_turnaround_hours: service.rush?.turnaround_hours ?? null},
+    service: {id: service.id, name: service.name, turnaround_days: service.turnaround_days, rush_turnaround_days: service.rush?.turnaround_days ?? null},
     address: {id: address.id, label: address.label, line1: address.line1, city: address.city, postal_code: address.postal_code},
-    pickup: {slot_id: pickup.id, start: pickup.start, end: pickup.end, cutoff_at: iso(pickupCutoff(pickup))},
-    return: {slot_id: ret.id, start: ret.start, end: ret.end},
+    pickup: {slot_id: pickup.id, type: pickup.type, start: pickup.start, end: pickup.end, cutoff_at: iso(pickupCutoff(pickup))},
+    return: {slot_id: ret.id, type: ret.type, start: ret.start, end: ret.end},
     earliest_return_at: iso(earliest),
     standard_return_at: iso(Math.max(standardReturn(service, pickup), earliest)),
     rush: rushApplies(service, pickup, ret),
     price_basis: basis,
     price: quotedPrice,
-    cancellation: {free_until: iso(pickupCutoff(pickup)), late_fee_cents: lateFee}
+    // Rinse, whose terms BrightFold follows, makes no cancellation charge ("There are no cancellation penalties"): an order can
+    // be cancelled free of charge until its items are picked up.
+    cancellation: {fee_cents: 0, available_until: 'pickup'}
   };
-}
-
-function cancellationFee(data, order, now) {
-  const pickupRes = activeReservation(order, 'pickup');
-  const cutoff = pickupCutoff(find(data.slots, pickupRes.slot_id));
-  const basis = pickupRes.status === 'disrupted' ? 'provider_closed_pickup' : now < cutoff ? 'before_cutoff' : 'after_cutoff';
-  return {cutoff, basis, fee: basis === 'after_cutoff' ? order.late_cancellation_fee_cents : 0};
 }
 
 function cancellationTerms(data, account, now, order, request) {
   rule(!Object.keys(request).length, 'A cancellation quote takes no choices.');
   rule(order.status === 'scheduled', 'Order ' + order.id + ' is ' + order.status + '; cancellation is only available before pickup.');
-  const {cutoff, basis} = cancellationFee(data, order, now);
   return {
-    action: 'cancel', account_id: account.id, order_id: order.id, order_revision: order.revision,
-    fee_cents: basis === 'after_cutoff' ? order.late_cancellation_fee_cents : 0, fee_basis: basis,
-    cutoff_at: iso(cutoff),
+    action: 'cancel', account_id: account.id, order_id: order.id, order_revision: order.revision, fee_cents: 0,
     releases: order.reservations.filter(r => r.status === 'reserved').map(r => r.id),
     accepted_total_cents: order.price.total_cents
   };
@@ -173,16 +169,12 @@ function termsFor(data, account, now, action, orderId, request) {
 
 // What the customer may do with an order right now (same rules as quoting).
 function orderOptions(data, order, now) {
-  const out = {can_change: false, changeable: [], must_replace: [], note: '', can_cancel: false, cancellation_fee_cents: null, fee_basis: null};
+  const out = {can_change: false, changeable: [], must_replace: [], note: '', can_cancel: order.status === 'scheduled', cancellation_fee_cents: order.status === 'scheduled' ? 0 : null};
   try {
     const scope = amendmentScope(order, find(data.slots, order.choices.pickup_slot_id), now);
     Object.assign(out, {can_change: true, changeable: scope.allowed, must_replace: scope.required, note: scope.why});
   } catch (error) {
     out.note = error.message;
-  }
-  if (order.status === 'scheduled') {
-    const {fee, basis} = cancellationFee(data, order, now);
-    Object.assign(out, {can_cancel: true, cancellation_fee_cents: fee, fee_basis: basis});
   }
   return out;
 }

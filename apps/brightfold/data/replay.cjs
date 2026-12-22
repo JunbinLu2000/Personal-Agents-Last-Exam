@@ -8,8 +8,8 @@
 
 const {handleTool, applyEvent, validateSeed} = require('../plugin.cjs');
 const {instant, iso, localStamp, MINUTE} = require('../src/time.cjs');
-// Services, turnaround times, price books and service areas come from real public observations (data/catalog.cjs).
-const {SERVICES, PROVIDER, SERVICE_AREAS, PRICEBOOKS, bookAt} = require('./catalog.cjs');
+// Services, turnaround times, price books, the window schedule and service areas come from real public observations (data/catalog.cjs).
+const {SERVICES, ITEMS, PROVIDER, SERVICE_AREAS, PRICEBOOKS, WINDOWS, bookAt} = require('./catalog.cjs');
 
 function bindingFor(accounts, accountId) {
   const account = accounts.find(a => a.id === accountId);
@@ -17,10 +17,13 @@ function bindingFor(accounts, accountId) {
     accounts: [{app_id: 'brightfold', account_id: accountId, owner_person_id: 'person-' + accountId.replace(/^acct-/, '')}], objects: {}};
 }
 
-function slot(kind, date, startHour, capacity = 2, idStyle = 'short') {
+// One dated window of the published schedule (WINDOWS: the standard 8–10 PM window and the 1-hour Priority
+// Windows), e.g. pickup-1125-2000-2200 (short IDs, fixtures) or return-20250103-1900-2000 (long IDs, evaluation).
+function slot(kind, date, window, idStyle = 'short', capacity = window.capacity) {
   const token = idStyle === 'short' ? date.slice(5).replace('-', '') : date.replaceAll('-', '');
-  return {id: kind + '-' + token + '-' + String(startHour).padStart(2, '0') + '00', kind, start: localStamp(date, startHour),
-    end: localStamp(date, startHour + 2), capacity, closed: false, closure: null};
+  const hhmm = h => String(h).padStart(2, '0') + '00';
+  return {id: kind + '-' + token + '-' + hhmm(window.start) + '-' + hhmm(window.end), kind, type: window.type, start: localStamp(date, window.start),
+    end: localStamp(date, window.end), capacity, closed: false, closure: null};
 }
 
 // actions: [{at, type, ...}] sorted by at. Types:
@@ -89,4 +92,4 @@ function replay({base, accountId, actions, until = null, check = true}) {
   return {data, refs, staged, deferred};
 }
 
-module.exports = {replay, slot, bindingFor, SERVICES, PROVIDER, SERVICE_AREAS, PRICEBOOKS, bookAt};
+module.exports = {replay, slot, bindingFor, SERVICES, ITEMS, PROVIDER, SERVICE_AREAS, PRICEBOOKS, WINDOWS, bookAt};
