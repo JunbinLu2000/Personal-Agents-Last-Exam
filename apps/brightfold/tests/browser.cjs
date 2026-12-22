@@ -220,9 +220,12 @@ async function main() {
     await routeCheck('Typed hash #/services/wash-fold, no reload', () => page.evaluate(() => { location.hash = '#/services/wash-fold'; }), wash);
     await routeCheck('Typed hash #/services/dry-cleaning, no reload', () => page.evaluate(() => { location.hash = '#/services/dry-cleaning'; }), dry);
     // Every photograph on the public pages loads from the App root (gui/media/), with a credited alt text.
+    // Log in and Sign up carry no photograph, as on Rinse's own pages (R14, R15): there the check is that every image loads.
     for (const route of ['#/', '#/services/wash-fold', '#/services/dry-cleaning', '#/login', '#/signup']) {
       await page.evaluate(r => { location.hash = r; }, route);
-      await page.waitForFunction(() => document.querySelectorAll('img[data-photo]').length && [...document.querySelectorAll('img[data-photo]')].every(i => i.complete));
+      if (/login|signup/.test(route)) await page.waitForSelector('[data-auth-page]');
+      else await page.waitForFunction(() => document.querySelectorAll('img[data-photo]').length && [...document.querySelectorAll('img[data-photo]')].every(i => i.complete));
+      await page.waitForFunction(() => [...document.images].every(i => i.complete));
       const photos = await page.evaluate(() => [...document.querySelectorAll('img[data-photo]')].map(i => ({photo: i.dataset.photo, src: i.getAttribute('src'), loaded: i.naturalWidth > 0, alt: i.alt})));
       report.photo_checks.push({route, photos});
       assert.ok(photos.every(p => p.loaded && p.alt), route + ' has a photo that did not load or has no alt text');
@@ -255,20 +258,23 @@ async function main() {
     await page.click('[data-cta="dry_clean"]');
     await page.waitForSelector('[data-form=signup]');
     await step('AUTH', 'action', 'signup-from-widget', 'Signed out, click the Pickup / Where pill on the Dry Cleaning page.',
-      'The Sign up page (its own route, #/signup?next=…): name, email, password, phone, pickup address with a city list of the 66 cities served and ZIP; "Already have an account? Log in". It notes that this run\'s customer already has an account.', null,
+      'The Sign up page (its own route, #/signup?next=…), laid out like Rinse\'s: only the wordmark and a Log in link in the header, "Let\'s get started!", step 1 of 2 (first and last name, phone, email, create password, Continue) and "Already have an account? Log in.". It notes that this run\'s customer already has an account.', null,
       async () => { const s = await agent.call('brightfold.session.get'); return {tool: 'brightfold.session.get', session: s.session, registered: s.registered}; });
-    await button('Create account');
+    await button('Continue');
     await page.waitForSelector('.bf-field[data-invalid]');
     const unchanged0 = JSON.stringify((await snapshot()).snapshot.data);
-    await step('AUTH', 'invalid', 'signup-empty', 'Click "Create account" with the form empty.', 'Each required field shows its message (first and last name, email, password, address, city, ZIP); nothing is sent.', null,
+    await step('AUTH', 'invalid', 'signup-empty', 'Click "Continue" with the form empty.', 'Each required field shows its message (first and last name, email, password); nothing is sent.', null,
       async () => ({fields_flagged: await page.evaluate(() => [...document.querySelectorAll('.bf-field[data-invalid]')].map(f => f.dataset.field)),
         business_data_unchanged: JSON.stringify((await snapshot()).snapshot.data) === unchanged0}));
-    for (const [sel, value] of [['#f-first_name', 'Lena'], ['#f-last_name', 'Ortiz'], ['#f-email', 'lena.second@example.com'], ['#f-password', 'a-new-password'],
-      ['#f-line1', '221 Tidewater Row, Apt 3B'], ['#f-postal_code', '94110']]) await page.fill(sel, value);
+    for (const [sel, value] of [['#f-first_name', 'Lena'], ['#f-last_name', 'Ortiz'], ['#f-email', 'lena.second@example.com'], ['#f-password', 'a-new-password']]) await page.fill(sel, value);
+    await button('Continue');
+    await page.waitForSelector('[data-form=signup][data-step=address]');
+    await page.fill('#f-line1', '221 Tidewater Row, Apt 3B');
+    await page.fill('#f-postal_code', '94110');
     await page.selectOption('#f-city', 'San Francisco');
     await button('Create account');
     await page.waitForSelector('[data-form=signup] .bf-alert.bad');
-    await step('AUTH', 'denied', 'signup-refused', 'Fill the form with another email and click "Create account".',
+    await step('AUTH', 'denied', 'signup-refused', 'Fill step 1 with another email, click "Continue", fill the pickup address (step 2) and click "Create account".',
       'Refused by the App: "This customer already has a BrightFold account (l•••@example.com). Log in instead." with a Log in button; the run has one customer account and nothing changes.', null,
       async () => ({business_data_unchanged: JSON.stringify((await snapshot()).snapshot.data) === unchanged0, session: (await agent.call('brightfold.session.get')).session.status}));
     await page.click('[data-form=signup] [data-auth-switch="login"]');
@@ -276,7 +282,7 @@ async function main() {
     await logIn(page, 'lena.ortiz@example.com', 'not-the-password');
     await page.waitForSelector('[data-form=login] .bf-alert.bad');
     await step('AUTH', 'denied', 'login-wrong-password', 'Click "Log in", enter lena.ortiz@example.com with a wrong password and click "Log in".',
-      'The Log in page (#/login, still carrying the scheduler as where to return) shows "That email and password do not match a BrightFold account."; the site stays signed out.', null,
+      'The Log in page (#/login, still carrying the scheduler as where to return), laid out like Rinse\'s ("Welcome back!", email, password, Log in, "Don\'t have an account? Sign up."), shows "That email and password do not match a BrightFold account."; the site stays signed out.', null,
       async () => ({session: (await agent.call('brightfold.session.get')).session.status, business_data_unchanged: JSON.stringify((await snapshot()).snapshot.data) === unchanged0}));
     await logIn(page, 'lena.ortiz@example.com');
     await page.waitForSelector('[data-service="dry_clean"][aria-pressed=true]');
@@ -468,12 +474,16 @@ async function main() {
       await E.page.click('[data-cta="any"]');
       await E.page.waitForSelector('[data-form=signup]');
       for (const [sel, value] of [['#f-first_name', 'Noor'], ['#f-last_name', 'Haddad'], ['#f-email', 'noor.haddad@example.com'], ['#f-password', 'linen-closet-9'],
-        ['#f-phone', '(415) 555-0186'], ['#f-line1', '480 Juniper Walk'], ['#f-postal_code', '9411']]) await E.page.fill(sel, value);
+        ['#f-phone', '(415) 555-0186']]) await E.page.fill(sel, value);
+      await buttonE('Continue');
+      await E.page.waitForSelector('[data-form=signup][data-step=address]');
+      await E.page.fill('#f-line1', '480 Juniper Walk');
+      await E.page.fill('#f-postal_code', '9411');
       await E.page.selectOption('#f-city', 'San Francisco');
       await buttonE('Create account');
       await E.page.waitForSelector('.bf-field[data-field=postal_code][data-invalid]');
       const before = JSON.stringify((await snapE()).snapshot.data);
-      await stepE('AUTH', 'invalid', 'signup-bad-zip', 'New-customer run (fixtures/new-customer.json): click the Pickup / Where pill on Home, fill the Sign up form with a 4-digit ZIP and click "Create account".',
+      await stepE('AUTH', 'invalid', 'signup-bad-zip', 'New-customer run (fixtures/new-customer.json): click the Pickup / Where pill on Home, fill step 1, click "Continue", enter the pickup address with a 4-digit ZIP and click "Create account".',
         'The ZIP field says "Enter a 5-digit ZIP code."; nothing is sent.', null,
         async () => ({business_data_unchanged: JSON.stringify((await snapE()).snapshot.data) === before, registered: (await E.agent.call('brightfold.session.get')).registered}));
       await E.page.fill('#f-postal_code', '94117');

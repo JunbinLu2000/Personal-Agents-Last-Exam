@@ -54,15 +54,15 @@ const PAIRS = [
   {name: 'W1-dry-cleaning', workflow: 'W1 service comparison: Dry Cleaning', reference: 'https://www.rinse.com/services-pricing/dry-cleaning/', candidate: '#/services/dry-cleaning',
     state: 'Services & Pricing, Dry Cleaning tab: hero, How it works, the price list in cards under its headings (Tops, Bottoms, Full body, Household, Accessories), fees'}
 ];
-// Rinse's Log in and Sign up pages are public too, but no picture of them was kept: the sign-in probe of the last live
-// run recorded their layout facts (probe.json). The skill cannot score those facts (they hold no content column, card
-// grid or list), so these pages are measured on the BrightFold side and set beside the recorded facts, unscored
-// (auth-facts.json), without loading rinse.com.
+// Rinse's Log in and Sign up pages are public too. Their facts and full-page pictures were measured read-only on
+// 2026-12-22 (evidence/layout/auth-reference.json, evidence/reference/R14 and R15). The skill cannot score them (they hold
+// no content column wider than the form, card grid or list), so the BrightFold pages are measured now and set beside them,
+// unscored (auth-facts.json). In live mode they are measured again.
 const PROBE_PAIRS = [
-  {name: 'AUTH-login', workflow: 'Log in (its own page, as on Rinse)', reference: 'https://www.rinse.com/login/', probe: 'login', candidate: '#/login',
-    state: 'Log in, signed out: one column over a dark photograph, large white heading, the form on a card'},
-  {name: 'AUTH-signup', workflow: 'Sign up (where the pickup widget leads)', reference: 'https://www.rinse.com/customers/signup/', probe: 'signup-wall', candidate: '#/signup',
-    state: 'Sign up, signed out: the form beside a full-height photograph, two equal columns'}
+  {name: 'AUTH-login', workflow: 'Log in (its own page, as on Rinse)', reference: 'https://www.rinse.com/accounts/login/', probe: 'login', candidate: '#/login',
+    state: 'Log in, signed out: "Welcome back!", one narrow centered column, email, password, Log in, the Sign up link; header with the wordmark only'},
+  {name: 'AUTH-signup', workflow: 'Sign up (where the pickup widget leads)', reference: 'https://www.rinse.com/customers/start/', probe: 'signup', candidate: '#/signup',
+    state: 'Sign up step 1, signed out: "Let\'s get started!", one narrow centered column, name, phone, email, password, Continue; a Log in link at the top right'}
 ];
 // States the reference product shows only behind an account: not measured on either side.
 const NOT_APPLICABLE = [
@@ -71,7 +71,7 @@ const NOT_APPLICABLE = [
   {name: 'W3-change-cancel', workflow: 'W3 change or cancel an upcoming order', candidate: '#/orders/<id>'},
   {name: 'W4-track-invoice', workflow: 'W4 progress, delay or closure rebooking and the invoice', candidate: '#/orders/<id>, #/notices/<id>'}
 ].map(p => ({...p, reason: 'Rinse shows this state only inside a customer account: the public "Pickup / Where" widget and /customers/start/ both lead to /customers/signup/ (see probe.json). No Rinse account was created (creating one is an external write outside this delivery\'s permissions; see evidence/README.md, review item 7), so no live page or MHTML of a real session exists for it.'}));
-const PROBES = [['signup-wall', 'https://www.rinse.com/customers/start/'], ['login', 'https://www.rinse.com/login/']];
+const PROBES = [['signup-wall', 'https://www.rinse.com/customers/start/'], ['login', 'https://www.rinse.com/accounts/login/']];
 
 // Asynchronous on purpose: the Host runs in this process and must keep serving while Python measures.
 function py(args, label) {
@@ -208,13 +208,18 @@ async function main() {
       log.reference_source = {mode: 'live', measured_at: referenceMeasuredAt};
     }
 
-    // Log in and Sign up: the BrightFold page's facts beside the probe's recorded facts of Rinse's page (unscored).
-    const probeFacts = JSON.parse(fs.readFileSync(path.join(work, 'probe.json'), 'utf8'));
+    // Log in and Sign up: the BrightFold page's facts beside Rinse's (unscored): recorded in auth-reference.json, or measured live.
+    let authReference = JSON.parse(fs.readFileSync(path.join(out, 'auth-reference.json'), 'utf8'));
+    if (referenceMode === 'live') {
+      const live = await facts(path.join(work, 'auth-reference.json'), PROBE_PAIRS.map(p => [p.probe, p.reference]), {shots: path.join(work, 'shots-auth')});
+      authReference = {...authReference, measured_at: new Date().toISOString(), ...Object.fromEntries(PROBE_PAIRS.map(p => [p.probe, {...live.data[p.probe], shot: null, title: titleOf(live.log, p.probe)}]))};
+    }
+    const probeFacts = authReference;
     const pick = f => f && {columns: f.columns, top_h: f.top?.h, side_w: f.side?.w, pictures: f.pictures, type: f.type, palette: f.palette, scroll_h: f.scroll_h};
-    const authFacts = {schema: 'brightfold.auth-layout-facts.v1', note: 'Not scored by gui-layout-compare: Rinse\'s facts are the sign-in probe\'s (probe.json, measured at ' + referenceMeasuredAt +
-      '; no picture was kept and they hold no content column, card grid or list). The BrightFold pages are measured now, signed out, at the same viewport.',
+    const authFacts = {schema: 'brightfold.auth-layout-facts.v1', note: 'Not scored by gui-layout-compare (the pages hold no content column wider than the form, card grid or list). Rinse\'s facts: auth-reference.json, measured at ' +
+      authReference.measured_at + ' (pictures evidence/reference/R14 and R15). The BrightFold pages are measured now, signed out, at the same viewport.',
       pairs: PROBE_PAIRS.map(p => ({name: p.name, workflow: p.workflow, reference: p.reference, candidate: p.candidate, state: p.state,
-        rinse: pick(probeFacts[p.probe]), brightfold: pick(authCandidate[p.name]), brightfold_shot: authCandidate[p.name].shot ? 'report/shots/auth-' + p.name + path.extname(authCandidate[p.name].shot) : null}))};
+        rinse: pick(probeFacts[p.probe]), rinse_shot: probeFacts[p.probe].shot || null, rinse_title: probeFacts[p.probe].title || null, brightfold: pick(authCandidate[p.name]), brightfold_shot: authCandidate[p.name].shot ? 'report/shots/auth-' + p.name + path.extname(authCandidate[p.name].shot) : null}))};
 
     // Score and write the report page beside the facts.
     const title = 'BrightFold and Rinse (public pages)';

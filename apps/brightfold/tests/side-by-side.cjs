@@ -1,7 +1,7 @@
 'use strict';
 
 // Side-by-side pictures for the visual check the review asked for (comments 7395360625 and 7512452304):
-// the home page, the Wash & Fold and Dry Cleaning pages, the Dry Cleaning price list and an order, each beside the Rinse
+// the home page, the Wash & Fold and Dry Cleaning pages, the Dry Cleaning price list, Log in, Sign up and an order, each beside the Rinse
 // capture already in evidence/ at the same width. Reference pictures are the pixelated copies in
 // evidence/layout/report/shots/ (first 2400 px of the live page), the R02 capture of the price cards and the App Store
 // images R13 and R12; nothing is fetched. The App runs on its default seed (data/evaluation.json), signed out for the
@@ -88,6 +88,12 @@ async function main() {
       {caption: 'Rinse Dry Cleaning pricing (R02, captured 2026-11-30)', source: 'evidence/reference/R02-dry-cleaning-prices.png', bytes: fs.readFileSync(path.join(evidence, 'reference/R02-dry-cleaning-prices.png')), type: 'image/png', width: 1280},
       {caption: 'BrightFold Dry Cleaning pricing (#/services/dry-cleaning, the Pricing section)', source: 'Web Host #/services/dry-cleaning at 1280 x 900, scrolled to Pricing',
         bytes: await shoot('#/services/dry-cleaning', desktop, {scrollTo: '.bf-pricing'}), type: 'image/png', width: 1280}]);
+    // Log in and Sign up beside Rinse's public pages (R14, R15: full-page pictures taken read-only at 2026-12-22T03:32Z).
+    for (const [file, ref, route, label] of [['login.jpg', 'R14-login-page.jpg', '#/login', 'Log in'], ['signup.jpg', 'R15-signup-page.jpg', '#/signup', 'Sign up']]) {
+      await compose(file, [
+        {caption: 'Rinse ' + label + ' (' + ref.slice(0, 3) + ', public page, 2026-12-22 UTC)', source: 'evidence/reference/' + ref, bytes: fs.readFileSync(path.join(evidence, 'reference', ref)), type: 'image/jpeg', width: 1280},
+        {caption: 'BrightFold ' + label + ' (' + route + ', signed out, first 1200 px)', source: 'Web Host ' + route + ' at 1280 x 900', bytes: await shoot(route, desktop, {clip: {x: 0, y: 0, width: 1280, height: 1200}}), type: 'image/png', width: 1280}]);
+    }
     await compose('order.jpg', [
       {caption: 'Rinse app: pickup scheduled (R13)', source: 'evidence/reference/R13-app-pickup-scheduled.jpg', bytes: fs.readFileSync(path.join(evidence, 'reference/R13-app-pickup-scheduled.jpg')), type: 'image/jpeg', width: 600},
       {caption: 'Rinse app: track pickup (R12)', source: 'evidence/reference/R12-app-track-pickup.jpg', bytes: fs.readFileSync(path.join(evidence, 'reference/R12-app-track-pickup.jpg')), type: 'image/jpeg', width: 600},

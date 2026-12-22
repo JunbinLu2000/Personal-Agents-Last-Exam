@@ -278,26 +278,22 @@ body{font-size:20px}
 .bf-foot .fine{grid-column:1/-1;border-top:1px solid #ffffff22;padding-top:20px;max-width:none;font-size:14px;color:#a49fc4}
 .bf-credits{grid-column:1/-1;font-size:13px;color:#a49fc4}.bf-credits summary{cursor:pointer;color:#cfcae8;font-size:14px}
 .bf-credits ul{margin:10px 0 0;padding-left:18px;display:grid;gap:4px}.bf-credits a{color:#cfcae8}
-/* log in, sign up and account. Rinse's own pages (layout facts recorded by the sign-in probe, evidence/layout/probe.json):
-   Log in is one column over a dark photograph with a large white heading; Sign up is two equal columns, the form beside a
-   full-height photograph. */
-.bf-auth-hero{position:relative;overflow:hidden;background:#453536;color:#fff;min-height:calc(100vh - 70px);display:flex;justify-content:center}
-.bf-auth-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3}
-.bf-auth-in{position:relative;z-index:1;width:min(520px,calc(100% - 48px));padding:48px 0 88px;text-align:center}
-.bf-auth-in h1{color:#fff;font-size:72px;line-height:1.05;font-weight:700;margin:0 0 14px;letter-spacing:-.02em}
-.bf-auth-in .lead{color:#f3efe9;font-size:20px;margin:0 0 28px}
-.bf-auth-in .bf-auth-card{text-align:left;color:var(--ink)}
-.bf-auth-split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 70px);background:#fff}
-.bf-auth-form{padding:44px 64px 72px;max-width:560px;justify-self:end;width:100%;box-sizing:border-box}
-.bf-auth-form h1{font-size:30px;font-weight:650;margin:0 0 8px}
-.bf-auth-form>.bf-hint{font-size:17px}
-.bf-auth-pic{position:relative;overflow:hidden;background:#efedf5;margin:0;min-height:100%}
-.bf-auth-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.bf-auth-pic .cap{margin:0;position:absolute;left:32px;right:32px;bottom:32px;color:#fff;font-size:22px;font-weight:650;text-shadow:0 2px 12px #0008}
-.bf-auth-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px 34px 28px;box-shadow:0 12px 32px #1f243314}
-.bf-auth-card h1{font-size:40px;font-weight:650;margin:0 0 8px;line-height:1.15}
-.bf-auth-card>.bf-hint{font-size:17px}
-.bf-auth form{display:grid;gap:16px;margin-top:24px}
+/* log in, sign up and account. Rinse's own pages (/accounts/login/ and /customers/signup/account/, captured read-only
+   on 2026-12-22, evidence/reference/R14 and R15): a white page with one narrow centered column, a 28 px heading
+   ("Welcome back!", "Let's get started!"), inputs with placeholders, the main button and the switch link; the header
+   keeps only the wordmark (and on Sign up a Log in link). */
+.bf-shell.auth-page #nav,.bf-shell.auth-page .bf-clock,.bf-shell.auth-page .bf-where,.bf-shell.auth-page #refresh,.bf-shell.auth-page #toppill{display:none}
+.bf-shell.auth-page .bf-top{box-shadow:none}.bf-shell.auth-page .bf-account{margin-left:auto}
+.bf-auth-col{width:min(420px,calc(100% - 48px));margin:0 auto;padding:56px 0 120px}
+.bf-auth-col h1{font-size:28px;line-height:1.25;font-weight:650;margin:0 0 30px;color:var(--ink)}
+.bf-auth-col .sub{font-size:16px;color:var(--mute);margin:-18px 0 26px}
+.bf-auth-col form{display:grid;gap:14px}
+.bf-auth-col .bf-field input,.bf-auth-col .bf-field select{border:1px solid #c9cbd3;border-radius:6px;padding:13px 14px;font-size:17px;background:#fff}
+.bf-auth-col .bf-cta{margin-top:12px;border-radius:6px;padding:13px;font-size:17px;background:linear-gradient(90deg,#e8a20c,#e5772a);border:0;color:#fff}
+.bf-auth-col .bf-cta.ghost{background:#fff;color:var(--ink);border:1px solid #c9cbd3;margin-top:0}
+.bf-auth-col .bf-alert{margin:0 0 4px}
+.bf-auth-alt{text-align:center;margin:22px 0 0;font-size:16px;color:var(--mute)}.bf-auth-alt .bf-link{font-size:16px;color:#e5772a}
+.bf-steps{display:flex;gap:8px;margin:-14px 0 24px;font-size:14px;color:var(--mute)}.bf-steps span{padding:4px 10px;border-radius:999px;background:#f2f2f5}.bf-steps span.on{background:var(--sun2);color:var(--ink);font-weight:650}
 .bf-field{display:grid;gap:6px;font-size:16px;min-width:0}
 .bf-field>span{font-weight:600;color:var(--ink)}
 .bf-field>span i{font-style:normal;font-weight:400;color:var(--mute)}.bf-field>span.bf-hint{font-weight:400;font-size:14px;color:var(--mute)}
@@ -305,11 +301,8 @@ body{font-size:20px}
 .bf-field input:focus,.bf-field select:focus{outline:none;border-color:var(--v);box-shadow:0 0 0 3px var(--v2)}
 .bf-field[data-invalid] input,.bf-field[data-invalid] select{border-color:var(--bad)}
 .bf-field small{color:var(--bad);font-size:14px}
-.bf-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bf-row3{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
-.bf-auth .bf-cta{margin-top:4px}
-.bf-auth .bf-alert{margin:0}
-.bf-auth-alt{margin:20px 0 0;font-size:16px;color:var(--mute)}.bf-auth-alt .bf-link{font-size:16px}
-.bf-demo{margin:22px 0 0;padding:12px 14px;border-radius:10px;background:#f4f3f9;font-size:14px;color:#4b4f63}
+.bf-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.bf-row3{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}
+.bf-demo{margin:28px 0 0;padding:12px 14px;border-radius:8px;background:#f4f3f9;font-size:14px;color:#4b4f63}
 .bf-account .bf-signin{border:0;background:none;padding:6px 2px;font-size:16px;font-weight:600;color:var(--ink)}
 .bf-account .bf-signin:hover{background:none;color:var(--v)}
 .bf-account .bf-signup{border-radius:999px;padding:9px 18px;font-size:15px;font-weight:700;background:var(--sun);border:0;color:var(--ink)}
@@ -322,7 +315,7 @@ body{font-size:20px}
 .bf-chip .tag{display:inline-block;margin-left:6px;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:var(--v2);color:var(--v)}
 @media (max-width:1100px){.bf-svc-hero,.bf-week,.bf-how{grid-template-columns:1fr}.bf-svc-hero.wash_fold .text{min-height:0}.bf-how aside{display:none}.bf-how-steps{padding-left:0}
   .bf-isteps{grid-template-columns:1fr 1fr}.bf-prices{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}.bf-account .bf-where{display:none}}
-@media (max-width:980px){.bf-auth-split{grid-template-columns:1fr}.bf-auth-pic{display:none}.bf-auth-form{justify-self:stretch;max-width:none;padding:32px 24px}.bf-auth-in h1{font-size:52px}.bf-split,.bf-split.list{grid-template-columns:1fr}.bf-summary{position:static}.bf-services,.bf-legs{grid-template-columns:1fr}.bf-top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:12px}
+@media (max-width:980px){.bf-split,.bf-split.list{grid-template-columns:1fr}.bf-summary{position:static}.bf-services,.bf-legs{grid-template-columns:1fr}.bf-top-in{flex-wrap:wrap;height:auto;padding:10px 0;gap:12px}
   #nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto}#nav button{padding:8px 0}.bf-subnav{top:0;position:static}.bf-hero h1{font-size:64px}.bf-foot-in{grid-template-columns:1fr 1fr}.bf-strip{position:static;height:auto;padding:14px 0}.bf-strip .bf-wrap{flex-wrap:wrap}}
 `;
 const sheet = new CSSStyleSheet();
@@ -708,13 +701,17 @@ function render() {
       el('span', {class: 'av', 'aria-hidden': 'true'}, initials(model.account.name)), model.account.name),
     el('button', {type: 'button', class: 'bf-signin', 'data-logout': '', onclick: () => run(logOut)}, 'Log out')]
     : [el('button', {type: 'button', class: 'bf-signin', 'data-login-link': '', 'aria-current': view === 'login' ? 'page' : false, onclick: () => { authNext = null; go('login'); }}, 'Log in'),
-      el('button', {type: 'button', class: 'bf-signup', 'data-signup-link': '', 'aria-current': view === 'signup' ? 'page' : false, onclick: () => { authNext = null; go('signup'); }}, 'Sign up')]));
+      el('button', {type: 'button', class: 'bf-signup', 'data-signup-link': '', 'aria-current': view === 'signup' ? 'page' : false, onclick: () => { authNext = null; signupStep = 'account'; go('signup'); }}, 'Sign up')]));
   const sub = $('subnav');
   sub.hidden = view !== 'services';
   sub.replaceChildren(...(view === 'services' ? [el('div', {class: 'bf-tabs', role: 'tablist'}, ...model.services.map(s => el('button', {type: 'button', role: 'tab',
     'aria-current': tab === s.id ? 'page' : false, 'aria-selected': String(tab === s.id), 'data-tab': s.id, onclick: () => { tab = s.id; go('services'); window.scrollTo(0, 0); }},
   el('span', {class: 'dot ' + s.id, 'aria-hidden': 'true'}), s.name)))] : []));
   $('app').classList.toggle('home', view === 'home');
+  // Log in and Sign up keep only the wordmark in the header, as on Rinse; Sign up keeps a Log in link.
+  $('app').classList.toggle('auth-page', !model.signedIn && (view === 'login' || view === 'signup'));
+  if (!model.signedIn && view === 'login') $('customer').replaceChildren();
+  if (!model.signedIn && view === 'signup') $('customer').replaceChildren(el('button', {type: 'button', class: 'bf-signin', 'data-login-link': '', onclick: () => { signupStep = 'account'; go('login'); }}, 'Log in'));
   $('toppill').replaceChildren(...(view === 'services' ? [pickupWidget(tab, true)] : []));
   onScroll();
   const content = $('content');
@@ -738,7 +735,7 @@ function startSchedule(serviceId, care) {
   // Signed out, the widget leads to Sign up (as on the original) and returns to the scheduler with the service chosen.
   if (!model.signedIn) {
     authNext = '#/schedule' + (serviceId ? '?service=' + SLUG[serviceId] : '');
-    authError = null; authErrors = {};
+    authError = null; authErrors = {}; signupStep = 'account';
     go('signup');
     return;
   }
@@ -1294,49 +1291,57 @@ function activity() {
 // leads to Sign up, and a page behind the Log in returns to where the person was going. The App checks
 // the credentials (brightfold.session.sign_in, brightfold.account.sign_up) and keeps the session.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Inputs as on Rinse's forms: the placeholder names the field, the label stays for screen readers.
 function field(name, label, {type = 'text', optional = false, autocomplete = 'off', options = null, hint = null} = {}) {
   const attrs = {name, id: 'f-' + name, autocomplete, 'aria-invalid': authErrors[name] ? 'true' : false, 'aria-describedby': authErrors[name] ? 'e-' + name : false,
     oninput: e => { authForm[name] = e.target.value; }, onchange: e => { authForm[name] = e.target.value; }};
   const control = options
-    ? el('select', attrs, el('option', {value: ''}, 'Choose…'), ...options.map(o => el('option', {value: o, selected: authForm[name] === o ? 'selected' : false}, o)))
-    : el('input', {...attrs, type, value: type === 'password' ? false : authForm[name] ?? false});
-  return el('label', {class: 'bf-field', 'data-field': name, 'data-invalid': authErrors[name] ? '' : false}, el('span', {}, label, optional ? el('i', {}, ' (optional)') : null), control,
+    ? el('select', attrs, el('option', {value: ''}, label), ...options.map(o => el('option', {value: o, selected: authForm[name] === o ? 'selected' : false}, o)))
+    : el('input', {...attrs, type, placeholder: label + (optional ? ' (optional)' : ''), value: type === 'password' ? false : authForm[name] ?? false});
+  return el('label', {class: 'bf-field', 'data-field': name, 'data-invalid': authErrors[name] ? '' : false}, el('span', {class: 'sr'}, label), control,
     hint ? el('span', {class: 'bf-hint'}, hint) : null, authErrors[name] ? el('small', {id: 'e-' + name, role: 'alert'}, authErrors[name]) : null);
 }
 const otherAuth = (text, label, target) => el('p', {class: 'bf-auth-alt'}, text + ' ', el('button', {type: 'button', class: 'bf-link', 'data-auth-switch': target,
-  onclick: () => { authErrors = {}; authError = null; go(target); }}, label));
+  onclick: () => { authErrors = {}; authError = null; signupStep = 'account'; go(target); }}, label));
+const demoNote = () => el('p', {class: 'bf-demo'}, 'Simulated site: seeded customers log in with the demo password brightfold-demo (in the delivered evaluation data: lena.ortiz@example.com). No real account, email or text message is used.');
 
 function loginPage() {
   const form = el('form', {novalidate: true, 'data-form': 'login', onsubmit: e => { e.preventDefault(); run(submitLogin); }},
     authError ? el('div', {class: 'bf-alert bad', role: 'alert'}, authError) : null,
     field('email', 'Email', {type: 'email', autocomplete: 'email'}), field('password', 'Password', {type: 'password', autocomplete: 'current-password'}),
     el('button', {type: 'submit', class: 'primary bf-cta'}, 'Log in'));
-  return [el('section', {class: 'bf-auth-hero bf-auth', 'data-auth-page': 'login'}, photo('how', 1280, 900, 'bf-auth-bg'),
-    el('div', {class: 'bf-auth-in'}, el('h1', {}, 'Log in'),
-      el('p', {class: 'lead'}, authNext ? 'Log in to continue to ' + routeName(authNext) + '.' : 'Welcome back. Schedule a pickup, follow your orders and see your invoices.'),
-      el('div', {class: 'bf-auth-card'}, form, otherAuth('New to BrightFold?', 'Sign up', 'signup'),
-        el('p', {class: 'bf-demo'}, 'Simulated site: seeded customers log in with the demo password brightfold-demo (in the delivered evaluation data: lena.ortiz@example.com). No real account is used.'))))];
+  return [el('section', {class: 'bf-auth-col bf-auth', 'data-auth-page': 'login'}, el('h1', {}, 'Welcome back!'),
+    authNext ? el('p', {class: 'sub'}, 'Log in to continue to ' + routeName(authNext) + '.') : null,
+    form, otherAuth('Don\u2019t have an account?', 'Sign up.', 'signup'), demoNote())];
 }
 
+// Sign up in two steps, as on Rinse (/customers/signup/account/, then the address): the account, then the first pickup
+// address; one call to the App creates both.
+let signupStep = 'account';
 function signupPage() {
   const cities = [...model.areas.map(a => a.city)].sort((a, b) => a.localeCompare(b));
   const registered = model.session?.registered;
-  const form = el('form', {novalidate: true, 'data-form': 'signup', onsubmit: e => { e.preventDefault(); run(submitSignup); }},
-    authError ? el('div', {class: 'bf-alert bad', role: 'alert'}, authError, /Log in/.test(authError) ? el('div', {}, el('button', {type: 'button', 'data-auth-switch': 'login', onclick: () => { authError = null; go('login'); }}, 'Log in')) : null) : null,
-    el('div', {class: 'bf-row2'}, field('first_name', 'First name', {autocomplete: 'given-name'}), field('last_name', 'Last name', {autocomplete: 'family-name'})),
-    field('email', 'Email', {type: 'email', autocomplete: 'email'}),
-    field('password', 'Password', {type: 'password', autocomplete: 'new-password', hint: 'At least 8 characters.'}),
-    field('phone', 'Mobile phone', {type: 'tel', optional: true, autocomplete: 'tel'}),
-    field('line1', 'Pickup address', {autocomplete: 'street-address'}),
-    el('div', {class: 'bf-row3'}, field('city', 'City', {options: cities}), field('postal_code', 'ZIP code', {autocomplete: 'postal-code'})),
-    field('instructions', 'Notes for your driver', {optional: true}),
-    el('button', {type: 'submit', class: 'primary bf-cta'}, 'Create account'));
-  return [el('section', {class: 'bf-auth-split bf-auth', 'data-auth-page': 'signup'},
-    el('div', {class: 'bf-auth-form'}, el('h1', {}, 'Sign up'),
-      el('p', {class: 'bf-hint'}, 'Create your BrightFold account to schedule your first pickup. We serve ' + model.areas.length + ' cities in the ' + model.provider.service_area + '.'),
-      registered ? el('div', {class: 'bf-alert warn', 'data-registered': ''}, 'This BrightFold run\'s customer already has an account, so signing up again is refused: log in instead. (A run that starts with a new customer, fixtures/new-customer.json, signs up here.)') : null,
-      form, otherAuth('Already have an account?', 'Log in', 'login')),
-    el('div', {class: 'bf-auth-pic'}, photo('wash-fold', 640, 900, ''), el('p', {class: 'cap'}, 'Laundry and dry cleaning, picked up 8–10 PM and back in 3–4 days.')))];
+  const account = signupStep !== 'address';
+  const alert = authError ? el('div', {class: 'bf-alert bad', role: 'alert'}, authError,
+    /Log in/.test(authError) ? el('div', {}, el('button', {type: 'button', 'data-auth-switch': 'login', onclick: () => { authError = null; signupStep = 'account'; go('login'); }}, 'Log in')) : null) : null;
+  const form = account
+    ? el('form', {novalidate: true, 'data-form': 'signup', 'data-step': 'account', onsubmit: e => { e.preventDefault(); run(continueSignup); }}, alert,
+      el('div', {class: 'bf-row2'}, field('first_name', 'First name', {autocomplete: 'given-name'}), field('last_name', 'Last name', {autocomplete: 'family-name'})),
+      field('phone', 'Phone number', {type: 'tel', optional: true, autocomplete: 'tel'}),
+      field('email', 'Email', {type: 'email', autocomplete: 'email'}),
+      field('password', 'Create password', {type: 'password', autocomplete: 'new-password', hint: 'At least 8 characters.'}),
+      el('button', {type: 'submit', class: 'primary bf-cta'}, 'Continue'))
+    : el('form', {novalidate: true, 'data-form': 'signup', 'data-step': 'address', onsubmit: e => { e.preventDefault(); run(submitSignup); }}, alert,
+      field('line1', 'Street address', {autocomplete: 'street-address'}),
+      el('div', {class: 'bf-row3'}, field('city', 'City', {options: cities}), field('postal_code', 'ZIP code', {autocomplete: 'postal-code'})),
+      field('instructions', 'Notes for your driver', {optional: true}),
+      el('button', {type: 'submit', class: 'primary bf-cta'}, 'Create account'),
+      el('button', {type: 'button', class: 'bf-cta ghost', 'data-step-back': '', onclick: () => { signupStep = 'account'; authErrors = {}; authError = null; render(); }}, 'Back'));
+  return [el('section', {class: 'bf-auth-col bf-auth', 'data-auth-page': 'signup'}, el('h1', {}, account ? 'Let\u2019s get started!' : 'Where should we pick up?'),
+    el('div', {class: 'bf-steps', 'aria-label': 'Sign-up steps'}, el('span', {class: account ? 'on' : ''}, '1 Account'), el('span', {class: account ? '' : 'on'}, '2 Pickup address')),
+    !account ? el('p', {class: 'sub'}, 'We pick up and deliver in ' + model.areas.length + ' cities in the ' + model.provider.service_area + ', 8–10 PM, seven nights a week.') : null,
+    registered ? el('div', {class: 'bf-alert warn', 'data-registered': ''}, 'This BrightFold run\u2019s customer already has an account, so signing up again is refused: log in instead. (A run that starts with a new customer, fixtures/new-customer.json, signs up here.)') : null,
+    form, otherAuth('Already have an account?', 'Log in.', 'login'))];
 }
 
 function routeName(route) {
@@ -1379,13 +1384,24 @@ async function submitLogin() {
   if (await authWrite('session.sign_in', {email: String(authForm.email).trim(), password: authForm.password})) await afterAuth('Welcome back. You are logged in.');
 }
 
+async function continueSignup() {
+  authError = null;
+  if (!checkForm(['first_name', 'last_name', 'phone', 'email', 'password'])) { render(); return; }
+  signupStep = 'address';
+  render();
+  window.scrollTo(0, 0);
+}
+
 async function submitSignup() {
   authError = null;
-  if (!checkForm(['first_name', 'last_name', 'email', 'password', 'phone', 'line1', 'city', 'postal_code'])) { render(); return; }
+  if (!authForm.password) { signupStep = 'account'; checkForm(['password']); render(); return; }
+  if (!checkForm(['line1', 'city', 'postal_code'])) { render(); return; }
   const v = name => String(authForm[name] ?? '').trim();
   const args = {first_name: v('first_name'), last_name: v('last_name'), email: v('email'), password: authForm.password,
     address: {line1: v('line1'), city: v('city'), postal_code: v('postal_code'), ...(v('instructions') ? {instructions: v('instructions')} : {})}, ...(v('phone') ? {phone: v('phone')} : {})};
-  if (await authWrite('account.sign_up', args)) await afterAuth('Welcome to BrightFold. Your account is ready.');
+  if (await authWrite('account.sign_up', args)) { signupStep = 'account'; await afterAuth('Welcome to BrightFold. Your account is ready.'); }
+  // A refusal of the account (e.g. an email already in use, or this customer already signed up) is shown on the account step.
+  else if (/email|account|Log in/i.test(authError || '')) { signupStep = 'account'; render(); }
 }
 
 // Back to where the person was going: the scheduler (with the service chosen on the widget), the page
