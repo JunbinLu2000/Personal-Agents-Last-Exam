@@ -16,7 +16,7 @@ Each workflow has its own route, reachable from the navigation. Layout follows t
 
 | Route | Page | Laid out like | Workflow |
 | --- | --- | --- | --- |
-| `/` | Airport Lost and Found: hero photo, File a report, desk hours and contacts with desk photos, FAQs, related links; right rail with contact card, your reports, SEA terminal map and the drop boxes of the desk page edition in force | SEA Airport Lost and Found page | W1 entry |
+| `/` | Airport Lost and Found: hero photo, File a report, desk hours and contacts with desk photos, FAQs, related links; right rail with contact card, your reports, SEA terminal map and the drop boxes of the desk page edition in force, with a photo of a lost property drop box | SEA Airport Lost and Found page | W1 entry |
 | `/report` | Report Lost Items: dark band with round logo and notices; card with your contact information (from the account), about the item (item name, category from the public SEA category list, brand, model, color, material, serial-number help, description), where you lost it (date, flight, times, "Where Lost" from the public SEA place list with the desk that handles it, details, preferred return method), photos, acknowledgement, Submit | SEA "Report Lost Items" form (Odin) | W1 main page |
 | `/airline` | Airline Cabin Property entry: report an item left on board, checked baggage, FAQs, manage my reports | Delta lost-and-found landing (NetTracer) | W1 (airline) |
 | `/airline/report` | Lost Report in stacked cards: item information, contact information, additional information (date, times, flight, seat, return preference), submit | Delta "Lost Report" form | W1 (airline) |

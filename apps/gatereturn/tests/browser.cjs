@@ -172,6 +172,13 @@ async function main() {
       return {run, host, page, origin, infra, agent, snapshot, independent, event, advance, settle, go, click, dialog, confirmDialog, waitFor, step, backAndResubmit};
     }
 
+    // Pictures load as they come near the window; on a long phone page, scroll down once so a full-page capture has them all.
+    const loadPictures = async page => {
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise(resolve => setTimeout(resolve, 50)); } });
+      await page.waitForFunction(() => [...document.images].every(picture => picture.complete && picture.naturalWidth > 0));
+      await page.evaluate(() => scrollTo(0, 0));
+    };
+
     // ===================================================================== run A: on-board headphones (W1-W4)
     const A = await open('gatereturn-walkthrough');
     const H = scenarios['headphones-shipping'];
@@ -463,6 +470,7 @@ async function main() {
     assert.deepEqual(overlaps, [], 'header items overlap at 390 px: ' + JSON.stringify(overlaps));
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     assert.ok(pageWidth <= 390, 'the page scrolls sideways at 390 px: ' + pageWidth);
+    await loadPictures(page);
     await A.step('W1', 'start', 'home-390', 'Resize the browser to 390 x 844 (phone width) and open the home page.',
       'The header wraps: the GateReturn name keeps its own line; Notices, My reports, Help and the account initials sit below it; no two header items overlap and the page does not scroll sideways (bounding boxes and page width in the MCP column).',
       {expect: ['GateReturn', 'Notices', 'My reports'], mcp: async () => ({header_boxes: headerBoxes, overlaps, page_width: pageWidth})});
@@ -785,10 +793,10 @@ async function main() {
       {expect: ['Airport Lost and Found'], mcp: async () => ({tries})});
     await Q.fill('input[name=reference]', seeded[0].reference.toLowerCase());
     await Q.getByRole('button', {name: 'Find'}).click();
-    await C.settle();
+    await C.waitFor('Report details');
     assert.equal(urlNow(), '/reports/' + seeded[0].reference);
     await C.step('W4', 'start', 'track-whole', 'Type the whole reference of the past umbrella report in lower case (' + seeded[0].reference.toLowerCase() + ') and press Find.',
-      'That report opens, at its upper-case address.', {expect: [seeded[0].reference, 'Collected']});
+      'That report opens, at its upper-case address.', {expect: [seeded[0].reference, 'Collected', 'Report details'], absent: ['File a report online']});
 
     // Must fix 9: lower-case references in the address, on the report page and every page under it.
     const lowerRoutes = [];
@@ -1959,6 +1967,44 @@ async function main() {
       'The same state at phone width; none of the four pages scrolls sideways (MCP column: page widths).',
       {expect: ['The possible matches are no longer held', 'Matches ended'], mcp: async () => ({page_widths: endedWidths})});
     await V.setViewportSize(viewport);
+
+    // ===================================================================== run I: the picture of the 2026-12-24 review
+    // The drop-box list on the home page has its photo beside it, as on the SEA page, and the photo is credited.
+    const I = await open('gatereturn-walkthrough-9');
+    const X = I.page;
+    await I.settle();
+    const dropBoxes = (await I.independent('desks.list')).desks.find(row => row.id === 'terminal').drop_boxes;
+    assert.equal(dropBoxes.length, 7);
+    const dropCard = async () => {
+      const card = X.locator('.side-card', {has: X.getByRole('heading', {name: 'Drop boxes', exact: true})});
+      await card.evaluate(el => scrollTo(0, el.getBoundingClientRect().top + scrollY - 20));
+      await X.waitForFunction(() => document.querySelector('.drop-photo')?.complete);
+      const seen = await card.evaluate(el => { const picture = el.querySelector('img'); const box = picture.getBoundingClientRect(); const around = el.getBoundingClientRect();
+        return {photo: picture.currentSrc.replace(location.origin, ''), alt: picture.alt, natural: [picture.naturalWidth, picture.naturalHeight], shown: [Math.round(box.width), Math.round(box.height)],
+          inside_card: box.left >= around.left && box.right <= around.right && box.top >= around.top && box.bottom <= around.bottom, places: [...el.querySelectorAll('li')].map(li => li.innerText), page_width: document.documentElement.scrollWidth}; });
+      assert.deepEqual([seen.photo, seen.natural, seen.inside_card], ['/media/photos/drop-box.jpg', [600, 800], true], JSON.stringify(seen));
+      assert.ok(Math.abs(seen.shown[0] / seen.shown[1] - 600 / 800) < 0.01, 'the photo is stretched: ' + seen.shown);
+      assert.deepEqual(seen.places, dropBoxes);
+      assert.ok(seen.page_width <= X.viewportSize().width, 'the page scrolls sideways: ' + seen.page_width);
+      return seen;
+    };
+    const desktopCard = await dropCard();
+    await I.step('W1', 'start', 'home-drop-boxes', 'Fresh run: open the home page and scroll to "Drop boxes" in the side rail.',
+      'The card shows a photo of a lost property drop box with the seven places of the desk page edition in force, as the SEA page shows its own box beside the list. The photo is served by the Host, keeps its proportions and stays inside the card (MCP column; the places equal desks.list).',
+      {expect: ['Drop boxes', ...dropBoxes, 'Emptied once a day.'], screen: true, mcp: async () => desktopCard});
+    await X.setViewportSize({width: 390, height: 844});
+    await I.go('/');
+    const phoneCard = await dropCard();
+    await I.step('W1', 'start', 'home-drop-boxes-390', 'Resize the browser to 390 x 844 (phone width), open the home page and scroll to "Drop boxes".',
+      'The same photo and places; the photo shrinks with the card and the page does not scroll sideways (MCP column).',
+      {expect: ['Drop boxes', ...dropBoxes, 'Emptied once a day.'], screen: true, mcp: async () => phoneCard});
+    await X.setViewportSize(viewport);
+    await I.go('/help#credits');
+    const dropCredit = await X.locator('.credits li', {hasText: 'Fundsachenbox'}).evaluate(li => ({text: li.innerText, links: [...li.querySelectorAll('a')].map(a => a.href)}));
+    assert.deepEqual(dropCredit.links, ['https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Fundsachenbox_Wien_Favoriten.jpg']);
+    await I.step('W1', 'start', 'drop-box-credit', 'Open /help#credits.',
+      'Photo credits lists the drop-box photo with its title, author, licence, source and changes; the licence and source links lead to CC BY-SA 4.0 and to the photo\'s Wikimedia Commons page (MCP column).',
+      {expect: ['Fundsachenbox Wien Favoriten.jpg by Geolina163, CC BY-SA 4.0 (source); cropped and resized to 600x800'], screen: true, mcp: async () => dropCredit});
 
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);

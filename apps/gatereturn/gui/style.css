@@ -68,6 +68,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .side-card h2 { font-size: 1.15rem; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--green); }
 .side-card p { margin: 0 0 4px; }
 .side-card .map { width: 100%; height: auto; margin: 6px 0 8px; border: 1px solid var(--line); }
+/* The drop-box photo stands beside the list, as on the SEA page, or above it where the card is too narrow for both. */
+.drop-boxes { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; gap: 8px 24px; margin-top: 6px; }
+.drop-photo { flex: none; width: 293px; height: auto; }
+.drop-places { flex: 1 1 250px; }
 .side-contact { background: var(--green); border-radius: 0 0 24px 0; padding: 0; }
 .contact-link { display: flex; align-items: center; gap: 14px; color: #fff; text-decoration: none; padding: 16px 18px; }
 .contact-link:hover { color: #fff; background: rgba(255,255,255,.08); }

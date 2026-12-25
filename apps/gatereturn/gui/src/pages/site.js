@@ -75,8 +75,11 @@ export async function home(ctx, app) {
           img('/media/map-sea-terminals.png', 'Map of the Seattle-Tacoma International Airport terminals and concourses', {class: 'map', width: 329, height: 224}),
           link('/desks', {class: 'more'}, 'Desks, hours and who handles what')),
         h('div', {class: 'side-card'}, h('h2', {}, 'Drop boxes'),
-          terminal.drop_boxes?.length ? h('ul', {class: 'plain'}, ...terminal.drop_boxes.map(text => h('li', {}, text))) : h('p', {}, 'Drop boxes are located throughout the concourses.'),
-          h('p', {class: 'small'}, 'Emptied once a day.')))));
+          h('div', {class: 'drop-boxes'},
+            img('/media/photos/drop-box.jpg', 'Red lost property drop box with a hatch for found items', {class: 'drop-photo', width: 600, height: 800}),
+            h('div', {class: 'drop-places'},
+              terminal.drop_boxes?.length ? h('ul', {class: 'plain'}, ...terminal.drop_boxes.map(text => h('li', {}, text))) : h('p', {}, 'Drop boxes are located throughout the concourses.'),
+              h('p', {class: 'small'}, 'Emptied once a day.')))))));
 }
 
 const related = (href, photo, title, text) => link(href, {class: 'related-item'}, img(photo, '', {width: 330, height: 206}),

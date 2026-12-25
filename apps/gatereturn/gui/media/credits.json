@@ -54,6 +54,15 @@
   "changes": "cropped and resized to 330x206"
  },
  {
+  "file": "media/photos/drop-box.jpg",
+  "title": "Fundsachenbox Wien Favoriten.jpg",
+  "author": "Geolina163",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fundsachenbox_Wien_Favoriten.jpg",
+  "changes": "cropped and resized to 600x800"
+ },
+ {
   "file": "media/map-sea-terminals.png",
   "title": "Sea-tac terminal map.png",
   "author": "PerryPlanet (OpenStreetMap data, Wikivoyage map template)",

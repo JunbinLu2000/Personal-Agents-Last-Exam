@@ -1606,3 +1606,23 @@ test('Generated text: every report of the history and of the default seed reads 
   // Both histories load with one env.load_seed request, with room for the rest of the request.
   for (const {bound_reports, provenance, monthly, ...load} of [first, buildMerged(second)]) assert.ok(Buffer.byteLength(JSON.stringify(load)) < REQUEST_LIMIT - 4096);
 });
+
+test('Pictures: every photo and map is packaged and credited, and the drop-box list on the home page has its photo', () => {
+  const credits = JSON.parse(fs.readFileSync(path.join(guiRoot, 'media/credits.json'), 'utf8'));
+  const pictures = ['media', 'media/photos', 'media/items'].flatMap(dir => fs.readdirSync(path.join(guiRoot, dir)).filter(name => /\.(jpe?g|png|webp)$/.test(name)).map(name => dir + '/' + name));
+  assert.deepEqual(credits.map(row => row.file).sort(), pictures.sort());
+  for (const row of credits) {
+    assert.ok(row.title && row.author && row.changes, row.file);
+    assert.match(row.license, /^(CC0( 1\.0)?|Public domain|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/, row.file);
+    assert.match(row.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, row.file);
+    if (row.license.startsWith('CC BY')) assert.ok(row.license_url.replace(/^http:/, 'https:').startsWith('https://creativecommons.org/licenses/' + (row.license.startsWith('CC BY-SA') ? 'by-sa/' : 'by/')), row.file);
+  }
+  for (const {file, text} of guiText) for (const [, named] of text.matchAll(/'\/(media\/[\w/-]+\.(?:jpg|png|svg))'/g)) assert.ok(fs.existsSync(path.join(guiRoot, named)), file + ': ' + named);
+  const site = guiText.find(row => row.file === path.join('src', 'pages', 'site.js')).text;
+  const card = site.slice(site.indexOf("'Drop boxes')"), site.indexOf("'Emptied once a day.'"));
+  assert.match(card, /img\('\/media\/photos\/drop-box\.jpg', '[^']*drop box[^']*', \{[^}]*width: 600, height: 800\}/);
+  assert.match(card, /terminal\.drop_boxes\.map\(/);
+  const {title, author, license, license_url, page} = credits.find(row => row.file === 'media/photos/drop-box.jpg');
+  assert.deepEqual({title, author, license, license_url, page}, {title: 'Fundsachenbox Wien Favoriten.jpg', author: 'Geolina163', license: 'CC BY-SA 4.0',
+    license_url: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Fundsachenbox_Wien_Favoriten.jpg'});
+});
