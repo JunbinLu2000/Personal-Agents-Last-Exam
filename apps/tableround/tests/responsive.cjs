@@ -549,6 +549,25 @@ async function main() {
         says('/event/matches?status=awaiting_own', 'event-matches-filtered', ['Displaying 1 - 1 of 1 match', 'Awaiting your report'])]);
     }
 
+    // ============================================================ withdraw a seat held for reconfirmation (W1, W2): Inez, captain of Copper
+    // The 2026-12-25 review's state in every window (the pending page, then with Mei invited), and the withdrawal tapped
+    // in the phone window without reconfirming first.
+    {
+      const R = await open('tableround-mobile-withdraw-pending', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const base = '/league/' + N;
+      const once = {route: base + '/team', prepare: async page => assert.equal(await page.getByRole('button', {name: 'Withdraw from league', exact: true}).count(), 1)};
+      await R.event(E.reschedule);
+      await R.visit('withdraw-pending', [{...once, name: 'team'}]);
+      await R.dialog('withdraw-pending', 'invite', base + '/team', async page => {
+        await page.fill('#candidate', 'mei');
+        await tapButton(page, 'Review invitation');
+      }, {confirm: 'Send invitation', expect: ['Invite Mei to replace Bo?']});
+      await R.visit('withdraw-invited', [{...once, name: 'team'}]);
+      await R.dialog('withdraw-invited', 'withdraw', base + '/team', page => tapButton(page, 'Withdraw from league'),
+        {confirm: 'Withdraw team', expect: ['Seat 4 is released', 'Inez & Bo are free to enter elsewhere', 'The invitation to Mei is closed']});
+      await R.visit('withdraw-done', teamRoutes(base));
+    }
+
     const bad = [...report.pages, ...report.dialogs].flatMap(row => Object.entries(row.viewports).filter(([, m]) => !m.ok)
       .map(([vp, m]) => `${row.run} ${row.state} ${row.route}${row.dialog ? ' dialog ' + row.dialog : ''} @${vp}: width ${m.scroll_width}` +
         (m.outside_count ? `, ${m.outside_count} outside (${m.outside.slice(0, 3).map(o => o.el + ' ' + o.left + '..' + o.right).join('; ')})` : '') +

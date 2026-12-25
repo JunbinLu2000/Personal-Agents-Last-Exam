@@ -191,6 +191,31 @@ add('w2-withdraw-reinvite', 'W2', 'Withdraw an unanswered invitation, invite ano
     s.equal('Mei installed from the second invitation', [c.receipt.invitation_id, c.receipt.players, c.receipt.roster_revision], ['invite-2', ['inez', 'mei'], 2]);
   });
 
+add('w2-withdraw-pending', 'W2', 'Withdraw a seat held for reconfirmation without reconfirming first',
+  'W1 withdrawal before entry close in the W2 pending state: the seat and the pair are released and an accepted invitation is closed; the desk offers the seat to the waitlist.',
+  async s => {
+    await toDecision(s);
+    await s.commit('roster', {edition_id: N, action: 'invite', candidate_id: 'mei'}, 'copper-invite-mei');
+    await applied(s, E.meiYes);
+    const {terms, allowed} = (await s.preview('entry', {edition_id: N, action: 'withdraw'})).preview;
+    s.equal('withdrawal allowed on a pending seat', [allowed, terms.seat, terms.seat_status_before, terms.releases_players, terms.closes_invitations],
+      [true, 4, 'pending_reconfirmation', ['inez', 'bo'], ['invite-1']]);
+    s.equal('a preview changes nothing', (await team(s)).standing, 'pending_reconfirmation');
+    const c = await s.commit('entry', {edition_id: N, action: 'withdraw'}, 'copper-withdraw');
+    s.equal('withdrawal receipt', [c.receipt.kind, c.receipt.seat, c.receipt.released_players, c.receipt.closed_invitations], ['withdrawal', 4, ['inez', 'bo'], ['invite-1']]);
+    const t = await team(s);
+    s.equal('Copper withdrew and the invitation is closed', [t.standing, t.seat_entry, t.invitations.map(i => [i.status, i.end_reason])], ['withdrawn', null, [['closed', 'team_withdrawn']]]);
+    for (const id of ['inez', 'bo', 'mei']) {
+      s.equal(id + ' is free to enter', (await s.agent('eligibility.get', {edition_id: N, player_id: id})).eligibility.reason, 'eligible');
+    }
+    s.denied('the accepted substitute cannot be confirmed', await s.preview('roster', {edition_id: N, action: 'substitute', invitation_id: 'invite-1'}), 'no_seat');
+    s.denied('a second withdrawal', await s.preview('entry', {edition_id: N, action: 'withdraw'}), 'no_seat');
+    s.equal('seat 4 is free', (await seats(s))[3].status, 'free');
+    await reconfirmOthers(s);
+    await applied(s, E.qAfterDeadline, 'the desk reviews the waitlist');
+    s.equal('seat 4 is offered to the waitlist', (await seats(s))[3].status, 'held');
+  });
+
 add('w2-invitation-expiry', 'W2', 'An unanswered invitation expires at the exact deadline',
   'W2 · Consent and revisions: at the deadline the unanswered invitation reads expired and a reply dated then fails.',
   async s => {

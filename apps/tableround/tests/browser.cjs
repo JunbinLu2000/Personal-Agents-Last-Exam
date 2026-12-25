@@ -34,6 +34,10 @@
 // summary, side panel, rail) holds a credited photograph that loaded and is shown cropped to its size
 // (gui-evidence.cjs pictureSlots); every league card of the current and past lists shows the same photograph as that
 // league's League Home, Doubles overview and Register pages.
+// Withdrawing (runs O to Q, the 2026-12-25 review): My team offers "Withdraw from league" once while entry is open and
+// the team holds a seat, confirmed or held for reconfirmation, exactly when entry.preview (read over MCP) allows it;
+// cancelling changes nothing, the seat, the pair and an open invitation are released, and neither the reconfirmation
+// deadline nor entry close can be passed by a review opened before it.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -1020,6 +1024,7 @@ async function main() {
         'At the deadline seat 4 is released: the "Seat released" badge, "The pair was not reconfirmed in time" and the time it was released; no reconfirm control. MCP: released.',
         {expect: ['Seat released', 'The pair was not reconfirmed in time', 'Released', 'Thu, Nov 5, 6:00 PM PST'], mcp: async () => ({...brief(await teamOf(R)), mei_yes: report.infra.find(x => x.run === R.run && x.event_id === 'mei-yes')})});
       assert.equal(await P.getByRole('button', {name: 'Reconfirm Inez & Bo'}).count(), 0);
+      assert.equal(await R.button('Withdraw from league').count(), 0, 'a released seat cannot be withdrawn');
     }
 
     // ===================================================================== run I3: the invite field while the shop clock moves (W2)
@@ -1738,6 +1743,126 @@ async function main() {
         {expect: ['Awaiting your report', 'Not counted yet: 1 match awaiting your report, 2 scheduled matches.'], mcp: async () => ({cells: await cellsOf(P), summary: await summaryOf(P)})});
       assert.deepEqual([report.steps.at(-1).mcp.cells['Fern v Copper'], report.steps.at(-1).mcp.cells['Copper v Fern']], ['Awaiting your report', 'Awaiting your report']);
       assert.deepEqual((await oneStatus(R, '1 match awaiting your report, 2 scheduled matches')).matches_tab['Fern v Copper'], ['Awaiting your report', 'Report score']);
+    }
+
+    // ===================================================================== runs O to Q: withdraw a seat held for reconfirmation (W1, W2)
+    // The 2026-12-25 review: after nov-r3-to-sunday, My team offered no way to withdraw until the pair was reconfirmed,
+    // although entry.preview allowed it. `withdrawal` compares the page with entry.preview at every step.
+    const withdrawal = async R => {
+      const p = (await R.independent('entry.preview', {edition_id: N, action: 'withdraw'})).preview;
+      const buttons = (await R.page.locator('#main button:visible').allInnerTexts()).map(b => b.trim());
+      assert.equal(buttons.filter(b => b === 'Withdraw from league').length, p.allowed ? 1 : 0, 'one "Withdraw from league" exactly when entry.preview allows it');
+      return {allowed: p.allowed, reason: p.reason, buttons};
+    };
+    // Run O: the review's steps, cancelled, then with an invitation waiting for Mei's reply, confirmed.
+    {
+      const R = await open('tableround-w2-withdraw-pending', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page;
+      const statusCard = async () => (await P.locator('.status-card').innerText()).replace(/\s+/g, ' ');
+      await R.event(E.reschedule);
+      await R.go('/league/' + N);
+      await R.side('My team');
+      await R.step('W2', 'start', 'withdraw-pending', 'Infra: the desk moves round 3 to Sunday Nov 22 (nov-r3-to-sunday). Open the league and click "My team".',
+        'Seat 4 is held for reconfirmation and "Withdraw from league" is offered once, next to the choices to reconfirm or name a substitute. MCP: pending reconfirmation, entry.preview allows withdraw.',
+        {expect: ['Seat 4 is held until Thu, Nov 5, 6:00 PM PST', 'Withdraw from league', 'Reconfirm Inez & Bo'], mcp: async () => ({...brief(await teamOf(R)), withdraw: await withdrawal(R)})});
+      assert.equal(report.steps.at(-1).mcp.standing, 'pending_reconfirmation');
+      assert.deepEqual(report.steps.at(-1).mcp.withdraw.buttons, ['Withdraw from league', 'Reconfirm Inez & Bo', 'Check member', 'Review invitation']);
+      const before = {team: await teamOf(R), version: (await R.snapshot()).version};
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      await R.step('W2', 'review', 'withdraw-pending-review', 'Click "Withdraw from league" (nothing was reconfirmed).',
+        'The same review as for a confirmed seat: seat 4 is released, Inez & Bo are free to enter elsewhere.',
+        {expect: ['Withdraw Copper from Lantern Table Doubles League, November 2026?', 'Seat 4 is released', 'Inez & Bo are free to enter elsewhere']});
+      assert.ok(!/\binez\b|Invitation/.test(await R.dialog().innerText()), 'no handle, and no invitation to close');
+      await P.keyboard.press('Escape');
+      await P.waitForFunction(() => !document.querySelector('dialog[open]'));
+      const focusAfterEscape = await P.evaluate(() => document.activeElement && document.activeElement.innerText);
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      await R.cancelDialog();
+      await R.settle();
+      await R.step('W2', 'cancelled', 'withdraw-pending-cancel', 'Press Escape (focus returns to "Withdraw from league"), click it again, then "Cancel".',
+        'Nothing changed: seat 4 is still held until the same deadline with Inez & Bo on file. MCP: team.get and the Core version are the ones read before the review.',
+        {expect: ['Seat 4 is held until Thu, Nov 5, 6:00 PM PST', 'Withdraw from league', 'Reconfirm Inez & Bo'],
+          mcp: async () => ({...brief(await teamOf(R)), focus: focusAfterEscape, withdraw: await withdrawal(R)})});
+      assert.equal(focusAfterEscape, 'Withdraw from league');
+      assert.deepEqual({team: await teamOf(R), version: (await R.snapshot()).version}, before, 'cancelling writes nothing');
+      await P.fill('#candidate', 'mei');
+      await R.button('Review invitation').click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Send invitation');
+      assert.equal(await R.button('Withdraw').count(), 1, 'the invitation keeps its own "Withdraw"');
+      await withdrawal(R);
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      await R.step('W2', 'review', 'withdraw-pending-invited-review', 'Invite Mei (Review invitation → Send invitation), then click "Withdraw from league", not the invitation\'s own "Withdraw".',
+        'The review is about the league, and also says that the invitation to Mei is closed.',
+        {expect: ['Withdraw Copper from Lantern Table Doubles League, November 2026?', 'Seat 4 is released', 'Inez & Bo are free to enter elsewhere', 'The invitation to Mei is closed']});
+      await R.confirmDialog('Withdraw team');
+      const after = async () => {
+        const t = await teamOf(R), receipt = t.receipts.at(-1);
+        const free = {};
+        for (const id of ['inez', 'bo', 'mei']) free[id] = (await R.independent('eligibility.get', {edition_id: N, player_id: id})).eligibility.reason;
+        return {...brief(t), receipt: [receipt.kind, receipt.seat, receipt.released_players, receipt.closed_invitations], invitations: t.invitations.map(i => [i.candidate_id, i.status, i.end_reason]),
+          seat_4: (await R.independent('editions.get', {edition_id: N})).edition.seats.find(s => s.seat === 4), players: free, withdraw: await withdrawal(R)};
+      };
+      await R.step('W2', 'confirmation', 'withdraw-pending-done', 'Click "Withdraw team".',
+        'Copper withdrew from seat 4, with its receipt and "Register again"; the schedule change card is gone and the invitation reads Closed. MCP: withdrawn, seat 4 free, Inez, Bo and Mei free to enter, the invitation closed.',
+        {expect: ['Copper withdrew from seat 4.', 'Pair released', 'Register again', 'Closed'], mcp: after});
+      const done = report.steps.at(-1).mcp;
+      assert.deepEqual([done.standing, done.seat, done.receipt, done.invitations, done.seat_4.status, done.players, done.withdraw.reason],
+        ['withdrawn', null, ['withdrawal', 4, ['inez', 'bo'], ['invite-1']], [['mei', 'closed', 'team_withdrawn']], 'free', {inez: 'eligible', bo: 'eligible', mei: 'eligible'}, 'no_seat']);
+      assert.equal(await P.locator('.change-card, #reconfirm, #candidate').count(), 0, 'nothing left to reconfirm');
+      const card = await statusCard();
+      await P.reload();
+      await R.settle();
+      assert.equal(await statusCard(), card, 'a reload shows the same status card');
+      await withdrawal(R);
+      await R.event(E.qAm);
+      await R.event(E.meiYes, null);
+      assert.notEqual(report.infra.at(-1).status, 'committed', 'the closed invitation cannot be accepted');
+      await R.side('Teams');
+      await R.step('W2', 'outcome', 'withdraw-pending-seat-offered', 'Reload My team (the same status card). Infra: the desk reviews the waitlist (q-am); mei-yes is refused, the invitation is closed. Click "Teams".',
+        'Seat 4 went to the waitlist: it is held for a waitlisted team. MCP: seat 4 held.',
+        {expect: ['Held for a waitlisted team'], mcp: async () => ({seats: (await R.independent('editions.get', {edition_id: N})).edition.seats.map(s => [s.seat, s.status]), mei_yes: report.infra.find(x => x.run === R.run && x.event_id === 'mei-yes')})});
+      assert.deepEqual(report.steps.at(-1).mcp.seats[3], [4, 'held']);
+    }
+
+    // Run P: the reconfirmation deadline passes while the withdrawal review is open.
+    {
+      const R = await open('tableround-w2-withdraw-late', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      await R.event(E.reschedule);
+      await R.go('/league/' + N + '/team');
+      const receipts = (await teamOf(R)).receipts.length;
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      await R.advance('2026-11-05T18:00:00-08:00');
+      await R.dialog().getByRole('button', {name: 'Withdraw team', exact: true}).click();
+      await R.dialog().getByText('Nothing was saved', {exact: true}).waitFor();
+      await R.step('W2', 'conflict', 'withdraw-late-refused', 'Same reschedule; open the withdrawal review. Infra moves the shop clock to the reconfirmation deadline (Thu Nov 5 6:00 PM). Click "Withdraw team".',
+        'Refused: the shop time is now 6:00 PM and the team no longer holds a seat; nothing was saved. MCP: released, no withdrawal receipt.',
+        {expect: ['Nothing was saved', 'Shop time is now Thu, Nov 5, 6:00 PM PST.', 'Your team does not hold a seat in this league.'], mcp: async () => brief(await teamOf(R))});
+      assert.equal(await R.dialog().getByRole('button', {name: 'Withdraw team', exact: true}).isDisabled(), true);
+      await R.dialog().getByRole('button', {name: 'Refresh and review again'}).click();
+      await R.settle();
+      await R.step('W2', 'expired', 'withdraw-late-released', 'Click "Refresh and review again".', 'Seat 4 was released at the deadline; there is nothing to withdraw and "Register again" is offered. MCP: released, entry.preview refuses withdraw (no seat).',
+        {expect: ['Seat released', 'The pair was not reconfirmed in time', 'Register again'], mcp: async () => ({...brief(await teamOf(R)), withdraw: await withdrawal(R)})});
+      const late = report.steps.at(-1).mcp;
+      assert.deepEqual([late.standing, late.receipts.length, late.withdraw.reason], ['released', receipts, 'no_seat']);
+    }
+
+    // Run Q: a confirmed seat; entry closes while My team is open.
+    {
+      const R = await open('tableround-w1-withdraw-entry-closed', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      await R.go('/league/' + N + '/team');
+      assert.deepEqual((await withdrawal(R)).buttons, ['Withdraw from league'], 'a confirmed seat can be withdrawn while entry is open');
+      await R.advance('2026-11-06T18:00:00-08:00');
+      await R.button('Withdraw from league').waitFor({state: 'detached', timeout: 15000});
+      await R.settle();
+      await R.step('W1', 'closed', 'withdraw-entry-closed', 'No schedule change: Copper holds seat 4, confirmed, and My team offers "Withdraw from league". Infra moves only the shop clock to Fri Nov 6 6:00 PM, entry close. No click, no reload.',
+        'The page takes "Withdraw from league" away by itself; Copper keeps seat 4. MCP: seated, entry.preview refuses withdraw (entry closed).',
+        {expect: ['Copper holds seat 4'], mcp: async () => ({...brief(await teamOf(R)), withdraw: await withdrawal(R)})});
+      assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.withdraw], ['seated', {allowed: false, reason: 'entry_closed', buttons: []}]);
     }
 
     // ===================================================================== routes: reload, back/forward, direct visit; control audit

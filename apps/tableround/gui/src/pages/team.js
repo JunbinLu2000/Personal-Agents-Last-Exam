@@ -95,11 +95,6 @@ export async function page(ctx, id) {
   if (standing === 'seated' && entry) {
     detail = [['Seat', 'Seat ' + entry.seat + ' of ' + ed.capacity + ', confirmed'], ['Players', names.pair(entry.players)],
       ['Schedule', 'Current schedule' + (ed.schedule_history.length > 1 ? ' (after ' + plural(ed.schedule_history.length - 1, 'change') + ')' : '')]];
-    if (ed.phase === 'open') actions.push(h('button.btn.btn-danger-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'withdraw'}, status, names,
-      title: 'Withdraw ' + team.name + ' from ' + ed.title + '?', confirmLabel: 'Withdraw team', tone: 'danger',
-      describe: (t, nm) => [facts([['Seat', 'Seat ' + t.seat + ' is released'], ['Players', nm.pair(t.releases_players || entry.players) + ' are free to enter elsewhere']]),
-        h('p.muted', 'Re-entering later goes to the end of the line: the seat may be offered to a waitlisted team first.')],
-      done: r => `${team.name} withdrew from seat ${r.seat}.`})}}, 'Withdraw from league'));
   } else if (standing === 'pending_reconfirmation' && entry) {
     detail = [['Seat', 'Seat ' + entry.seat + ' held until ' + when(entry.hold.confirm_by)], ['Roster on file', names.pair(entry.players)], ['Time left', left(asOf, entry.hold.confirm_by) || 'Deadline reached']];
   } else if (standing === 'offered' && offer) {
@@ -122,6 +117,16 @@ export async function page(ctx, id) {
       detail = ending.rows.map(([k, v]) => [k, Array.isArray(v) ? names.pair(v) : v]);
     }
     if (ed.phase === 'open') actions.push(h('a.btn.btn-primary', {href: base + '/register'}, standing === 'not_entered' ? 'Register Now' : 'Register again'));
+  }
+  // A seat can be given up while entry is open, whether it is confirmed or held for reconfirmation after a schedule
+  // change (`seat_entry` is the live seat in both cases): no need to reconfirm first.
+  if (entry && ed.phase === 'open') {
+    actions.push(h('button.btn.btn-danger-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'withdraw'}, status, names,
+      title: 'Withdraw ' + team.name + ' from ' + ed.title + '?', confirmLabel: 'Withdraw team', tone: 'danger',
+      describe: (t, nm) => [facts([['Seat', 'Seat ' + t.seat + ' is released'], ['Players', nm.pair(t.releases_players || entry.players) + ' are free to enter elsewhere'],
+        ...team.invitations.filter(i => t.closes_invitations.includes(i.invitation_id)).map(i => ['Invitation', 'The invitation to ' + nm.person(i.candidate_id) + ' is closed'])]),
+        h('p.muted', 'Re-entering later goes to the end of the line: the seat may be offered to a waitlisted team first.')],
+      done: r => `${team.name} withdrew from seat ${r.seat}.`})}}, 'Withdraw from league'));
   }
   if ((standing === 'waitlisted' || standing === 'offered') && ed.phase === 'open') {
     actions.push(h('button.btn.btn-plain-outline', {type: 'button', on: {click: () => act(ctx, {family: 'entry', args: {edition_id: id, action: 'leave'}, status, names,
