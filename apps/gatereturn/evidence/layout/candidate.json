@@ -96,14 +96,14 @@
   "cards": {
    "cols": 1,
    "w": 329,
-   "h": 312
+   "h": 412
   },
   "rows": {
    "w": 755,
    "h": 63,
    "cells": 1
   },
-  "pictures": 0.211,
+  "pictures": 0.252,
   "type": {
    "body_px": 16,
    "heading_px": 46

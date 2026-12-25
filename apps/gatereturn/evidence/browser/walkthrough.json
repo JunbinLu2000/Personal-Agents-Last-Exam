@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-20T09:49:10.131Z",
+  "captured_at": "2026-12-25T01:49:29.650Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "973e2758c19d735a471af6b4001aa5d3d0e61b37"
+    "commit": "8e2780e284b6eb90f17bc17f96dbe4cf1b7e5cf7"
   },
   "package": {
-    "files": 123,
-    "sha256": "80f1cb814be52b5e2fa0680862a9dcae8a5359d7f0649b38a25bee8f23ccfaea"
+    "files": 124,
+    "sha256": "0d3ec6e1e2070232292e14398cd1db025c1e5cbaa57964260fbb440a4f2843b5"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,56 +26,63 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:59997",
+      "origin": "http://127.0.0.1:51440",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:53116",
+      "origin": "http://127.0.0.1:60863",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-3",
-      "origin": "http://127.0.0.1:62239",
+      "origin": "http://127.0.0.1:64008",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-4",
-      "origin": "http://127.0.0.1:54862",
+      "origin": "http://127.0.0.1:54435",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-5",
-      "origin": "http://127.0.0.1:58595",
+      "origin": "http://127.0.0.1:53470",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-6",
-      "origin": "http://127.0.0.1:64368",
+      "origin": "http://127.0.0.1:57193",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-7",
-      "origin": "http://127.0.0.1:62693",
+      "origin": "http://127.0.0.1:64393",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-8",
-      "origin": "http://127.0.0.1:62424",
+      "origin": "http://127.0.0.1:52940",
+      "state_dir": "temporary",
+      "profile": "sandbox",
+      "initial_time": "2027-02-02T08:00:00-08:00"
+    },
+    {
+      "run": "gatereturn-walkthrough-9",
+      "origin": "http://127.0.0.1:51495",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -98,7 +105,7 @@
         "Bose QuietComfort Ultra headphones"
       ],
       "screenshot": "01-W1-home.png",
-      "sha256": "8fb49f69fe58654d2d6fae8f8d0cc5ee55b1815600e5ee605145d8799c27d95b",
+      "sha256": "40e3f3cbe2deee56dee0be1c87245e15d8b7722b35622de87863e7ca696b5e80",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1127,7 +1134,7 @@
         "My reports"
       ],
       "screenshot": "40-W1-home-390.png",
-      "sha256": "1b00d94c6272035ee3cc9a6a1d5a4a1bf7c3b978120ae73f7972ab2da4828dbc",
+      "sha256": "89ad2dad439bf5a717d4e725fdededd850829bd7ece36100a1753b4506a76e0a",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1192,7 +1199,7 @@
         "Airport Lost and Found:"
       ],
       "screenshot": "41-W1-help.png",
-      "sha256": "64f86d6a797636877af3765727197b519656e91f8a3c05b1ac70d7bdeaddccae",
+      "sha256": "6f5c006016b2dec2333bc4b1fda1d292e026c37693b944ad02c8dfca9cc69337",
       "version": {
         "epoch": 1,
         "revision": 28
@@ -1678,7 +1685,7 @@
         "Contact GateReturn"
       ],
       "screenshot": "60-W1-malformed-hash.png",
-      "sha256": "107631f085832690a17835b7c8ed99c04f6ebaa7bbaa16f1ca5f18ccd4209bf7",
+      "sha256": "30e0856b4c7b955482daa9232ddaa777058124387ab43b8604a26366cca1e249",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1703,7 +1710,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "61-W4-track-partial.png",
-      "sha256": "37a9a7e1e17e1ebb8c1aa4bd83ca81b68a268bfcce45ff0a1c2b2cf6d307d307",
+      "sha256": "454a5946d50d8235e7d5b9864c46facfed4ff0cb87a20a41bd5f5322403eeae8",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -1746,16 +1753,20 @@
       "expected": "That report opens, at its upper-case address.",
       "checked_text": [
         "GR-250627-2199",
-        "Collected"
+        "Collected",
+        "Report details"
       ],
       "screenshot": "62-W4-track-whole.png",
-      "sha256": "8fb49f69fe58654d2d6fae8f8d0cc5ee55b1815600e5ee605145d8799c27d95b",
+      "sha256": "25a5f0eb89642529237aff8dbcb11ede27a675363db5ce5ad5b897b6f5a5529d",
       "version": {
         "epoch": 1,
         "revision": 0
       },
       "virtual_now": "2027-02-02T08:00:00-08:00",
-      "last_receipt": null
+      "last_receipt": null,
+      "absent_text": [
+        "File a report online"
+      ]
     },
     {
       "n": 63,
@@ -4869,6 +4880,141 @@
           "/reports/GR-270202-3550": 390
         }
       }
+    },
+    {
+      "n": 132,
+      "workflow": "W1",
+      "kind": "start",
+      "name": "home-drop-boxes",
+      "run": "gatereturn-walkthrough-9",
+      "url": "/",
+      "action": "Fresh run: open the home page and scroll to \"Drop boxes\" in the side rail.",
+      "expected": "The card shows a photo of a lost property drop box with the seven places of the desk page edition in force, as the SEA page shows its own box beside the list. The photo is served by the Host, keeps its proportions and stays inside the card (MCP column; the places equal desks.list).",
+      "checked_text": [
+        "Drop boxes",
+        "S Concourse, near gate S9",
+        "B Concourse, near gate B5A",
+        "A Concourse, near the information desk",
+        "C Concourse, near gate C2H",
+        "D Concourse, near gate D4",
+        "N Concourse, near gate N10",
+        "Central Terminal, near the middle",
+        "Emptied once a day."
+      ],
+      "screenshot": "132-W1-home-drop-boxes.png",
+      "sha256": "bfbd2ed9bb8da73a3259932c619dbba18b112b5a1096de9320006459822be2c9",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "photo": "/media/photos/drop-box.jpg",
+        "alt": "Red lost property drop box with a hatch for found items",
+        "natural": [
+          600,
+          800
+        ],
+        "shown": [
+          293,
+          391
+        ],
+        "inside_card": true,
+        "places": [
+          "S Concourse, near gate S9",
+          "B Concourse, near gate B5A",
+          "A Concourse, near the information desk",
+          "C Concourse, near gate C2H",
+          "D Concourse, near gate D4",
+          "N Concourse, near gate N10",
+          "Central Terminal, near the middle"
+        ],
+        "page_width": 1280
+      }
+    },
+    {
+      "n": 133,
+      "workflow": "W1",
+      "kind": "start",
+      "name": "home-drop-boxes-390",
+      "run": "gatereturn-walkthrough-9",
+      "url": "/",
+      "action": "Resize the browser to 390 x 844 (phone width), open the home page and scroll to \"Drop boxes\".",
+      "expected": "The same photo and places; the photo shrinks with the card and the page does not scroll sideways (MCP column).",
+      "checked_text": [
+        "Drop boxes",
+        "S Concourse, near gate S9",
+        "B Concourse, near gate B5A",
+        "A Concourse, near the information desk",
+        "C Concourse, near gate C2H",
+        "D Concourse, near gate D4",
+        "N Concourse, near gate N10",
+        "Central Terminal, near the middle",
+        "Emptied once a day."
+      ],
+      "screenshot": "133-W1-home-drop-boxes-390.png",
+      "sha256": "effc25bd81f9f38436e880b4946cd51e77099a98b9e9ba8ac91ef017b43c3ecc",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 390x844",
+      "mcp": {
+        "photo": "/media/photos/drop-box.jpg",
+        "alt": "Red lost property drop box with a hatch for found items",
+        "natural": [
+          600,
+          800
+        ],
+        "shown": [
+          274,
+          365
+        ],
+        "inside_card": true,
+        "places": [
+          "S Concourse, near gate S9",
+          "B Concourse, near gate B5A",
+          "A Concourse, near the information desk",
+          "C Concourse, near gate C2H",
+          "D Concourse, near gate D4",
+          "N Concourse, near gate N10",
+          "Central Terminal, near the middle"
+        ],
+        "page_width": 390
+      }
+    },
+    {
+      "n": 134,
+      "workflow": "W1",
+      "kind": "start",
+      "name": "drop-box-credit",
+      "run": "gatereturn-walkthrough-9",
+      "url": "/help#credits",
+      "action": "Open /help#credits.",
+      "expected": "Photo credits lists the drop-box photo with its title, author, licence, source and changes; the licence and source links lead to CC BY-SA 4.0 and to the photo's Wikimedia Commons page (MCP column).",
+      "checked_text": [
+        "Fundsachenbox Wien Favoriten.jpg by Geolina163, CC BY-SA 4.0 (source); cropped and resized to 600x800"
+      ],
+      "screenshot": "134-W1-drop-box-credit.png",
+      "sha256": "63f8982aaa4155f666b056d8ef878e9f23d97e27a9b379e0b1df540a12b78707",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "text": "Fundsachenbox Wien Favoriten.jpg by Geolina163, CC BY-SA 4.0 (source); cropped and resized to 600x800",
+        "links": [
+          "https://creativecommons.org/licenses/by-sa/4.0",
+          "https://commons.wikimedia.org/wiki/File:Fundsachenbox_Wien_Favoriten.jpg"
+        ]
+      }
     }
   ],
   "navigation": [
@@ -5058,11 +5204,11 @@
     },
     {
       "route": "/help",
-      "total": 102,
+      "total": 104,
       "links": 10,
       "toggles": 0,
       "disabled": [],
-      "external_links": 86
+      "external_links": 88
     },
     {
       "route": "/reports",
@@ -5199,17 +5345,7 @@
   "aborted_on_navigation": [
     {
       "run": "gatereturn-walkthrough-3",
-      "url": "http://127.0.0.1:62239/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "gatereturn-walkthrough-3",
-      "url": "http://127.0.0.1:62239/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "gatereturn-walkthrough-7",
-      "url": "http://127.0.0.1:62693/api/call",
+      "url": "http://127.0.0.1:64008/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -5219,93 +5355,93 @@
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:59997/"
+      "url": "http://127.0.0.1:51440/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:59997/"
+      "url": "http://127.0.0.1:51440/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:59997/"
+      "url": "http://127.0.0.1:51440/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:59997/"
+      "url": "http://127.0.0.1:51440/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:59997/"
+      "url": "http://127.0.0.1:51440/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:59997/"
+      "url": "http://127.0.0.1:51440/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:59997/api/call",
+      "url": "http://127.0.0.1:51440/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:59997/api/call",
+      "url": "http://127.0.0.1:51440/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:59997/api/call",
+      "url": "http://127.0.0.1:51440/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:59997/fixtures/minimal.json",
+      "url": "http://127.0.0.1:51440/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:59997/contribution/dataset.json",
+      "url": "http://127.0.0.1:51440/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:59997/fixtures/minimal.json",
+      "url": "http://127.0.0.1:51440/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:53116/api/call",
+      "url": "http://127.0.0.1:60863/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:53116/airline/report"
+      "url": "http://127.0.0.1:60863/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:53116/api/call",
+      "url": "http://127.0.0.1:60863/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:53116/airline/report"
+      "url": "http://127.0.0.1:60863/airline/report"
     }
   ]
 }

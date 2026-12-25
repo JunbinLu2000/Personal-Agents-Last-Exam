@@ -2,13 +2,13 @@
 
 Measured with the `pale-env:gui-layout-compare` skill from `skills/env/skills/gui-layout-compare/` (upstream main `4d815e7`; the skill is unchanged since `a53babc`). Open [`report/index.html`](report/index.html) from a checkout to see each page beside its original with the score; GitHub shows HTML as source.
 
-**Result:** `average 0.94 over 4 page(s), pass mark 0.50  ->  pass`
+**Result:** `average 0.93 over 4 page(s), pass mark 0.50  ->  pass`
 
 | Pair | Workflow | GateReturn page | Original page (measured from) | Captured (UTC) | Score |
 | --- | --- | --- | --- | --- | --- |
 | `report` | W1 (main page) | `/report` | SEA "Report Lost Items" form (Odin): https://sea.odinlf.com/lost-item-inquiry (MHTML saved from a live GET-only session) | 2026-12-02T08:51:21.067Z | 0.91 |
 | `report-onboard` | W1 (airline desk) | `/airline/report` | Delta "Lost Report" form (NetTracer): https://app.nettracer.aero/lf-pax/delta/report (live page at measurement time) | 2026-12-02T08:51:41.336Z | 0.89 |
-| `home` | W1 (entry) | `/` | SEA Airport Lost and Found page: https://www.portseattle.org/services-amenities/lost-and-found (MHTML saved from a live GET-only session) | 2026-12-02T08:51:10.638Z | 0.95 |
+| `home` | W1 (entry) | `/` | SEA Airport Lost and Found page: https://www.portseattle.org/services-amenities/lost-and-found (MHTML saved from a live GET-only session) | 2026-12-02T08:51:10.638Z | 0.94 |
 | `desks` | W1 (who handles what) | `/desks` | SFO Lost & Found page: https://www.flysfo.com/lost-and-found (MHTML saved from a live GET-only session) | 2026-12-02T08:51:27.268Z | 1.00 |
 
 Same state on both sides: `report`: Empty form, nothing typed, acknowledgement unticked. `report-onboard`: Empty form, nothing typed. `home`: Landing page, signed-in traveler with three past reports (GateReturn); public page (SEA). `desks`: Information page, all sections collapsed.
@@ -30,7 +30,7 @@ Following the skill, these are left out of both measurement lists and recorded h
 - Read-only originals: the skill's `layout_facts.py` runs unchanged through `tests/layout_facts_readonly.py`, which aborts any request to another host that is not GET or HEAD. Blocked during this run: 0 on the original side, 0 on the GateReturn side (the local Host is not affected).
 - Host: runtime/web/server.cjs (public Web Host), runtime 1.6.0. Run: gatereturn-layout (fresh sandbox run, account gate-maya / Maya Chen, clock 2027-02-02 08:00 UTC−08:00).
 - Originals: SEA, Odin and SFO pages from MHTML files saved by `tests/reference.cjs` in a live GET-only session (nothing typed or submitted). The MHTML files are kept outside the repository (`.artifacts/gatereturn-originals/`, not committed). Delta's form is measured live: its MHTML snapshot does not render the page (client-rendered).
-- Measured at 2026-12-20T09:55:24.267Z.
+- Measured at 2026-12-25T01:51:36.354Z.
 
 Commands as run (from the repository root; `node apps/gatereturn/tests/layout.cjs` runs all of them). `layout_facts_readonly.py` passes its arguments to the skill's `layout_facts.py` unchanged:
 
