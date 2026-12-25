@@ -1,14 +1,14 @@
 # TableRound on phones, tablets and desktops
 
-Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-22T07:59:56.872Z.
+Generated from [responsive.json](responsive.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/responsive.cjs`. Result: **passed**, captured 2026-12-25T09:29:54.033Z.
 
-App 1.0.0, commit `c003029f2221c4b22103f2debad47f728b687c29`; package sha256 `06aea7a288e1c1cab4d518d53bfab12732a6594d40be485580ad15377e143d52` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
+App 1.0.0, commit `79987f10740f8405c5872d46adc24a3e6411c95f`; package sha256 `edfd610d40fcf1ceb5cfcbcddd80c4e40963c2e8331099ffeb641dcb5e205556` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1; en-US, time zone America/Los_Angeles. Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh sandbox run and loads its seed through a separate Infra MCP connection; the desk and other captains act only through Infra events, and every write below was made by tapping the page's own controls in the 390x844 phone window. In each state every page and review dialog is opened in eight windows: `320x568` (phone: touch, meta viewport), `360x800` (phone: touch, meta viewport), `375x812` (phone: touch, meta viewport), `390x844` (phone: touch, meta viewport), `412x915` (phone: touch, meta viewport), `768x1024`, `1280x900`, `390x844-window` (desktop window at phone width, the reviewer's check).
 
 Checked in the page, in every window: the document is not wider than the window (no sideways page scroll); every visible element and every line of text lies inside the window, except inside the round-robin grid (`.rr-wrap`), which scrolls inside its own box and itself fits; no other box scrolls sideways; no text is clipped by a box that hides its overflow, except that in a window wider than 640 px a name may end in an ellipsis when its full text is its tooltip (listed below); no word is broken across lines (every word of every visible text, split at spaces, dashes and slashes, lies on one line), and each round-robin record, score cell, row header and the Record header keeps its text on one line (`.rr-grid thead th:last-child`, `.rr-grid tbody th`, `.rr-grid td.rr-cell`, `.rr-grid td.rr-none`, `.rr-grid .rr-record strong`, `.rr-grid .rr-record small`); text hidden for screen readers only is not measured; every visible link, button and field is inside the window and, scrolled into view, is the topmost element at its centre (not covered); each dialog lies inside the window and its buttons are reachable.
 
-Summary: 99 page states and 14 dialogs, 904 measurements, 14792 control checks; 0 failing; widest page in the 390x844 phone window: 390 px; words broken across lines: 0; single-line text on several lines: 0; league and event picture slots checked: 1680, problems 0. Writes from the phone window: 10. Console errors 0, page errors 0, failed requests 0.
+Summary: 102 page states and 16 dialogs, 944 measurements, 15304 control checks; 0 failing; widest page in the 390x844 phone window: 390 px; words broken across lines: 0; single-line text on several lines: 0; league and event picture slots checked: 1728, problems 0. Writes from the phone window: 12. Console errors 0, page errors 0, failed requests 0.
 
 ## Page width in each window (px)
 
@@ -115,6 +115,9 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `one-status` | six-states | `/league/lantern-nov/event/bracket` (event-bracket) | Doubles / Round robin | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [111-six-states-event-bracket.png](111-six-states-event-bracket.png) |
 | `one-status` | six-states | `/league/lantern-nov/event/standings` (event-standings) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [112-six-states-event-standings.png](112-six-states-event-standings.png) |
 | `one-status` | six-states | `/league/lantern-nov/event/matches?status=awaiting_own` (event-matches-filtered) | Doubles | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [113-six-states-event-matches-filtered.png](113-six-states-event-matches-filtered.png) |
+| `withdraw-pending` | withdraw-pending | `/league/lantern-nov/team` (team) | Copper | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [114-withdraw-pending-team.png](114-withdraw-pending-team.png) |
+| `withdraw-pending` | withdraw-invited | `/league/lantern-nov/team` (team) | Copper | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [116-withdraw-invited-team.png](116-withdraw-invited-team.png) |
+| `withdraw-pending` | withdraw-done | `/league/lantern-nov/team` | Copper | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [118-withdraw-done-team.png](118-withdraw-done-team.png) |
 | `last-seat` | open | dialog **register-review** on `/league/lantern-nov/register` | Register Copper? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [020-open-dialog-register-review.png](020-open-dialog-register-review.png) |
 | `last-seat` | seated | dialog **withdraw** on `/league/lantern-nov/team` | Withdraw Copper from Lantern Table Doubles League, November 2026? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [022-seated-dialog-withdraw.png](022-seated-dialog-withdraw.png) |
 | `last-seat` | full | dialog **waitlist-review** on `/league/lantern-nov/register` | Join the waitlist? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [026-full-dialog-waitlist-review.png](026-full-dialog-waitlist-review.png) |
@@ -129,6 +132,8 @@ A width equal to the window width means no sideways scroll. The screenshot is th
 | `opponent-first` | opponent-first | dialog **score-report-differs** on `/league/lantern-nov/match/r1` | Report Copper 2–1 Moss? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [102-opponent-first-dialog-score-report-differs.png](102-opponent-first-dialog-score-report-differs.png) |
 | `opponent-first` | opponent-first | dialog **score-report-agrees** on `/league/lantern-nov/match/r1` | Report Copper 1–2 Moss? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [103-opponent-first-dialog-score-report-agrees.png](103-opponent-first-dialog-score-report-agrees.png) |
 | `one-status` | awaiting-own | dialog **score-report-first** on `/league/lantern-nov/match/r2` | Report Copper 2–0 Fern? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [109-awaiting-own-dialog-score-report-first.png](109-awaiting-own-dialog-score-report-first.png) |
+| `withdraw-pending` | withdraw-pending | dialog **invite** on `/league/lantern-nov/team` | Invite Mei to replace Bo? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [115-withdraw-pending-dialog-invite.png](115-withdraw-pending-dialog-invite.png) |
+| `withdraw-pending` | withdraw-invited | dialog **withdraw** on `/league/lantern-nov/team` | Withdraw Copper from Lantern Table Doubles League, November 2026? | 320 | 360 | 375 | 390 | 412 | 768 | 1280 | 390 | [117-withdraw-invited-dialog-withdraw.png](117-withdraw-invited-dialog-withdraw.png) |
 
 ## Round-robin grid
 
@@ -236,6 +241,9 @@ For each page with league or event picture slots, the number of slots in every w
 | `one-status` | six-states | `/league/lantern-nov/event/bracket` (event-bracket) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 36x36 |
 | `one-status` | six-states | `/league/lantern-nov/event/standings` (event-standings) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 36x36 |
 | `one-status` | six-states | `/league/lantern-nov/event/matches?status=awaiting_own` (event-matches-filtered) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 36x36 |
+| `withdraw-pending` | withdraw-pending | `/league/lantern-nov/team` (team) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 36x36 |
+| `withdraw-pending` | withdraw-invited | `/league/lantern-nov/team` (team) | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 36x36 |
+| `withdraw-pending` | withdraw-done | `/league/lantern-nov/team` | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 36x36 |
 
 ## Writes made from the phone window
 
@@ -251,6 +259,8 @@ For each page with league or event picture slots, the number of slots in every w
 | `checkin-closed` | reschedule | reconfirm | Reconfirm pair | Copper keeps seat 4 with Inez & Bo. | 2.2 |
 | `opponent-first` | opponent-first | score-report-agrees | Send report | Report sent: Copper 1–2 Moss (Final). | 2.9 |
 | `one-status` | awaiting-own | score-report-first | Send report | Report sent: Copper 2–0 Fern (Awaiting opponent). | 2.23 |
+| `withdraw-pending` | withdraw-pending | invite | Send invitation | Invitation sent to Mei. Inez & Bo stay on file until you confirm. | 2.2 |
+| `withdraw-pending` | withdraw-invited | withdraw | Withdraw team | Copper withdrew from seat 4. | 2.3 |
 
 ## Dialogs in the 390x844 phone window
 
@@ -270,6 +280,8 @@ For each page with league or event picture slots, the number of slots in every w
 | score-report-differs | 12, 378, 287, 557 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 2–1 Moss?" |
 | score-report-agrees | 12, 378, 287, 557 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 1–2 Moss?" |
 | score-report-first | 12, 378, 297, 547 | true | Cancel yes; Send report yes | h2#dialog-title "Report Copper 2–0 Fern?" |
+| invite | 12, 378, 282, 562 | true | Cancel yes; Send invitation yes | h2#dialog-title "Invite Mei to replace Bo?" |
+| withdraw | 12, 378, 284, 560 | true | Cancel yes; Withdraw team yes | h2#dialog-title "Withdraw Copper from Lantern Table Doubles League," |
 
 ## Infra events applied
 
@@ -345,6 +357,7 @@ For each page with league or event picture slots, the number of slots in every w
 | `one-status` | `sam-r3-door` | 2026-11-21T13:51:00-08:00 | committed |
 | `one-status` | `rio-r3-door` | 2026-11-21T13:52:00-08:00 | committed |
 | `one-status` | `advance_time` | 2026-11-21T14:50:00-08:00 | committed |
+| `withdraw-pending` | `nov-r3-to-sunday` | 2026-11-02T09:00:00-08:00 | committed |
 
 ## Names ending in an ellipsis (wide windows only)
 

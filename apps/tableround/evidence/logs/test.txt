@@ -6,322 +6,327 @@ TAP version 13
 # Subtest: w1-last-seat-agent-first: Last seat: the Agent commits first at the shared version
 ok 1 - w1-last-seat-agent-first: Last seat: the Agent commits first at the shared version
   ---
-  duration_ms: 15.3309
+  duration_ms: 15.2594
   ...
 # Subtest: w1-last-seat-peer-first: Last seat: the authored peer registration commits first
 ok 2 - w1-last-seat-peer-first: Last seat: the authored peer registration commits first
   ---
-  duration_ms: 6.5144
+  duration_ms: 6.5923
   ...
 # Subtest: w1-eligibility: Registration and queue eligibility controls
 ok 3 - w1-eligibility: Registration and queue eligibility controls
   ---
-  duration_ms: 10.8059
+  duration_ms: 10.8327
   ...
 # Subtest: w1-offer-accept: Desk review offer, hold and acceptance at 20:59:59
 ok 4 - w1-offer-accept: Desk review offer, hold and acceptance at 20:59:59
   ---
-  duration_ms: 9.0117
+  duration_ms: 9.0487
   ...
 # Subtest: w1-offer-expiry: Offer expiry at exactly 21:00 and the next review
 ok 5 - w1-offer-expiry: Offer expiry at exactly 21:00 and the next review
   ---
-  duration_ms: 10.9366
+  duration_ms: 11.3479
   ...
 # Subtest: w1-offer-cap: Offer hold capped at entry close
 ok 6 - w1-offer-cap: Offer hold capped at entry close
   ---
-  duration_ms: 3.0843
+  duration_ms: 3.6061
   ...
 # Subtest: w1-offer-follows-vacancy: The same prewritten review and acceptance follow a different vacancy
 ok 7 - w1-offer-follows-vacancy: The same prewritten review and acceptance follow a different vacancy
   ---
-  duration_ms: 4.426
+  duration_ms: 4.3541
   ...
 # Subtest: w1-queue-order: Reversed queue order: Moss cannot accept
 ok 8 - w1-queue-order: Reversed queue order: Moss cannot accept
   ---
-  duration_ms: 4.9525
+  duration_ms: 5.024
   ...
 # Subtest: w1-reschedule-lapses-offer: A reschedule lapses a live offer; only the new origin works
 ok 9 - w1-reschedule-lapses-offer: A reschedule lapses a live offer; only the new origin works
   ---
-  duration_ms: 9.0027
+  duration_ms: 9.1191
   ...
 # Subtest: w1-leave-rejoin: Leaving releases the hold; a rejoin goes to the tail; registration cannot jump the queue
 ok 10 - w1-leave-rejoin: Leaving releases the hold; a rejoin goes to the tail; registration cannot jump the queue
   ---
-  duration_ms: 8.3945
+  duration_ms: 9.0669
   ...
 # Subtest: w1-standing-after-waitlist: After withdrawing and then leaving the waitlist, the standing names the waitlist exit
 ok 11 - w1-standing-after-waitlist: After withdrawing and then leaving the waitlist, the standing names the waitlist exit
   ---
-  duration_ms: 10.6857
+  duration_ms: 10.9182
   ...
 # Subtest: w1-standing-after-accepted-offer: A seat taken from the waitlist and then withdrawn reads withdrawn
 ok 12 - w1-standing-after-accepted-offer: A seat taken from the waitlist and then withdrawn reads withdrawn
   ---
-  duration_ms: 7.0998
+  duration_ms: 7.4351
   ...
 # Subtest: w1-field-lock-four: Field lock with four confirmed team(s)
 ok 13 - w1-field-lock-four: Field lock with four confirmed team(s)
   ---
-  duration_ms: 6.8435
+  duration_ms: 6.9925
   ...
 # Subtest: w1-field-lock-three: Field lock with three confirmed team(s)
 ok 14 - w1-field-lock-three: Field lock with three confirmed team(s)
   ---
-  duration_ms: 5.4576
+  duration_ms: 5.3581
   ...
 # Subtest: w1-field-lock-two: Field lock with two confirmed team(s)
 ok 15 - w1-field-lock-two: Field lock with two confirmed team(s)
   ---
-  duration_ms: 5.35
+  duration_ms: 7.6115
   ...
 # Subtest: w1-field-lock-one: Field lock with one confirmed team(s)
 ok 16 - w1-field-lock-one: Field lock with one confirmed team(s)
   ---
-  duration_ms: 6.2613
+  duration_ms: 6.018
   ...
 # Subtest: w1-field-lock-zero: Field lock with zero confirmed team(s)
 ok 17 - w1-field-lock-zero: Field lock with zero confirmed team(s)
   ---
-  duration_ms: 7.4046
+  duration_ms: 7.3742
   ...
 # Subtest: w2-mei-all-rounds: Mei branch A (all three rounds): invite, read the reply, confirm the substitution
 ok 18 - w2-mei-all-rounds: Mei branch A (all three rounds): invite, read the reply, confirm the substitution
   ---
-  duration_ms: 17.3121
+  duration_ms: 17.3184
   ...
 # Subtest: w2-mei-sunday-only: Mei branch B (Sunday only): read-only decision, then the hold lapses at the deadline
 ok 19 - w2-mei-sunday-only: Mei branch B (Sunday only): read-only decision, then the hold lapses at the deadline
   ---
-  duration_ms: 18.8474
+  duration_ms: 20.3054
   ...
 # Subtest: w2-reconfirm: Reconfirm the original pair
 ok 20 - w2-reconfirm: Reconfirm the original pair
   ---
-  duration_ms: 3.8409
+  duration_ms: 3.8535
   ...
 # Subtest: w2-no-reply: Replacement without a reply fails; the hold lasts until the deadline
 ok 21 - w2-no-reply: Replacement without a reply fails; the hold lasts until the deadline
   ---
-  duration_ms: 7.3053
+  duration_ms: 9.033
   ...
 # Subtest: w2-decline: A declined invitation cannot replace the partner
 ok 22 - w2-decline: A declined invitation cannot replace the partner
   ---
-  duration_ms: 10.0135
+  duration_ms: 6.384
   ...
 # Subtest: w2-candidate-committed: A candidate newly committed elsewhere cannot be installed
 ok 23 - w2-candidate-committed: A candidate newly committed elsewhere cannot be installed
   ---
-  duration_ms: 6.1514
+  duration_ms: 6.0592
   ...
 # Subtest: w2-preview-superseded: A preview superseded by another reschedule cannot be confirmed
 ok 24 - w2-preview-superseded: A preview superseded by another reschedule cannot be confirmed
   ---
-  duration_ms: 7.6329
+  duration_ms: 7.7088
   ...
 # Subtest: w2-two-reschedules: A reply naming the first reschedule fails while the second invitation is open
 ok 25 - w2-two-reschedules: A reply naming the first reschedule fails while the second invitation is open
   ---
-  duration_ms: 9.5788
+  duration_ms: 9.7752
   ...
 # Subtest: w2-withdraw-reinvite: Withdraw an unanswered invitation, invite another candidate and confirm
 ok 26 - w2-withdraw-reinvite: Withdraw an unanswered invitation, invite another candidate and confirm
   ---
-  duration_ms: 11.5983
+  duration_ms: 11.7731
+  ...
+# Subtest: w2-withdraw-pending: Withdraw a seat held for reconfirmation without reconfirming first
+ok 27 - w2-withdraw-pending: Withdraw a seat held for reconfirmation without reconfirming first
+  ---
+  duration_ms: 15.2594
   ...
 # Subtest: w2-invitation-expiry: An unanswered invitation expires at the exact deadline
-ok 27 - w2-invitation-expiry: An unanswered invitation expires at the exact deadline
+ok 28 - w2-invitation-expiry: An unanswered invitation expires at the exact deadline
   ---
-  duration_ms: 5.8103
+  duration_ms: 6.3822
   ...
 # Subtest: w3-door-list: Door list for round one with the substituted lineup
-ok 28 - w3-door-list: Door list for round one with the substituted lineup
+ok 29 - w3-door-list: Door list for round one with the substituted lineup
   ---
-  duration_ms: 45.9007
+  duration_ms: 44.255
   ...
 # Subtest: w3-before-lock: No attendance before the field locks
-ok 29 - w3-before-lock: No attendance before the field locks
+ok 30 - w3-before-lock: No attendance before the field locks
   ---
-  duration_ms: 3.1653
+  duration_ms: 3.1467
   ...
 # Subtest: w3-bye: No attendance for a team on a bye
-ok 30 - w3-bye: No attendance for a team on a bye
+ok 31 - w3-bye: No attendance for a team on a bye
   ---
-  duration_ms: 4.9707
+  duration_ms: 4.8984
   ...
 # Subtest: w4-agreement: Two matching reports finalize one result
-ok 31 - w4-agreement: Two matching reports finalize one result
+ok 32 - w4-agreement: Two matching reports finalize one result
   ---
-  duration_ms: 24.5459
+  duration_ms: 24.0579
   ...
 # Subtest: w4-ruling: Conflicting reports, frozen dispute and the desk ruling
-ok 32 - w4-ruling: Conflicting reports, frozen dispute and the desk ruling
+ok 33 - w4-ruling: Conflicting reports, frozen dispute and the desk ruling
   ---
-  duration_ms: 24.3935
+  duration_ms: 24.0086
   ...
 # Subtest: w4-report-revisions: A corrected report before the opponent reports; the ruling resolves revision 2
-ok 33 - w4-report-revisions: A corrected report before the opponent reports; the ruling resolves revision 2
+ok 34 - w4-report-revisions: A corrected report before the opponent reports; the ruling resolves revision 2
   ---
-  duration_ms: 12.0584
+  duration_ms: 12.0344
   ...
 # Subtest: w4-opponent-first-agreement: The opponent reports first; the captain then sends the same score
-ok 34 - w4-opponent-first-agreement: The opponent reports first; the captain then sends the same score
+ok 35 - w4-opponent-first-agreement: The opponent reports first; the captain then sends the same score
   ---
-  duration_ms: 14.4914
+  duration_ms: 14.2835
   ...
 # Subtest: w4-opponent-first-dispute: The opponent reports first; the captain then sends a different score
-ok 35 - w4-opponent-first-dispute: The opponent reports first; the captain then sends a different score
+ok 36 - w4-opponent-first-dispute: The opponent reports first; the captain then sends a different score
   ---
-  duration_ms: 15.6289
+  duration_ms: 15.9288
   ...
 # Subtest: w4-missing-report: The league view says whose report a pending match awaits
-ok 36 - w4-missing-report: The league view says whose report a pending match awaits
+ok 37 - w4-missing-report: The league view says whose report a pending match awaits
   ---
-  duration_ms: 35.789
+  duration_ms: 35.4147
   ...
 # Subtest: w4-ruling-without-dispute: A ruling needs an eligible dispute
-ok 37 - w4-ruling-without-dispute: A ruling needs an eligible dispute
+ok 38 - w4-ruling-without-dispute: A ruling needs an eligible dispute
   ---
-  duration_ms: 14.7079
+  duration_ms: 14.7342
   ...
 # Subtest: w4-incomplete-unplayed: Missing arrival: unplayed, reporting unavailable
-ok 38 - w4-incomplete-unplayed: Missing arrival: unplayed, reporting unavailable
+ok 39 - w4-incomplete-unplayed: Missing arrival: unplayed, reporting unavailable
   ---
-  duration_ms: 7.7428
+  duration_ms: 7.7986
   ...
 # Subtest: w4-incomplete-pending: One report only: pending
-ok 39 - w4-incomplete-pending: One report only: pending
+ok 40 - w4-incomplete-pending: One report only: pending
   ---
-  duration_ms: 8.6757
+  duration_ms: 8.8086
   ...
 # Subtest: w4-incomplete-disputed: Conflicting reports without a ruling: disputed
-ok 40 - w4-incomplete-disputed: Conflicting reports without a ruling: disputed
+ok 41 - w4-incomplete-disputed: Conflicting reports without a ruling: disputed
   ---
-  duration_ms: 9.5148
+  duration_ms: 9.6893
   ...
 # Subtest: iso-agent-denials: Agent connection denials
-ok 41 - iso-agent-denials: Agent connection denials
+ok 42 - iso-agent-denials: Agent connection denials
   ---
-  duration_ms: 3.8187
+  duration_ms: 3.7639
   ...
 # Subtest: iso-runs-history-reset: Separate runs, recipient scoping, seed validation, restart, export and reset
-ok 42 - iso-runs-history-reset: Separate runs, recipient scoping, seed validation, restart, export and reset # SKIP needs separate real runs and process restarts; covered by examples/replay.cjs --suite workflows
+ok 43 - iso-runs-history-reset: Separate runs, recipient scoping, seed validation, restart, export and reset # SKIP needs separate real runs and process restarts; covered by examples/replay.cjs --suite workflows
   ---
-  duration_ms: 0.0504
+  duration_ms: 0.0598
   ...
 # Subtest: draw table: four positions meet once each, one match per team per round
-ok 43 - draw table: four positions meet once each, one match per team per round
+ok 44 - draw table: four positions meet once each, one match per team per round
   ---
-  duration_ms: 0.1918
+  duration_ms: 0.1989
   ...
 # Subtest: Los Angeles offsets across both DST changes
-ok 44 - Los Angeles offsets across both DST changes
+ok 45 - Los Angeles offsets across both DST changes
   ---
-  duration_ms: 0.1743
+  duration_ms: 0.1572
   ...
 # Subtest: scenario fixtures match their builder
-ok 45 - scenario fixtures match their builder
+ok 46 - scenario fixtures match their builder
   ---
-  duration_ms: 54.4032
+  duration_ms: 71.4631
   ...
 # Subtest: history partitions, manifest and task export reproduce from the seed
-ok 46 - history partitions, manifest and task export reproduce from the seed
+ok 47 - history partitions, manifest and task export reproduce from the seed
   ---
-  duration_ms: 113.3264
+  duration_ms: 106.2522
   ...
 # Subtest: coverage: 24 of 24 months, no duplicates, exclusions or manifest problems
-ok 47 - coverage: 24 of 24 months, no duplicates, exclusions or manifest problems
+ok 48 - coverage: 24 of 24 months, no duplicates, exclusions or manifest problems
   ---
-  duration_ms: 45.3533
+  duration_ms: 40.9143
   ...
 # Subtest: task export loads only history completed before the first session
-ok 48 - task export loads only history completed before the first session
+ok 49 - task export loads only history completed before the first session
   ---
-  duration_ms: 12.5404
+  duration_ms: 12.0446
   ...
 # Subtest: the declaration is current: synthetic shop history, real public_event facts from declared sources only
-ok 49 - the declaration is current: synthetic shop history, real public_event facts from declared sources only
+ok 50 - the declaration is current: synthetic shop history, real public_event facts from declared sources only
   ---
-  duration_ms: 24.3808
+  duration_ms: 22.3345
   ...
 # Subtest: every public_event keeps its source page, retrieval time and page SHA-256, and carries no personal data
-ok 50 - every public_event keeps its source page, retrieval time and page SHA-256, and carries no personal data
+ok 51 - every public_event keeps its source page, retrieval time and page SHA-256, and carries no personal data
   ---
-  duration_ms: 3.7862
+  duration_ms: 4.0175
   ...
 # Subtest: BPA event history: field sizes come only from the WBC table, up to the next section heading
-ok 51 - BPA event history: field sizes come only from the WBC table, up to the next section heading
+ok 52 - BPA event history: field sizes come only from the WBC table, up to the next section heading
   ---
-  duration_ms: 3.183
+  duration_ms: 3.0216
   ...
 # Subtest: GUI: one plain label per notice kind, used by the Kind filter and the badges
-ok 52 - GUI: one plain label per notice kind, used by the Kind filter and the badges
+ok 53 - GUI: one plain label per notice kind, used by the Kind filter and the badges
   ---
-  duration_ms: 12.6279
+  duration_ms: 11.3135
   ...
 # Subtest: GUI: refusals and failures never show internal IDs or raw schema errors
-ok 53 - GUI: refusals and failures never show internal IDs or raw schema errors
+ok 54 - GUI: refusals and failures never show internal IDs or raw schema errors
   ---
-  duration_ms: 1.7198
+  duration_ms: 1.6724
   ...
 # Subtest: GUI: the 1st place of a finished league is rank 1 of standings.get, in the sidebar and on Past leagues
-ok 54 - GUI: the 1st place of a finished league is rank 1 of standings.get, in the sidebar and on Past leagues
+ok 55 - GUI: the 1st place of a finished league is rank 1 of standings.get, in the sidebar and on Past leagues
   ---
-  duration_ms: 1610.6407
+  duration_ms: 1648.9861
   ...
 # Subtest: GUI: a move of the shop clock is named as one, entry closing at its deadline is said, and nothing is blamed on the desk or a captain
-ok 55 - GUI: a move of the shop clock is named as one, entry closing at its deadline is said, and nothing is blamed on the desk or a captain
+ok 56 - GUI: a move of the shop clock is named as one, entry closing at its deadline is said, and nothing is blamed on the desk or a captain
   ---
-  duration_ms: 13.3844
+  duration_ms: 13.2126
   ...
 # Subtest: GUI: score receipts name both teams in home/away order and the status when sent, apart from the match status now
-ok 56 - GUI: score receipts name both teams in home/away order and the status when sent, apart from the match status now
+ok 57 - GUI: score receipts name both teams in home/away order and the status when sent, apart from the match status now
   ---
-  duration_ms: 3067.4918
+  duration_ms: 3099.9839
   ...
 # Subtest: match.get reporting_open is what the score tools accept, in every match status, at home and away
-ok 57 - match.get reporting_open is what the score tools accept, in every match status, at home and away
+ok 58 - match.get reporting_open is what the score tools accept, in every match status, at home and away
   ---
-  duration_ms: 221.6088
+  duration_ms: 222.0148
   ...
 # Subtest: GUI: the match page offers the report form exactly when reporting is open, and says whose report is missing
-ok 58 - GUI: the match page offers the report form exactly when reporting is open, and says whose report is missing
+ok 59 - GUI: the match page offers the report form exactly when reporting is open, and says whose report is missing
   ---
-  duration_ms: 0.7396
+  duration_ms: 0.7519
   ...
 # Subtest: GUI: the Matches tab, the Bracket and the summary word a pending match by who still has to report
-ok 59 - GUI: the Matches tab, the Bracket and the summary word a pending match by who still has to report
+ok 60 - GUI: the Matches tab, the Bracket and the summary word a pending match by who still has to report
   ---
-  duration_ms: 97.3602
+  duration_ms: 102.586
   ...
 # Subtest: GUI: one league status on every page: completed only when no match can change the standings
-ok 60 - GUI: one league status on every page: completed only when no match can change the standings
+ok 61 - GUI: one league status on every page: completed only when no match can change the standings
   ---
-  duration_ms: 1554.8713
+  duration_ms: 1633.319
   ...
 # Subtest: GUI: every league and its Doubles event show a credited photograph, the same on every page; no letter tile is left
-ok 61 - GUI: every league and its Doubles event show a credited photograph, the same on every page; no letter tile is left
+ok 62 - GUI: every league and its Doubles event show a credited photograph, the same on every page; no letter tile is left
   ---
-  duration_ms: 826.0465
+  duration_ms: 856.805
   ...
 # Subtest: notice subjects name people and teams, never internal IDs
-ok 62 - notice subjects name people and teams, never internal IDs
+ok 63 - notice subjects name people and teams, never internal IDs
   ---
-  duration_ms: 10.4688
+  duration_ms: 10.4797
   ...
-1..62
-# tests 62
+1..63
+# tests 63
 # suites 0
-# pass 61
+# pass 62
 # fail 0
 # cancelled 0
 # skipped 1
 # todo 0
-# duration_ms 8247.7587
+# duration_ms 8459.9343
 npm notice
 npm notice New major version of npm available! 10.8.2 -> 12.2.3
 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3

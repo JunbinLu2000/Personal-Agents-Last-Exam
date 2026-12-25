@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-22T07:59:56.872Z",
+  "captured_at": "2026-12-25T09:29:54.033Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "c003029f2221c4b22103f2debad47f728b687c29"
+    "commit": "79987f10740f8405c5872d46adc24a3e6411c95f"
   },
   "package": {
     "files": 110,
-    "sha256": "06aea7a288e1c1cab4d518d53bfab12732a6594d40be485580ad15377e143d52"
+    "sha256": "edfd610d40fcf1ceb5cfcbcddd80c4e40963c2e8331099ffeb641dcb5e205556"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -138,6 +138,15 @@
     },
     {
       "run": "tableround-mobile-one-status",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
       "account": "tr-inez (Inez, captain of Copper)",
@@ -610,6 +619,13 @@
       "run": "tableround-mobile-one-status",
       "advance_to": "2026-11-21T14:50:00-08:00",
       "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "event_id": "nov-r3-to-sunday",
+      "at": "2026-11-02T09:00:00-08:00",
+      "operation": "tableround.round_rescheduled",
+      "status": "committed"
     }
   ],
   "writes": [
@@ -731,6 +747,30 @@
       "version": {
         "epoch": 2,
         "revision": 23
+      }
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-pending",
+      "dialog": "invite",
+      "confirm": "Send invitation",
+      "viewport": "390x844",
+      "flash": "Invitation sent to Mei. Inez & Bo stay on file until you confirm.\n\nReceipt COPPER-INVITE-01 · Mon, Nov 2, 9:00 AM PST",
+      "version": {
+        "epoch": 2,
+        "revision": 2
+      }
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-invited",
+      "dialog": "withdraw",
+      "confirm": "Withdraw team",
+      "viewport": "390x844",
+      "flash": "Copper withdrew from seat 4.\n\nReceipt COPPER-WITHDRAW-01 · Mon, Nov 2, 9:00 AM PST",
+      "version": {
+        "epoch": 2,
+        "revision": 3
       }
     }
   ],
@@ -5582,7 +5622,7 @@
           "ok": true
         }
       },
-      "sha256": "b0e03144100cc91be968e266790ce0c481b134c65bde57f230cbadf8af15974b"
+      "sha256": "351299c9e97de9a1fc05ccdaeac0052e2514fd871d554861f3088c7b7ce4ad1b"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -5881,7 +5921,7 @@
           "ok": true
         }
       },
-      "sha256": "ca88c0836ac3f0256ac389c29d98667d41fbbb2232527c07cd8ff0c493d3ecbd"
+      "sha256": "e9223e9bc79900a7ccaa07114730ade90dfa5491b54b767d17f2b7e7da518a6d"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -10977,8 +11017,8 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Copper",
-          "elements": 137,
-          "controls": 20,
+          "elements": 139,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11013,8 +11053,8 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Copper",
-          "elements": 137,
-          "controls": 20,
+          "elements": 139,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11049,8 +11089,8 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Copper",
-          "elements": 137,
-          "controls": 20,
+          "elements": 139,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11085,8 +11125,8 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 137,
-          "controls": 20,
+          "elements": 139,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11121,8 +11161,8 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Copper",
-          "elements": 137,
-          "controls": 20,
+          "elements": 139,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11157,8 +11197,8 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Copper",
-          "elements": 153,
-          "controls": 20,
+          "elements": 155,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11193,8 +11233,8 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Copper",
-          "elements": 153,
-          "controls": 20,
+          "elements": 155,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11235,8 +11275,8 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 137,
-          "controls": 20,
+          "elements": 139,
+          "controls": 21,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11267,7 +11307,7 @@
           "ok": true
         }
       },
-      "sha256": "5355d533ada8d4fe6801989fe8904a1ea1b3e7853eeb6cd65a460ddd879c1f9e"
+      "sha256": "013f74e96fe4154353c122c884e0ddf813c370460c62b7023e610c533108d34a"
     },
     {
       "run": "tableround-mobile-november",
@@ -11625,8 +11665,8 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Copper",
-          "elements": 147,
-          "controls": 18,
+          "elements": 149,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11661,8 +11701,8 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Copper",
-          "elements": 147,
-          "controls": 18,
+          "elements": 149,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11697,8 +11737,8 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Copper",
-          "elements": 147,
-          "controls": 18,
+          "elements": 149,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11733,8 +11773,8 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 147,
-          "controls": 18,
+          "elements": 149,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11769,8 +11809,8 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Copper",
-          "elements": 147,
-          "controls": 18,
+          "elements": 149,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11805,8 +11845,8 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Copper",
-          "elements": 169,
-          "controls": 18,
+          "elements": 171,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11841,8 +11881,8 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Copper",
-          "elements": 169,
-          "controls": 18,
+          "elements": 171,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11883,8 +11923,8 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 147,
-          "controls": 18,
+          "elements": 149,
+          "controls": 19,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11915,7 +11955,7 @@
           "ok": true
         }
       },
-      "sha256": "d9533c55f082a0df8816c5d24db357d55c679b664ddf78a586d49e7b0265d4f3"
+      "sha256": "b8d1ee523ee2110be78aec51dd02742b2d9661559f4b78980d281a77deadec9b"
     },
     {
       "run": "tableround-mobile-november",
@@ -11929,8 +11969,8 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Copper",
-          "elements": 149,
-          "controls": 19,
+          "elements": 151,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -11965,8 +12005,8 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Copper",
-          "elements": 149,
-          "controls": 19,
+          "elements": 151,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12001,8 +12041,8 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Copper",
-          "elements": 149,
-          "controls": 19,
+          "elements": 151,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12037,8 +12077,8 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 149,
-          "controls": 19,
+          "elements": 151,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12073,8 +12113,8 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Copper",
-          "elements": 149,
-          "controls": 19,
+          "elements": 151,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12109,8 +12149,8 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Copper",
-          "elements": 171,
-          "controls": 19,
+          "elements": 173,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12145,8 +12185,8 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Copper",
-          "elements": 171,
-          "controls": 19,
+          "elements": 173,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12187,8 +12227,8 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Copper",
-          "elements": 149,
-          "controls": 19,
+          "elements": 151,
+          "controls": 20,
           "outside": [],
           "outside_count": 0,
           "scrolling": [],
@@ -12219,7 +12259,7 @@
           "ok": true
         }
       },
-      "sha256": "7e408015f1a664e4dca285a71d8d4af501c61aa128ca81d83fe7e04d3cf9b881"
+      "sha256": "f1e95410be546500695fc60ab05c83c428c97939968899363316ee044a884fec"
     },
     {
       "run": "tableround-mobile-november",
@@ -31363,6 +31403,920 @@
         }
       },
       "sha256": "7b539e3ba2c0bc641fab6a62e9c9c18f76036f25ea63e080d107cd331a9d92e0"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-pending",
+      "route": "/league/lantern-nov/team",
+      "view": "team",
+      "heading": "Copper",
+      "screenshot": "114-withdraw-pending-team.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 139,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 139,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 139,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 139,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 139,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 155,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 155,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 139,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "2694615327614fcde0c0163741e71f21e6f91825be1a720516aeb99460c63e64"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-invited",
+      "route": "/league/lantern-nov/team",
+      "view": "team",
+      "heading": "Copper",
+      "screenshot": "116-withdraw-invited-team.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 149,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 149,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 149,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 149,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 149,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 171,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 171,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 149,
+          "controls": 19,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "492cdb82b6444763cfd2320175b1e0176ca859e78242cd9b8534f43f02941da4"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-done",
+      "route": "/league/lantern-nov/team",
+      "heading": "Copper",
+      "screenshot": "118-withdraw-done-team.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 121,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 121,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 121,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 121,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 121,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 138,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 138,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 121,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "a5bb1cbf4c3eee4c03deb36c234134dcd419644f5104f7d3d5cadce999c496dc"
     }
   ],
   "dialogs": [
@@ -31695,7 +32649,7 @@
           "ok": true
         }
       },
-      "sha256": "68b275dbf932f3fc335905d005ab31c730b7ca759662d6d6e517769599fc1187"
+      "sha256": "3f02b9559d33eabc6494ee116ca61f7b291500af75fe1fa9cd116f77a42c76a9"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -32032,7 +32986,7 @@
           "ok": true
         }
       },
-      "sha256": "9aeb73b23099a9ccef39d0388b310de7288b17183ce12c8aa08008b5acecd10f"
+      "sha256": "689887ac78be07e34ba16b1cfd3c8abea7cf523c1d025ac1d61d82d2e0da0ed5"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -32363,7 +33317,7 @@
           "ok": true
         }
       },
-      "sha256": "f30a168a61df54d342306e35eac0016e3916527d59c6ad7bf47f3c7da504a39e"
+      "sha256": "936f0dc0fd3ff9e0607cd8902c8d78792899b35bb936e2b1a60c9a7caf48e817"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -32700,7 +33654,7 @@
           "ok": true
         }
       },
-      "sha256": "26af77a815e0720771a5bceb09d23758b0598f3f29a3920f9a94c15e3f22ef02"
+      "sha256": "e8937c61fd29690f577b8686b2573dc462a8c5b9728e0d456293a5ba0936642e"
     },
     {
       "run": "tableround-mobile-offer",
@@ -33052,7 +34006,7 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33092,7 +34046,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33132,7 +34086,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33172,7 +34126,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33212,7 +34166,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33252,7 +34206,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 169,
+          "elements": 171,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33292,7 +34246,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 169,
+          "elements": 171,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33338,7 +34292,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33374,7 +34328,7 @@
           "ok": true
         }
       },
-      "sha256": "49eae2c526a048a71cdb01484e0c4cc478403910e38927ee5a375eb75e7356cc"
+      "sha256": "0f6a442cf462a635d187df506716fbd665aa2a9cee9a22524d0219a458829562"
     },
     {
       "run": "tableround-mobile-november",
@@ -33389,7 +34343,7 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 158,
+          "elements": 160,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33429,7 +34383,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 158,
+          "elements": 160,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33469,7 +34423,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 158,
+          "elements": 160,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33509,7 +34463,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 158,
+          "elements": 160,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33549,7 +34503,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 158,
+          "elements": 160,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33589,7 +34543,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 174,
+          "elements": 176,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33629,7 +34583,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 174,
+          "elements": 176,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33675,7 +34629,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Invite Mei to replace Bo?",
-          "elements": 158,
+          "elements": 160,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33726,7 +34680,7 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 154,
+          "elements": 156,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33766,7 +34720,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 154,
+          "elements": 156,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33806,7 +34760,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 154,
+          "elements": 156,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33846,7 +34800,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 154,
+          "elements": 156,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33886,7 +34840,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 154,
+          "elements": 156,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33926,7 +34880,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 176,
+          "elements": 178,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -33966,7 +34920,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 176,
+          "elements": 178,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34012,7 +34966,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Withdraw the invitation to Mei?",
-          "elements": 154,
+          "elements": 156,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34048,7 +35002,7 @@
           "ok": true
         }
       },
-      "sha256": "9049e281a408d563be28295247547d5f25ea3298057b39087292db39f622205d"
+      "sha256": "f8633db9908a433d71b3b75a6e83fb99678dbd04b53b39a949719da51047fbad"
     },
     {
       "run": "tableround-mobile-november",
@@ -34063,7 +35017,7 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 164,
+          "elements": 166,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34103,7 +35057,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 164,
+          "elements": 166,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34143,7 +35097,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 164,
+          "elements": 166,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34183,7 +35137,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 164,
+          "elements": 166,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34223,7 +35177,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 164,
+          "elements": 166,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34263,7 +35217,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 186,
+          "elements": 188,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34303,7 +35257,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 186,
+          "elements": 188,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34349,7 +35303,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Confirm Mei in place of Bo?",
-          "elements": 164,
+          "elements": 166,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34385,7 +35339,7 @@
           "ok": true
         }
       },
-      "sha256": "d3205b41f5a8369124a2275559026ce206336e443a723798a9768427710accb8"
+      "sha256": "e51c559a49049e10fde218dad4f998638085cdf2ac213f810880a7d703f20834"
     },
     {
       "run": "tableround-mobile-november",
@@ -34722,7 +35676,7 @@
           "ok": true
         }
       },
-      "sha256": "1f0672a17ce01bf6643a41718dc78cbf72c8f9b8f3362c406da47648f43d8292"
+      "sha256": "5feb2535d4434cd228c92a60759830f4940fa4004cbe3091a05eefdae62353b8"
     },
     {
       "run": "tableround-mobile-checkin-closed",
@@ -34737,7 +35691,7 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34777,7 +35731,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34817,7 +35771,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34857,7 +35811,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34897,7 +35851,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34937,7 +35891,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 169,
+          "elements": 171,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -34977,7 +35931,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 169,
+          "elements": 171,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -35023,7 +35977,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Reconfirm Inez & Bo?",
-          "elements": 153,
+          "elements": 155,
           "controls": 2,
           "outside": [],
           "outside_count": 0,
@@ -35059,7 +36013,7 @@
           "ok": true
         }
       },
-      "sha256": "0f6a442cf462a635d187df506716fbd665aa2a9cee9a22524d0219a458829562"
+      "sha256": "21ea29f261567dddf0b01572875dabd2f7f09be1f9984f8dd8d851b143d4d95d"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -35396,7 +36350,7 @@
           "ok": true
         }
       },
-      "sha256": "d9d85967671ef2345db18fa62e1f268fdadaef910b38e7adbbef3bdf69c8a87d"
+      "sha256": "6a8cdc0ad7e0997a756a13daaea4ff400fde4813a35a600524ce06def5170050"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -35733,7 +36687,7 @@
           "ok": true
         }
       },
-      "sha256": "36a56790cbb78c53eaeeb8d58a3686a9e84ee8da1b050439df7a76c682995119"
+      "sha256": "990d0bc73e9dd60442878dabec679593262368a5c65378546c91ae0bafdf2a9b"
     },
     {
       "run": "tableround-mobile-one-status",
@@ -36071,6 +37025,680 @@
         }
       },
       "sha256": "b72457d35918ee7b51bc3ab934b92c9120eff34f707beadee360ef20059699f4"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-pending",
+      "dialog": "invite",
+      "route": "/league/lantern-nov/team",
+      "heading": "Invite Mei to replace Bo?",
+      "screenshot": "115-withdraw-pending-dialog-invite.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 160,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 308,
+            "top": 124,
+            "bottom": 444,
+            "width": 296,
+            "height": 320,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 160,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 348,
+            "top": 260,
+            "bottom": 540,
+            "width": 336,
+            "height": 280,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 160,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 363,
+            "top": 266,
+            "bottom": 546,
+            "width": 351,
+            "height": 280,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 160,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 282,
+            "bottom": 562,
+            "width": 366,
+            "height": 280,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 160,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 400,
+            "top": 318,
+            "bottom": 597,
+            "width": 388,
+            "height": 280,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 176,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 104,
+            "right": 664,
+            "top": 366,
+            "bottom": 658,
+            "width": 560,
+            "height": 292,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 176,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 304,
+            "bottom": 596,
+            "width": 560,
+            "height": 292,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Invite Mei to replace Bo?",
+          "elements": 160,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 282,
+            "bottom": 562,
+            "width": 366,
+            "height": 280,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Send invitation",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Invite Mei to replace Bo?\""
+          },
+          "ok": true
+        }
+      },
+      "sha256": "3a2c2d781c52d73d44e10f75cce3371b2f90a3920b26978d301e36ee75cc93e8"
+    },
+    {
+      "run": "tableround-mobile-withdraw-pending",
+      "state": "withdraw-invited",
+      "dialog": "withdraw",
+      "route": "/league/lantern-nov/team",
+      "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+      "screenshot": "117-withdraw-invited-dialog-withdraw.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 163,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 308,
+            "top": 113,
+            "bottom": 455,
+            "width": 296,
+            "height": 341,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 163,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 348,
+            "top": 239,
+            "bottom": 561,
+            "width": 336,
+            "height": 321,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 163,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 363,
+            "top": 256,
+            "bottom": 556,
+            "width": 351,
+            "height": 301,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 163,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 284,
+            "bottom": 560,
+            "width": 366,
+            "height": 277,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 163,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 400,
+            "top": 319,
+            "bottom": 596,
+            "width": 388,
+            "height": 277,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 185,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 104,
+            "right": 664,
+            "top": 368,
+            "bottom": 656,
+            "width": 560,
+            "height": 289,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 185,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 306,
+            "bottom": 594,
+            "width": 560,
+            "height": 289,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 163,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 284,
+            "bottom": 560,
+            "width": 366,
+            "height": 277,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        }
+      },
+      "sha256": "f72c237a62abdf772de7e516542bb3e72678e93d324ebf3e2b7196f18fa2b44b"
     }
   ],
   "console": [],
@@ -36079,17 +37707,17 @@
   "aborted_on_navigation": [],
   "problems": [],
   "summary": {
-    "pages": 99,
-    "dialogs": 14,
+    "pages": 102,
+    "dialogs": 16,
     "windows": 8,
-    "measurements": 904,
+    "measurements": 944,
     "failing": 0,
     "widest_at_390": 390,
-    "controls_checked": 14792,
+    "controls_checked": 15304,
     "broken_words": 0,
     "multiline": 0,
     "round_robin_grids": 6,
-    "picture_slots": 1680,
+    "picture_slots": 1728,
     "picture_problems": 0
   }
 }
