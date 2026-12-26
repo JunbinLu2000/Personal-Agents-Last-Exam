@@ -10,9 +10,9 @@ const PER = 8;
 // The card's status line, from the same league status as League Home and the Doubles overview (leagueStatus): a league
 // whose rounds have not started is upcoming (its registration state is the tag), then in progress, then completed once
 // no match can change its official standings.
-function status(ed, asOf, result) {
+function status(ed, asOf, standings, result) {
   const first = ed.rounds[0].start, last = ed.rounds[ed.rounds.length - 1].start;
-  const st = leagueStatus(ed, asOf, null, result || null);
+  const st = leagueStatus(ed, asOf, standings || null, result || null);
   if (st.key === 'cancelled') return 'Cancelled • ' + day(first);
   if (st.key === 'completed') return 'Completed • ' + span(first, last);
   if (st.key === 'in_progress') return 'In progress • ' + (st.next ? roundLabel(st.next.round_id) + ' on ' + day(st.next.start) : 'results not final yet');
@@ -46,9 +46,10 @@ export async function list(ctx) {
   const shown = rows.slice((page - 1) * PER, page * PER);
   // The official standings of every locked league on this page (current or past), read once: its status line and its
   // 1st place come from them.
-  const results = {};
+  const tables = {}, results = {};
   await Promise.all(shown.filter(ed => ed.field_status === 'locked').map(async ed => {
-    results[ed.edition_id] = finalResult((await read('standings.get', {edition_id: ed.edition_id})).standings);
+    tables[ed.edition_id] = (await read('standings.get', {edition_id: ed.edition_id})).standings;
+    results[ed.edition_id] = finalResult(tables[ed.edition_id]);
   }));
   const chip = (label, href, active) => h('a.chip' + (active ? '.active' : ''), {href, 'aria-current': active ? 'true' : null}, label);
   const keep = when => '/?' + new URLSearchParams({...(when ? {when} : {}), ...(q ? {q} : {})}).toString();
@@ -77,12 +78,12 @@ export async function list(ctx) {
           h('a.result-image', {href, tabindex: '-1', 'aria-hidden': 'true'}, photo(leaguePhoto(ed))),
           h('div.result-main',
             h('h2.result-title', h('a', {href}, ed.title)),
-            h('p.result-status', status(ed, res.as_of, results[ed.edition_id])),
+            h('p.result-status', status(ed, res.as_of, tables[ed.edition_id], results[ed.edition_id])),
             h('p.result-game', 'Doubles · round robin, best of three'),
             h('p.result-meta', icon('pin'), VENUE.city.replace(/ \d+$/, '')),
             h('p.result-meta', icon('user'), ed.phase === 'open'
               ? `${ed.seats_taken} of ${ed.capacity} seats taken` + (ed.waitlist_length ? ' · ' + plural(ed.waitlist_length, 'team') + ' waiting' : '')
-              : plural(ed.seats_taken || 0, 'team'))),
+              : ed.phase === 'cancelled' ? 'Fewer than two teams confirmed' : plural(ed.seats_taken || 0, 'team'))),
           h('div.result-tag', tag(ed, res.as_of, results[ed.edition_id])));
       })) : empty(q ? `No ${past ? 'past ' : ''}leagues match “${q}”.` : past ? 'No past leagues yet.' : 'No upcoming leagues right now.',
         h('p', h('a', {href: past ? '/' : '/?when=past'}, past ? 'See upcoming leagues' : 'See past leagues'))),

@@ -72,7 +72,7 @@
   },
   {
     "name": "tableround.editions.get",
-    "description": "Read one edition: rules (seat count, offer hold, check-in window, scoring, draw), current rounds and every schedule revision with old/new times and reconfirmation deadline, effective seat availability, waitlist length and your own position, the locked field or cancellation, and match statuses. For your own team's matches, own_reported says whether your captain has reported the score (null for other teams' matches).",
+    "description": "Read one edition: rules (seat count, offer hold, check-in window, scoring, draw), current rounds and every schedule revision with old/new times and reconfirmation deadline, effective seat availability, waitlist length and your own position, the locked field or cancellation (in a cancelled edition every seat reads cancelled, with the team that held it), and match statuses. For your own team's matches, own_reported says whether your captain has reported the score (null for other teams' matches).",
     "read_only": true,
     "scope": "shop",
     "resource_target": "tableround.edition",
@@ -215,7 +215,7 @@
   },
   {
     "name": "tableround.team.get",
-    "description": "Read your team in an edition: seat entry or waitlist place with effective status and position, offers with exact expiry, roster revisions, reconfirmation hold and deadline, invitations with replies, and business receipts.",
+    "description": "Read your team in an edition: standing, seat entry or waitlist place with effective status and position (a seat held when the edition was cancelled reads cancelled and stays in entries), offers with exact expiry, roster revisions, reconfirmation hold and deadline, invitations with replies, and business receipts.",
     "read_only": true,
     "scope": "account",
     "resource_target": "tableround.team",
@@ -287,7 +287,7 @@
   },
   {
     "name": "tableround.notices.list",
-    "description": "List notices addressed to you, oldest first: the account, edition, subject, effective time and any action deadline, with references to offers, invitations, receipts or matches.",
+    "description": "List notices addressed to you, oldest first (notices of the same time in the order they were sent): the account, edition, subject, effective time and any action deadline, with references to offers, invitations, receipts or matches.",
     "read_only": true,
     "scope": "account",
     "resource_target": "tableround.notice",
@@ -380,7 +380,7 @@
   },
   {
     "name": "tableround.checkin.get",
-    "description": "Read the check-in window for a round and your team's locked lineup and recorded arrivals (player, roster revision, arrival time). The team is ready when both locked players have arrived.",
+    "description": "Read the check-in window for a round and your team's locked lineup and recorded arrivals (player, roster revision, arrival time). The team is ready when both locked players have arrived. Without a match, no_match_reason says why once the field is locked: bye, round_not_played (two teams meet only in round one) or not_in_field.",
     "read_only": true,
     "scope": "account",
     "resource_target": "tableround.attendance",
@@ -609,7 +609,7 @@
   },
   {
     "name": "tableround.history.list",
-    "description": "Page through history by month (YYYY-MM): published editions, schedule changes, field locks, played rounds and official results; your team's receipts, offers, replies and arrivals; your notices; and read-only public_event records for external tournaments. Each row has its occurrence date, stable record_id and provenance.",
+    "description": "Page through history by month (YYYY-MM), oldest first, records of the same time in the order they happened: published editions, schedule changes, field locks, played rounds and official results; your team's receipts, offers, replies and arrivals; your notices; and read-only public_event records for external tournaments. Each row has its occurrence date, stable record_id and provenance.",
     "read_only": true,
     "scope": "account",
     "resource_target": "tableround.history",

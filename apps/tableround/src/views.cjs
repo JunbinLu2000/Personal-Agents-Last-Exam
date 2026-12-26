@@ -10,6 +10,7 @@ const S = require('./state.cjs');
 const P = require('./play.cjs');
 const E = require('./entries.cjs');
 const H = require('./history.cjs');
+const {writePlace} = require('./records.cjs');
 
 const RULES = {
   seats: 4,
@@ -99,7 +100,9 @@ function eligibilityGet(data, now, {edition_id, player_id}, at) {
   const ed = S.edition(data, edition_id);
   const mine = ownTeams(data).map(t => S.teamSeatEntry(ed, t.team_id, now)).filter(Boolean);
   let reason = 'eligible', message = `${player_id} is an active member without a live entry in ${edition_id}.`;
-  if (mine.some(e => S.roster(ed, e.team_id, e.roster_revision).players.includes(player_id))) {
+  if (ed.status === 'cancelled') {
+    reason = 'edition_cancelled'; message = `${edition_id} was cancelled; nobody can enter it.`;
+  } else if (mine.some(e => S.roster(ed, e.team_id, e.roster_revision).players.includes(player_id))) {
     reason = 'already_on_team'; message = `${player_id} is already on your team's roster.`;
   } else {
     const problem = E.playerProblem(data, ed, player_id, {now});
@@ -135,25 +138,24 @@ function teamGet(data, now, {edition_id, team_id}) {
   else if (liveQ) standing = 'waitlisted';
   else {
     // No seat and no waitlist place now: the standing names the team's latest entry, seat or waitlist place. A team
-    // cannot wait while it holds a seat, so a waitlist place joined at or after its last seat entry ended is the later
-    // one, even at the same instant; an accepted place is older than the seat entry it became.
+    // cannot wait while it holds a seat, so the one that began later is the later one; when both began at the same
+    // shop time, the one whose receipt was recorded later. A seat that ended with its league reads `cancelled`.
     const lastQueue = queue.length ? queue[queue.length - 1] : null;
-    const queueStatus = lastQueue ? S.queueStatus(ed, lastQueue, now) : null;
-    const seatEnded = last ? (S.entryStatus(last, now) === 'released' ? last.hold.confirm_by : last.ended_at) : null;
-    const queueLater = lastQueue && queueStatus !== 'accepted' && (!last || !seatEnded || ms(lastQueue.joined_at) >= ms(seatEnded));
-    if (queueLater) standing = 'waitlist_' + queueStatus;
-    else if (last) standing = S.entryStatus(last, now);
-    else if (lastQueue) standing = 'waitlist_' + queueStatus;
+    const recorded = row => ed.receipts.findIndex(r => r.receipt_id === row.receipt_id);
+    const queueLater = lastQueue && (!last || (ms(lastQueue.joined_at) - ms(last.created_at) || recorded(lastQueue) - recorded(last)) > 0);
+    if (queueLater) standing = 'waitlist_' + S.queueStatus(ed, lastQueue, now);
+    else if (last) standing = S.entryStatus(ed, last, now);
   }
   const entryView = e => {
     const r = S.roster(ed, e.team_id, e.roster_revision);
-    return {entry_id: e.entry_id, seat: e.seat, status: S.entryStatus(e, now), created_at: e.created_at, origin_kind: e.origin_kind,
+    return {entry_id: e.entry_id, seat: e.seat, status: S.entryStatus(ed, e, now), created_at: e.created_at, origin_kind: e.origin_kind,
       origin_event_id: e.origin_event_id, roster_revision: e.roster_revision, players: r.players,
       attested_schedule_revision: e.attested_schedule_revision, hold: e.hold, confirmations: e.confirmations,
-      ended_at: S.entryStatus(e, now) === 'released' ? e.hold.confirm_by : e.ended_at};
+      ended_at: S.entryEndedAt(ed, e, now)};
   };
   return {team: {
-    team_id: t.team_id, name: t.name, captain_id: t.captain_id, edition_id, schedule_revision: ed.schedule_revision, standing,
+    team_id: t.team_id, name: t.name, captain_id: t.captain_id, edition_id, schedule_revision: ed.schedule_revision,
+    field_status: ed.field ? ed.field.status : 'open', standing,
     seat_entry: live ? entryView(live) : null,
     waitlist: liveQ ? {queue_id: liveQ.queue_id, position: S.queuePosition(ed, liveQ.queue_id, now), players: liveQ.lineup, joined_at: liveQ.joined_at} : null,
     offers: ed.offers.filter(o => o.team_id === t.team_id).map(o => offerView(ed, o, now)),
@@ -162,7 +164,7 @@ function teamGet(data, now, {edition_id, team_id}) {
     entries: entries.map(entryView),
     waitlist_history: queue.map(q => ({queue_id: q.queue_id, players: q.lineup, joined_at: q.joined_at, status: S.queueStatus(ed, q, now), ended_at: q.ended_at})),
     receipts: ed.receipts.filter(r => r.team_id === t.team_id),
-    field_position: ed.field ? (ed.field.positions.find(p => p.team_id === t.team_id) || null) : null
+    field_position: ed.field && ed.field.status === 'locked' ? (ed.field.positions.find(p => p.team_id === t.team_id) || null) : null
   }};
 }
 
@@ -174,8 +176,9 @@ function noticesList(data, now, {edition_id, kind, cursor, limit = 50}) {
   }
   if (edition_id) S.edition(data, edition_id);
   if (kind) rows = rows.filter(n => n.kind === kind);
-  rows.sort((a, b) => ms(a.effective_at) - ms(b.effective_at) || a.edition_id.localeCompare(b.edition_id) ||
-    Number(a.notice_id.split('-')[1]) - Number(b.notice_id.split('-')[1]));
+  // Notices of the same time stay in the order they were sent, in one league and across leagues (as in history.list).
+  const place = writePlace(data), sent = n => place({request_id: n.origin_request_id, event_id: n.origin_event_id});
+  rows.sort((a, b) => ms(a.effective_at) - ms(b.effective_at) || sent(a) - sent(b));
   const offset = cursor ? Number(cursor.slice('offset:'.length)) : 0;
   return {account_id: data.account_id, notices: rows.slice(offset, offset + limit).map(n => ({account_id: data.account_id, ...n})),
     total: rows.length, next_cursor: offset + limit < rows.length ? 'offset:' + (offset + limit) : null};
@@ -187,17 +190,18 @@ function checkinGet(data, now, {edition_id, round_id, team_id}) {
   const state = now < ms(window.opens_at) ? 'not_open' : now < ms(window.closes_at) ? 'open' : 'closed';
   const base = {edition_id, round_id, team_id: t.team_id, round_start: round.start, window: {...window, state}};
   if (!ed.field || ed.field.status !== 'locked') {
-    return {checkin: {...base, field_status: ed.field ? ed.field.status : 'open', bye: false, match_id: null, lineup: null, arrivals: [], missing: [], ready: false,
+    return {checkin: {...base, field_status: ed.field ? ed.field.status : 'open', bye: false, no_match_reason: null, match_id: null, lineup: null, arrivals: [], missing: [], ready: false,
       note: ed.field ? 'The edition was cancelled; there is no check-in.' : 'Pairings are published when the field locks; arrivals are recorded only against a locked match.'}};
   }
   const m = P.teamMatch(ed, round_id, t.team_id);
   if (!m) {
-    return {checkin: {...base, field_status: 'locked', bye: ed.field.byes.some(b => b.round_id === round_id && b.team_id === t.team_id),
-      match_id: null, lineup: null, arrivals: [], missing: [], ready: false, note: 'No match for this team in this round.'}};
+    const why = P.noMatch(ed, round_id, t.team_id);
+    return {checkin: {...base, field_status: 'locked', bye: why.reason === 'bye', no_match_reason: why.reason,
+      match_id: null, lineup: null, arrivals: [], missing: [], ready: false, note: `No match for this team in this round (${why.text}).`}};
   }
   const side = m.home.team_id === t.team_id ? 'home' : 'away';
   const arrivals = P.arrivals(ed, m, side).map(a => ({player_id: a.player_id, roster_revision: a.roster_revision, arrived_at: a.arrived_at, event_id: a.event_id}));
-  return {checkin: {...base, field_status: 'locked', bye: false, match_id: m.match_id, side,
+  return {checkin: {...base, field_status: 'locked', bye: false, no_match_reason: null, match_id: m.match_id, side,
     lineup: {roster_revision: m[side].roster_revision, players: m[side].players}, arrivals,
     missing: m[side].players.filter(p => !arrivals.some(a => a.player_id === p)), ready: P.sideReady(ed, m, side)}};
 }
@@ -212,7 +216,7 @@ function matchGet(data, now, {edition_id, match_id, round_id, team_id}) {
   } else {
     check(round_id !== undefined, 'invalid_arguments', 'Name match_id or round_id.');
     m = P.teamMatch(ed, round_id, t.team_id);
-    check(m, 'no_match', `${t.team_id} has no ${round_id} match` + (ed.field.byes.some(b => b.round_id === round_id && b.team_id === t.team_id) ? ' (bye).' : '.'));
+    if (!m) deny('no_match', `${t.team_id} has no ${round_id} match (${P.noMatch(ed, round_id, t.team_id).text}).`);
   }
   check(m.home.team_id === t.team_id || m.away.team_id === t.team_id, 'not_authorized', `${t.team_id} does not play ${m.match_id}.`);
   const status = P.matchStatus(ed, m, now), round = P.roundOf(ed, m.round_id);

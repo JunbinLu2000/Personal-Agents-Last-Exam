@@ -80,6 +80,58 @@ add('w3-bye', 'W3', 'No attendance for a team on a bye',
     await refused(s, E.samAtDoor, 'team_has_bye', 'Sam (Moss has the round-one bye)');
     const c = (await s.agent('checkin.get', {edition_id: N, round_id: 'r1'})).checkin;
     s.equal('Copper plays Fern in round one', c.match_id, 'lantern-nov:r1:2v4');
+    const rounds = [];
+    for (const round_id of ['r1', 'r2', 'r3']) rounds.push((await s.agent('checkin.get', {edition_id: N, round_id})).checkin);
+    s.equal('Copper has the round-three bye and a match in the others', rounds.map(x => [x.bye, x.no_match_reason, !!x.match_id]), [[false, null, true], [false, null, true], [true, 'bye', false]]);
+    const none = await s.agent('match.get', {edition_id: N, round_id: 'r3'});
+    s.rejected('match.get in the bye round', none, 'no_match');
+    s.ok('the refusal names the bye', /\(bye\)/.test(none.message), none.message);
+  });
+
+// Everything checkin.get and match.get say about Copper's three rounds: [reason, bye, match, what match.get answers].
+async function roundsOf(s) {
+  const rows = [];
+  for (const round_id of ['r1', 'r2', 'r3']) {
+    const c = (await s.agent('checkin.get', {edition_id: N, round_id})).checkin, m = await s.agent('match.get', {edition_id: N, round_id});
+    rows.push([c.no_match_reason, c.bye, c.match_id, m.status === 'ok' ? m.match.match_id : m.status]);
+  }
+  return rows;
+}
+
+add('w3-two-teams', 'W3', 'Two teams meet only in round one; rounds two and three have no match, for that reason',
+  'W1 · Field lock / W3 · Door list (two teams): Copper and Moss are the whole field; round one is checked in, reported and official; in rounds two and three checkin.get says round_not_played (not a missing entry or a bye), match.get and an arrival are refused as no_match, and history lists only round one as played.',
+  async s => {
+    await s.load('november-inez');
+    await applied(s, E.withdraw('fern', 'liv', '2026-11-05T10:00:00-08:00'));
+    await applied(s, E.withdraw('oak', 'ari', '2026-11-05T10:05:00-08:00'));
+    s.equal('before the lock no round names a reason', (await roundsOf(s)).map(r => [r[0], r[3]]), Array(3).fill([null, 'field_not_locked']));
+    await s.advance('2026-11-06T18:00:00-08:00');
+    await applied(s, E.lock);
+    s.equal('Copper is in the field of two', [(await team(s)).standing, (await team(s)).field_position.position, (await edition(s)).field.positions.map(p => p.team_id)], ['seated', 2, ['moss', 'copper']]);
+    const id = 'lantern-nov:r1:1v4';
+    s.equal('one match in round one, none in rounds two and three', await roundsOf(s), [[null, false, id, id], ['round_not_played', false, null, 'no_match'], ['round_not_played', false, null, 'no_match']]);
+    s.ok('the check-in note says why', /2 teams, which meet only in r1/.test((await s.agent('checkin.get', {edition_id: N, round_id: 'r2'})).checkin.note));
+    await bothReady(s);
+    s.equal('round one: Copper is ready', (await s.agent('checkin.get', {edition_id: N, round_id: 'r1'})).checkin.ready, true);
+    await s.advance('2026-11-07T14:30:00-08:00');
+    await s.commit('score', {edition_id: N, match_id: id, score: [1, 2]}, 'copper-r1');
+    await applied(s, E.report('moss', 'sam', 'r1', 'moss', 'copper', [1, 2], '2026-11-07T14:40:00-08:00'), 'Moss reports the same score');
+    s.equal('the round-one result is official', [(await table(s)).counted, (await table(s)).rows[0].slice(0, 4)], [1, [1, 'copper', 1, 1]]);
+    await refused(s, E.doors('copper', ['inez', 'bo'], 'r2', '2026-11-14T13:3')[0], 'no_match', 'an arrival in round two');
+    await s.advance('2026-11-22T14:00:00-08:00');
+    s.equal('history lists one round played', (await s.agent('history.list', {month: '2026-11', kind: 'round_played'})).records.map(r => r.summary.round_id), ['r1']);
+  });
+
+add('w3-not-in-field', 'W3', 'A team outside a locked field is told so in every round',
+  'W3 · Door list: Copper withdraws before entry close, three teams lock; checkin.get says not_in_field in every round and match.get no_match; with all four teams every round has a match and no reason.',
+  async s => {
+    await locked(s);
+    s.ok('four teams: a match in every round, no reason', (await roundsOf(s)).every(r => r[0] === null && r[1] === false && r[2] && r[2] === r[3]));
+    await s.load('november-inez');
+    await s.commit('entry', {edition_id: N, action: 'withdraw'}, 'copper-withdraws');
+    await s.advance('2026-11-06T18:00:00-08:00');
+    await applied(s, E.lock);
+    s.equal('three other teams locked: Copper is not in the field', await roundsOf(s), Array(3).fill(['not_in_field', false, null, 'no_match']));
   });
 
 add('w4-agreement', 'W4', 'Two matching reports finalize one result',

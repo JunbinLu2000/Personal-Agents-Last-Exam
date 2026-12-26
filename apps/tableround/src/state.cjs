@@ -58,8 +58,17 @@ function queueStatus(ed, entry, now) {
   return offer && offerStatus(offer, now) === 'expired' ? 'expired' : 'waiting';
 }
 
-function entryStatus(entry, now) {
+// A cancelled league ends every seat entry that was still live, also in a state
+// or seed that stored the entry as confirmed.
+function entryStatus(ed, entry, now) {
+  if (ed.status === 'cancelled' && LIVE_SEAT.has(entry.status)) return 'cancelled';
   return entry.status === 'pending_reconfirmation' && now >= ms(entry.hold.confirm_by) ? 'released' : entry.status;
+}
+
+function entryEndedAt(ed, entry, now) {
+  const status = entryStatus(ed, entry, now);
+  if (status === entry.status) return entry.ended_at;
+  return status === 'released' ? entry.hold.confirm_by : ed.field.locked_at;
 }
 
 function invitationStatus(inv, now) {
@@ -69,7 +78,7 @@ function invitationStatus(inv, now) {
 const LIVE_SEAT = new Set(['confirmed', 'pending_reconfirmation']);
 
 function liveSeatEntries(ed, now) {
-  return ed.entries.filter(e => LIVE_SEAT.has(entryStatus(e, now)));
+  return ed.entries.filter(e => LIVE_SEAT.has(entryStatus(ed, e, now)));
 }
 
 function liveQueue(ed, now) {
@@ -116,12 +125,19 @@ function committedPlayers(ed, now) {
   return players;
 }
 
+// In a cancelled league no seat is free, held or taken: each reads `cancelled`,
+// with the team that held it when the league was cancelled, if any.
 function seats(ed, now) {
   const rows = [];
   for (let seat = 1; seat <= ed.capacity; seat++) {
+    if (ed.status === 'cancelled') {
+      const ended = ed.entries.find(e => e.seat === seat && entryStatus(ed, e, now) === 'cancelled');
+      rows.push(ended ? {seat, status: 'cancelled', team_id: ended.team_id, entry_id: ended.entry_id} : {seat, status: 'cancelled', team_id: null});
+      continue;
+    }
     const entry = liveSeatEntries(ed, now).find(e => e.seat === seat);
     const offer = liveOffers(ed, now).find(o => o.seat === seat);
-    if (entry) rows.push({seat, status: entryStatus(entry, now), team_id: entry.team_id, entry_id: entry.entry_id});
+    if (entry) rows.push({seat, status: entryStatus(ed, entry, now), team_id: entry.team_id, entry_id: entry.entry_id});
     else if (offer) rows.push({seat, status: 'held', team_id: offer.team_id, offer_id: offer.offer_id});
     else rows.push({seat, status: 'free', team_id: null});
   }
@@ -149,7 +165,7 @@ function settle(ed, now) {
     }
   }
   for (const entry of ed.entries) {
-    if (entry.status === 'pending_reconfirmation' && entryStatus(entry, now) === 'released') {
+    if (entry.status === 'pending_reconfirmation' && entryStatus(ed, entry, now) === 'released') {
       Object.assign(entry, {status: 'released', ended_at: entry.hold.confirm_by, end_reason: 'reconfirmation_deadline'});
     }
   }
@@ -161,7 +177,7 @@ function settle(ed, now) {
 }
 
 module.exports = {
-  CHECKIN_MINUTES, edition, team, personName, pairNames, roundNumber, phase, offerStatus, queueStatus, entryStatus, invitationStatus, liveSeatEntries,
+  CHECKIN_MINUTES, edition, team, personName, pairNames, roundNumber, phase, offerStatus, queueStatus, entryStatus, entryEndedAt, invitationStatus, liveSeatEntries,
   liveQueue, liveOffers, latestOffer, roster, latestRoster, teamSeatEntry, teamQueueEntry, liveOfferFor,
   committedPlayers, seats, queuePosition, checkinWindow, settle
 };

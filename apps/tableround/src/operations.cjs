@@ -14,6 +14,7 @@ const R = require('./roster.cjs');
 const P = require('./play.cjs');
 const V = require('./views.cjs');
 const {withNames} = require('./names.cjs');
+const {logWrite} = require('./records.cjs');
 
 const ENTRY = {
   register: (data, ed, c, a, t) => E.planRegister(data, ed, c, {team_id: t, lineup: a.lineup, schedule_revision: ed.schedule_revision}),
@@ -72,6 +73,7 @@ function confirm(family, table, data, c, args) {
   check(args.preview_id === expected, 'preview_mismatch',
     'This preview does not match the current terms (another change happened since). Read the current state and preview again.');
   const receipt = plan.apply();
+  logWrite(data, c);
   return {receipt, preview_id: expected};
 }
 

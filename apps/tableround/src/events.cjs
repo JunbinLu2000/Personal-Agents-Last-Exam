@@ -13,6 +13,7 @@ const E = require('./entries.cjs');
 const D = require('./desk.cjs');
 const R = require('./roster.cjs');
 const P = require('./play.cjs');
+const {logWrite} = require('./records.cjs');
 
 function need(payload, keys, action) {
   for (const key of keys) {
@@ -67,6 +68,7 @@ function applyEvent(ctx, data, event) {
       case 'tableround.match_ruled': P.rule(data, ed, c, p); break;
       default: throw Object.assign(new Error('Undeclared event ' + event.operation), {reason: 'invalid_payload'});
     }
+    logWrite(data, c);
     return data;
   } catch (error) {
     if (!error.reason) throw error;

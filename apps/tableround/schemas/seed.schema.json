@@ -482,7 +482,8 @@
                     "confirmed",
                     "pending_reconfirmation",
                     "withdrawn",
-                    "released"
+                    "released",
+                    "cancelled"
                   ]
                 },
                 "created_at": {
@@ -2027,6 +2028,14 @@
           "provenance"
         ],
         "additionalProperties": false
+      }
+    },
+    "write_order": {
+      "description": "Every write of the run in commit order, as request:<request_id> or event:<event_id>. It orders records of the same shop time; a seed need not carry it.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(request|event):."
       }
     }
   },

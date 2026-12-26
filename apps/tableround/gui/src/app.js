@@ -318,7 +318,7 @@ function sidebar({ed, team, asOf, standings}) {
       h('li', icon('pin', 'icon icon-accent'), h('span', VENUE.name + ', ' + VENUE.street + ', ' + VENUE.city))),
     h('nav.side-nav', {'aria-label': 'League pages'},
       nav(base, 'home', 'Home'),
-      nav(base + '/teams', 'people', 'Teams', h('span.side-count', String(seated))),
+      nav(base + '/teams', 'people', 'Teams', ed.phase === 'cancelled' ? null : h('span.side-count', String(seated))),
       ed.phase === 'open' ? nav(base + '/register', 'pair', 'Register') : null,
       nav(base + '/event', 'dice', 'Doubles event'),
       team ? nav(base + '/team', 'shield', 'My team') : null,

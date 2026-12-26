@@ -146,17 +146,21 @@ function lock(data, ed, c) {
     `${ed.edition_id} field is already ${ed.status}.`);
   check(c.now >= ms(ed.entry_close), 'entry_still_open', `Entry for ${ed.edition_id} closes at ${human(ed.entry_close)}.`);
   S.settle(ed, c.now);
-  for (const q of S.liveQueue(ed, c.now)) {
-    Object.assign(q, {status: 'closed', ended_at: c.at, end_reason: 'field_locked'});
-    addNotice(ed, c, {recipient_id: captainOf(data, q.team_id), team_id: q.team_id, kind: 'waitlist_closed',
-      subject: `The ${ed.title} field is set; ${S.team(data, q.team_id).name}'s waitlist entry is closed.`, refs: {queue_id: q.queue_id}});
-  }
   const confirmed = S.liveSeatEntries(ed, c.now).filter(e => e.status === 'confirmed').sort((a, b) => a.seat - b.seat);
   const positions = confirmed.map((e, i) => {
     const r = S.roster(ed, e.team_id, e.roster_revision);
     return {position: i + 1, seat: e.seat, team_id: e.team_id, entry_id: e.entry_id, roster_revision: r.revision, players: [...r.players]};
   });
-  if (positions.length < 2) {
+  const cancelled = positions.length < 2;
+  for (const q of S.liveQueue(ed, c.now)) {
+    Object.assign(q, {status: 'closed', ended_at: c.at, end_reason: cancelled ? 'edition_cancelled' : 'field_locked'});
+    addNotice(ed, c, {recipient_id: captainOf(data, q.team_id), team_id: q.team_id, kind: 'waitlist_closed',
+      subject: `${cancelled ? `${ed.title} is cancelled: fewer than two confirmed teams` : `The ${ed.title} field is set`}; ${S.team(data, q.team_id).name}'s waitlist entry is closed.`,
+      refs: {queue_id: q.queue_id}});
+  }
+  if (cancelled) {
+    // The seat a team still held ends with the league; its entry, roster and receipts stay on record.
+    for (const e of confirmed) Object.assign(e, {status: 'cancelled', ended_at: c.at, end_reason: 'edition_cancelled'});
     ed.status = 'cancelled';
     ed.field = {status: 'cancelled', locked_at: c.at, lock_event_id: c.event_id, positions, byes: [],
       reason: `Only ${positions.length} confirmed team(s); at least two are needed.`};

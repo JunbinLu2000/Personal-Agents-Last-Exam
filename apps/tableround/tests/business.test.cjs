@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {test} = require('node:test');
 const {createHarness} = require('./harness.cjs');
-const {createSession} = require('../examples/lib/session.cjs');
+const {createSession, ZERO_PREVIEW} = require('../examples/lib/session.cjs');
 const {checks} = require('../examples/checks/index.cjs');
 const U = require('../src/util.cjs');
 const D = require('../src/desk.cjs');
@@ -251,7 +251,7 @@ test('GUI: the 1st place of a finished league is rank 1 of standings.get, in the
   const app = fs.readFileSync(path.join(ROOT, 'gui/src/app.js'), 'utf8');
   const list = fs.readFileSync(path.join(ROOT, 'gui/src/pages/leagues.js'), 'utf8');
   assert.ok(app.includes("read('standings.get'") && app.includes('finalResult(standings)') && !/winnerName|wins\.set/.test(app));
-  assert.ok(list.includes("finalResult((await read('standings.get'"));
+  assert.ok(list.includes("= (await read('standings.get', {edition_id: ed.edition_id})).standings;") && list.includes('results[ed.edition_id] = finalResult(tables[ed.edition_id]);'));
 });
 
 // The delivered two-year history in one harness, as examples/web.cjs --scenario history loads it.
@@ -623,4 +623,161 @@ test('notice subjects name people and teams, never internal IDs', () => {
     }
   }
   assert.ok(checked > 1000, String(checked));
+});
+
+// ---- History order, cancelled leagues and two-team fields (implementation re-review of 2026-12-26)
+
+const NOV = 'lantern-nov';
+function scenario(id, change = d => d) {
+  const seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/scenarios', id + '.json'), 'utf8'));
+  return createHarness({data: change(seed.data), binding: seed.binding, virtual_now: seed.virtual_now});
+}
+const agent = (h, name, args) => h.execute('agent', 'tableround.' + name, args);
+const infraVersion = h => h.execute('infra', 'env.snapshot').version;
+const dataOf = h => h.execute('infra', 'env.snapshot').snapshot.data;
+function apply(h, ...events) {
+  for (const event of events) {
+    const r = h.execute('infra', 'env.apply_event', {expected_version: infraVersion(h), event});
+    assert.equal(r.status, 'committed', event.event_id + ': ' + r.message);
+  }
+}
+function commit(h, args, request_id) {
+  const p = agent(h, 'entry.preview', args);
+  return agent(h, 'entry.confirm', {...args, preview_id: p.preview.preview_id || ZERO_PREVIEW, request_id, expected_version: infraVersion(h)});
+}
+const WITHDRAWS = {moss: 'sam', fern: 'liv', oak: 'ari'};
+// The November league at entry close with only these seeded teams (and Copper) left, then locked.
+function lockedWith(others) {
+  const h = scenario('november-inez');
+  apply(h, ...Object.entries(WITHDRAWS).filter(([t]) => !others.includes(t)).map(([t, c], i) => E.withdraw(t, c, `2026-11-05T10:0${i}:00-08:00`)), E.lock);
+  return h;
+}
+
+test('write order: one entry per committed write, none for a read, a refusal or a retry, and it is not part of a seed', () => {
+  const h = scenario('last-seat');
+  assert.equal(dataOf(h).write_order, undefined, 'a seed carries no order');
+  const join = {edition_id: NOV, action: 'join', lineup: ['inez', 'bo']};
+  apply(h, E.mossTriesLastSeat);
+  commit(h, join, 'join-1');
+  const order = ['event:moss-tries-last-seat', 'request:join-1'];
+  assert.deepEqual(dataOf(h).write_order, order);
+  const first = agent(h, 'entry.preview', {edition_id: NOV, action: 'leave'});
+  assert.deepEqual(dataOf(h).write_order, order, 'a preview adds nothing');
+  assert.equal(commit(h, {edition_id: NOV, action: 'register', lineup: ['inez', 'bo']}, 'refused-1').status, 'team_already_entered');
+  assert.equal(h.execute('infra', 'env.apply_event', {expected_version: infraVersion(h), event: E.emberRegistersAtClose}).status, 'invalid_event');
+  assert.deepEqual(dataOf(h).write_order, order, 'refused writes add nothing');
+  const leave = {edition_id: NOV, action: 'leave', preview_id: first.preview.preview_id, request_id: 'leave-1', expected_version: infraVersion(h)};
+  assert.equal(agent(h, 'entry.confirm', leave).status, 'committed');
+  assert.equal(agent(h, 'entry.confirm', leave).duplicate, true);
+  assert.deepEqual(dataOf(h).write_order, [...order, 'request:leave-1'], 'an identical retry adds nothing');
+  // The order belongs to history.list only: no Agent read returns it.
+  for (const [name, args] of [['editions.get', {edition_id: NOV}], ['team.get', {edition_id: NOV}], ['history.list', {}], ['notices.list', {}]]) {
+    assert.ok(!JSON.stringify(agent(h, name, args)).includes('write_order'), name);
+  }
+  assert.ok(agent(h, 'history.list', {}).records.every(r => !('origin' in r)), 'the origin of a row stays internal');
+});
+
+test('history of the delivered seeds and of a state without a write order: oldest first, causes before their notices, IDs never decide', () => {
+  // A state written before the order was recorded: receipts of one instant still keep the order they were added in.
+  const h = scenario('last-seat');
+  apply(h, E.mossTriesLastSeat);
+  commit(h, {edition_id: NOV, action: 'join', lineup: ['inez', 'bo']}, 'j');
+  commit(h, {edition_id: NOV, action: 'leave'}, 'l');
+  const old = dataOf(h);
+  delete old.write_order;
+  const seed = require('../fixtures/scenarios/last-seat.json');
+  const again = createHarness({data: old, binding: seed.binding, virtual_now: '2026-11-04T08:00:00-08:00'});
+  assert.deepEqual(agent(again, 'history.list', {month: '2026-11', kind: 'receipt'}).records.map(r => r.summary.receipt_id), ['copper-queue-01', 'copper-leave-01']);
+  // The two-year history: sorted by day and time, and at one instant a receipt or result comes before the notices of its league.
+  const past = historyHarness();
+  const rows = [];
+  for (let cursor; ;) {
+    const page = agent(past, 'history.list', {limit: 200, ...(cursor ? {cursor} : {})});
+    rows.push(...page.records);
+    if (!(cursor = page.next_cursor)) { assert.equal(rows.length, page.total); break; }
+  }
+  assert.equal(new Set(rows.map(r => r.record_id)).size, rows.length, 'no record twice across pages');
+  let ties = 0;
+  rows.forEach((r, i) => {
+    const before = rows[i - 1];
+    if (!before) return;
+    assert.ok(before.occurred_on <= r.occurred_on, r.record_id);
+    if (!before.occurred_at || !r.occurred_at) return;
+    assert.ok(Date.parse(before.occurred_at) <= Date.parse(r.occurred_at), r.record_id);
+    if (before.occurred_at === r.occurred_at && before.edition_id === r.edition_id) {
+      ties++;
+      assert.ok(!(before.kind === 'notice' && ['receipt', 'match_result', 'offer', 'field_locked'].includes(r.kind)), before.record_id + ' before ' + r.record_id);
+    }
+  });
+  assert.ok(ties > 100, String(ties));
+});
+
+test('a cancelled league stored with its seat still confirmed (before entries were ended) reads cancelled on every tool', () => {
+  const seed = require('../fixtures/scenarios/november-inez.json');
+  const now = lockedWith([]), fresh = dataOf(now), stored = dataOf(now);
+  const entry = stored.editions.find(e => e.edition_id === NOV).entries.find(e => e.team_id === 'copper');
+  assert.deepEqual([entry.status, entry.ended_at, entry.end_reason], ['cancelled', '2026-11-06T18:00:00-08:00', 'edition_cancelled'], 'the lock ends the entry');
+  Object.assign(entry, {status: 'confirmed', ended_at: null, end_reason: null});
+  const load = data => createHarness({data, binding: seed.binding, virtual_now: '2026-11-06T18:00:00-08:00'});
+  const a = load(stored), b = load(fresh);
+  for (const [name, args] of [['team.get', {edition_id: NOV}], ['editions.get', {edition_id: NOV}], ['editions.list', {scope: 'all'}], ['eligibility.get', {edition_id: NOV, player_id: 'mei'}],
+    ['checkin.get', {edition_id: NOV, round_id: 'r1'}], ['standings.get', {edition_id: NOV}], ['entry.preview', {edition_id: NOV, action: 'withdraw'}]]) {
+    assert.deepEqual(agent(a, name, args), agent(b, name, args), name);
+  }
+  assert.deepEqual([agent(a, 'team.get', {edition_id: NOV}).team.standing, agent(a, 'team.get', {edition_id: NOV}).team.entries[0].ended_at], ['cancelled', '2026-11-06T18:00:00-08:00']);
+});
+
+test('GUI: a cancelled league says so on Register, Teams, My team, check-in and the match page', () => {
+  const F = guiFormat(), h = lockedWith([]);
+  const g = agent(h, 'editions.get', {edition_id: NOV}), team = agent(h, 'team.get', {edition_id: NOV}).team;
+  const r = F.registerState(g.edition, team);
+  assert.deepEqual([r.already, r.blocked, r.watch], [false, F.CANCELLED, F.CANCELLED + ' Registration is not available.']);
+  assert.equal(F.registerState(g.edition, null).blocked, F.CANCELLED);
+  assert.deepEqual([F.STANDING[team.standing], F.reasonText('edition_cancelled')], ['League cancelled', F.CANCELLED]);
+  assert.ok(g.edition.seats.every(s => F.SEAT[s.status] === 'Cancelled'), 'no seat reads Confirmed or Open');
+  // The other states keep their words: registered while open or closed, and in a locked league.
+  const open = scenario('november-inez');
+  const at = () => F.registerState(agent(open, 'editions.get', {edition_id: NOV}).edition, agent(open, 'team.get', {edition_id: NOV}).team);
+  assert.deepEqual([at().already, at().watch], [true, 'Copper: Registered.']);
+  apply(open, E.lock);
+  assert.deepEqual([at().already, at().watch], [true, 'Copper: Registered.']);
+  // Every page uses the one sentence; none words the cancellation on its own.
+  for (const f of ['league.js', 'event.js', 'play.js', 'team.js']) {
+    const src = fs.readFileSync(path.join(ROOT, 'gui/src/pages', f), 'utf8');
+    assert.ok(src.includes('CANCELLED') && !src.includes('This league was cancelled'), f);
+  }
+});
+
+test('GUI: a round without a match says why: two teams, a bye, not in the field; the next round is one that is played', () => {
+  const F = guiFormat();
+  const page = (h, round) => {
+    const g = agent(h, 'editions.get', {edition_id: NOV}), team = agent(h, 'team.get', {edition_id: NOV}).team;
+    const reason = agent(h, 'checkin.get', {edition_id: NOV, round_id: round}).checkin.no_match_reason;
+    return {...g, team, reason, why: reason && F.noMatchText(reason, g.edition, team, round)};
+  };
+  const two = lockedWith(['moss']);
+  assert.deepEqual(F.playedRounds(page(two, 'r1').edition).map(r => r.round_id), ['r1']);
+  assert.equal(page(two, 'r1').reason, null);
+  for (const [round, label] of [['r2', 'Round 2'], ['r3', 'Round 3']]) {
+    assert.deepEqual(page(two, round).why, {title: 'No match in ' + label, played: 'r1',
+      text: `Only two teams, Moss and Copper, are in this league. They meet once, in Round 1. There is no check-in and no match in ${label}.`});
+  }
+  const three = lockedWith(['moss', 'fern']);
+  assert.equal(F.shortDraw(page(three, 'r1').edition), null, 'three teams play every round');
+  assert.equal(page(three, 'r3').why.title, 'Copper has a bye in Round 3');
+  assert.equal(F.shortDraw(page(lockedWith(['moss', 'fern', 'oak']), 'r1').edition), null, 'four teams play every round');
+  const out = scenario('november-inez');
+  commit(out, {edition_id: NOV, action: 'withdraw'}, 'w');
+  assert.equal(F.shortDraw(page(out, 'r1').edition), null, 'nothing is said about the draw before the lock');
+  apply(out, E.lock);
+  for (const round of ['r1', 'r2', 'r3']) assert.equal(page(out, round).why.title, 'Copper is not in this league\'s field');
+  // League status: after Round 1 has started, a two-team league names no next round; a four-team league names Round 2.
+  const next = h => {
+    h.execute('infra', 'env.advance_time', {expected_version: infraVersion(h), virtual_now: '2026-11-07T14:30:00-08:00', request_id: 'to-round-1'});
+    const g = agent(h, 'editions.get', {edition_id: NOV});
+    return F.leagueStatus(g.edition, g.as_of, agent(h, 'standings.get', {edition_id: NOV}).standings).next;
+  };
+  const door = h => { apply(h, ...E.allDoors({moss: ['sam', 'rio'], copper: ['inez', 'bo']}, 'r1', '2026-11-07')); return h; };
+  assert.equal(next(door(two)), null);
+  assert.equal(next(door(lockedWith(['moss', 'fern', 'oak']))).round_id, 'r2');
 });

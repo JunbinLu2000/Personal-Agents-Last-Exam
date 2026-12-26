@@ -568,6 +568,44 @@ async function main() {
       await R.visit('withdraw-done', teamRoutes(base));
     }
 
+    // ============================================================ same-time history, a cancelled league, a two-team league (W1, W3, W4)
+    // The 2026-12-26 review's three states in every window, each page with the words it must (and must not) show.
+    {
+      const says = (route, name, words, never = null) => ({route, name, prepare: async page => {
+        const text = (await page.evaluate(() => (document.querySelector('.reg-page') || document.getElementById('main')).innerText)).replace(/\s+/g, ' ');
+        for (const word of words) assert.ok(text.toLowerCase().includes(word.toLowerCase()), name + ': missing "' + word + '": ' + text.slice(0, 300));
+        if (never) assert.ok(!never.test(text), name + ': ' + never.exec(text));
+      }});
+      const base = '/league/' + N, inez = 'tr-inez (Inez, captain of Copper)', CANCELLED = 'This league was cancelled: fewer than two teams confirmed.';
+      const H = await open('tableround-mobile-history-order', scenarioSeed('last-seat'), inez);
+      await H.event(E.mossTriesLastSeat);
+      for (const [args, id] of [[{action: 'join', lineup: ['inez', 'bo']}, 'join'], [{action: 'leave'}, 'leave']]) {
+        const p = await H.independent('entry.preview', {edition_id: N, ...args});
+        assert.equal((await H.independent('entry.confirm', {edition_id: N, ...args, preview_id: p.preview.preview_id, request_id: 'history-' + id, expected_version: p.version})).status, 'committed');
+      }
+      await H.visit('same-time', [{route: '/history?month=2026-11&kind=receipt', name: 'history', prepare: async page => {
+        const rows = await page.locator('.history-table tbody tr td:nth-child(3)').allInnerTexts();
+        assert.deepEqual(rows.map(t => t.split(' · ')[0].trim()), ['Left the waitlist', 'Joined the waitlist'], 'newest first at one shop time');
+      }}]);
+
+      const C = await open('tableround-mobile-cancelled', scenarioSeed('november-inez'), inez);
+      for (const [i, [t, c]] of [['moss', 'sam'], ['fern', 'liv'], ['oak', 'ari']].entries()) await C.event(E.withdraw(t, c, `2026-11-05T10:0${i}:00-08:00`));
+      await C.event(E.lock);
+      const valid = /holds seat|\bConfirmed\b|Open seat|Copper: Registered/;
+      await C.visit('cancelled', [says(base + '/team', 'team', ['League cancelled', 'Fewer than two teams were confirmed when entry closed'], valid), says(base + '/teams', 'teams', [CANCELLED, 'No team'], valid),
+        says(base + '/register', 'register', ['Registration is not available', CANCELLED], valid), says(base, 'home', ['Cancelled · fewer than two teams confirmed'], valid),
+        says(base + '/event', 'event', [CANCELLED, 'Not played'], valid), says(base + '/checkin', 'checkin', [CANCELLED], /Not open yet/), says(base + '/match/r1', 'match', [CANCELLED], /published when/)]);
+
+      const T = await open('tableround-mobile-two-teams', scenarioSeed('november-inez'), inez);
+      await T.event(E.withdraw('fern', 'liv', '2026-11-05T10:00:00-08:00'));
+      await T.event(E.withdraw('oak', 'ari', '2026-11-05T10:05:00-08:00'));
+      await T.event(E.lock);
+      const outside = /not in this league's field|has a bye/;
+      await T.visit('two-teams', [says(base + '/checkin', 'checkin-r1', ['Check-in opens Sat, Nov 7'], outside),
+        ...['2', '3'].flatMap(n => [says(base + '/checkin?round=r' + n, 'checkin-r' + n, ['No match in Round ' + n, 'They meet once, in Round 1.'], outside), says(base + '/match/r' + n, 'match-r' + n, ['No match in Round ' + n, 'They meet once, in Round 1.'], outside)]),
+        says(base + '/event', 'event', ['Only two teams, Moss and Copper, are in this league.', 'No match'], outside)]);
+    }
+
     const bad = [...report.pages, ...report.dialogs].flatMap(row => Object.entries(row.viewports).filter(([, m]) => !m.ok)
       .map(([vp, m]) => `${row.run} ${row.state} ${row.route}${row.dialog ? ' dialog ' + row.dialog : ''} @${vp}: width ${m.scroll_width}` +
         (m.outside_count ? `, ${m.outside_count} outside (${m.outside.slice(0, 3).map(o => o.el + ' ' + o.left + '..' + o.right).join('; ')})` : '') +

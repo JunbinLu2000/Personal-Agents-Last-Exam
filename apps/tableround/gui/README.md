@@ -38,7 +38,7 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 | `/league/:id/register` | Register in three steps (team & partner, schedule, review); joins the waitlist when full | W1 | `eligibility.get`, `entry.preview` / `entry.confirm` (`register`, `join`) | Tournament registration |
 | `/league/:id/teams` (`?view=draw`) | The four seats and their status; after the lock, the draw positions | W1 / W3 | `editions.get` | Attendees, Teams tab |
 | `/league/:id/team` | My team: seat or queue place, seat offer with its expiry, withdraw (a confirmed seat or one held for reconfirmation, while entry is open) / leave / accept, roster after a schedule change (reconfirm, invite, withdraw invitation, confirm substitute), receipts | W1, W2 | `team.get`, `eligibility.get`, `entry.*`, `roster.*` | none public (signed-in registrant) |
-| `/league/:id/checkin` (`?round=`) | Check-in window per round, locked lineup, arrival times, ready, bye; once the window has closed, who did not check in and whether the match went ahead, in the match page's words; read-only (the desk records arrivals) | W3 | `checkin.get`, `match.get` | none public (live event) |
+| `/league/:id/checkin` (`?round=`) | Check-in window per round, locked lineup, arrival times, ready, bye; once the window has closed, who did not check in and whether the match went ahead, in the match page's words; in a round without a match, why; read-only (the desk records arrivals) | W3 | `checkin.get`, `match.get` | none public (live event) |
 | `/league/:id/event` | Doubles event overview: summary, round-robin rounds, teams | W1 / W2 | `editions.get` | Event overview |
 | `/league/:id/event/bracket` | Round-robin grid with records, then the pool table | W4 | `standings.get` | Bracket / pool |
 | `/league/:id/event/standings` | Standings from official results only; lists what is not counted yet | W4 | `standings.get` | Event standings |
@@ -89,6 +89,18 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   "In progress" while a match is still to be played, awaits the opponent's report or is disputed, and "Completed" once
   no match can change the official standings (the same `finalResult` as the 1st place). The calendar alone never
   completes a league.
+- **Cancelled leagues.** When fewer than two teams are confirmed at the lock, every page of the league says "This league
+  was cancelled: fewer than two teams confirmed." (`format.js` `CANCELLED`). My team shows the entry as ended with the
+  league ("League cancelled", when, which seat, the pair released) and keeps the roster and receipts; Teams shows who
+  held a seat, each seat "Cancelled"; Register and every other page offer no entry action. A team that withdrew, lost its
+  seat or was still waiting keeps its own status, with the cancellation next to it.
+- **A round without a match.** Check-in and the match page give the same reason in the same words (`format.js`
+  `noMatchText`, from `checkin.get` `no_match_reason`): with two teams in the field they meet only in Round 1, so Rounds 2
+  and 3 say "No match in Round 2" and why, with a link to Round 1; with three teams the team has a bye; a team without a
+  confirmed seat at the lock is not in the field. Check-in opens on a round that is played, and the Doubles overview
+  marks the others "No match".
+- **History order.** History and Notifications turn the App's oldest-first lists around, page by page, so records of the
+  same shop time also read newest first in the order they happened.
 - **Reporting a score.** The match page shows the report form exactly when `match.get` says `reporting_open`, the rule the
   score tools apply: a team's first report while the match is open or pending, whichever team reports first, and a
   correction only until the opponent has reported. When the opponent reports first, the page reads "Awaiting your
@@ -116,7 +128,9 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
 - **Additive tool fields.** For display, read results now carry `names` (display names for the person and team IDs
   already in that result) and `editions.list` / `editions.get` carry `as_of` (the shop's current time). Each match in
   `editions.get` carries `own_reported`: whether the captain's team has reported it, null for a match between other
-  teams. Nothing else in the tool contract changed.
+  teams. `team.get` carries `field_status` (as `checkin.get` and `standings.get` do) and `checkin.get` carries
+  `no_match_reason`. Nothing else in the tool contract changed, apart from the value `cancelled` for a standing, an entry
+  and a seat of a cancelled league.
 
 ## Brand and pictures
 

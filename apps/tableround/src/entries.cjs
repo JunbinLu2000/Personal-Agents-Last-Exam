@@ -20,6 +20,7 @@ function requireCaptain(data, teamId, actor) {
 }
 
 function requireOpen(ed, c) {
+  check(ed.status !== 'cancelled', 'edition_cancelled', `${ed.edition_id} was cancelled; its entries are closed.`);
   const phase = S.phase(ed, c.now);
   check(phase === 'open', 'entry_closed', `Entry for ${ed.edition_id} is ${phase}; entry closed at ${human(ed.entry_close)}.`);
 }
@@ -190,7 +191,7 @@ function selectEntry(ed, teamId, selector, c) {
   check(entry.team_id === teamId, 'unknown_entry', `${key} ${value} belongs to another team.`);
   const live = S.teamSeatEntry(ed, teamId, c.now);
   check(live && live.entry_id === entry.entry_id, 'entry_not_current',
-    `${key} ${value} is not ${teamId}'s current seat entry (it is ${S.entryStatus(entry, c.now)}).`);
+    `${key} ${value} is not ${teamId}'s current seat entry (it is ${S.entryStatus(ed, entry, c.now)}).`);
   return entry;
 }
 
@@ -201,7 +202,7 @@ function planWithdraw(data, ed, c, {team_id, selector = {}}) {
   const players = S.roster(ed, team_id, entry.roster_revision).players;
   const openInvitations = ed.invitations.filter(inv => inv.team_id === team_id &&
     ['awaiting_reply', 'accepted'].includes(S.invitationStatus(inv, c.now))).map(inv => inv.invitation_id);
-  const terms = {team_id, entry_id: entry.entry_id, seat: entry.seat, seat_status_before: S.entryStatus(entry, c.now),
+  const terms = {team_id, entry_id: entry.entry_id, seat: entry.seat, seat_status_before: S.entryStatus(ed, entry, c.now),
     releases_players: [...players], closes_invitations: openInvitations};
   return {terms, apply: () => {
     Object.assign(entry, {status: 'withdrawn', ended_at: c.at, end_reason: 'withdrawn'});

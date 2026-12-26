@@ -3,7 +3,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, photo, badge, section, empty, alertBox, facts} from '../ui.js';
-import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, errorText, makeNames, SEAT, STANDING, zone, leagueStatus, registerState} from '../format.js';
+import {day, dayLong, date, when, time, span, roundLabel, plural, left, reasonText, errorText, makeNames, SEAT, STANDING, zone, leagueStatus, registerState, CANCELLED, shortDraw} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {VENUE, DESK, GAME, leaguePhoto, VENUE_PHOTO} from '../brand.js';
 import {markDirty} from '../app.js';
@@ -61,6 +61,7 @@ export function statusLine(ed, st) {
     case 'locked': return st.label + ' · ' + roundLabel(st.next.round_id) + ' on ' + date(st.next.start);
     case 'in_progress': return st.label + ' · ' + (st.next ? roundLabel(st.next.round_id) + ' on ' + date(st.next.start) : 'results not final yet');
     case 'completed': return st.label + ' · ' + (st.result.first ? '1st place: ' + st.result.first.name : 'No official results');
+    case 'cancelled': return st.label + ' · fewer than two teams confirmed';
     default: return st.label;
   }
 }
@@ -79,7 +80,7 @@ export async function home(ctx, id) {
       h('div.prose',
         h('p', `Lantern Table's monthly doubles league: ${ed.capacity} pairs, ${plural(ed.rounds.length, 'round')}, and every pair meets every other pair once. Bring a partner, sign the league consent at the counter, and register your team here.`),
         h('p', h('strong', ed.phase === 'open' ? 'Entry closes: ' : 'Entry closed: '), dayLong(ed.entry_close)),
-        h('p', h('strong', 'Rounds: '), ed.rounds.map(r => date(r.start) + ' at ' + time(r.start)).join(' · '), ' ', zone(first.start)),
+        h('p', h('strong', 'Rounds: '), ed.rounds.map(r => date(r.start) + ' at ' + time(r.start)).join(' · '), ' ', zone(first.start), shortDraw(ed) ? '. ' + shortDraw(ed) : null),
         h('p', h('strong', 'Check-in: '), `opens ${ed.rules.checkin_minutes} minutes before each round at the counter and closes when the round starts.`),
         h('p', h('strong', 'Status: '), statusLine(ed, status))),
       h('h2.section-title', 'Events'),
@@ -95,8 +96,8 @@ export async function home(ctx, id) {
           h('a', {href: base + '/event'}, 'Overview'), h('a', {href: base + '/event/bracket'}, 'Bracket'),
           h('a', {href: base + '/event/standings'}, 'Standings'), h('a', {href: base + '/event/matches'}, 'Matches'))),
       h('h2.section-title', 'Teams'),
-      seated.length ? h('ul.attendee-grid', seated.map(s => h('li', avatar(s.team_id, s.team_name), h('span', h('strong', s.team_name), h('small', 'Seat ' + s.seat))))) : empty('No team has registered yet.'),
-      h('p.center', h('a', {href: base + '/teams'}, 'View all ' + plural(seated.length, 'team'))),
+      seated.length ? h('ul.attendee-grid', seated.map(s => h('li', avatar(s.team_id, s.team_name), h('span', h('strong', s.team_name), h('small', 'Seat ' + s.seat))))) : empty(status.key === 'cancelled' ? CANCELLED : 'No team has registered yet.'),
+      h('p.center', h('a', {href: base + '/teams'}, status.key === 'cancelled' ? 'View the seats' : 'View all ' + plural(seated.length, 'team'))),
       h('h2.section-title', 'Location'),
       h('div.location',
         h('img', {src: VENUE_PHOTO, alt: 'Tables in the back room', width: 320, height: 200}),
@@ -114,30 +115,33 @@ export async function teams(ctx, id) {
   const tab = ctx.route.query.view === 'draw' ? 'draw' : 'seats';
   const base = '/league/' + id + '/teams';
   const locked = ed.field && ed.field.status === 'locked';
+  const cancelled = ed.phase === 'cancelled';
   const own = team ? team.team_id : null;
+  // The pair on the team's seat: the live entry, or in a cancelled league the entry that ended with it.
+  const ownEntry = team && (team.seat_entry || team.entries.find(e => e.status === 'cancelled'));
   const rows = tab === 'seats' ? ed.seats : (locked ? ed.field.positions : []);
-  const statusBadge = s => s.status === 'confirmed' ? badge('Confirmed', 'green') : s.status === 'pending_reconfirmation' ? badge('Awaiting reconfirmation', 'amber')
-    : s.status === 'held' ? badge('Held for a waitlisted team', 'blue') : badge('Open seat', 'neutral');
+  const statusBadge = s => badge(SEAT[s.status], {confirmed: 'green', pending_reconfirmation: 'amber', held: 'blue'}[s.status] || 'neutral');
   const byes = pos => locked ? ed.field.byes.filter(b => b.team_id === pos.team_id).map(b => roundLabel(b.round_id)) : [];
   const body = h('div.page',
     h('h1.page-title', 'Teams'),
     h('nav.tabs', {'aria-label': 'Teams views'},
       h('a' + (tab === 'seats' ? '.active' : ''), {href: base, 'aria-current': tab === 'seats' ? 'page' : null}, 'Seats'),
       h('a' + (tab === 'draw' ? '.active' : ''), {href: base + '?view=draw', 'aria-current': tab === 'draw' ? 'page' : null}, 'Draw')),
-    tab === 'seats' ? h('p.count', `Displaying 1 - ${ed.seats.length} of ${ed.seats.length} seats · ${ed.waitlist.length ? plural(ed.waitlist.length, 'team') + ' on the waitlist' : 'nobody on the waitlist'}` +
+    tab === 'seats' && cancelled ? alertBox('info', CANCELLED, h('p', ed.seats.some(s => s.team_id) ? 'No team holds a seat now. Below is who held one when entry closed.' : 'No team held a seat when entry closed.')) : null,
+    tab === 'seats' && !cancelled ? h('p.count', `Displaying 1 - ${ed.seats.length} of ${ed.seats.length} seats · ${ed.waitlist.length ? plural(ed.waitlist.length, 'team') + ' on the waitlist' : 'nobody on the waitlist'}` +
       (ed.waitlist.own_position ? ` (your team is number ${ed.waitlist.own_position})` : '')) : null,
     tab === 'seats' ? h('table.table',
       h('thead', h('tr', h('th', {scope: 'col'}, 'Team'), h('th', {scope: 'col'}, 'Seat'), h('th', {scope: 'col'}, 'Status'))),
       h('tbody', rows.map(s => h('tr' + (s.team_id && s.team_id === own ? '.own' : ''),
-        h('td', s.team_name ? h('span.team-cell', avatar(s.team_id, s.team_name), h('span', h('strong', s.team_name), s.team_id === own ? h('small', 'Your team · ' + L.names.pair(team.seat_entry ? team.seat_entry.players : [])) : null))
-          : h('span.team-cell.muted', h('span.avatar.letter.avatar-md', {'aria-hidden': 'true'}, String(s.seat)), s.status === 'held' ? 'Held for the next team on the waitlist' : 'Open')),
+        h('td', s.team_name ? h('span.team-cell', avatar(s.team_id, s.team_name), h('span', h('strong', s.team_name), s.team_id === own ? h('small', 'Your team' + (ownEntry ? ' · ' + L.names.pair(ownEntry.players) : '')) : null))
+          : h('span.team-cell.muted', h('span.avatar.letter.avatar-md', {'aria-hidden': 'true'}, String(s.seat)), s.status === 'held' ? 'Held for the next team on the waitlist' : cancelled ? 'No team' : 'Open')),
         h('td', 'Seat ' + s.seat), h('td', statusBadge(s)))))) :
       locked ? [h('p.count', `Field locked ${when(ed.field.locked_at)} · ${plural(ed.field.positions.length, 'team')} in draw order`),
         h('table.table',
           h('thead', h('tr', h('th', {scope: 'col'}, 'Position'), h('th', {scope: 'col'}, 'Team'), h('th', {scope: 'col'}, 'Seat'), h('th', {scope: 'col'}, 'Byes'))),
           h('tbody', rows.map(p => h('tr' + (p.team_id === own ? '.own' : ''), h('td', String(p.position)),
             h('td', h('span.team-cell', avatar(p.team_id, p.team_name), h('strong', p.team_name))), h('td', 'Seat ' + p.seat), h('td', byes(p).join(', ') || '—')))))]
-        : ed.field && ed.field.status === 'cancelled' ? empty('This league was cancelled: fewer than two teams confirmed.')
+        : cancelled ? empty(CANCELLED)
           : empty('The draw is made when the field locks after entry closes (' + when(ed.entry_close) + '). Teams are placed by seat number.'));
   return {title: 'Teams · ' + ed.title, sidebar: L, body};
 }
@@ -181,7 +185,9 @@ export async function register(ctx, id) {
         h('p', team.standing === 'waitlisted' ? 'Your team is number ' + team.waitlist.position + ' on the waitlist.' :
           team.standing === 'offered' ? 'A seat is being held for your team. Accept it from My team before it expires.' :
             'Your team holds seat ' + team.seat_entry.seat + '.'), h('p', h('a.btn.btn-primary', {href: base + '/team'}, 'Go to My team')))
-        : alertBox('info', 'Registration is not available', h('p', blocked), h('p', h('a', {href: base}, 'Back to the league'))));
+        : alertBox('info', 'Registration is not available', h('p', blocked),
+          ed.phase === 'cancelled' && team && team.standing !== 'not_entered' ? h('p', 'Your entry and its receipts are on ', h('a', {href: base + '/team'}, 'My team'), '.') : null,
+          h('p', h('a', {href: base}, 'Back to the league'))));
   } else {
     // The steps open in order. A step can be opened (Continue, or Edit on a step already done) only when every step
     // before it is complete: step 2 needs a checked, eligible partner who is not the captain; step 3 also needs the

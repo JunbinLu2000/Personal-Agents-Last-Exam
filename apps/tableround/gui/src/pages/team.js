@@ -4,7 +4,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
-import {when, roundLabel, left, plural, reasonText, errorText, makeNames, scoreReceipt, STANDING, OFFER, INVITE, RECEIPT} from '../format.js';
+import {when, roundLabel, left, plural, reasonText, errorText, makeNames, scoreReceipt, STANDING, OFFER, INVITE, RECEIPT, CANCELLED} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
@@ -30,9 +30,10 @@ async function act(ctx, {family, args, status, names: pageNames, title, confirmL
     }});
 }
 
-// The team's latest finished entry in this league, seat or waitlist place, whichever ended last (the entry the App's
-// `standing` names), for the status card's badge, sentence and times.
+// The team's latest finished entry in this league, for the status card's badge, sentence and times. The App's `standing`
+// says whether that is a seat or a waitlist place: two of them can end at the same shop time, so the times cannot.
 function lastEnded(team) {
+  const kind = team.standing.startsWith('waitlist_') ? 'waitlist' : 'seat';
   const rows = [];
   for (const e of team.entries) if (e.ended_at) rows.push({kind: 'seat', status: e.status, at: e.ended_at, seat: e.seat, players: e.players});
   for (const q of team.waitlist_history) {
@@ -41,7 +42,7 @@ function lastEnded(team) {
     const offer = q.status === 'expired' ? [...team.offers].reverse().find(o => o.status === 'expired') : null;
     rows.push({kind: 'waitlist', status: q.status, at: q.ended_at || (offer && offer.expires_at), players: q.players, offer});
   }
-  return rows.filter(r => r.at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).pop() || null;
+  return rows.filter(r => r.at && r.kind === kind).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).pop() || null;
 }
 
 // What the status card says when the team holds no seat and no waitlist place: one badge, one sentence, and the facts
@@ -49,10 +50,11 @@ function lastEnded(team) {
 const ENDED = {
   'seat:withdrawn': e => ({badge: 'Withdrawn', headline: t => `${t.name} withdrew from seat ${e.seat}`, rows: [['Withdrew', when(e.at)], ['Pair released', e.players]]}),
   'seat:released': e => ({badge: 'Seat released', headline: () => 'The pair was not reconfirmed in time', rows: [['Released', when(e.at)], ['Seat', 'Seat ' + e.seat], ['Pair', e.players]]}),
+  'seat:cancelled': e => ({badge: 'League cancelled', headline: () => 'Fewer than two teams were confirmed when entry closed', rows: [['Cancelled', when(e.at)], ['Your entry', 'Seat ' + e.seat + ', until the league was cancelled'], ['Pair released', e.players]]}),
   'waitlist:left': e => ({badge: 'Left the waitlist', headline: t => `${t.name} gave up its waitlist place`, rows: [['Left', when(e.at)], ['Pair', e.players]]}),
   'waitlist:expired': e => ({badge: 'Offer expired', headline: t => e.offer ? `${t.name} did not accept seat ${e.offer.seat} before its deadline` : `${t.name}'s seat offer ran out`,
     rows: [['Accept by', when(e.at)], ['Pair', e.players]]}),
-  'waitlist:closed': e => ({badge: 'Waitlist closed', headline: () => 'The field locked before a seat was offered to your team', rows: [['Closed', when(e.at)], ['Pair', e.players]]})
+  'waitlist:closed': (e, ed) => ({badge: 'Waitlist closed', headline: () => (ed.phase === 'cancelled' ? 'The league was cancelled' : 'The field locked') + ' before a seat was offered to your team', rows: [['Closed', when(e.at)], ['Pair', e.players]]})
 };
 
 function receiptText(r, names, ed, team) {
@@ -113,7 +115,7 @@ export async function page(ctx, id) {
     const ended = standing === 'not_entered' ? null : lastEnded(team);
     const words = ended && ENDED[ended.kind + ':' + ended.status];
     if (words) {
-      ending = words(ended);
+      ending = words(ended, ed);
       detail = ending.rows.map(([k, v]) => [k, Array.isArray(v) ? names.pair(v) : v]);
     }
     if (ed.phase === 'open') actions.push(h('a.btn.btn-primary', {href: base + '/register'}, standing === 'not_entered' ? 'Register Now' : 'Register again'));
@@ -135,9 +137,11 @@ export async function page(ctx, id) {
         h('p.muted', 'Joining again later puts your team at the end of the waitlist.')],
       done: () => `${team.name} left the waitlist.`})}}, 'Leave waitlist'));
   }
+  // A team whose entry ended before the league did (or that never entered) also reads here that the league is cancelled.
+  const cancelledNote = ed.phase === 'cancelled' && standing !== 'cancelled' ? CANCELLED : null;
   const statusCard = h('section.card.status-card',
     h('div.status-head', badge(ending ? ending.badge : STANDING[standing] || 'Not entered', toneOf[standing] || 'neutral'), h('h2', ending ? ending.headline(team) : headline(team, ed, offer))),
-    detail.length ? facts(detail) : null, actions.length ? h('div.actions', actions) : null, status);
+    detail.length ? facts(detail) : null, cancelledNote ? h('p', cancelledNote) : null, actions.length ? h('div.actions', actions) : null, status);
 
   // ---- schedule change (W2)
   let change = null;
@@ -165,7 +169,7 @@ export async function page(ctx, id) {
         : empty('No receipts yet in this league.')));
   // What the change bar names when this changes under typed input (app.js noteChange): the status card (a seat held
   // until a deadline, released, an offer that expired ...) and each invitation's status.
-  const watch = {status: (ending ? ending.badge : STANDING[standing] || 'Not entered') + ': ' + (ending ? ending.headline(team) : headline(team, ed, offer)).replace(/^The /, 'the ') + '.'};
+  const watch = {status: (ending ? ending.badge : STANDING[standing] || 'Not entered') + ': ' + (ending ? ending.headline(team) : headline(team, ed, offer)).replace(/^(The|Fewer) /, word => word.toLowerCase()) + '.', league: cancelledNote};
   for (const i of inv) watch['invitation ' + i.invitation_id] = `Invitation to ${names.person(i.candidate_id)}: ${INVITE[i.status] || i.status}.`;
   return {title: 'My team · ' + ed.title, sidebar: L, body, watch};
 }

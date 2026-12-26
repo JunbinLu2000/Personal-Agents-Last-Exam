@@ -57,6 +57,15 @@ function teamMatch(ed, roundId, teamId) {
   return ed.matches.find(m => m.round_id === roundId && (m.home.team_id === teamId || m.away.team_id === teamId)) || null;
 }
 
+// Why a team has no match in a round of a locked field: it is not in the field,
+// it has the bye (three teams), or the round is not played (two teams meet only
+// in round one). checkin.get names the code; refusals say it in words.
+function noMatch(ed, roundId, teamId) {
+  if (!ed.field.positions.some(p => p.team_id === teamId)) return {reason: 'not_in_field', text: `${teamId} is not in the locked field`};
+  if (ed.field.byes.some(b => b.round_id === roundId && b.team_id === teamId)) return {reason: 'bye', text: 'bye'};
+  return {reason: 'round_not_played', text: `the field has ${ed.field.positions.length} teams, which meet only in ${[...new Set(ed.matches.map(m => m.round_id))].join(', ')}`};
+}
+
 function fixture(ed, roundId, home, away) {
   const m = ed.matches.find(row => row.round_id === roundId && row.home.team_id === home && row.away.team_id === away);
   check(m, 'no_fixture', `No ${roundId} fixture with ${home} at home and ${away} away in ${ed.edition_id}.`);
@@ -69,10 +78,9 @@ function recordArrival(data, ed, c, {round_id, team_id, lineup, player_id}) {
   const round = roundOf(ed, round_id);
   const m = teamMatch(ed, round_id, team_id);
   if (!m) {
-    if (ed.field.byes.some(b => b.round_id === round_id && b.team_id === team_id)) {
-      deny('team_has_bye', `${team_id} has a bye in ${round_id}; there is no match to check in for.`);
-    }
-    deny('no_match', `${team_id} has no ${round_id} match in ${ed.edition_id}.`);
+    const why = noMatch(ed, round_id, team_id);
+    if (why.reason === 'bye') deny('team_has_bye', `${team_id} has a bye in ${round_id}; there is no match to check in for.`);
+    deny('no_match', `${team_id} has no ${round_id} match in ${ed.edition_id} (${why.text}).`);
   }
   const window = S.checkinWindow(round);
   check(c.now >= ms(window.opens_at) && c.now < ms(window.closes_at), 'outside_checkin_window',
@@ -202,5 +210,5 @@ function standings(data, ed) {
   return {rows: sorted.map((r, i) => ({rank: i + 1, ...r})), counted_matches: counted};
 }
 
-module.exports = {LEGAL, legal, matchStatus, reportingOpen, sideReady, arrivals, latest, teamMatch, fixture, roundOf, requireLocked,
+module.exports = {LEGAL, legal, matchStatus, reportingOpen, sideReady, arrivals, latest, teamMatch, noMatch, fixture, roundOf, requireLocked,
   recordArrival, planReport, rule, standings, selectMatch};

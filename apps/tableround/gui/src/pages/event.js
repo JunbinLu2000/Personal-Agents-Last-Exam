@@ -3,7 +3,7 @@
 // with the league by app.js leagueLoader, so the sidebar's 1st place and these pages show the same table).
 
 import {h, icon, avatar, photo, badge, section, empty, alertBox, pager} from '../ui.js';
-import {dayLong, when, time, date, roundLabel, plural, score, MATCH, matchState, uncountedMatches, leagueStatus} from '../format.js';
+import {dayLong, when, time, date, roundLabel, plural, score, MATCH, matchState, uncountedMatches, leagueStatus, CANCELLED, playedRounds, shortDraw} from '../format.js';
 import {GAME, leaguePhoto} from '../brand.js';
 import {actionBanner, statusLine} from './league.js';
 
@@ -44,7 +44,8 @@ export async function overview(ctx, id) {
   const standing = L.standings;
   const status = leagueStatus(ed, asOf, standing);
   const [state, tone] = bracketState(status);
-  const locked = ed.field && ed.field.status === 'locked';
+  const locked = ed.field && ed.field.status === 'locked', cancelled = status.key === 'cancelled';
+  const played = cancelled ? [] : playedRounds(ed);
   const canRegister = ed.phase === 'open' && team && ['not_entered', 'withdrawn', 'released', 'waitlist_left', 'waitlist_cancelled', 'waitlist_expired'].includes(team.standing);
   const moved = ed.schedule_history.slice(1);
   const seated = ed.seats.filter(live);
@@ -67,21 +68,22 @@ export async function overview(ctx, id) {
         h('div.card.bracket-card',
           h('div.bracket-row',
             h('div', h('strong', 'Round robin'), ' ', badge(state, tone)),
-            h('p.bracket-meta', h('span', icon('grid', 'icon'), plural(ed.rounds.length, 'round')), h('span', icon('user', 'icon'), plural(locked ? ed.field.positions.length : seated.length, 'entrant')),
+            cancelled ? h('p.bracket-meta', h('span', CANCELLED)) : h('p.bracket-meta', h('span', icon('grid', 'icon'), plural(played.length, 'round')), h('span', icon('user', 'icon'), plural(locked ? ed.field.positions.length : seated.length, 'entrant')),
               h('span', icon('trophy', 'icon'), 'Each pair meets once'))),
+          shortDraw(ed) ? h('p.muted', shortDraw(ed)) : null,
           h('ul.schedule', ed.rounds.map(r => {
             const change = moved.filter(s => s.change.round_id === r.round_id).pop();
-            return h('li', h('strong', roundLabel(r.round_id)), h('span', dayLong(r.start)), h('small', 'Check-in ' + time(r.checkin.opens_at) + '–' + time(r.checkin.closes_at)),
+            return h('li', h('strong', roundLabel(r.round_id)), h('span', dayLong(r.start)), h('small', played.includes(r) ? 'Check-in ' + time(r.checkin.opens_at) + '–' + time(r.checkin.closes_at) : cancelled ? 'Not played' : 'No match'),
               change ? badge('Moved from ' + date(change.change.old_start), 'amber') : null);
           })))),
       locked && standing ? section('Standings', h('a', {href: base + '/event/standings'}, 'View all ' + plural(standing.rows.length, 'standing')),
         standingsTable(standing, team, names, 4))
-        : section('Teams', h('a', {href: base + '/teams'}, 'View all ' + plural(seated.length, 'team')),
+        : section('Teams', h('a', {href: base + '/teams'}, cancelled ? 'View the seats' : 'View all ' + plural(seated.length, 'team')),
           seated.length ? h('table.table',
             h('thead', h('tr', h('th', {scope: 'col'}, 'Team'), h('th', {scope: 'col'}, 'Members'))),
             h('tbody', seated.map(s => h('tr', h('td', h('span.team-cell', avatar(s.team_id, s.team_name), h('strong', s.team_name))),
               h('td', h('span.members', icon('pair', 'icon'), team && s.team_id === team.team_id && team.seat_entry ? names.pair(team.seat_entry.players) : 'Seat ' + s.seat + ' · ' + (s.status === 'confirmed' ? 'confirmed' : 'awaiting reconfirmation')))))))
-            : empty('No teams yet.'))));
+            : empty(cancelled ? CANCELLED : 'No teams yet.'))));
   return {title: 'Doubles · ' + ed.title, sidebar: L, body};
 }
 
@@ -105,7 +107,7 @@ export async function bracket(ctx, id) {
   const crumbs = h('span.crumbs', h('a', {href: base + '/event'}, 'Doubles'), h('span', '/'), h('span', 'Round robin'));
   if (!locked) {
     return {title: 'Bracket · ' + ed.title, sidebar: L, body: h('div.event-page', header(base, 'bracket', crumbs), h('div.event-body',
-      ed.field ? empty('This league was cancelled: fewer than two teams confirmed.') :
+      ed.field ? empty(CANCELLED) :
         empty('The draw is made when the field locks after entry closes (' + when(ed.entry_close) + '). Each pair of teams then meets once over ' + plural(ed.rounds.length, 'round') + '.')))};
   }
   const st = L.standings;
@@ -155,7 +157,7 @@ export async function standings(ctx, id) {
   const body = h('div.event-page', header(base, 'standings'), h('div.event-body',
     st ? [h('p.count', `Displaying 1 - ${st.rows.length} of ${st.rows.length} teams · ${plural(st.counted_matches, 'official result')} counted`),
       standingsTable(st, team, names), uncounted(ed)]
-      : empty(ed.field ? 'This league was cancelled.' : 'Standings start when the field locks and the first official result is in.')));
+      : empty(ed.field ? CANCELLED : 'Standings start when the field locks and the first official result is in.')));
   return {title: 'Standings · ' + ed.title, sidebar: L, body};
 }
 
@@ -181,13 +183,15 @@ export async function matches(ctx, id) {
     return h('div.set-line' + (won ? '.won' : ''), h('span.team-cell', avatar(tid, teamName(ed, tid), 'sm'), h('span', teamName(ed, tid)), h('small.muted', side === 'home' ? 'Home' : 'Away')),
       h('span.set-score', s === null ? '–' : String(s)));
   };
+  // A round of the schedule that nobody plays (two teams meet only in Round 1) says so instead of blaming the filters.
+  const unplayedRound = locked && ed.rounds.some(r => r.round_id === round) && !playedRounds(ed).some(r => r.round_id === round);
   const byes = locked ? ed.field.byes.filter(b => !round || b.round_id === round) : [];
   const body = h('div.event-page', header(base, 'matches'), h('div.event-body',
     h('form.filters', {method: 'get', action: base + '/event/matches'},
       h('label', h('span', 'Round'), h('select', {name: 'round'}, h('option', {value: ''}, 'All rounds'), ed.rounds.map(r => h('option', {value: r.round_id, selected: r.round_id === round}, roundLabel(r.round_id))))),
       h('label', h('span', 'Status'), h('select', {name: 'status'}, h('option', {value: ''}, 'Any status'), Object.entries(MATCH).map(([k, v]) => h('option', {value: k, selected: k === status}, v)))),
       h('button.btn.btn-outline', {type: 'submit'}, 'Apply')),
-    !locked ? empty(ed.field ? 'This league was cancelled.' : 'Matches are published when the field locks (' + when(ed.entry_close) + ').') :
+    !locked ? empty(ed.field ? CANCELLED : 'Matches are published when the field locks (' + when(ed.entry_close) + ').') :
       shown.length ? [h('p.count', `Displaying ${(page - 1) * per + 1} - ${(page - 1) * per + shown.length} of ${plural(rows.length, 'match', 'matches')}`),
         h('ol.set-list', shown.map(m => h('li.set-card' + (own && (m.home_team === own || m.away_team === own) ? '.own' : ''),
           h('div.set-label', h('strong', roundLabel(m.round_id)), h('small', when(m.start))),
@@ -195,7 +199,7 @@ export async function matches(ctx, id) {
           h('div.set-status', badge(MATCH[stateOf(m)], TONE[m.status]),
             own && (m.home_team === own || m.away_team === own) ? h('a.btn.btn-outline.btn-small', {href: base + '/match/' + m.round_id}, ['open', 'awaiting_own'].includes(stateOf(m)) ? 'Report score' : 'Match details') : null)))),
         pager(ctx.route, rows.length, page, per)]
-        : empty('No matches with these filters.', h('p', h('a', {href: base + '/event/matches'}, 'Show all matches'))),
+        : empty(unplayedRound ? `No match in ${roundLabel(round)}. ${shortDraw(ed)}` : 'No matches with these filters.', h('p', h('a', {href: base + '/event/matches'}, 'Show all matches'))),
     byes.length ? h('p.muted.note', 'Byes: ' + byes.map(b => roundLabel(b.round_id) + ' ' + teamName(ed, b.team_id)).join(' · ')) : null));
   return {title: 'Matches · ' + ed.title, sidebar: L, body};
 }

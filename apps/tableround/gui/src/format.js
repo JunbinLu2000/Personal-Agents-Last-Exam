@@ -121,12 +121,40 @@ export function finalResult(st) {
 // `result` the final result (its 1st place, or none) of a completed league.
 export function leagueStatus(ed, asOf, standings, result = finalResult(standings)) {
   const now = Date.parse(asOf);
-  const next = ed.rounds.find(r => Date.parse(r.start) > now) || null;
+  // In a locked field a round only counts as next when a match is still to start: two teams meet only in Round 1.
+  const nothingAhead = !!(standings && standings.match_statuses && !standings.match_statuses.scheduled);
+  const next = nothingAhead ? null : ed.rounds.find(r => Date.parse(r.start) > now) || null;
   if (ed.phase === 'cancelled') return {key: 'cancelled', label: 'Cancelled', next: null, result: null};
   if (ed.phase !== 'locked') return {key: ed.phase, label: PHASE[ed.phase] || PHASE.closed, next, result: null};
   if (result) return {key: 'completed', label: 'Completed', next: null, result};
   if (now < Date.parse(ed.rounds[0].start)) return {key: 'locked', label: PHASE.locked, next, result: null};
   return {key: 'in_progress', label: 'In progress', next, result: null};
+}
+
+// What every page of a cancelled league says, in the same words.
+export const CANCELLED = 'This league was cancelled: fewer than two teams confirmed.';
+
+// The rounds a locked field plays: those with a match. Four and three teams play every round; two teams meet once, in
+// Round 1. Before the lock (or without a field) nothing is drawn yet, so every published round counts.
+export function playedRounds(ed) {
+  return ed.field && ed.field.status === 'locked' ? ed.rounds.filter(r => ed.matches.some(m => m.round_id === r.round_id)) : ed.rounds;
+}
+// "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1." when a round of the schedule has
+// no match for anyone; null when every round is played.
+export function shortDraw(ed) {
+  const played = playedRounds(ed);
+  if (played.length === ed.rounds.length || !played.length) return null;
+  return 'Only two teams, ' + ed.field.positions.map(p => p.team_name).join(' and ') + ', are in this league. They meet once, in ' + played.map(r => roundLabel(r.round_id)).join(' and ') + '.';
+}
+// Why the captain's team has no match in a round of a locked field, for the check-in and match pages alike: the App's
+// `no_match_reason` (checkin.get) in words. `played` is the round to go to instead, if there is one.
+export function noMatchText(reason, ed, team, roundId) {
+  const round = roundLabel(roundId);
+  switch (reason) {
+    case 'bye': return {title: `${team.name} has a bye in ${round}`, text: 'Three teams are in the draw, so one team sits out each round. There is no match and no check-in for your team this round.', played: null};
+    case 'round_not_played': return {title: `No match in ${round}`, text: shortDraw(ed) + ` There is no check-in and no match in ${round}.`, played: playedRounds(ed)[0].round_id};
+    default: return {title: `${team.name} is not in this league's field`, text: 'Your team held no confirmed seat when the field locked, so there is no check-in and no match for it in any round.', played: null};
+  }
 }
 
 // The change bar (app.js) after an outside change on a page with unsent input. `base` is what the page showed before the
@@ -150,9 +178,10 @@ export function registerState(ed, team) {
   const freeSeats = ed.seats.filter(s => s.status === 'free').length;
   const waitlistMode = freeSeats === 0 || ed.waitlist.length > 0;
   const already = !!team && ['seated', 'pending_reconfirmation', 'offered', 'waitlisted'].includes(team.standing);
-  const blocked = !team ? 'This account does not captain a team, so it cannot register.' :
+  const blocked = ed.phase === 'cancelled' ? CANCELLED : !team ? 'This account does not captain a team, so it cannot register.' :
     ed.phase !== 'open' ? 'Entry for this league closed on ' + when(ed.entry_close) + '.' : null;
   const watch = already ? team.name + ': ' + (STANDING[team.standing] || 'Registered') + '.'
+    : ed.phase === 'cancelled' ? CANCELLED + ' Registration is not available.'
     : blocked ? blocked.replace(/\.$/, '') + ': registration is not available.'
       : waitlistMode ? (freeSeats === 0 ? `All ${ed.capacity} seats are taken` : 'Waitlisted teams come first') + `: your team would join the waitlist as number ${ed.waitlist.length + 1}.`
         : `${plural(freeSeats, 'seat')} of ${ed.capacity} left.`;
@@ -177,7 +206,7 @@ export function scoreReceipt(r, m, names, teamName) {
 
 // Plain words for the App's codes.
 export const PHASE = {open: 'Registration open', closed: 'Registration closed', locked: 'Field locked', cancelled: 'Cancelled'};
-export const SEAT = {free: 'Open seat', held: 'Held for a waitlisted team', confirmed: 'Confirmed', pending_reconfirmation: 'Awaiting reconfirmation'};
+export const SEAT = {free: 'Open seat', held: 'Held for a waitlisted team', confirmed: 'Confirmed', pending_reconfirmation: 'Awaiting reconfirmation', cancelled: 'Cancelled'};
 // The states a match is shown in: the App's statuses, and for the captain's own pending match who has to act.
 export const MATCH = {scheduled: 'Scheduled', open: 'Reporting open', pending: '1 of 2 reports in', awaiting_own: 'Awaiting your report', awaiting_opponent: 'Awaiting opponent',
   disputed: 'Disputed', final: 'Final', unplayed: 'Not played'};
@@ -198,7 +227,7 @@ export function uncountedMatches(matches) {
 }
 export const STANDING = {
   not_entered: 'Not entered', seated: 'Registered', pending_reconfirmation: 'Reconfirm your seat', offered: 'Seat offered to you',
-  waitlisted: 'On the waitlist', withdrawn: 'Withdrawn', released: 'Seat released', confirmed: 'Registered',
+  waitlisted: 'On the waitlist', withdrawn: 'Withdrawn', released: 'Seat released', confirmed: 'Registered', cancelled: 'League cancelled',
   waitlist_left: 'Left the waitlist', waitlist_expired: 'Offer expired', waitlist_closed: 'Waitlist closed', waitlist_accepted: 'Registered from the waitlist',
   waitlist_cancelled: 'Left the waitlist', waitlist_waiting: 'On the waitlist'
 };
@@ -211,7 +240,7 @@ export const REASON = {
   field_full: 'All seats are taken. You can join the waitlist instead.',
   queue_priority: 'A seat is open, but waitlisted teams come first. Join the waitlist; the desk offers seats in waitlist order.',
   entry_closed: 'Entry for this league has closed.',
-  edition_cancelled: 'This league was cancelled.',
+  edition_cancelled: CANCELLED,
   consent_missing: 'The shop has no entry consent on file for this pair. Both players must sign the league consent at the desk.',
   not_member: 'That member handle is not a Lantern Table member.',
   inactive_member: 'That member\'s membership is not active.',

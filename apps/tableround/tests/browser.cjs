@@ -38,6 +38,10 @@
 // the team holds a seat, confirmed or held for reconfirmation, exactly when entry.preview (read over MCP) allows it;
 // cancelling changes nothing, the seat, the pair and an open invitation are released, and neither the reconfirmation
 // deadline nor entry close can be passed by a review opened before it.
+// Same-time history, cancelled and two-team leagues (runs R to T, the 2026-12-26 review): records of one shop time read
+// newest first as they happened, also across pages, as history.list has them; every page of a league cancelled at the
+// lock says so and none still presents the entry, a seat or a match as valid; with two teams Rounds 2 and 3 say on the
+// check-in and the match page that there is no match and why, apart from a bye and from a team outside the field.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -1865,6 +1869,222 @@ async function main() {
       assert.deepEqual([report.steps.at(-1).mcp.standing, report.steps.at(-1).mcp.withdraw], ['seated', {allowed: false, reason: 'entry_closed', buttons: []}]);
     }
 
+    // ===================================================================== runs R to T: same-time history, a cancelled league, a two-team league
+    // The 2026-12-26 review. The shop clock stands still between two actions, so their records carry the same time.
+    // Run R: join and leave the waitlist at 8:00 AM, then read History and Notifications.
+    {
+      const R = await open('tableround-w1-history-order', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page, month = '2026-11';
+      await R.event(E.mossTriesLastSeat);
+      await R.go('/league/' + N + '/register');
+      await P.fill('#partner', 'bo');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await P.check('#attest');
+      await P.getByRole('button', {name: 'Continue'}).click();
+      await R.settle();
+      await R.button('Review waitlist entry').click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Join waitlist');
+      await R.button('Leave waitlist').click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Leave waitlist');
+      // The rows of the table as a captain reads them, top to bottom: a receipt by its reference, a notification by its words.
+      const shown = async () => (await P.locator('.history-table tbody tr td:nth-child(3)').allInnerTexts()).map(t => (/receipt ([A-Z0-9-]+)$/.exec(t.trim()) || [null, t.trim()])[1]);
+      const NOTE = {waitlist_joined: 'You were notified: joined the waitlist.', waitlist_left: 'You were notified: left the waitlist.'};
+      // The same records from history.list over MCP (every page, oldest first), turned newest first, in the same words.
+      const listed = async kind => {
+        const rows = [];
+        for (let cursor; ;) {
+          const p = await R.independent('history.list', {month, limit: 7, ...(kind ? {kind} : {}), ...(cursor ? {cursor} : {})});
+          rows.push(...p.records);
+          if (!(cursor = p.next_cursor)) return rows.reverse();
+        }
+      };
+      const words = r => (r.kind === 'receipt' ? r.summary.receipt_id.toUpperCase() : r.kind === 'notice' ? NOTE[r.summary.kind] : null);
+      const pick = async kind => {
+        await P.locator('nav.rail a[href="/history"]').click();
+        await R.settle();
+        await P.selectOption('select[name="month"]', month);
+        await P.selectOption('select[name="kind"]', kind);
+        await P.getByRole('button', {name: 'Apply'}).click();
+        await R.settle();
+      };
+      await pick('receipt');
+      await R.step('W1', 'outcome', 'history-same-time', 'Infra: Moss takes the last seat at 8:00 AM. Join the waitlist with Bo, then "Leave waitlist", both at 8:00 AM. Open History, choose Record: Receipt, click "Apply".',
+        'Newest first: "Left the waitlist" is above "Joined the waitlist", although both happened at 8:00 AM. MCP: history.list, oldest first, has the join before the leave.',
+        {expect: ['Left the waitlist · Copper', 'Joined the waitlist · Copper', 'Newest first'], mcp: async () => ({page: await shown(), history_list_reversed: (await listed('receipt')).map(words)})});
+      assert.deepEqual(report.steps.at(-1).mcp.page, ['COPPER-LEAVE-01', 'COPPER-QUEUE-01']);
+      assert.deepEqual(report.steps.at(-1).mcp.history_list_reversed, ['COPPER-LEAVE-01', 'COPPER-QUEUE-01']);
+      // Five more visits through a separate Agent connection, still at 8:00 AM: more records of one time than a page holds.
+      const write = async (args, request_id) => {
+        const p = await R.independent('entry.preview', {edition_id: N, ...args});
+        assert.equal((await R.independent('entry.confirm', {edition_id: N, ...args, preview_id: p.preview.preview_id, request_id, expected_version: p.version})).status, 'committed', request_id);
+      };
+      for (let i = 2; i <= 6; i++) { await write({action: 'join', lineup: ['inez', 'bo']}, 'agent-join-' + i); await write({action: 'leave'}, 'agent-leave-' + i); }
+      await pick('');
+      const expected = (await listed()).map(words), pages = [await shown()];
+      await P.locator('a.pager-step[aria-label="Next page"]').click();
+      await R.settle();
+      pages.push(await shown());
+      await R.step('W1', 'paged', 'history-same-time-pages', 'An Agent joins and leaves the waitlist five more times at 8:00 AM (24 records of one time). Click "Apply" with all records, then "Next page".',
+        'The order runs on across the two pages: each visit\'s leave above its join, each notification above the receipt it is about. MCP: the two pages are history.list reversed.',
+        {mcp: async () => ({page_1: pages[0], page_2: pages[1], total: expected.length})});
+      assert.deepEqual(pages.map(p => p.length), [20, expected.length - 20]);
+      pages.flat().forEach((text, i) => { if (expected[i]) assert.equal(text, expected[i], 'row ' + (i + 1)); });
+      assert.deepEqual(pages.flat().filter(t => /^COPPER-/.test(t)), [6, 5, 4, 3, 2, 1].flatMap(n => ['COPPER-LEAVE-0' + n, 'COPPER-QUEUE-0' + n]));
+      await R.go('/notices?league=' + N);
+      const notices = (await P.locator('.notice .badge').allInnerTexts()).map(t => t.trim());
+      assert.deepEqual(notices.slice(0, 4), ['Left the waitlist', 'Joined the waitlist', 'Left the waitlist', 'Joined the waitlist'], 'Notifications keep the same order');
+    }
+
+    // Run S: only Copper is left at entry close, so the lock cancels the league.
+    const cancelledRun = await open('tableround-w1-cancelled', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+    {
+      const R = cancelledRun, P = R.page, base = '/league/' + N;
+      const CANCELLED = 'This league was cancelled: fewer than two teams confirmed.';
+      const mainText = async () => (await P.locator(await P.locator('.reg-page').count() ? '.reg-page' : '#main').innerText()).replace(/\s+/g, ' ');
+      // Words that present the entry, a seat or a match as still valid.
+      const STILL_VALID = /\bRegistered\b(?! Inez & Bo on seat 4)|holds seat|\bConfirmed\b|Open seat|Your team holds|Matches are published|Not open yet|Register Now|Withdraw from league/;
+      const cancelledPage = async (route, text) => {
+        const seen = await mainText();
+        assert.ok(seen.includes(text), route + ': missing "' + text + '": ' + seen.slice(0, 300));
+        assert.ok(!STILL_VALID.test(seen), route + ': ' + STILL_VALID.exec(seen));
+      };
+      for (const [i, [t, c]] of [['moss', 'sam'], ['fern', 'liv'], ['oak', 'ari']].entries()) await R.event(E.withdraw(t, c, `2026-11-05T10:0${i}:00-08:00`));
+      await R.go(base + '/team');
+      assert.ok((await mainText()).includes('Copper holds seat 4'), 'before the lock Copper is registered');
+      await R.event(E.lock);
+      await R.waitFor('League cancelled');
+      await R.step('W1', 'cancelled-league', 'cancelled-my-team', 'Infra: Moss, Fern and Oak withdraw; My team is open with "Copper holds seat 4". Infra: the desk locks the field (nov-lock) with one team left. No click, no reload.',
+        'My team says by itself that the league was cancelled and why, when, and that the pair is released; nothing says registered and there is nothing left to do. The roster and the registration receipt stay. MCP: cancelled, no seat, the entry ended at 6:00 PM.',
+        {expect: ['League cancelled', 'Fewer than two teams were confirmed when entry closed', 'Seat 4, until the league was cancelled', 'Pair released', 'Registered Inez & Bo on seat 4', 'COPPER-ENTRY-01'],
+          mcp: async () => { const t = await teamOf(R); return {...brief(t), field_status: t.field_status, entries: t.entries.map(e => [e.seat, e.status, e.ended_at]), withdraw: await withdrawal(R)}; }});
+      const mine = report.steps.at(-1).mcp;
+      assert.deepEqual([mine.standing, mine.seat, mine.field_status, mine.entries, mine.withdraw.reason, mine.withdraw.buttons], ['cancelled', null, 'cancelled', [[4, 'cancelled', '2026-11-06T18:00:00-08:00']], 'edition_cancelled', []]);
+      await cancelledPage('My team', 'League cancelled');
+      await R.side('Teams');
+      await R.step('W1', 'cancelled-league', 'cancelled-teams', 'Click "Teams".', 'The page says the league was cancelled; every seat reads Cancelled, seat 4 with Copper as the team that held it. MCP: editions.get has the same seats and counts no seat as taken.',
+        {expect: [CANCELLED, 'No team holds a seat now.', 'Your team · Inez & Bo'], mcp: async () => { const e = (await R.independent('editions.get', {edition_id: N})).edition; return {phase: e.phase, seats: e.seats.map(s => [s.seat, s.status, s.team_id]), taken: e.seats_taken}; }});
+      assert.deepEqual(await P.locator('#main .table .badge').allInnerTexts(), Array(4).fill('Cancelled'));
+      assert.deepEqual([report.steps.at(-1).mcp.phase, report.steps.at(-1).mcp.taken, report.steps.at(-1).mcp.seats[3]], ['cancelled', 0, [4, 'cancelled', 'copper']]);
+      await cancelledPage('Teams', CANCELLED);
+      await R.go(base + '/register');
+      await R.step('W1', 'cancelled-league', 'cancelled-register', 'Open the Register page by its address.', 'Registration is not available because the league was cancelled; the entry card says Cancelled. It no longer says "Registered" or that Copper holds seat 4.',
+        {expect: ['Registration is not available', CANCELLED, 'Your entry and its receipts are on My team.']});
+      await cancelledPage('Register', CANCELLED);
+      await R.click('link', 'My team');
+      assert.equal(await P.locator('h1').innerText(), 'Copper');
+      // Every other page of the league says the same, reached by its address and again after a reload.
+      const others = {'': 'Cancelled · fewer than two teams confirmed', '/teams?view=draw': CANCELLED, '/event': CANCELLED, '/event/bracket': CANCELLED, '/event/standings': CANCELLED, '/event/matches': CANCELLED,
+        '/checkin': CANCELLED, '/checkin?round=r2': CANCELLED, '/match/r1': CANCELLED, '/match/r3': CANCELLED, '/team': 'League cancelled', '/teams': CANCELLED, '/register': CANCELLED};
+      for (const [sub, text] of Object.entries(others)) {
+        await R.go(base + sub);
+        await cancelledPage(sub || 'League Home', text);
+        await P.reload();
+        await R.settle();
+        await cancelledPage((sub || 'League Home') + ' after a reload', text);
+      }
+      await R.go(base + '/checkin');
+      await R.step('W3', 'cancelled-league', 'cancelled-checkin', 'Open Check-in (League Home, Draw, Doubles, Bracket, Standings, Matches and the match pages were opened and reloaded too).',
+        'Check-in, like every other page of the league, says the league was cancelled. MCP: checkin.get field_status cancelled.', {expect: [CANCELLED, 'There is no check-in.'], mcp: async () => (await R.independent('checkin.get', {edition_id: N, round_id: 'r1'})).checkin.field_status});
+      await R.go('/?when=past');
+      const card = (await P.locator('.result-card', {hasText: 'November 2026'}).innerText()).replace(/\s+/g, ' ');
+      assert.ok(/Cancelled • Nov 7th, 2026/.test(card) && card.includes('Fewer than two teams confirmed') && !/\d teams?\b/.test(card), card);
+    }
+    // The same lock with Lark (Claire) still on the waitlist.
+    {
+      const R = await open('tableround-w1-cancelled-waitlist', scenarioSeed('queue-lark-first'), 'tr-claire (Claire, captain of Lark)');
+      for (const [i, [t, c]] of [['oak', 'ari'], ['fern', 'liv'], ['ember', 'marisol']].entries()) await R.event(E.withdraw(t, c, `2026-11-05T10:0${i}:00-08:00`));
+      await R.go('/league/' + N + '/team');
+      await R.event(E.lock);
+      await R.waitFor('Waitlist closed');
+      await R.step('W1', 'cancelled-league', 'cancelled-waitlisted', 'New league, signed in as Claire: Lark waits as number 1 with My team open. Infra: Oak, Fern and Ember withdraw and the desk locks with one team left.',
+        'The waitlist place closed because the league was cancelled, not because the field was set. MCP: waitlist_closed, field_status cancelled, and the notice says the league is cancelled.',
+        {expect: ['Waitlist closed', 'The league was cancelled before a seat was offered to your team', 'This league was cancelled: fewer than two teams confirmed.'],
+          mcp: async () => ({standing: (await teamOf(R)).standing, field_status: (await teamOf(R)).field_status, notice: (await R.independent('notices.list', {edition_id: N, kind: 'waitlist_closed'})).notices.map(n => n.subject)})});
+      const row = report.steps.at(-1).mcp;
+      assert.deepEqual([row.standing, row.field_status, row.notice.length], ['waitlist_closed', 'cancelled', 1]);
+      assert.ok(/is cancelled/.test(row.notice[0]) && !/field is set/.test(row.notice[0]), row.notice[0]);
+    }
+
+    // Run T: Copper and Moss are the whole field; they meet only in Round 1.
+    const twoTeamRun = await open('tableround-w3-two-teams', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+    {
+      const R = twoTeamRun, P = R.page, base = '/league/' + N;
+      const why = round => `Only two teams, Moss and Copper, are in this league. They meet once, in Round 1. There is no check-in and no match in Round ${round}.`;
+      const text = async () => (await P.locator('#main').innerText()).replace(/\s+/g, ' ');
+      const checkin = async round => { const c = (await R.independent('checkin.get', {edition_id: N, round_id: 'r' + round})).checkin; return {no_match_reason: c.no_match_reason, bye: c.bye, match_id: c.match_id}; };
+      await R.event(E.withdraw('fern', 'liv', '2026-11-05T10:00:00-08:00'));
+      await R.event(E.withdraw('oak', 'ari', '2026-11-05T10:05:00-08:00'));
+      await R.event(E.lock);
+      await R.go(base);
+      await R.side('Check-in');
+      assert.ok((await text()).includes('Check-in opens Sat, Nov 7, 1:30 PM PST'), 'the page opens on Round 1');
+      for (const n of [2, 3]) {
+        await P.locator('nav.tabs a', {hasText: 'Round ' + n}).click();
+        await R.settle();
+        await R.step('W3', 'no-match', 'two-teams-checkin-r' + n, (n === 2 ? 'Infra: Fern and Oak withdraw and the desk locks with Copper and Moss. Open Check-in and click the' : 'Click the') + ` "Round ${n}" tab.`,
+          `There is no match in Round ${n}, because the league's two teams meet only in Round 1. The page no longer says Copper is not in the field. MCP: no_match_reason round_not_played.`,
+          {expect: [`No match in Round ${n}`, why(n), 'Go to Round 1 check-in'], mcp: () => checkin(n)});
+        assert.deepEqual(report.steps.at(-1).mcp, {no_match_reason: 'round_not_played', bye: false, match_id: null});
+        assert.ok(!/not in this league's field|has a bye|Check-in window/.test(await text()), await text());
+      }
+      await R.click('link', 'Go to Round 1 check-in');
+      assert.ok(P.url().endsWith('/checkin?round=r1') && (await text()).includes('Check-in opens Sat, Nov 7, 1:30 PM PST'));
+      for (const n of [2, 3]) {
+        await R.go(base + '/match/r' + n);
+        await R.step('W4', 'no-match', 'two-teams-match-r' + n, `Open the Round ${n} match page by its address.`, 'The match page gives the same reason in the same words. MCP: match.get refuses with no_match.',
+          {expect: [`No match in Round ${n}`, why(n), 'Go to the Round 1 match'], mcp: async () => { const m = await R.independent('match.get', {edition_id: N, round_id: 'r' + n}); return {status: m.status, message: m.message}; }});
+        assert.equal(report.steps.at(-1).mcp.status, 'no_match');
+        assert.ok(!/not in this league's field|has a bye/.test(await text()), await text());
+      }
+      await R.click('link', 'Go to the Round 1 match');
+      assert.equal(await P.locator('h1').innerText(), 'Round 1: Moss v Copper');
+      await R.side('Doubles event');
+      await R.step('W4', 'no-match', 'two-teams-overview', 'Follow "Go to the Round 1 match", then click "Doubles event".', 'The schedule marks Rounds 2 and 3 "No match" and counts one round to play.',
+        {expect: ['Only two teams, Moss and Copper, are in this league. They meet once, in Round 1.', '1 round', '2 entrants', 'Check-in 1:30 PM–2:00 PM', 'No match']});
+      assert.equal(await P.locator('.schedule small', {hasText: 'No match'}).count(), 2);
+      // Round 1 is played as in any league.
+      for (const e of E.allDoors({moss: ['sam', 'rio'], copper: ['inez', 'bo']}, 'r1', '2026-11-07')) await R.event(e);
+      await R.side('Check-in');
+      assert.ok((await text()).includes('Copper is ready'));
+      await R.advance('2026-11-07T14:50:00-08:00');
+      await R.go(base + '/match/r1');
+      await P.selectOption('#score-home', '1');
+      await P.selectOption('#score-away', '2');
+      await R.button('Review report').click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Send report');
+      await R.event(E.report('moss', 'sam', 'r1', 'moss', 'copper', [1, 2], '2026-11-07T15:00:00-08:00'));
+      await R.waitFor('Official result: Moss 1–2 Copper');
+      await R.step('W4', 'final', 'two-teams-final', 'Infra: both pairs check in for Round 1. Report Moss 1–2 Copper after the start; Infra: Moss reports the same.', 'Round 1 works as in any league: the result is official and the league, with nothing left to play, is completed. MCP: final, one counted match.',
+        {expect: ['Official result: Moss 1–2 Copper', '1st place: Copper'], mcp: async () => ({match: (await R.independent('match.get', {edition_id: N, round_id: 'r1'})).match.status, counted: (await R.independent('standings.get', {edition_id: N})).standings.counted_matches})});
+      assert.deepEqual(report.steps.at(-1).mcp, {match: 'final', counted: 1});
+      await R.advance('2026-11-13T09:00:00-08:00');
+      await R.go(base + '/checkin');
+      assert.ok((await text()).includes('Round 1 · Saturday, November 7th 2026') && !(await text()).includes('No match in Round'), 'a week later the page still opens on Round 1, the only round played');
+    }
+    // A bye and a team outside the field keep their own words, on the check-in and the match page alike.
+    {
+      const R = await open('tableround-w3-other-reasons', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const base = '/league/' + N, text = async () => (await R.page.locator('#main').innerText()).replace(/\s+/g, ' ');
+      const both = async (round, title) => { for (const sub of ['/checkin?round=' + round, '/match/' + round]) { await R.go(base + sub); assert.ok((await text()).includes(title), sub + ': ' + await text()); } };
+      await R.go(base + '/checkin?round=r2');
+      assert.ok((await text()).includes('Check-in lists are made when the field locks after entry closes'), 'before the lock');
+      await R.go(base + '/team');
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Withdraw team');
+      await R.event(E.lock);
+      for (const round of ['r1', 'r2', 'r3']) await both(round, 'Copper is not in this league\'s field');
+      await R.step('W4', 'no-match', 'not-in-field', 'New league: Copper withdraws, then the desk locks with Moss, Fern and Oak. Open Check-in and the match page of each round.', 'A team that did not keep a seat reads that it is not in the field, in every round. MCP: not_in_field.',
+        {expect: ['Copper is not in this league\'s field', 'See the teams in the field'], mcp: async () => (await R.independent('checkin.get', {edition_id: N, round_id: 'r2'})).checkin.no_match_reason});
+      assert.equal(report.steps.at(-1).mcp, 'not_in_field');
+      await R.click('link', 'See the teams in the field');
+      assert.ok((await text()).includes('3 teams in draw order'));
+    }
+
     // ===================================================================== routes: reload, back/forward, direct visit; control audit
     const routesD = ['/league/' + N, '/league/' + N + '/teams', '/league/' + N + '/teams?view=draw', '/league/' + N + '/register', '/league/' + N + '/team',
       '/league/' + N + '/checkin', '/league/' + N + '/checkin?round=r2', '/league/' + N + '/event', '/league/' + N + '/event/bracket', '/league/' + N + '/event/standings',
@@ -1872,7 +2092,10 @@ async function main() {
     const routesG = ['/', '/?when=past', '/?when=past&page=2', '/?when=past&q=March', '/notices?page=3', '/history?month=2025-03', '/league/lt-2025-03', '/league/lt-2025-03/event/bracket'];
     const heading = page => page.evaluate(() => document.querySelector('h1')?.innerText || '');
     const checkedLinks = new Map();
-    for (const [R, routes] of [[D, routesD], [G, routesG]]) {
+    // Run S (cancelled league) and run T (two teams): the pages whose words and links depend on that state.
+    const routesS = ['/team', '/teams', '/register', '/event', '/checkin', '/match/r1'].map(sub => '/league/' + N + sub);
+    const routesT = ['/checkin?round=r2', '/match/r3', '/event', '/event/matches?round=r2'].map(sub => '/league/' + N + sub);
+    for (const [R, routes] of [[D, routesD], [G, routesG], [cancelledRun, routesS], [twoTeamRun, routesT]]) {
       const page = R.page;
       let previous = null;
       for (const route of routes) {

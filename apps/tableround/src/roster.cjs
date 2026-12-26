@@ -12,10 +12,11 @@ const {addReceipt, addNotice} = require('./records.cjs');
 const OPEN = ['awaiting_reply', 'accepted'];
 
 function pendingEntry(ed, teamId, c) {
+  check(ed.status !== 'cancelled', 'edition_cancelled', `${ed.edition_id} was cancelled; no seat awaits reconfirmation.`);
   const live = S.teamSeatEntry(ed, teamId, c.now);
   if (!live) {
     const last = ed.entries.filter(e => e.team_id === teamId).pop();
-    if (last && S.entryStatus(last, c.now) === 'released') {
+    if (last && S.entryStatus(ed, last, c.now) === 'released') {
       deny('hold_released', `${teamId}'s hold on seat ${last.seat} was released at ${human(last.hold ? last.hold.confirm_by : last.ended_at)}.`);
     }
     deny('no_seat', `${teamId} holds no seat in ${ed.edition_id}.`);

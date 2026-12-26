@@ -3,7 +3,7 @@
 
 import {read} from '../bridge.js';
 import {h, icon, avatar, badge, section, empty, alertBox, facts} from '../ui.js';
-import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, matchLabel, score} from '../format.js';
+import {when, time, date, dayLong, roundLabel, plural, reasonText, errorText, makeNames, matchLabel, score, CANCELLED, playedRounds, noMatchText} from '../format.js';
 import {reviewDialog} from '../review.js';
 import {markDirty} from '../app.js';
 
@@ -19,20 +19,18 @@ export async function checkin(ctx, id) {
   const names = makeNames(r, {names: {people: L.names.people, teams: L.names.teams}});
   let match = null;
   if (c.match_id) match = (await read('match.get', {edition_id: id, match_id: c.match_id})).match;
-  const [label, tone] = WINDOW[c.window.state];
+  // A round nobody plays (a cancelled league, or Rounds 2 and 3 with two teams) has no check-in window to show.
+  const played = c.field_status !== 'cancelled' && playedRounds(ed).some(x => x.round_id === round);
+  const [label, tone] = played ? WINDOW[c.window.state] : [c.field_status === 'cancelled' ? 'Cancelled' : 'No match', 'neutral'];
   const arrived = new Map(c.arrivals.map(a => [a.player_id, a]));
   const tabs = h('nav.tabs', {'aria-label': 'Rounds'}, ed.rounds.map(x => h('a' + (x.round_id === round ? '.active' : ''),
     {href: base + '/checkin?round=' + x.round_id, 'aria-current': x.round_id === round ? 'page' : null}, roundLabel(x.round_id) + ' · ' + date(x.start).replace(/, \d{4}$/, ''))));
   let content;
   if (c.field_status !== 'locked') {
-    content = empty(c.field_status === 'cancelled' ? 'This league was cancelled; there is no check-in.' :
+    content = empty(c.field_status === 'cancelled' ? CANCELLED + ' There is no check-in.' :
       'Check-in lists are made when the field locks after entry closes (' + when(ed.entry_close) + '). Your locked lineup will appear here.');
-  } else if (c.bye) {
-    content = alertBox('info', team.name + ' has a bye in ' + roundLabel(round), h('p', 'Three teams are in the draw, so one team sits out each round. There is no check-in for your team this round.'));
-  } else if (!c.lineup) {
-    // The captain's team is not in this league's locked field (it did not enter or lost its seat before the lock).
-    content = empty(team.name + ' is not in this league\'s field, so there is no check-in for your team.',
-      h('p', h('a', {href: base + '/teams'}, 'See the teams that played')));
+  } else if (c.no_match_reason) {
+    content = noMatchBox(c.no_match_reason, ed, team, round, 'checkin');
   } else {
     const opp = match[c.side === 'home' ? 'away' : 'home'];
     const s = readiness(c, match, team, names);
@@ -59,10 +57,21 @@ export async function checkin(ctx, id) {
     h('p.muted', 'The Lantern Table desk checks players in at the door. Captains see their team\'s check-in here; it cannot be done from this page.'),
     tabs,
     h('div.card.window-card',
-      h('div', h('strong', roundLabel(round) + ' · ' + dayLong(c.round_start)), h('p.muted', 'Check-in window: ' + time(c.window.opens_at) + ' – ' + time(c.window.closes_at) + ' (closes when the round starts)')),
+      h('div', h('strong', roundLabel(round) + ' · ' + dayLong(c.round_start)), h('p.muted', played ? 'Check-in window: ' + time(c.window.opens_at) + ' – ' + time(c.window.closes_at) + ' (closes when the round starts)' : 'This round is not played.')),
       badge(label, tone)),
     content);
   return {title: 'Check-in · ' + ed.title, sidebar: L, body};
+}
+
+// The team has no match in this round: why, and where to go instead (`view` is the page's name in the address). The
+// check-in and match pages show the same box.
+function noMatchBox(reason, ed, team, roundId, view) {
+  const base = '/league/' + ed.edition_id;
+  const why = noMatchText(reason, ed, team, roundId);
+  const to = why.played && roundLabel(why.played);
+  return alertBox('info', why.title, h('p', why.text),
+    to ? h('p', view === 'checkin' ? h('a', {href: base + '/checkin?round=' + why.played}, 'Go to ' + to + ' check-in') : h('a', {href: base + '/match/' + why.played}, 'Go to the ' + to + ' match'))
+      : reason === 'not_in_field' ? h('p', h('a', {href: base + '/teams?view=draw'}, 'See the teams in the field')) : null);
 }
 
 // The team's check-in in words, from the App's state only: the window (checkin.get: not open, open or closed), the
@@ -102,10 +111,11 @@ function notPlayedText(m) {
   return missedText(m) + ' before check-in closed at ' + time(m.start) + ', so the match was not played. It cannot be reported and counts for nothing in the standings.';
 }
 
+// The round the check-in page opens on: the current or next one that is played.
 function defaultRound(ed, asOf) {
-  const now = Date.parse(asOf);
-  const next = ed.rounds.find(r => Date.parse(r.start) > now - 3 * 3600000);
-  return (next || ed.rounds[ed.rounds.length - 1]).round_id;
+  const now = Date.parse(asOf), rounds = playedRounds(ed);
+  const next = rounds.find(r => Date.parse(r.start) > now - 3 * 3600000);
+  return (next || rounds[rounds.length - 1]).round_id;
 }
 
 const drafts = new Map();
@@ -117,14 +127,14 @@ export async function match(ctx, id, roundId) {
   // A round this league does not have is not found, before and after the lock, like an unknown league.
   if (!ed.rounds.some(r => r.round_id === roundId)) throw Object.assign(new Error('Not found'), {code: 'unknown_round'});
   if (!ed.field || ed.field.status !== 'locked') {
-    return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)), empty('Matches are published when the field locks (' + when(ed.entry_close) + ').'))};
+    return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)),
+      empty(ed.phase === 'cancelled' ? CANCELLED + ' No match is played.' : 'Matches are published when the field locks (' + when(ed.entry_close) + ').'))};
   }
   let res;
   try { res = await read('match.get', {edition_id: id, round_id: roundId}); } catch (error) {
     if (error.code !== 'no_match') throw error;
-    const bye = ed.field.byes.some(b => b.round_id === roundId && b.team_id === team.team_id);
-    return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)), alertBox('info', team.name + ' has no match in ' + roundLabel(roundId),
-      h('p', bye ? 'Your team has a bye this round.' : 'Your team is not in this league\'s field, so it does not play this round.')))};
+    const reason = (await read('checkin.get', {edition_id: id, round_id: roundId})).checkin.no_match_reason;
+    return {title: 'Match', sidebar: L, body: h('div.page', h('h1.page-title', roundLabel(roundId)), noMatchBox(reason, ed, team, roundId, 'match'))};
   }
   const m = res.match;
   const names = makeNames(res);
