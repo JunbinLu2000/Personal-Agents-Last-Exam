@@ -593,7 +593,7 @@ async function main() {
       await C.event(E.lock);
       const valid = /holds seat|\bConfirmed\b|Open seat|Copper: Registered/;
       await C.visit('cancelled', [says(base + '/team', 'team', ['League cancelled', 'Fewer than two teams were confirmed when entry closed'], valid), says(base + '/teams', 'teams', [CANCELLED, 'No team'], valid),
-        says(base + '/register', 'register', ['Registration is not available', CANCELLED], valid), says(base, 'home', ['Cancelled · fewer than two teams confirmed'], valid),
+        says(base + '/register', 'register', ['Registration is not available', CANCELLED, 'Partner Bo'], valid), says(base, 'home', ['Cancelled · fewer than two teams confirmed'], valid),
         says(base + '/event', 'event', [CANCELLED, 'Not played'], valid), says(base + '/checkin', 'checkin', [CANCELLED], /Not open yet/), says(base + '/match/r1', 'match', [CANCELLED], /published when/)]);
 
       const T = await open('tableround-mobile-two-teams', scenarioSeed('november-inez'), inez);

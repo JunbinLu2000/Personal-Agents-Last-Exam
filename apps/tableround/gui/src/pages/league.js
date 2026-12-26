@@ -117,8 +117,7 @@ export async function teams(ctx, id) {
   const locked = ed.field && ed.field.status === 'locked';
   const cancelled = ed.phase === 'cancelled';
   const own = team ? team.team_id : null;
-  // The pair on the team's seat: the live entry, or in a cancelled league the entry that ended with it.
-  const ownEntry = team && (team.seat_entry || team.entries.find(e => e.status === 'cancelled'));
+  const ownEntry = team && seatEntry(team);
   const rows = tab === 'seats' ? ed.seats : (locked ? ed.field.positions : []);
   const statusBadge = s => badge(SEAT[s.status], {confirmed: 'green', pending_reconfirmation: 'amber', held: 'blue'}[s.status] || 'neutral');
   const byes = pos => locked ? ed.field.byes.filter(b => b.team_id === pos.team_id).map(b => roundLabel(b.round_id)) : [];
@@ -168,7 +167,7 @@ export async function register(ctx, id) {
     h('div.reg-cart-box',
       h('div.reg-cart-line.head', h('strong', team ? team.name : 'No team'), h('span', already ? STANDING[team.standing] : !blocked && waitlistMode ? 'Waitlist' : 'Doubles')),
       h('div.reg-cart-line', h('span', 'Captain'), h('span', captain ? names.person(captain) : '—')),
-      h('div.reg-cart-line', h('span', 'Partner'), h('span#cart-partner', already ? names.person(currentPlayers(team)[1]) :
+      h('div.reg-cart-line', h('span', 'Partner'), h('span#cart-partner', team && currentPlayers(team).length ? names.person(currentPlayers(team)[1]) :
         !blocked && draft.checked && draft.checked.eligible ? draft.checked.name : '—')),
       h('div.reg-cart-line', h('span', ed.phase === 'open' ? 'Entry closes' : 'Entry closed'), h('span', when(ed.entry_close))),
       already ? h('div.reg-cart-total', h('span.caps', team.seat_entry ? 'Your seat' : 'Waitlist'),
@@ -292,8 +291,14 @@ function reachable(draft, captain) {
   return partnerOk(draft, captain) ? (draft.attest ? 3 : 2) : 1;
 }
 
+// The team's seat entry in this league: the live one, or in a cancelled league the one that ended with it.
+function seatEntry(team) {
+  return team.seat_entry || team.entries.find(e => e.status === 'cancelled') || null;
+}
+
 function currentPlayers(team) {
-  return team.seat_entry ? team.seat_entry.players : team.waitlist ? team.waitlist.players : [];
+  const entry = seatEntry(team) || team.waitlist;
+  return entry ? entry.players : [];
 }
 
 function eligibilityLine(c, names) {

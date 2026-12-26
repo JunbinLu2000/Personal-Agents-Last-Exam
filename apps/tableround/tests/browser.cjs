@@ -1970,8 +1970,9 @@ async function main() {
       assert.deepEqual([report.steps.at(-1).mcp.phase, report.steps.at(-1).mcp.taken, report.steps.at(-1).mcp.seats[3]], ['cancelled', 0, [4, 'cancelled', 'copper']]);
       await cancelledPage('Teams', CANCELLED);
       await R.go(base + '/register');
-      await R.step('W1', 'cancelled-league', 'cancelled-register', 'Open the Register page by its address.', 'Registration is not available because the league was cancelled; the entry card says Cancelled. It no longer says "Registered" or that Copper holds seat 4.',
+      await R.step('W1', 'cancelled-league', 'cancelled-register', 'Open the Register page by its address.', 'Registration is not available because the league was cancelled; the entry card names the pair that was entered and says Cancelled. It no longer says "Registered" or that Copper holds seat 4.',
         {expect: ['Registration is not available', CANCELLED, 'Your entry and its receipts are on My team.']});
+      assert.equal(await P.locator('#cart-partner').innerText(), 'Bo', 'the entry card keeps the partner of the entry that ended with the league');
       await cancelledPage('Register', CANCELLED);
       await R.click('link', 'My team');
       assert.equal(await P.locator('h1').innerText(), 'Copper');
