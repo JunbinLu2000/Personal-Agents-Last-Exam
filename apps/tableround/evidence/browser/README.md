@@ -1,8 +1,8 @@
 # TableRound browser walkthrough
 
-Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-25T09:29:53.957Z.
+Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-26T09:49:39.461Z.
 
-App 1.0.0, commit `79987f10740f8405c5872d46adc24a3e6411c95f`; package sha256 `edfd610d40fcf1ceb5cfcbcddd80c4e40963c2e8331099ffeb641dcb5e205556` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
+App 1.0.0, commit `f87065cd979338d54b9f1a07dfa13a28d18abdb3`; package sha256 `6a74c040d0169245c5b64c79743aad5c7949f8e00be4c5298817ecd155fb9503` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh run and loads its seed through a separate Infra MCP connection; the desk and other captains act only as Infra events (listed under each step that used them). After each write, a separate Agent MCP connection reads the same run back ("MCP read-back").
 
@@ -30,6 +30,11 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-w2-withdraw-pending` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-w2-withdraw-late` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-w1-withdraw-entry-closed` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
+| `tableround-w1-history-order` | `fixtures/scenarios/last-seat.json` (sha256 `816177f8bb3c`) | tr-inez (Inez, captain of Copper) | 2026-11-04T07:30:00-08:00 |
+| `tableround-w1-cancelled` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
+| `tableround-w1-cancelled-waitlist` | `fixtures/scenarios/queue-lark-first.json` (sha256 `61cbc2506e3c`) | tr-claire (Claire, captain of Lark) | 2026-11-04T08:00:00-08:00 |
+| `tableround-w3-two-teams` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
+| `tableround-w3-other-reasons` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 
 ## Ordered steps
 
@@ -90,7 +95,7 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | 53 | W2 | confirmation | `/league/lantern-nov/team` | Click "Confirm substitute". | Copper confirmed Inez & Mei on seat 4; roster table shows lineup 2 on file. MCP: seated, roster 2 [inez, mei]; Bo is free. | "Copper confirmed Inez & Mei on seat 4."; "Lineup 2 (on file)" | 2.5 | `{"standing":"seated","seat":4,"roster":[2,["inez","mei"]],"waitlist":null,"receipts":["copper-entry-01","copper-invite-01","copper-change-01"],"bo":"eligible"}` | [53-w2-substituted.png](53-w2-substituted.png) |
 | 54 | W3 | start | `/league/lantern-nov/event/matches` | Infra: Moss, Fern and Oak reconfirm; clock Fri Nov 6 6:00 PM; the desk locks the field. Open Doubles event → Matches. | Six matches in published home/away order; round 1: Copper (home) v Moss (away) with "Match details" on Copper's own matches. | "Displaying 1 - 6 of 6 matches"; "Round 1"; "Copper"; "Moss"; "Scheduled" | 2.10 |  | [54-w3-pairings.png](54-w3-pairings.png) |
 | 55 | W3 | start | `/league/lantern-nov` | Click "Home" in the sidebar. | League Home: "Entry closed" and "Status: Field locked · Round 1 on Sat, Nov 7, 2026" (the field is locked; no round has been played). | "Entry closed:"; "Status: Field locked · Round 1 on Sat, Nov 7, 2026" | 2.10 |  | [55-w3-status-field-locked.png](55-w3-status-field-locked.png) |
-| 56 | W3 | start | `/league/lantern-nov/checkin` | Click "Check-in" in the sidebar. | Round 1 tab: window 1:30–2:00 PM not open yet, the locked lineup Inez & Mei (lineup 2), nobody checked in, read-only note. | "Not open yet"; "Check-in window: 1:30 PM – 2:00 PM"; "Locked lineup"; "Lineup 2"; "Not yet"; "cannot be done from this page" | 2.10 | `{"edition_id":"lantern-nov","round_id":"r1","team_id":"copper","round_start":"2026-11-07T14:00:00-08:00","window":{"opens_at":"2026-11-07T13:30:00-08:00","closes_at":"2026-11-07T14:00:00-08:00","state":"not_open"},"field_status":"locked","bye":false,"match_id":"lantern-nov:r1:4v1","side":"home","lineup":{"roster_revision":2,"players":["inez","mei"]},"arrivals":[],"missing":["inez","mei"],"ready":false}` | [56-w3-checkin-closed.png](56-w3-checkin-closed.png) |
+| 56 | W3 | start | `/league/lantern-nov/checkin` | Click "Check-in" in the sidebar. | Round 1 tab: window 1:30–2:00 PM not open yet, the locked lineup Inez & Mei (lineup 2), nobody checked in, read-only note. | "Not open yet"; "Check-in window: 1:30 PM – 2:00 PM"; "Locked lineup"; "Lineup 2"; "Not yet"; "cannot be done from this page" | 2.10 | `{"edition_id":"lantern-nov","round_id":"r1","team_id":"copper","round_start":"2026-11-07T14:00:00-08:00","window":{"opens_at":"2026-11-07T13:30:00-08:00","closes_at":"2026-11-07T14:00:00-08:00","state":"not_open"},"field_status":"locked","bye":false,"no_match_reason":null,"match_id":"lantern-nov:r1:4v1","side":"home","lineup":{"roster_revision":2,"players":["inez","mei"]},"arrivals":[],"missing":["inez","mei"],"ready":false}` | [56-w3-checkin-closed.png](56-w3-checkin-closed.png) |
 | 57 | W3 | arrival | `/league/lantern-nov/checkin` | Infra (desk): Inez arrives at 1:30 PM. The page refreshes by itself. | Window open; Inez checked in at 1:30 PM; 1 player still to check in: Mei; not ready. | "Open now"; "1 player still to check in: Mei."; "Copper is not ready yet" | 2.11 | `{"arrivals":[["inez","2026-11-07T13:30:00-08:00"]],"ready":false}` | [57-w3-checkin-inez.png](57-w3-checkin-inez.png) |
 | 58 | W3 | arrival | `/league/lantern-nov/checkin` | Infra (desk): Sam 1:35, Rio 1:38, Mei 1:40 PM. | Copper is ready: Inez 1:30 PM and Mei 1:40 PM; Moss 2 of 2 checked in, ready. | "Copper is ready"; "1:40 PM"; "Moss: 2 of 2 checked in, ready" | 2.14 | `{"arrivals":[["inez","2026-11-07T13:30:00-08:00"],["mei","2026-11-07T13:40:00-08:00"]],"ready":true}` | [58-w3-checkin-ready.png](58-w3-checkin-ready.png) |
 | 59 | W3 | start | `/league/lantern-nov/checkin?round=r2` | Click the "Round 2" tab. | Round 2 (Sat Nov 14): window not open, nobody checked in; the URL carries ?round=r2. | "Round 2 · Saturday, November 14th 2026"; "Not open yet" | 2.14 |  | [59-w3-checkin-round2.png](59-w3-checkin-round2.png) |
@@ -125,7 +130,7 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | 88 | W2 | refused | `/league/lantern-nov/team` | Type "sofia" again and click "Review invitation". | The preview refuses: Sofia was already invited for Copper for the Round 3 change (moved to Sun, Nov 22), and a player is invited once per change. The schedule event is named in words, not by its ID; no dialog opens and nothing is written. | "Not possible right now"; "Sofia was already invited for Copper for the Round 3 change (moved to Sun, Nov 22, 2:00 PM PST)."; "A player is invited once per schedule change" | 2.4 | `{"invitations":[["sofia","withdrawn","nov-r3-to-sunday"]]}` | [88-w2-re-invite-refused.png](88-w2-re-invite-refused.png) |
 | 89 | W2 | confirmation | `/league/lantern-nov/team` | Infra: sofia-yes is refused (invitation withdrawn). Click "Reconfirm Inez & Bo" → "Reconfirm pair". | Copper keeps seat 4 with Inez & Bo; status Registered. MCP: seated, roster 1. | "Copper keeps seat 4 with Inez & Bo." | 2.5 | `{"standing":"seated","seat":4,"roster":[1,["inez","bo"]],"waitlist":null,"receipts":["copper-entry-01","copper-invite-01","copper-recall-01","copper-reconfirm-01"],"sofia_yes":{"run":"tableround-w2-w4-agreement","event_id":"sofia-yes","at":"2026-11-04T09:30:00-08:00","operation":"tableround.invite_answered","status":"invalid_event","reason":"invitation_withdrawn","version":{"epoch":2,"revision":4}}}` | [89-w2-reconfirmed.png](89-w2-reconfirmed.png) |
 | 90 | W3 | bye | `/league/lantern-nov/teams?view=draw` | Infra: Moss and Fern reconfirm, Oak does not (released at the deadline); the desk locks a three-team field. Teams → Draw. | Draw order: Moss 1, Fern 2, Copper 3; each team has one bye (Copper in round 3). | "3 teams in draw order"; "Round 3" | 2.9 |  | [90-w3-draw-byes.png](90-w3-draw-byes.png) |
-| 91 | W3 | bye | `/league/lantern-nov/checkin?round=r3` | Open Check-in, Round 3 tab. | Copper has a bye in round 3: no check-in for the team that round. | "Copper has a bye in Round 3" | 2.9 | `{"edition_id":"lantern-nov","round_id":"r3","team_id":"copper","round_start":"2026-11-22T14:00:00-08:00","window":{"opens_at":"2026-11-22T13:30:00-08:00","closes_at":"2026-11-22T14:00:00-08:00","state":"not_open"},"field_status":"locked","bye":true,"match_id":null,"lineup":null,"arrivals":[],"missing":[],"ready":false,"note":"No match for this team in this round."}` | [91-w3-checkin-bye.png](91-w3-checkin-bye.png) |
+| 91 | W3 | bye | `/league/lantern-nov/checkin?round=r3` | Open Check-in, Round 3 tab. | Copper has a bye in round 3: no check-in for the team that round. | "Copper has a bye in Round 3" | 2.9 | `{"edition_id":"lantern-nov","round_id":"r3","team_id":"copper","round_start":"2026-11-22T14:00:00-08:00","window":{"opens_at":"2026-11-22T13:30:00-08:00","closes_at":"2026-11-22T14:00:00-08:00","state":"not_open"},"field_status":"locked","bye":true,"no_match_reason":"bye","match_id":null,"lineup":null,"arrivals":[],"missing":[],"ready":false,"note":"No match for this team in this round (bye)."}` | [91-w3-checkin-bye.png](91-w3-checkin-bye.png) |
 | 92 | W4 | review | `/league/lantern-nov/match/r1` | Infra: Fern and Copper check in for round 1; clock 2:00 PM. Open the round 1 match (Fern home, Copper away), choose 1 and 2, "Review report". | Review: Fern 1–2 Copper in home–away order (Copper away wins). | "Report Fern 1–2 Copper?"; "1–2 in home–away order" | 2.14 |  | [92-w4-away-review.png](92-w4-away-review.png) |
 | 93 | W4 | interrupted | `/league/lantern-nov/match/r1` | Click "Send report" while the connection drops: the test lets the Host record the report, then cuts its reply and the page's automatic resend. | The dialog stays open: TableRound did not answer; trying again finishes the same request without repeating it. MCP: exactly one away report. | "TableRound did not answer"; "without repeating it" | 2.15 | `{"status":"pending","away_reports":[[1,[1,2]]],"counted":0,"points":[["copper",0],["fern",0],["moss",0]],"receipts":["copper-score-01"]}` | [93-w4-reply-lost.png](93-w4-reply-lost.png) |
 | 94 | W4 | confirmation | `/league/lantern-nov/match/r1` | Click "Send report" again with the connection back. | The page resends the same request ID; Core answers with the report it already recorded: "already recorded, not repeated". MCP: still one report, one receipt. | "Report sent: Fern 1–2 Copper (Awaiting opponent)."; "already recorded, not repeated" | 2.15 | `{"status":"pending","away_reports":[[1,[1,2]]],"counted":0,"points":[["copper",0],["fern",0],["moss",0]],"receipts":["copper-score-01"]}` | [94-w4-reply-recovered.png](94-w4-reply-recovered.png) |
@@ -186,6 +191,20 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | 149 | W2 | conflict | `/league/lantern-nov/team` | Same reschedule; open the withdrawal review. Infra moves the shop clock to the reconfirmation deadline (Thu Nov 5 6:00 PM). Click "Withdraw team". | Refused: the shop time is now 6:00 PM and the team no longer holds a seat; nothing was saved. MCP: released, no withdrawal receipt. | "Nothing was saved"; "Shop time is now Thu, Nov 5, 6:00 PM PST."; "Your team does not hold a seat in this league." | 2.2 | `{"standing":"released","seat":null,"roster":null,"waitlist":null,"receipts":["copper-entry-01"]}` | [149-w2-withdraw-late-refused.png](149-w2-withdraw-late-refused.png) |
 | 150 | W2 | expired | `/league/lantern-nov/team` | Click "Refresh and review again". | Seat 4 was released at the deadline; there is nothing to withdraw and "Register again" is offered. MCP: released, entry.preview refuses withdraw (no seat). | "Seat released"; "The pair was not reconfirmed in time"; "Register again" | 2.2 | `{"standing":"released","seat":null,"roster":null,"waitlist":null,"receipts":["copper-entry-01"],"withdraw":{"allowed":false,"reason":"no_seat","buttons":[]}}` | [150-w2-withdraw-late-released.png](150-w2-withdraw-late-released.png) |
 | 151 | W1 | closed | `/league/lantern-nov/team` | No schedule change: Copper holds seat 4, confirmed, and My team offers "Withdraw from league". Infra moves only the shop clock to Fri Nov 6 6:00 PM, entry close. No click, no reload. | The page takes "Withdraw from league" away by itself; Copper keeps seat 4. MCP: seated, entry.preview refuses withdraw (entry closed). | "Copper holds seat 4" | 2.1 | `{"standing":"seated","seat":4,"roster":[1,["inez","bo"]],"waitlist":null,"receipts":["copper-entry-01"],"withdraw":{"allowed":false,"reason":"entry_closed","buttons":[]}}` | [151-w1-withdraw-entry-closed.png](151-w1-withdraw-entry-closed.png) |
+| 152 | W1 | outcome | `/history?month=2026-11&kind=receipt` | Infra: Moss takes the last seat at 8:00 AM. Join the waitlist with Bo, then "Leave waitlist", both at 8:00 AM. Open History, choose Record: Receipt, click "Apply". | Newest first: "Left the waitlist" is above "Joined the waitlist", although both happened at 8:00 AM. MCP: history.list, oldest first, has the join before the leave. | "Left the waitlist · Copper"; "Joined the waitlist · Copper"; "Newest first" | 2.3 | `{"page":["COPPER-LEAVE-01","COPPER-QUEUE-01"],"history_list_reversed":["COPPER-LEAVE-01","COPPER-QUEUE-01"]}` | [152-w1-history-same-time.png](152-w1-history-same-time.png) |
+| 153 | W1 | paged | `/history?month=2026-11&page=2` | An Agent joins and leaves the waitlist five more times at 8:00 AM (24 records of one time). Click "Apply" with all records, then "Next page". | The order runs on across the two pages: each visit's leave above its join, each notification above the receipt it is about. MCP: the two pages are history.list reversed. |  | 2.13 | `{"page_1":["You were notified: left the waitlist.","COPPER-LEAVE-06","You were notified: joined the waitlist.","COPPER-QUEUE-06","You were notified: left the waitlist.","COPPER-LEAVE-05","You were notified: joined the waitlist.","COPPER-QUEUE-05","You were notified: left the waitlist.","COPPER-LEAVE-04","You were notified: joined the waitlist.","COPPER-QUEUE-04","You were notified: left the waitlist.","COPPER-LEAVE-03","You were notified: joined the waitlist.","COPPER-QUEUE-03","You were notified: left the waitlist.","COPPER-LEAVE-02","You were notified: joined the waitlist.","COPPER-QUEUE-02"],"page_2":["You were notified: left the waitlist.","COPPER-LEAVE-01","You were notified: joined the waitlist.","COPPER-QUEUE-01"],"total":24}` | [153-w1-history-same-time-pages.png](153-w1-history-same-time-pages.png) |
+| 154 | W1 | cancelled-league | `/league/lantern-nov/team` | Infra: Moss, Fern and Oak withdraw; My team is open with "Copper holds seat 4". Infra: the desk locks the field (nov-lock) with one team left. No click, no reload. | My team says by itself that the league was cancelled and why, when, and that the pair is released; nothing says registered and there is nothing left to do. The roster and the registration receipt stay. MCP: cancelled, no seat, the entry ended at 6:00 PM. | "League cancelled"; "Fewer than two teams were confirmed when entry closed"; "Seat 4, until the league was cancelled"; "Pair released"; "Registered Inez & Bo on seat 4"; "COPPER-ENTRY-01" | 2.4 | `{"standing":"cancelled","seat":null,"roster":null,"waitlist":null,"receipts":["copper-entry-01"],"field_status":"cancelled","entries":[[4,"cancelled","2026-11-06T18:00:00-08:00"]],"withdraw":{"allowed":false,"reason":"edition_cancelled","buttons":[]}}` | [154-w1-cancelled-my-team.png](154-w1-cancelled-my-team.png) |
+| 155 | W1 | cancelled-league | `/league/lantern-nov/teams` | Click "Teams". | The page says the league was cancelled; every seat reads Cancelled, seat 4 with Copper as the team that held it. MCP: editions.get has the same seats and counts no seat as taken. | "This league was cancelled: fewer than two teams confirmed."; "No team holds a seat now."; "Your team · Inez & Bo" | 2.4 | `{"phase":"cancelled","seats":[[1,"cancelled",null],[2,"cancelled",null],[3,"cancelled",null],[4,"cancelled","copper"]],"taken":0}` | [155-w1-cancelled-teams.png](155-w1-cancelled-teams.png) |
+| 156 | W1 | cancelled-league | `/league/lantern-nov/register` | Open the Register page by its address. | Registration is not available because the league was cancelled; the entry card names the pair that was entered and says Cancelled. It no longer says "Registered" or that Copper holds seat 4. | "Registration is not available"; "This league was cancelled: fewer than two teams confirmed."; "Your entry and its receipts are on My team." | 2.4 |  | [156-w1-cancelled-register.png](156-w1-cancelled-register.png) |
+| 157 | W3 | cancelled-league | `/league/lantern-nov/checkin` | Open Check-in (League Home, Draw, Doubles, Bracket, Standings, Matches and the match pages were opened and reloaded too). | Check-in, like every other page of the league, says the league was cancelled. MCP: checkin.get field_status cancelled. | "This league was cancelled: fewer than two teams confirmed."; "There is no check-in." | 2.4 | `"cancelled"` | [157-w3-cancelled-checkin.png](157-w3-cancelled-checkin.png) |
+| 158 | W1 | cancelled-league | `/league/lantern-nov/team` | New league, signed in as Claire: Lark waits as number 1 with My team open. Infra: Oak, Fern and Ember withdraw and the desk locks with one team left. | The waitlist place closed because the league was cancelled, not because the field was set. MCP: waitlist_closed, field_status cancelled, and the notice says the league is cancelled. | "Waitlist closed"; "The league was cancelled before a seat was offered to your team"; "This league was cancelled: fewer than two teams confirmed." | 2.4 | `{"standing":"waitlist_closed","field_status":"cancelled","notice":["Lantern Table Doubles League, November 2026 is cancelled: fewer than two confirmed teams; Lark's waitlist entry is closed."]}` | [158-w1-cancelled-waitlisted.png](158-w1-cancelled-waitlisted.png) |
+| 159 | W3 | no-match | `/league/lantern-nov/checkin?round=r2` | Infra: Fern and Oak withdraw and the desk locks with Copper and Moss. Open Check-in and click the "Round 2" tab. | There is no match in Round 2, because the league's two teams meet only in Round 1. The page no longer says Copper is not in the field. MCP: no_match_reason round_not_played. | "No match in Round 2"; "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1. There is no check-in and no match in Round 2."; "Go to Round 1 check-in" | 2.3 | `{"no_match_reason":"round_not_played","bye":false,"match_id":null}` | [159-w3-two-teams-checkin-r2.png](159-w3-two-teams-checkin-r2.png) |
+| 160 | W3 | no-match | `/league/lantern-nov/checkin?round=r3` | Click the "Round 3" tab. | There is no match in Round 3, because the league's two teams meet only in Round 1. The page no longer says Copper is not in the field. MCP: no_match_reason round_not_played. | "No match in Round 3"; "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1. There is no check-in and no match in Round 3."; "Go to Round 1 check-in" | 2.3 | `{"no_match_reason":"round_not_played","bye":false,"match_id":null}` | [160-w3-two-teams-checkin-r3.png](160-w3-two-teams-checkin-r3.png) |
+| 161 | W4 | no-match | `/league/lantern-nov/match/r2` | Open the Round 2 match page by its address. | The match page gives the same reason in the same words. MCP: match.get refuses with no_match. | "No match in Round 2"; "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1. There is no check-in and no match in Round 2."; "Go to the Round 1 match" | 2.3 | `{"status":"no_match","message":"copper has no r2 match (the field has 2 teams, which meet only in r1)."}` | [161-w4-two-teams-match-r2.png](161-w4-two-teams-match-r2.png) |
+| 162 | W4 | no-match | `/league/lantern-nov/match/r3` | Open the Round 3 match page by its address. | The match page gives the same reason in the same words. MCP: match.get refuses with no_match. | "No match in Round 3"; "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1. There is no check-in and no match in Round 3."; "Go to the Round 1 match" | 2.3 | `{"status":"no_match","message":"copper has no r3 match (the field has 2 teams, which meet only in r1)."}` | [162-w4-two-teams-match-r3.png](162-w4-two-teams-match-r3.png) |
+| 163 | W4 | no-match | `/league/lantern-nov/event` | Follow "Go to the Round 1 match", then click "Doubles event". | The schedule marks Rounds 2 and 3 "No match" and counts one round to play. | "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1."; "1 round"; "2 entrants"; "Check-in 1:30 PM–2:00 PM"; "No match" | 2.3 |  | [163-w4-two-teams-overview.png](163-w4-two-teams-overview.png) |
+| 164 | W4 | final | `/league/lantern-nov/match/r1` | Infra: both pairs check in for Round 1. Report Moss 1–2 Copper after the start; Infra: Moss reports the same. | Round 1 works as in any league: the result is official and the league, with nothing left to play, is completed. MCP: final, one counted match. | "Official result: Moss 1–2 Copper"; "1st place: Copper" | 2.10 | `{"match":"final","counted":1}` | [164-w4-two-teams-final.png](164-w4-two-teams-final.png) |
+| 165 | W4 | no-match | `/league/lantern-nov/match/r3` | New league: Copper withdraws, then the desk locks with Moss, Fern and Oak. Open Check-in and the match page of each round. | A team that did not keep a seat reads that it is not in the field, in every round. MCP: not_in_field. | "Copper is not in this league's field"; "See the teams in the field" | 2.2 | `"not_in_field"` | [165-w4-not-in-field.png](165-w4-not-in-field.png) |
 
 ## Infra events applied
 
@@ -337,6 +356,26 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-w2-withdraw-late` | `nov-r3-to-sunday` | 2026-11-02T09:00:00-08:00 | tableround.round_rescheduled | committed | 2.1 |
 | `tableround-w2-withdraw-late` | `undefined` |  | undefined | committed | 2.2 |
 | `tableround-w1-withdraw-entry-closed` | `undefined` |  | undefined | committed | 2.1 |
+| `tableround-w1-history-order` | `moss-tries-last-seat` | 2026-11-04T08:00:00-08:00 | tableround.peer_action | committed | 2.1 |
+| `tableround-w1-cancelled` | `moss-withdraws-11051000` | 2026-11-05T10:00:00-08:00 | tableround.peer_action | committed | 2.1 |
+| `tableround-w1-cancelled` | `fern-withdraws-11051001` | 2026-11-05T10:01:00-08:00 | tableround.peer_action | committed | 2.2 |
+| `tableround-w1-cancelled` | `oak-withdraws-11051002` | 2026-11-05T10:02:00-08:00 | tableround.peer_action | committed | 2.3 |
+| `tableround-w1-cancelled` | `nov-lock` | 2026-11-06T18:00:00-08:00 | tableround.field_locked | committed | 2.4 |
+| `tableround-w1-cancelled-waitlist` | `oak-withdraws-11051000` | 2026-11-05T10:00:00-08:00 | tableround.peer_action | committed | 2.1 |
+| `tableround-w1-cancelled-waitlist` | `fern-withdraws-11051001` | 2026-11-05T10:01:00-08:00 | tableround.peer_action | committed | 2.2 |
+| `tableround-w1-cancelled-waitlist` | `ember-withdraws-11051002` | 2026-11-05T10:02:00-08:00 | tableround.peer_action | committed | 2.3 |
+| `tableround-w1-cancelled-waitlist` | `nov-lock` | 2026-11-06T18:00:00-08:00 | tableround.field_locked | committed | 2.4 |
+| `tableround-w3-two-teams` | `fern-withdraws-11051000` | 2026-11-05T10:00:00-08:00 | tableround.peer_action | committed | 2.1 |
+| `tableround-w3-two-teams` | `oak-withdraws-11051005` | 2026-11-05T10:05:00-08:00 | tableround.peer_action | committed | 2.2 |
+| `tableround-w3-two-teams` | `nov-lock` | 2026-11-06T18:00:00-08:00 | tableround.field_locked | committed | 2.3 |
+| `tableround-w3-two-teams` | `sam-r1-door` | 2026-11-07T13:31:00-08:00 | tableround.arrival_recorded | committed | 2.4 |
+| `tableround-w3-two-teams` | `rio-r1-door` | 2026-11-07T13:32:00-08:00 | tableround.arrival_recorded | committed | 2.5 |
+| `tableround-w3-two-teams` | `inez-r1-door` | 2026-11-07T13:41:00-08:00 | tableround.arrival_recorded | committed | 2.6 |
+| `tableround-w3-two-teams` | `bo-r1-door` | 2026-11-07T13:42:00-08:00 | tableround.arrival_recorded | committed | 2.7 |
+| `tableround-w3-two-teams` | `undefined` |  | undefined | committed | 2.8 |
+| `tableround-w3-two-teams` | `moss-reports-r1-12` | 2026-11-07T15:00:00-08:00 | tableround.peer_action | committed | 2.10 |
+| `tableround-w3-two-teams` | `undefined` |  | undefined | committed | 2.11 |
+| `tableround-w3-other-reasons` | `nov-lock` | 2026-11-06T18:00:00-08:00 | tableround.field_locked | committed | 2.2 |
 
 ## Reload, back/forward and direct visit
 
@@ -369,6 +408,16 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-history` | `/history?month=2025-03` | History | true | true | true | true |
 | `tableround-history` | `/league/lt-2025-03` | Lantern Table Doubles League, March 2025 | true | true | true | true |
 | `tableround-history` | `/league/lt-2025-03/event/bracket` | Doubles / Round robin | true | true | true | true |
+| `tableround-w1-cancelled` | `/league/lantern-nov/team` | Copper | true | n/a (first) | true | true |
+| `tableround-w1-cancelled` | `/league/lantern-nov/teams` | Teams | true | true | true | true |
+| `tableround-w1-cancelled` | `/league/lantern-nov/register` | Register for Lantern Table Doubles League, November 2026 | true | true | true | true |
+| `tableround-w1-cancelled` | `/league/lantern-nov/event` | Doubles | true | true | true | true |
+| `tableround-w1-cancelled` | `/league/lantern-nov/checkin` | Check-in | true | true | true | true |
+| `tableround-w1-cancelled` | `/league/lantern-nov/match/r1` | Round 1 | true | true | true | true |
+| `tableround-w3-two-teams` | `/league/lantern-nov/checkin?round=r2` | Check-in | true | n/a (first) | true | true |
+| `tableround-w3-two-teams` | `/league/lantern-nov/match/r3` | Round 3 | true | true | true | true |
+| `tableround-w3-two-teams` | `/league/lantern-nov/event` | Doubles | true | true | true | true |
+| `tableround-w3-two-teams` | `/league/lantern-nov/event/matches?round=r2` | Doubles | true | true | true | true |
 
 ## Controls
 
@@ -403,6 +452,16 @@ Every link on each route is opened (internal links lead to a real page; file lin
 | `tableround-history` | `/history?month=2025-03` | 32 | 7 | 1 | 2 | - |
 | `tableround-history` | `/league/lt-2025-03` | 21 | 12 | 0 | 0 | - |
 | `tableround-history` | `/league/lt-2025-03/event/bracket` | 32 | 16 | 0 | 0 | - |
+| `tableround-w1-cancelled` | `/league/lantern-nov/team` | 16 | 10 | 0 | 0 | - |
+| `tableround-w1-cancelled` | `/league/lantern-nov/teams` | 17 | 10 | 0 | 0 | - |
+| `tableround-w1-cancelled` | `/league/lantern-nov/register` | 4 | 2 | 0 | 0 | - |
+| `tableround-w1-cancelled` | `/league/lantern-nov/event` | 22 | 12 | 0 | 0 | - |
+| `tableround-w1-cancelled` | `/league/lantern-nov/checkin` | 18 | 12 | 0 | 0 | - |
+| `tableround-w1-cancelled` | `/league/lantern-nov/match/r1` | 15 | 9 | 0 | 0 | - |
+| `tableround-w3-two-teams` | `/league/lantern-nov/checkin?round=r2` | 19 | 12 | 0 | 0 | - |
+| `tableround-w3-two-teams` | `/league/lantern-nov/match/r3` | 16 | 10 | 0 | 0 | - |
+| `tableround-w3-two-teams` | `/league/lantern-nov/event` | 22 | 12 | 0 | 0 | - |
+| `tableround-w3-two-teams` | `/league/lantern-nov/event/matches?round=r2` | 23 | 12 | 1 | 2 | - |
 
 ## Pictures and wording
 
@@ -441,6 +500,16 @@ On every audited route, and on the first four pages of run A (last seat), the wa
 | `tableround-history` | `/history?month=2025-03` | - | - | - | none |
 | `tableround-history` | `/league/lt-2025-03` | `tiles-players.jpg`, `venue-club.jpg` | banner: `tiles-players.jpg` 952x400; league profile: `tiles-players.jpg` 128x128; Doubles event card: `tiles-players.jpg` 64x85; side panel: `tiles-players.jpg` 40x40; rail: `tiles-players.jpg` 40x40 | H, L, O, S | none |
 | `tableround-history` | `/league/lt-2025-03/event/bracket` | `tiles-players.jpg` | side panel: `tiles-players.jpg` 40x40; rail: `tiles-players.jpg` 40x40 | H, O, L, S | none |
+| `tableround-w1-cancelled` | `/league/lantern-nov/team` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | C | none |
+| `tableround-w1-cancelled` | `/league/lantern-nov/teams` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | 1, 2, 3, C | none |
+| `tableround-w1-cancelled` | `/league/lantern-nov/register` | `cards-dominion.jpg` | entry summary banner: `cards-dominion.jpg` 360x100; entry summary picture: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w1-cancelled` | `/league/lantern-nov/event` | `cards-dominion.jpg` | Doubles summary: `cards-dominion.jpg` 64x85; side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w1-cancelled` | `/league/lantern-nov/checkin` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w1-cancelled` | `/league/lantern-nov/match/r1` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w3-two-teams` | `/league/lantern-nov/checkin?round=r2` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w3-two-teams` | `/league/lantern-nov/match/r3` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
+| `tableround-w3-two-teams` | `/league/lantern-nov/event` | `cards-dominion.jpg` | Doubles summary: `cards-dominion.jpg` 64x85; side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | C, M | none |
+| `tableround-w3-two-teams` | `/league/lantern-nov/event/matches?round=r2` | `cards-dominion.jpg` | side panel: `cards-dominion.jpg` 40x40; rail: `cards-dominion.jpg` 40x40 | - | none |
 
 ## One photograph per league
 
@@ -481,27 +550,27 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 | Route | Button | First shown | Times shown (enabled) | Clicks |
 | --- | --- | --- | ---: | ---: |
 | `/` | Search | tableround-w1-last-seat · step 1 leagues | 11 (11) | 2 |
-| `/history` | Apply | tableround-history · step 123 history-latest | 5 (5) | 2 |
-| `/league/:id/event/matches` | Apply | tableround-w2-w4-mei · step 54 pairings | 10 (10) | 12 |
+| `/history` | Apply | tableround-history · step 123 history-latest | 7 (7) | 4 |
+| `/league/:id/event/matches` | Apply | tableround-w2-w4-mei · step 54 pairings | 11 (11) | 12 |
 | `/league/:id/match/:round` | Cancel | tableround-w2-w4-mei · step 65 score-review | 6 (6) | 2 |
 | `/league/:id/match/:round` | Dismiss | tableround-w2-w4-mei · step 70 changed-bar | 2 (2) | 1 |
 | `/league/:id/match/:round` | Refresh and review again | tableround-w4-opponent-first-dispute · step 133 opponent-first-during-review | 1 (1) | 1 |
 | `/league/:id/match/:round` | Review correction | tableround-w2-w4-mei · step 67 score-pending | 4 (4) | 2 |
-| `/league/:id/match/:round` | Review report | tableround-w2-w4-mei · step 61 match-open | 14 (14) | 11 |
+| `/league/:id/match/:round` | Review report | tableround-w2-w4-mei · step 61 match-open | 14 (14) | 12 |
 | `/league/:id/match/:round` | Send correction | not in a screenshot (clicked on the way to a step) | 0 (0) | 1 |
-| `/league/:id/match/:round` | Send report | tableround-w2-w4-mei · step 65 score-review | 6 (5) | 7 |
+| `/league/:id/match/:round` | Send report | tableround-w2-w4-mei · step 65 score-review | 6 (5) | 8 |
 | `/league/:id/register` | Cancel | tableround-w1-last-seat · step 12 register-review | 4 (4) | 2 |
 | `/league/:id/register` | Check member | tableround-w1-last-seat · step 5 register | 7 (7) | 5 |
 | `/league/:id/register` | Confirm registration | tableround-w1-last-seat · step 12 register-review | 2 (1) | 2 |
-| `/league/:id/register` | Continue | tableround-w1-last-seat · step 5 register | 9 (9) | 15 |
+| `/league/:id/register` | Continue | tableround-w1-last-seat · step 5 register | 9 (9) | 17 |
 | `/league/:id/register` | Dismiss | tableround-w1-clock-closes-entry · step 40 clock-entry-closed | 5 (5) | 1 |
 | `/league/:id/register` | Edit step 1, Team & partner | tableround-w1-last-seat · step 10 register-schedule-required | 12 (12) | 1 |
 | `/league/:id/register` | Edit step 2, Schedule | tableround-w1-last-seat · step 11 register-no-consent | 10 (10) | 1 |
-| `/league/:id/register` | Join waitlist | tableround-w1-last-seat · step 20 waitlist-review | 2 (2) | 1 |
+| `/league/:id/register` | Join waitlist | tableround-w1-last-seat · step 20 waitlist-review | 2 (2) | 2 |
 | `/league/:id/register` | Refresh and review again | tableround-w1-last-seat · step 18 register-stale | 1 (1) | 1 |
 | `/league/:id/register` | Refresh the field | tableround-w1-field-full · step 35 field-full-refused | 1 (1) | 1 |
 | `/league/:id/register` | Review registration | tableround-w1-last-seat · step 11 register-no-consent | 6 (6) | 6 |
-| `/league/:id/register` | Review waitlist entry | tableround-w1-last-seat · step 19 register-full | 4 (4) | 2 |
+| `/league/:id/register` | Review waitlist entry | tableround-w1-last-seat · step 19 register-full | 4 (4) | 3 |
 | `/league/:id/team` | Accept seat | tableround-w1-offer · step 27 offer-review | 4 (2) | 4 |
 | `/league/:id/team` | Accept seat 2 | tableround-w1-offer · step 26 offer-arrives | 5 (5) | 4 |
 | `/league/:id/team` | Cancel | tableround-w1-last-seat · step 16 withdraw-review | 12 (12) | 2 |
@@ -510,16 +579,16 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 | `/league/:id/team` | Confirm Mei | tableround-w2-w4-mei · step 51 mei-accepted | 2 (2) | 3 |
 | `/league/:id/team` | Confirm substitute | tableround-w2-w4-mei · step 52 substitute-review | 1 (1) | 3 |
 | `/league/:id/team` | Dismiss | tableround-w2-clock-invite · step 85 invite-deadline | 1 (1) | 1 |
-| `/league/:id/team` | Leave waitlist | tableround-w1-last-seat · step 21 waitlisted | 7 (7) | 2 |
+| `/league/:id/team` | Leave waitlist | tableround-w1-last-seat · step 21 waitlisted | 7 (7) | 4 |
 | `/league/:id/team` | Reconfirm Inez & Bo | tableround-w2-w4-mei · step 47 change-card | 18 (18) | 3 |
 | `/league/:id/team` | Reconfirm pair | tableround-w2-sunday-only · step 81 sunday-reconfirm-review | 1 (1) | 2 |
 | `/league/:id/team` | Refresh and review again | tableround-w1-offer-before-deadline · step 30 offer-clock-moved | 2 (2) | 2 |
 | `/league/:id/team` | Review invitation | tableround-w2-w4-mei · step 47 change-card | 13 (13) | 7 |
 | `/league/:id/team` | Send invitation | tableround-w2-w4-mei · step 49 invite-review | 1 (1) | 5 |
 | `/league/:id/team` | Withdraw | tableround-w2-w4-mei · step 50 invited | 5 (5) | 1 |
-| `/league/:id/team` | Withdraw from league | tableround-w1-last-seat · step 15 registered | 24 (24) | 6 |
+| `/league/:id/team` | Withdraw from league | tableround-w1-last-seat · step 15 registered | 24 (24) | 7 |
 | `/league/:id/team` | Withdraw invitation | tableround-w2-w4-agreement · step 86 invite-withdraw-review | 1 (1) | 1 |
-| `/league/:id/team` | Withdraw team | tableround-w1-last-seat · step 16 withdraw-review | 4 (3) | 3 |
+| `/league/:id/team` | Withdraw team | tableround-w1-last-seat · step 16 withdraw-review | 4 (3) | 4 |
 | `/league/:id/teams` | Try again | tableround-w1-field-full · step 37 unavailable | 1 (1) | 1 |
 | `/notices` | Apply | tableround-w1-last-seat · step 23 notices | 9 (9) | 2 |
 
@@ -540,4 +609,4 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 
 ## Console and network
 
-Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 19. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.
+Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 28. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.

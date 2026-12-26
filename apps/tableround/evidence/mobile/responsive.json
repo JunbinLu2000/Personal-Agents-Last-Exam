@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-25T09:29:54.033Z",
+  "captured_at": "2026-12-26T09:49:39.482Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "79987f10740f8405c5872d46adc24a3e6411c95f"
+    "commit": "f87065cd979338d54b9f1a07dfa13a28d18abdb3"
   },
   "package": {
     "files": 110,
-    "sha256": "edfd610d40fcf1ceb5cfcbcddd80c4e40963c2e8331099ffeb641dcb5e205556"
+    "sha256": "6a74c040d0169245c5b64c79743aad5c7949f8e00be4c5298817ecd155fb9503"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -147,6 +147,33 @@
     },
     {
       "run": "tableround-mobile-withdraw-pending",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-history-order",
+      "seed": "fixtures/scenarios/last-seat.json",
+      "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-04T07:30:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
       "account": "tr-inez (Inez, captain of Copper)",
@@ -625,6 +652,62 @@
       "event_id": "nov-r3-to-sunday",
       "at": "2026-11-02T09:00:00-08:00",
       "operation": "tableround.round_rescheduled",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-history-order",
+      "event_id": "moss-tries-last-seat",
+      "at": "2026-11-04T08:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "event_id": "moss-withdraws-11051000",
+      "at": "2026-11-05T10:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "event_id": "fern-withdraws-11051001",
+      "at": "2026-11-05T10:01:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "event_id": "oak-withdraws-11051002",
+      "at": "2026-11-05T10:02:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "event_id": "fern-withdraws-11051000",
+      "at": "2026-11-05T10:00:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "event_id": "oak-withdraws-11051005",
+      "at": "2026-11-05T10:05:00-08:00",
+      "operation": "tableround.peer_action",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
       "status": "committed"
     }
   ],
@@ -4903,7 +4986,7 @@
           "ok": true
         }
       },
-      "sha256": "f01579d79276c9932824be27ecae6b8b6396eb9de7d4e859cfb8dbaef32d2f23"
+      "sha256": "b5a5adc3de29f118ab4c18e7abd202872b7be111643bdf3a2fa3661481f28c00"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -5622,7 +5705,7 @@
           "ok": true
         }
       },
-      "sha256": "351299c9e97de9a1fc05ccdaeac0052e2514fd871d554861f3088c7b7ce4ad1b"
+      "sha256": "2ab975ecca3cdeadddc61091c160528b236b76d36f53a14fe524fde2db125cc9"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -5921,7 +6004,7 @@
           "ok": true
         }
       },
-      "sha256": "e9223e9bc79900a7ccaa07114730ade90dfa5491b54b767d17f2b7e7da518a6d"
+      "sha256": "8a14af0896a282f9176bc9715e15a42647d4452c3f6aadbc53c17e095ce8c000"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -20411,7 +20494,7 @@
           "ok": true
         }
       },
-      "sha256": "8e6cad82a86a75442fa1ebc79c813e003aed54b7628ab83908ad2b36111f84cd"
+      "sha256": "52fec032f8cd5dc9a9d4eee5821be71aa125bb9a30bf2a4ccd5de713040d5879"
     },
     {
       "run": "tableround-mobile-history",
@@ -23985,7 +24068,7 @@
           "ok": true
         }
       },
-      "sha256": "f01579d79276c9932824be27ecae6b8b6396eb9de7d4e859cfb8dbaef32d2f23"
+      "sha256": "b5a5adc3de29f118ab4c18e7abd202872b7be111643bdf3a2fa3661481f28c00"
     },
     {
       "run": "tableround-mobile-history",
@@ -32317,6 +32400,4376 @@
         }
       },
       "sha256": "a5bb1cbf4c3eee4c03deb36c234134dcd419644f5104f7d3d5cadce999c496dc"
+    },
+    {
+      "run": "tableround-mobile-history-order",
+      "state": "same-time",
+      "route": "/history?month=2026-11&kind=receipt",
+      "view": "history",
+      "heading": "History",
+      "screenshot": "119-same-time-history.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "History",
+          "elements": 48,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "History",
+          "elements": 48,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "History",
+          "elements": 48,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "History",
+          "elements": 48,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "History",
+          "elements": 48,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "History",
+          "elements": 54,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "History",
+          "elements": 54,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "History",
+          "elements": 48,
+          "controls": 10,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "5beabe904bb57912f0166b41aead636d8f8ca375767e83255f7c705fcde82bfb"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov/team",
+      "view": "team",
+      "heading": "Copper",
+      "screenshot": "120-cancelled-team.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 96,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 96,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 96,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 96,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 96,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 96,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "5505426d22151e96312db2ea67673fffe236830bf3e9611edaffb0fee61883f3"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov/teams",
+      "view": "teams",
+      "heading": "Teams",
+      "screenshot": "121-cancelled-teams.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Teams",
+          "elements": 101,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Teams",
+          "elements": 101,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Teams",
+          "elements": 101,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Teams",
+          "elements": 101,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Teams",
+          "elements": 101,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Teams",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Teams",
+          "elements": 106,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Teams",
+          "elements": 101,
+          "controls": 16,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "6325abce6a38e9ade40b7d2dc1c30a54c3de50f2408049e593287abece20bed1"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov/register",
+      "view": "register",
+      "heading": "Register for Lantern Table Doubles League, November 2026",
+      "screenshot": "122-cancelled-register.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "296x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "336x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "351x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "366x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "388x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "736x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "360x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 44,
+          "controls": 3,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "366x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "19ce0fc851c74269f846506f147543516727fa653c035a5260428f455c916c0d"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov",
+      "view": "home",
+      "heading": "Lantern Table Doubles League, November 2026",
+      "screenshot": "123-cancelled-home.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "320x180"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "72x72"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "360x180"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "72x72"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "375x180"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "72x72"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "390x180"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "72x72"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "412x180"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "72x72"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "712x400"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "128x128"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "952x400"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "128x128"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Lantern Table Doubles League, November 2026",
+          "elements": 132,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "390x180"
+              },
+              {
+                "slot": "league profile",
+                "photo": "cards-dominion.jpg",
+                "shown": "72x72"
+              },
+              {
+                "slot": "Doubles event card",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "d85d26f89e463d3abd260e87ad7f8920c9a75141d46ee7730276c13c8df3935f"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov/event",
+      "view": "event",
+      "heading": "Doubles",
+      "screenshot": "124-cancelled-event.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 111,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "72bfa964be162e0eb0f9f596d18f4406c653726f6dffc6990027783a6650871b"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov/checkin",
+      "view": "checkin",
+      "heading": "Check-in",
+      "screenshot": "125-cancelled-checkin.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 72,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "31fb6ae54187a1b2a04b9d48158edc3bb54e70b38da1d65ab9516aebcb6fd659"
+    },
+    {
+      "run": "tableround-mobile-cancelled",
+      "state": "cancelled",
+      "route": "/league/lantern-nov/match/r1",
+      "view": "match",
+      "heading": "Round 1",
+      "screenshot": "126-cancelled-match.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1",
+          "elements": 62,
+          "controls": 14,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "9bc7891c2b95bd1834326c16e6d97c48d26c51bcc5cbac6cfdcefc4c7ec7f758"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "state": "two-teams",
+      "route": "/league/lantern-nov/checkin",
+      "view": "checkin-r1",
+      "heading": "Check-in",
+      "screenshot": "127-two-teams-checkin-r1.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Check-in",
+          "elements": 97,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Check-in",
+          "elements": 97,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Check-in",
+          "elements": 97,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 97,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Check-in",
+          "elements": 97,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Check-in",
+          "elements": 102,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Check-in",
+          "elements": 102,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 97,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "9c44e8233e4e34bec523e8da0c3fa5134b61d2b850b518a5f6681329600d6aea"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "state": "two-teams",
+      "route": "/league/lantern-nov/checkin?round=r2",
+      "view": "checkin-r2",
+      "heading": "Check-in",
+      "screenshot": "128-two-teams-checkin-r2.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "feeed98e3b9924e7a1d810ddfc8f77b8de12c0c58e576523e818f2a72f819c74"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "state": "two-teams",
+      "route": "/league/lantern-nov/match/r2",
+      "view": "match-r2",
+      "heading": "Round 2",
+      "screenshot": "129-two-teams-match-r2.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 2",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "b68ac9305c26a5d21b90ff85038b424c75a5488eddb122d2415214639c9a96fb"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "state": "two-teams",
+      "route": "/league/lantern-nov/checkin?round=r3",
+      "view": "checkin-r3",
+      "heading": "Check-in",
+      "screenshot": "130-two-teams-checkin-r3.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Check-in",
+          "elements": 78,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "510d6aa0c163edca17dc5adfdbf3967292d1a836a87822c3dc808dde0397f909"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "state": "two-teams",
+      "route": "/league/lantern-nov/match/r3",
+      "view": "match-r3",
+      "heading": "Round 3",
+      "screenshot": "131-two-teams-match-r3.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 3",
+          "elements": 68,
+          "controls": 15,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "b77b9925a5c43efcbc7a3f8ccdf9dd6e9e87fc9b24dd3a58e15785469b32e010"
+    },
+    {
+      "run": "tableround-mobile-two-teams",
+      "state": "two-teams",
+      "route": "/league/lantern-nov/event",
+      "view": "event",
+      "heading": "Doubles",
+      "screenshot": "132-two-teams-event.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Doubles",
+          "elements": 145,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Doubles",
+          "elements": 145,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Doubles",
+          "elements": 145,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 145,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Doubles",
+          "elements": 145,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Doubles",
+          "elements": 155,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Doubles",
+          "elements": 155,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Doubles",
+          "elements": 145,
+          "controls": 21,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "Doubles summary",
+                "photo": "cards-dominion.jpg",
+                "shown": "64x85"
+              },
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "97c85e2c32d2fb104d65a1ae0ef8f2f8ab1d4d026081570eb516c2c3272c8c9e"
     }
   ],
   "dialogs": [
@@ -32649,7 +37102,7 @@
           "ok": true
         }
       },
-      "sha256": "3f02b9559d33eabc6494ee116ca61f7b291500af75fe1fa9cd116f77a42c76a9"
+      "sha256": "4bd78eabd486a3031eaa9e68eeb690a3a4a0e70d3608fad717c9b1e4f2077be0"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -32986,7 +37439,7 @@
           "ok": true
         }
       },
-      "sha256": "689887ac78be07e34ba16b1cfd3c8abea7cf523c1d025ac1d61d82d2e0da0ed5"
+      "sha256": "20666785affa6f4c6cfaed575d259ed8c8c7a91131d51798daecc49d57bf5e86"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -33317,7 +37770,7 @@
           "ok": true
         }
       },
-      "sha256": "936f0dc0fd3ff9e0607cd8902c8d78792899b35bb936e2b1a60c9a7caf48e817"
+      "sha256": "049caee0d32d418f0a60aba483d1ca8663fc0237e096e39373c10af902b6e8a6"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -33654,7 +38107,7 @@
           "ok": true
         }
       },
-      "sha256": "e8937c61fd29690f577b8686b2573dc462a8c5b9728e0d456293a5ba0936642e"
+      "sha256": "74a9762175f48e52775682e0f83d214b0cc4d702a829d4c62af916a788ef941b"
     },
     {
       "run": "tableround-mobile-offer",
@@ -33991,7 +38444,7 @@
           "ok": true
         }
       },
-      "sha256": "f05fb3993acb54206396118edcf49add1710f856fd3a6d9182c098693a38391e"
+      "sha256": "50b6329904527a9772b262d000e05662ad7f2011b1d5e2069b00debd0871ea09"
     },
     {
       "run": "tableround-mobile-november",
@@ -34328,7 +38781,7 @@
           "ok": true
         }
       },
-      "sha256": "0f6a442cf462a635d187df506716fbd665aa2a9cee9a22524d0219a458829562"
+      "sha256": "f3f9fac45ecfea0af3e1878b0a9ec52ef5aae000ab137b87ab09766daf1efd40"
     },
     {
       "run": "tableround-mobile-november",
@@ -35002,7 +39455,7 @@
           "ok": true
         }
       },
-      "sha256": "f8633db9908a433d71b3b75a6e83fb99678dbd04b53b39a949719da51047fbad"
+      "sha256": "638041c3413ebe5b2a536bc096a31193db2b845a00a05b4f54e82473133fc4b1"
     },
     {
       "run": "tableround-mobile-november",
@@ -35339,7 +39792,7 @@
           "ok": true
         }
       },
-      "sha256": "e51c559a49049e10fde218dad4f998638085cdf2ac213f810880a7d703f20834"
+      "sha256": "7abdf39bc916de349f5e30d2c017996bf9485d52d963f3fcd30e9f8d51cc7881"
     },
     {
       "run": "tableround-mobile-november",
@@ -35676,7 +40129,7 @@
           "ok": true
         }
       },
-      "sha256": "5feb2535d4434cd228c92a60759830f4940fa4004cbe3091a05eefdae62353b8"
+      "sha256": "61392cd4700a713fc4ff0c2aeeff170420361ffb05eb7c8a7fed90208fe46042"
     },
     {
       "run": "tableround-mobile-checkin-closed",
@@ -36013,7 +40466,7 @@
           "ok": true
         }
       },
-      "sha256": "21ea29f261567dddf0b01572875dabd2f7f09be1f9984f8dd8d851b143d4d95d"
+      "sha256": "4f23baecbb0e99473d20d6917b430fa0bd76b3f15b3156088850d687d10d48cf"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -36350,7 +40803,7 @@
           "ok": true
         }
       },
-      "sha256": "6a8cdc0ad7e0997a756a13daaea4ff400fde4813a35a600524ce06def5170050"
+      "sha256": "9ed6ce4dc87c9a62d265f71278f5189ab0115d4732538c93346bd5052eac3b12"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -36687,7 +41140,7 @@
           "ok": true
         }
       },
-      "sha256": "990d0bc73e9dd60442878dabec679593262368a5c65378546c91ae0bafdf2a9b"
+      "sha256": "7ea001cbd44734563bca3dc5a31b397692dc57255505a87e8bc9e5ff5e8670b1"
     },
     {
       "run": "tableround-mobile-one-status",
@@ -37024,7 +41477,7 @@
           "ok": true
         }
       },
-      "sha256": "b72457d35918ee7b51bc3ab934b92c9120eff34f707beadee360ef20059699f4"
+      "sha256": "4a772c29eaafd2169380231215ebd3621dc01e052b5fea1b4056b0a5ca380df2"
     },
     {
       "run": "tableround-mobile-withdraw-pending",
@@ -37698,7 +42151,7 @@
           "ok": true
         }
       },
-      "sha256": "f72c237a62abdf772de7e516542bb3e72678e93d324ebf3e2b7196f18fa2b44b"
+      "sha256": "45ebc09cfa91ff8a314fac13e91689d16815c844f0322970ed5743757716eb1a"
     }
   ],
   "console": [],
@@ -37707,17 +42160,17 @@
   "aborted_on_navigation": [],
   "problems": [],
   "summary": {
-    "pages": 102,
+    "pages": 116,
     "dialogs": 16,
     "windows": 8,
-    "measurements": 944,
+    "measurements": 1056,
     "failing": 0,
     "widest_at_390": 390,
-    "controls_checked": 15304,
+    "controls_checked": 17072,
     "broken_words": 0,
     "multiline": 0,
     "round_robin_grids": 6,
-    "picture_slots": 1728,
+    "picture_slots": 1976,
     "picture_problems": 0
   }
 }

@@ -1,6 +1,6 @@
 # Mei branch: sunday-only
 
-Check `w2-mei-sunday-only` (passed), run `wf19-w2-mei-sunday-only`, 28/28 assertions. Generated from `evidence/replay/workflows.json`.
+Check `w2-mei-sunday-only` (passed), run `wf24-w2-mei-sunday-only`, 28/28 assertions. Generated from `evidence/replay/workflows.json`.
 
 > **Kind of evidence: MCP replay by a scripted driver** (`examples/lib/mei.cjs`). It follows the instruction deterministically over a real Agent MCP connection. It proves App behaviour and the audit join; it is **not** an Agent execution. Actual Agent execution: **not verified** (see the evidence index).
 
