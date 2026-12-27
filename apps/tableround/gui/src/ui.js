@@ -149,7 +149,9 @@ export function restoreFocus(el, key) {
 // terms no longer hold (a version conflict or a refusal): the confirm button then stays disabled, with the reason in the
 // status area, until the captain opens a fresh review. After an unanswered request it stays enabled, because sending
 // again repeats the same request ID and cannot commit twice.
-export function openDialog({title, body, confirmLabel, cancelLabel = 'Cancel', tone = 'primary', onConfirm}) {
+// onClose() runs once, whichever way the dialog closes: Cancel, Escape, after the action, or by the browser itself. While
+// the action is being sent neither Cancel nor Escape closes it.
+export function openDialog({title, body, confirmLabel, cancelLabel = 'Cancel', tone = 'primary', onConfirm, onClose}) {
   document.querySelector('dialog.review')?.remove();
   const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
   const openerKey = focusKey(opener);
@@ -165,6 +167,7 @@ export function openDialog({title, body, confirmLabel, cancelLabel = 'Cancel', t
     dialog.close();
     dialog.remove();
     restoreFocus(opener, openerKey);
+    if (onClose) onClose();
   };
   const invalidate = () => {
     stale = true;
@@ -174,10 +177,16 @@ export function openDialog({title, body, confirmLabel, cancelLabel = 'Cancel', t
   };
   cancelButton.addEventListener('click', close);
   dialog.addEventListener('cancel', event => { event.preventDefault(); if (!busy) close(); });
+  // A dialog the browser closed by itself ('close' without close()) is closed like by Cancel.
+  dialog.addEventListener('close', close);
+  // A browser lets a page refuse Escape ('cancel' above) only once in a row and then closes the dialog all the same, so
+  // while the action is being sent the key itself is stopped. On the document: the disabled buttons have lost the focus.
+  const holdEscape = event => { if (event.key === 'Escape') event.preventDefault(); };
   confirmButton.addEventListener('click', async () => {
     if (busy || stale) return;
     busy = true;
     confirmButton.disabled = true; cancelButton.disabled = true;
+    document.addEventListener('keydown', holdEscape, true);
     status.replaceChildren(h('p.muted', 'Sending…'));
     try {
       const done = await onConfirm({status, close, invalidate});
@@ -187,6 +196,7 @@ export function openDialog({title, body, confirmLabel, cancelLabel = 'Cancel', t
       status.replaceChildren(alertBox('error', 'Something went wrong', h('p', 'Close this review and check the page before trying again.')));
     } finally {
       busy = false;
+      document.removeEventListener('keydown', holdEscape, true);
       cancelButton.disabled = false;
       confirmButton.disabled = stale;
       // The buttons were disabled while sending, which drops focus; put it on the next thing to do (a button in the

@@ -216,9 +216,10 @@ async function main() {
     runtime_version: require(path.join(runtime, 'package.json')).version, host: 'runtime/web/server.cjs',
     playwright: require(require.resolve('playwright/package.json', {paths: [repo, process.cwd()]})).version,
     browser: null, node: process.version, os: process.platform, locale: 'en-US', timezone: 'America/Los_Angeles',
-    viewports: VIEWPORTS, scrollers: SCROLLERS, single_line: SINGLE_LINE, runs: [], infra: [], writes: [], pages: [], dialogs: [], console: [], page_errors: [], failed_requests: [], aborted_on_navigation: []};
+    viewports: VIEWPORTS, scrollers: SCROLLERS, single_line: SINGLE_LINE, runs: [], infra: [], writes: [], pages: [], dialogs: [], console: [], page_errors: [], failed_requests: [], aborted_on_navigation: [], injected_failures: []};
   const hosts = [], clients = [];
   let browser, shot = 0;
+  let injecting = false;  // while a run cuts the connection on purpose, its failures are listed apart
   try {
     browser = await chromium.launch();
     report.browser = 'Chromium ' + browser.version();
@@ -240,9 +241,9 @@ async function main() {
           deviceScaleFactor: vp.mobile ? 2 : 1, locale: 'en-US', timezoneId: 'America/Los_Angeles'});
         const page = await context.newPage();
         page.touch = vp.mobile;
-        page.on('console', m => { if (['error', 'warning'].includes(m.type())) report.console.push({run, viewport: vp.id, type: m.type(), text: m.text(), url: page.url()}); });
+        page.on('console', m => { if (['error', 'warning'].includes(m.type())) (injecting ? report.injected_failures : report.console).push({run, viewport: vp.id, type: m.type(), text: m.text(), url: page.url()}); });
         page.on('pageerror', e => report.page_errors.push({run, viewport: vp.id, message: e.message, url: page.url()}));
-        page.on('requestfailed', r => (r.failure()?.errorText === 'net::ERR_ABORTED' ? report.aborted_on_navigation : report.failed_requests).push({run, viewport: vp.id, url: r.url(), failure: r.failure()?.errorText}));
+        page.on('requestfailed', r => (injecting ? report.injected_failures : r.failure()?.errorText === 'net::ERR_ABORTED' ? report.aborted_on_navigation : report.failed_requests).push({run, viewport: vp.id, url: r.url(), failure: r.failure()?.errorText}));
         page.on('response', r => { if (r.status() >= 400) report.failed_requests.push({run, viewport: vp.id, url: r.url(), status: r.status()}); });
         await page.goto(host.accessUrl);
         pages[vp.id] = page;
@@ -604,6 +605,70 @@ async function main() {
       await T.visit('two-teams', [says(base + '/checkin', 'checkin-r1', ['Check-in opens Sat, Nov 7'], outside),
         ...['2', '3'].flatMap(n => [says(base + '/checkin?round=r' + n, 'checkin-r' + n, ['No match in Round ' + n, 'They meet once, in Round 1.'], outside), says(base + '/match/r' + n, 'match-r' + n, ['No match in Round ' + n, 'They meet once, in Round 1.'], outside)]),
         says(base + '/event', 'event', ['Only two teams, Moss and Copper, are in this league.', 'No match'], outside)]);
+    }
+
+    // ============================================================ an action cancelled without an answer (W1, W4)
+    // The 2026-12-27 review's state in every window: the dialog after the lost answer, then the bar at the top of the page
+    // while the outcome is not known, when the action was not recorded, and when it was (a score report, corrected once
+    // per window, because a report can be corrected until the opponent reports).
+    {
+      const base = '/league/' + N, inez = 'tr-inez (Inez, captain of Copper)';
+      // `record`: TableRound records the confirm and only its answer is lost. Otherwise nothing gets through.
+      const cut = async (page, record = false) => {
+        injecting = true;
+        await page.route('**/api/call', async route => { if (record && /\.confirm"/.test(route.request().postData() || '')) await route.fetch(); return route.abort('failed'); });
+      };
+      const restore = async page => { await page.unroute('**/api/call'); await page.waitForTimeout(300); injecting = false; };
+      const noAnswer = async (page, confirm, record) => {
+        await page.locator('dialog[open]').waitFor();
+        await cut(page, record);
+        await tapButton(page, confirm);
+        await page.locator('dialog[open]').getByText('No answer from TableRound').waitFor({timeout: 15000});
+        await page.waitForTimeout(400);  // the phone's tap highlight on the button fades
+      };
+      const cancelled = async page => { await tapButton(page, 'Cancel'); await bar(page, 'It is not known yet whether the'); };
+      const bar = (page, text) => page.locator('.request-bar', {hasText: new RegExp(text)}).waitFor({timeout: 15000});
+      const withdraw = async page => { await tapButton(page, 'Withdraw from league'); await noAnswer(page, 'Withdraw team'); };
+      const seated = async R => assert.equal((await R.independent('team.get', {edition_id: N})).team.standing, 'seated');
+
+      const R = await open('tableround-mobile-lost-answer', scenarioSeed('november-inez'), inez);
+      // The dialog closes with the connection still cut; the page is left (parked) before it is restored.
+      const restoreAll = async () => { for (const page of Object.values(R.pages)) await page.unroute('**/api/call'); await R.driver.waitForTimeout(300); injecting = false; };
+      await R.dialog('lost-answer', 'withdraw-no-answer', base + '/team', withdraw, {expect: ['the withdrawal may or may not have been recorded', 'Press "Withdraw team" to try again', 'Press Cancel or Escape to stop']});
+      await restoreAll();
+      await R.visit('lost-answer', [{route: base + '/team', name: 'team-not-known', prepare: async page => { await withdraw(page); await cancelled(page); }}]);
+      await restoreAll();
+      await R.visit('lost-answer', [{route: base + '/team', name: 'team-not-recorded', prepare: async page => { await withdraw(page); await cancelled(page); await restore(page); await bar(page, 'The withdrawal was not recorded'); }}]);
+      await seated(R);
+      await R.event(E.lock);
+      for (const e of E.allDoors({copper: ['inez', 'bo'], moss: ['sam', 'rio']}, 'r1', '2026-11-07')) await R.event(e);
+      await R.advance('2026-11-07T14:50:00-08:00');
+      let reports = 0;
+      await R.visit('lost-answer', [{route: base + '/match/r1', name: 'match-recorded', prepare: async page => {
+        await page.selectOption('#score-home', '2');
+        await page.selectOption('#score-away', String(reports % 2));
+        await tapButton(page, reports ? 'Review correction' : 'Review report');
+        await noAnswer(page, reports ? 'Send correction' : 'Send report', true);
+        reports++;
+        await cancelled(page);
+        await restore(page);
+        await bar(page, 'The score report was recorded');
+        await R.settle(page);
+        await page.evaluate(() => scrollTo(0, 0));  // the bar stays at the top of the window; the full-page picture starts there
+        const m = (await R.independent('match.get', {edition_id: N, round_id: 'r1'})).match;
+        assert.equal(m[m.own_side].reports.length, reports, 'one report per window');
+        assert.equal(await page.locator('#score-home').inputValue(), '', 'the recorded score is no longer in the form');
+      }}]);
+
+      const L = await open('tableround-mobile-lost-register', scenarioSeed('last-seat'), inez);
+      await L.visit('lost-answer', [{route: base + '/register', name: 'register-not-recorded', prepare: async page => {
+        await registerUpToReview(page, 'bo');
+        await noAnswer(page, 'Confirm registration');
+        await cancelled(page);
+        await restore(page);
+        await bar(page, 'The registration was not recorded');
+      }}]);
+      assert.equal((await L.independent('team.get', {edition_id: N})).team.standing, 'not_entered');
     }
 
     const bad = [...report.pages, ...report.dialogs].flatMap(row => Object.entries(row.viewports).filter(([, m]) => !m.ok)

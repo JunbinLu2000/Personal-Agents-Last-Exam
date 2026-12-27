@@ -1,20 +1,20 @@
 // Connection to the public Web Host: one authenticated session and the Agent MCP bridge, nothing else.
 // The page keeps no business store of its own: every view reads TableRound through the same tools an Agent uses,
-// and every write is the same preview -> confirm pair with Core's observed version and a request ID.
+// and every write is the same preview -> confirm pair with Core's observed version and a request ID. A write leaves the
+// page only while its review is open and the captain presses the confirm button (reviewedWrite); a read never sends one.
 
 import {FAILURE, reasonText} from './format.js';
 
 let csrf = '';
 let version = null;
 let asOf = null;
-let pending = null;
 let queue = Promise.resolve();
 let inflight = 0;
 const listeners = new Set();
 
-// A request that never got an answer (connection dropped, reply cut off) is a host error, like an HTTP failure:
-// the write below is then resent with the same request ID, and Core returns the result it already committed.
-export const UNREACHABLE = 'TableRound did not answer. Nothing is lost: try again and TableRound finishes the same request without repeating it.';
+// A request that never got an answer (connection dropped, reply cut off) is a host error, like an HTTP failure. For a
+// read that is all there is to say; for a write it means that TableRound may or may not have recorded it (review.js).
+export const UNREACHABLE = 'TableRound did not answer. Check your connection and try again.';
 
 async function request(url, method = 'GET', value) {
   let response;
@@ -41,7 +41,7 @@ async function call(name, args = {}) {
     throw Object.assign(new Error(FAILURE[result.status] || reasonText(result.status, result.message)), {code: result.status, result});
   }
   if (result.version) {
-    const changed = !version || version.epoch !== result.version.epoch || version.revision !== result.version.revision;
+    const changed = !sameVersion(version, result.version);
     version = result.version;
     if (result.as_of) asOf = result.as_of;
     if (changed) for (const listener of listeners) listener(version);
@@ -72,48 +72,51 @@ function enqueue(work) {
   return task;
 }
 
-async function recoverPending() {
-  if (!pending) return;
-  // Resend an unconfirmed write first; Core answers the exact same request with the result it already committed.
-  try { await call(pending.name, pending.payload); pending = null; } catch (error) { if (error.code === 'host_error') throw error; pending = null; }
-}
-
-// Read tool, e.g. read('editions.get', {edition_id}).
+// Read tool, e.g. read('editions.get', {edition_id}). It sends that one call and nothing else.
 export function read(name, args = {}) {
   return enqueue(async () => {
     await connect();
-    await recoverPending();
     return call('tableround.' + name, args);
   });
 }
 
-// Confirm a reviewed action: same arguments as the preview, its preview_id and the Core version the preview saw.
-// A lost reply is resent once with the same request ID and arguments, so it cannot commit twice; a business
-// rejection is final. If the resend is lost too, the request stays pending: the next attempt of the same confirm,
-// or the next read, resends it unchanged.
-export function confirm(family, args, preview) {
-  return enqueue(async () => {
-    await connect();
-    const signature = JSON.stringify({family, args, preview_id: preview.preview.preview_id, observed: preview.version});
-    if (pending && pending.signature !== signature) pending = null;
-    if (!pending) {
-      pending = {name: 'tableround.' + family + '.confirm', signature,
-        payload: {...args, preview_id: preview.preview.preview_id, expected_version: preview.version,
-          request_id: 'tableround-web-' + crypto.randomUUID()}};
-    }
-    let result;
+// The write of one open review (review.js): the arguments of the preview, its preview_id, the Core version the preview
+// saw and one request ID, all fixed for as long as the review is open. It belongs to that review and is kept nowhere
+// else, so closing the review is the end of it.
+// send(): the confirm button. A lost reply is asked for once more at once. When that is lost too the write is unanswered,
+// and pressing the button again sends the same request: Core answers a request ID it has already committed with the same
+// receipt, before it looks at anything else, so a review commits at most once. A refusal is an answer, and final.
+// stop(): the review was closed. Nothing is sent after it, not even the second try of a send() still on its way.
+export function reviewedWrite(family, args, preview) {
+  const name = 'tableround.' + family + '.confirm';
+  const payload = {...args, preview_id: preview.preview.preview_id, expected_version: preview.version, request_id: 'tableround-web-' + crypto.randomUUID()};
+  let unanswered = false, stopped = false;
+  const attempt = async () => {
+    if (stopped) throw Object.assign(new Error(UNREACHABLE), {code: 'host_error'});
+    unanswered = true;
     try {
-      result = await call(pending.name, pending.payload);
+      const result = await call(name, payload);
+      unanswered = false;
+      return result;
     } catch (error) {
-      if (error.code !== 'host_error') { pending = null; throw error; }
-      result = await call(pending.name, pending.payload);
+      if (error.code !== 'host_error') unanswered = false;
+      throw error;
     }
-    pending = null;
-    return result;
-  });
+  };
+  return {
+    request_id: payload.request_id, edition_id: args.edition_id, version: preview.version,
+    unanswered: () => unanswered,
+    send: () => enqueue(async () => {
+      await connect();
+      try { return await attempt(); } catch (error) { if (error.code !== 'host_error') throw error; }
+      return attempt();
+    }),
+    stop() { stopped = true; }
+  };
 }
 
 export const currentVersion = () => version;
+export const sameVersion = (a, b) => !!a && !!b && a.epoch === b.epoch && a.revision === b.revision;
 // The shop time (`as_of`) of the latest editions.* answer, which carries the same Core version.
 export const currentAsOf = () => asOf;
 // True while a call is queued or on its way (a page action such as a member check, a preview or a confirm).

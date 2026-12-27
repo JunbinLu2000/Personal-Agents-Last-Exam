@@ -42,6 +42,10 @@
 // newest first as they happened, also across pages, as history.list has them; every page of a league cancelled at the
 // lock says so and none still presents the entry, a seat or a match as valid; with two teams Rounds 2 and 3 say on the
 // check-in and the match page that there is no match and why, apart from a bye and from a team outside the field.
+// Cancelled without an answer (runs U and V, the 2026-12-27 review): with the connection cut, "Withdraw team" and "Confirm
+// registration" get no answer; after Cancel or Escape the page sends nothing more, says that the outcome is not known,
+// and once the connection is back, with nothing pressed, says whether the action was recorded, as MCP has it. Every
+// action, both ways to lose the answer and the edge cases are in tests/lost-answer.cjs.
 // Usage: node apps/tableround/tests/browser.cjs [output-dir]   (Playwright with Chromium; see evidence/README.md)
 
 const assert = require('node:assert/strict');
@@ -2084,6 +2088,99 @@ async function main() {
       assert.equal(report.steps.at(-1).mcp, 'not_in_field');
       await R.click('link', 'See the teams in the field');
       assert.ok((await text()).includes('3 teams in draw order'));
+    }
+
+    // Runs U and V: the 2026-12-27 review's steps. `sent` lists the request ID of every confirm the page sends, whether or
+    // not it gets through; `cut` is the browser going offline (injected failures are reported apart).
+    const connection = async R => {
+      const sent = [];
+      R.page.on('request', request => { if (request.url().endsWith('/api/call')) { const b = JSON.parse(request.postData() || '{}'); if (/\.confirm$/.test(b.name)) sent.push(b.arguments.request_id); } });
+      return {sent, cut: async on => { if (on) injecting = true; await R.page.context().setOffline(on); if (!on) { await R.page.waitForTimeout(300); injecting = false; } },
+        // What MCP has for the requests sent: their receipts, the team's standing and Core's version.
+        read: async () => { const t = await teamOf(R); return {confirms_sent: sent.length, request_ids: new Set(sent).size, receipts: t.receipts.filter(r => sent.includes(r.request_id)).map(r => r.receipt_id), standing: t.standing, seat: t.seat_entry && t.seat_entry.seat, revision: (await R.snapshot()).version.revision}; }};
+    };
+    {
+      const R = await open('tableround-w1-lost-withdraw', scenarioSeed('november-inez'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page, net = await connection(R);
+      await R.go('/league/' + N + '/team');
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      await net.cut(true);
+      await R.dialog().getByRole('button', {name: 'Withdraw team', exact: true}).click();
+      await R.dialog().getByText('No answer from TableRound').waitFor({timeout: 15000});
+      await R.step('W1', 'interrupted', 'withdraw-no-answer', 'New league: My team, "Withdraw from league"; the connection is cut (the browser goes offline); click "Withdraw team".',
+        'The dialog says what is known (the withdrawal may or may not have been recorded), what "Withdraw team" does now (tries again, without repeating it) and what Cancel or Escape does (stops it; the page then checks and tells). MCP: Copper on seat 4, no receipt.',
+        {expect: ['No answer from TableRound', 'the withdrawal may or may not have been recorded', 'Press "Withdraw team" to try again', 'without repeating it', 'Press Cancel or Escape to stop'], mcp: net.read});
+      const before = report.steps.at(-1).mcp;
+      assert.deepEqual([before.receipts, before.standing, before.seat], [[], 'seated', 4]);
+      await R.cancelDialog();
+      await P.locator('.request-bar', {hasText: 'It is not known yet'}).waitFor({timeout: 10000});
+      await R.step('W1', 'interrupted', 'withdraw-not-known', 'Click "Cancel" with the connection still down.', 'The page stays as it was and says that it is not known yet whether the withdrawal was recorded, and that it does not send it again.',
+        {expect: ['It is not known yet whether the withdrawal was recorded.', 'The page does not send it again', 'Copper holds seat 4'], mcp: net.read});
+      await net.cut(false);
+      await R.idle();
+      await R.step('W1', 'outcome', 'withdraw-not-recorded', 'The connection comes back; press nothing for two of the page\'s four-second polls.',
+        'The page has read that TableRound has no record of the withdrawal, and says so. It sent no confirm after Cancel. MCP: Copper still holds seat 4, no receipt, the same Core version.',
+        {expect: ['The withdrawal was not recorded.', 'TableRound has no record of it', 'Copper holds seat 4'], mcp: net.read});
+      assert.deepEqual(report.steps.at(-1).mcp, before, 'nothing sent, nothing changed');
+      await R.button('Dismiss').click();
+      assert.equal(await P.locator('.request-bar').count(), 0);
+      assert.equal(await P.evaluate(() => document.activeElement.id), 'main', 'Dismiss leaves the focus on the page');
+      // The other way round: TableRound records it, the answer (and the page's second try) is cut, and so is every read.
+      await R.button('Withdraw from league').click();
+      await R.dialog().waitFor();
+      injecting = true;
+      await P.route('**/api/call', async route => { if (/\.confirm"/.test(route.request().postData() || '')) await route.fetch(); return route.abort('failed'); });
+      await R.dialog().getByRole('button', {name: 'Withdraw team', exact: true}).click();
+      await R.dialog().getByText('No answer from TableRound').waitFor({timeout: 15000});
+      const sent = net.sent.length;
+      await P.keyboard.press('Escape');
+      await P.locator('.request-bar', {hasText: 'It is not known yet'}).waitFor({timeout: 10000});
+      await P.unroute('**/api/call');
+      await P.waitForTimeout(300);
+      injecting = false;
+      await R.idle();
+      await R.step('W1', 'outcome', 'withdraw-recorded', 'Click "Dismiss", then "Withdraw from league" and "Withdraw team" again; this time TableRound records it and only the answer is lost. Press Escape; the connection comes back; press nothing.',
+        'The page says that the withdrawal was recorded, with its receipt, and shows the league as it is now. It sent nothing after Escape. MCP: withdrawn, exactly one receipt.',
+        {expect: ['The withdrawal was recorded.', 'cancelling does not undo it', 'Receipt COPPER-WITHDRAW-01', 'Copper withdrew from seat 4'], mcp: net.read});
+      const after = report.steps.at(-1).mcp;
+      assert.deepEqual([net.sent.length, after.receipts, after.standing, after.revision], [sent, ['copper-withdraw-01'], 'withdrawn', before.revision + 1]);
+      await R.button('Dismiss').click();
+    }
+    {
+      const R = await open('tableround-w1-lost-register', scenarioSeed('last-seat'), 'tr-inez (Inez, captain of Copper)');
+      const P = R.page, net = await connection(R);
+      await R.go('/league/' + N + '/register');
+      await P.fill('#partner', 'bo');
+      await R.button('Check member').click();
+      await R.settle();
+      await R.button('Continue').click();
+      await P.check('#attest');
+      await R.button('Continue').click();
+      await R.button('Review registration').click();
+      await R.dialog().waitFor();
+      await net.cut(true);
+      await R.dialog().getByRole('button', {name: 'Confirm registration', exact: true}).click();
+      await R.dialog().getByText('No answer from TableRound').waitFor({timeout: 15000});
+      await P.keyboard.press('Escape');
+      await P.locator('.request-bar', {hasText: 'It is not known yet'}).waitFor({timeout: 10000});
+      const sent = net.sent.length;
+      await net.cut(false);
+      await R.idle();
+      await R.step('W1', 'outcome', 'register-not-recorded', 'New league, one seat left: register with Bo up to the review; the connection is cut; "Confirm registration" gets no answer; press Escape; the connection comes back; press nothing for two polls.',
+        'The registration was not recorded and is not sent again: the last seat stays open and the steps keep what was entered. MCP: Copper not entered, no receipt.',
+        {expect: ['The registration was not recorded.', '1 of 4', 'Review registration'], mcp: net.read});
+      const row = report.steps.at(-1).mcp;
+      assert.deepEqual([net.sent.length, row.receipts, row.standing], [sent, [], 'not_entered']);
+      assert.equal((await R.independent('editions.get', {edition_id: N})).edition.seats_free, 1);
+      await R.button('Dismiss').click();
+      await R.button('Review registration').click();
+      await R.dialog().waitFor();
+      await R.confirmDialog('Confirm registration');
+      await R.step('W1', 'confirmation', 'register-after-cancel', 'Click "Dismiss", then "Review registration" and "Confirm registration".', 'A new review is a new request and works as usual. MCP: seat 4, one receipt, for the new request.',
+        {expect: ['Copper holds seat 4.', 'Receipt COPPER-ENTRY-01'], mcp: net.read});
+      const done = report.steps.at(-1).mcp;
+      assert.deepEqual([done.confirms_sent, done.request_ids, done.receipts, done.standing], [sent + 1, 2, ['copper-entry-01'], 'seated']);
     }
 
     // ===================================================================== routes: reload, back/forward, direct visit; control audit

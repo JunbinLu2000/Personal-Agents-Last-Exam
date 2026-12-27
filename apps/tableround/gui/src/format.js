@@ -322,6 +322,32 @@ export function errorText(error, names) {
   return 'Something went wrong. Try again.';
 }
 
+// What each action is called when its request got no answer: "The withdrawal was not recorded."
+export const REQUEST = {
+  register: 'registration', join: 'waitlist entry', leave: 'request to leave the waitlist', withdraw: 'withdrawal', accept: 'seat acceptance',
+  reconfirm: 'reconfirmation', invite: 'invitation', withdraw_invitation: 'invitation withdrawal', substitute: 'substitution', report: 'score report'
+};
+// The review dialog after a request without an answer: what is known, what the confirm button does now and what Cancel
+// does (review.js). It says neither "saved" nor "not saved", because only TableRound can tell.
+export function noAnswerText(action, confirmLabel, error) {
+  return [(error.http ? 'TableRound is not available right now (the shop\'s server answered ' + error.http + ')' : 'TableRound did not answer') + `, so the ${REQUEST[action]} may or may not have been recorded.`,
+    `Press "${confirmLabel}" to try again: TableRound finishes the same request without repeating it.`,
+    'Press Cancel or Escape to stop: the page does not send it again. It then checks whether the first try was recorded and tells you.'];
+}
+// What the page says about an action cancelled without an answer (cancelled.js), by its state. The sentences are about the
+// request and its receipt only, so they stay true whatever happens in the league afterwards.
+export function cancelledText({action, state, receipt}) {
+  const what = REQUEST[action];
+  switch (state) {
+    case 'recorded': return {tone: 'warn', lead: `The ${what} was recorded.`,
+      text: `The first try had reached TableRound, and cancelling does not undo it. Receipt ${receipt.receipt_id.toUpperCase()} · ${when(receipt.recorded_at)}.`};
+    case 'absent': return {tone: 'info', lead: `The ${what} was not recorded.`, text: 'TableRound has no record of it, and the page does not send it again.'};
+    case 'unknown': return {tone: 'warn', lead: `It is not known yet whether the ${what} was recorded.`,
+      text: 'TableRound still does not answer. The page does not send it again; it keeps checking and says here what happened.'};
+    default: return {tone: 'info', lead: `Checking whether the ${what} was recorded.`, text: 'You cancelled it before TableRound answered. The page does not send it again.'};
+  }
+}
+
 // Refusal messages (and notices in seeds written before subjects used names) mention people, teams, schedule events
 // and records by ID; show names and plain references instead. Text that already uses names passes through unchanged.
 export function humanize(text, names) {

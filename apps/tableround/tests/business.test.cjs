@@ -781,3 +781,179 @@ test('GUI: a round without a match says why: two teams, a bye, not in the field;
   assert.equal(next(door(two)), null);
   assert.equal(next(door(lockedWith(['moss', 'fern', 'oak']))).round_id, 'r2');
 });
+
+// The page's connection (gui/src/bridge.js) and what follows a cancelled action (gui/src/cancelled.js), run here without a
+// browser: the Host's /api/call is the App-only harness behind a connection the test can cut. `down`: nothing arrives;
+// `lost`: a confirm arrives and is committed, its answer does not come back, and nothing else gets through either.
+function guiConnection(h) {
+  const net = {mode: 'up', confirms: []};
+  const answer = value => ({ok: true, status: 200, json: async () => value});
+  const fetch = async (url, {body} = {}) => {
+    if (url === '/session') return answer({csrf: 'x'});
+    const {name, arguments: args} = JSON.parse(body), confirm = name.endsWith('.confirm');
+    if (confirm) net.confirms.push(JSON.stringify({name, args}));
+    if (net.hold) await net.hold;
+    if (net.mode === 'lost' && confirm) h.execute('agent', name, args);
+    if (net.mode !== 'up') throw new TypeError('Failed to fetch');
+    return answer(h.execute('agent', name, args));
+  };
+  const files = ['format.js', 'bridge.js', 'cancelled.js'].map(f => fs.readFileSync(path.join(ROOT, 'gui/src', f), 'utf8'));
+  const names = files.flatMap(src => [...src.matchAll(/^export (?:async )?(?:const|function) (\w+)/gm)].map(m => m[1]));
+  const code = files.map(src => src.replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+  const G = new Function('fetch', 'location', 'history', 'crypto', code + '\nreturn {' + names.join(', ') + '};')(fetch, {hash: '', pathname: '/', search: ''}, {}, require('node:crypto').webcrypto);
+  return {G, net};
+}
+
+// Every action of the pages: its tool family, its scenario, what has to happen first and its arguments.
+const N = E.N;
+const doing = (h, name, args, id) => {
+  const p = h.execute('agent', `tableround.${name}.preview`, args);
+  const r = h.execute('agent', `tableround.${name}.confirm`, {...args, preview_id: p.preview.preview_id, expected_version: p.version, request_id: id});
+  assert.equal(r.status, 'committed', JSON.stringify(r));
+};
+const happens = (h, e) => { const r = h.execute('infra', 'env.apply_event', {expected_version: h.execute('infra', 'env.snapshot').version, event: e}); assert.equal(r.status, 'committed', JSON.stringify(r)); };
+const ownTeam = h => h.execute('agent', 'tableround.team.get', {edition_id: N}).team;
+const mei = h => { happens(h, E.reschedule); doing(h, 'roster', {edition_id: N, action: 'invite', candidate_id: 'mei'}, 'setup-invite'); };
+const PAGE_ACTIONS = {
+  register: ['entry', 'last-seat', () => ({lineup: ['inez', 'bo']})],
+  join: ['entry', 'last-seat', h => { happens(h, E.mossTriesLastSeat); return {lineup: ['inez', 'bo']}; }],
+  leave: ['entry', 'queue-lark-first', () => ({})],
+  withdraw: ['entry', 'november-inez', () => ({})],
+  accept: ['entry', 'queue-lark-first', h => { happens(h, E.oakWithdraws); happens(h, E.qAm); return {offer_id: ownTeam(h).offers[0].offer_id}; }],
+  reconfirm: ['roster', 'november-inez', h => { happens(h, E.reschedule); return {}; }],
+  invite: ['roster', 'november-inez', h => { happens(h, E.reschedule); return {candidate_id: 'mei'}; }],
+  withdraw_invitation: ['roster', 'november-inez', h => { mei(h); return {invitation_id: ownTeam(h).invitations[0].invitation_id}; }],
+  substitute: ['roster', 'november-inez', h => { mei(h); happens(h, E.meiYes); return {invitation_id: ownTeam(h).invitations[0].invitation_id}; }],
+  report: ['score', 'november-inez', h => {
+    happens(h, E.lock);
+    for (const e of E.allDoors({copper: ['inez', 'bo'], moss: ['sam', 'rio']}, 'r1', '2026-11-07')) happens(h, e);
+    happens(h, E.report('moss', 'sam', 'r1', 'copper', 'moss', [2, 1], '2026-11-07T15:00:00-08:00'));
+    return {match_id: h.execute('agent', 'tableround.match.get', {edition_id: N, round_id: 'r1'}).match.match_id, score: [2, 1]};
+  }]
+};
+async function openReview(action) {
+  const [family, scenario, prepare] = PAGE_ACTIONS[action];
+  const h = createHarness(JSON.parse(fs.readFileSync(path.join(ROOT, 'fixtures/scenarios', scenario + '.json'), 'utf8')));
+  const args = {edition_id: N, ...(action === 'report' ? {} : {action}), ...prepare(h)};
+  const {G, net} = guiConnection(h);
+  const preview = await G.read(family + '.preview', args);
+  assert.equal(preview.preview.allowed, true, action + ': ' + JSON.stringify(preview.preview));
+  const write = G.reviewedWrite(family, args, preview);
+  let cleared = 0;
+  return {h, G, net, write, cleared: () => cleared, receipts: () => ownTeam(h).receipts.filter(r => r.request_id === write.request_id),
+    // What review.js does when the dialog closes on an unanswered request.
+    cancel() { write.stop(); assert.equal(write.unanswered(), true); G.followCancelled({request_id: write.request_id, edition_id: write.edition_id, version: write.version, action, path: '/', clear: () => { cleared++; }}); },
+    says: () => G.shownRequests().map(r => G.cancelledText(r).lead)};
+}
+const unanswered = {code: 'host_error'};
+
+test('GUI: an action cancelled without an answer is never sent again, for every action; the page reads whether it was recorded', async () => {
+  const tools = require('../tools.json'), F = guiFormat();
+  const actions = ['entry', 'roster'].flatMap(f => tools.find(t => t.name === `tableround.${f}.confirm`).inputSchema.properties.action.enum);
+  assert.deepEqual(Object.keys(PAGE_ACTIONS).sort(), [...actions, 'report'].sort(), 'every action a captain can confirm');
+  assert.deepEqual(Object.keys(F.REQUEST).sort(), Object.keys(PAGE_ACTIONS).sort(), 'and a name for each');
+  for (const action of Object.keys(PAGE_ACTIONS)) {
+    for (const mode of ['down', 'lost']) {
+      const what = action + ', ' + mode, R = await openReview(action), recorded = mode === 'lost' ? 1 : 0;
+      R.net.mode = mode;
+      await assert.rejects(R.write.send(), unanswered, what);
+      assert.equal(R.net.confirms.length, 2, what + ': one press is one request, asked for once more at once');
+      R.cancel();
+      assert.deepEqual(await R.G.settleCancelled(), [], what);
+      assert.deepEqual(R.says(), [`It is not known yet whether the ${F.REQUEST[action]} was recorded.`], what);
+      R.net.mode = 'up';
+      const before = R.h.state().revision;
+      for (const name of ['editions.list', 'team.get', 'notices.list']) await R.G.read(name, name === 'team.get' ? {edition_id: N} : {});
+      const found = await R.G.settleCancelled();
+      assert.deepEqual([found.length, R.cleared()], [recorded, recorded], what + ': what was entered is cleared only when it was recorded');
+      assert.deepEqual(R.says(), [`The ${F.REQUEST[action]} was ${recorded ? '' : 'not '}recorded.`], what);
+      await assert.rejects(R.write.send(), unanswered, what + ': the closed review cannot send');
+      assert.deepEqual([R.net.confirms.length, new Set(R.net.confirms).size], [2, 1], what + ': nothing sent after Cancel');
+      assert.deepEqual([R.receipts().length, R.h.state().revision], [recorded, before], what);
+    }
+  }
+});
+
+test('GUI: pressing confirm again after a lost answer finishes the same request once, for every action', async () => {
+  for (const action of Object.keys(PAGE_ACTIONS)) {
+    for (const mode of ['down', 'lost']) {
+      const what = action + ', ' + mode, R = await openReview(action), before = R.h.state().revision;
+      R.net.mode = mode;
+      await assert.rejects(R.write.send(), unanswered, what);
+      R.net.mode = 'up';
+      await R.G.read('editions.list', {scope: 'current'});
+      assert.equal(R.net.confirms.length, 2, what + ': a read sends nothing while the review is open either');
+      const result = await R.write.send();
+      assert.deepEqual([result.status, !!result.duplicate, R.write.unanswered()], ['committed', mode === 'lost', false], what);
+      assert.deepEqual([R.net.confirms.length, new Set(R.net.confirms).size, R.receipts().length, R.h.state().revision], [3, 1, 1, before + 1], what);
+    }
+  }
+});
+
+test('GUI: what became of a cancelled action is told by its own receipt, not by the version; a late arrival is still found', async () => {
+  const fernLeaves = E.withdraw('fern', 'liv', '2026-11-05T10:00:00-08:00');
+  // Another captain's change moves the version: neither for this request nor against it.
+  for (const mode of ['down', 'lost']) {
+    const R = await openReview('withdraw');
+    R.net.mode = mode;
+    await assert.rejects(R.write.send(), unanswered);
+    R.cancel();
+    happens(R.h, fernLeaves);
+    R.net.mode = 'up';
+    await R.G.settleCancelled();
+    assert.deepEqual(R.says(), [mode === 'lost' ? 'The withdrawal was recorded.' : 'The withdrawal was not recorded.']);
+    // Core commits a request only at the version its review saw: from now on this one can only be refused.
+    if (mode === 'down') {
+      const {name, args} = JSON.parse(R.net.confirms[0]);
+      assert.equal(R.h.execute('agent', name, args).status, 'stale_version');
+    }
+  }
+  // Held up on the way and delivered after the page had looked, even after the answer was dismissed.
+  const R = await openReview('withdraw');
+  R.net.mode = 'down';
+  await assert.rejects(R.write.send(), unanswered);
+  R.cancel();
+  R.net.mode = 'up';
+  await R.G.settleCancelled();
+  assert.deepEqual(R.says(), ['The withdrawal was not recorded.']);
+  R.G.dismissSettled();
+  assert.deepEqual(R.says(), []);
+  const {name, args} = JSON.parse(R.net.confirms[0]);
+  assert.equal(R.h.execute('agent', name, args).status, 'committed');
+  await R.G.read('editions.list', {scope: 'current'});
+  await R.G.settleCancelled();
+  assert.deepEqual(R.says(), ['The withdrawal was recorded.']);
+  // A refusal is an answer: nothing is left open.
+  const S = await openReview('withdraw');
+  happens(S.h, fernLeaves);
+  await assert.rejects(S.write.send(), {code: 'stale_version'});
+  assert.deepEqual([S.write.unanswered(), S.net.confirms.length], [false, 1]);
+  // Closed while it was on its way: the second try is not made.
+  const T = await openReview('withdraw');
+  let cut;
+  T.net.mode = 'down';
+  T.net.hold = new Promise(resolve => { cut = resolve; });
+  const sending = T.write.send();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(T.net.confirms.length, 1, 'on its way');
+  T.write.stop();
+  cut();
+  await assert.rejects(sending, unanswered);
+  assert.equal(T.net.confirms.length, 1);
+});
+
+test('GUI: one way to write: only the review dialog confirms, and its words after a lost answer name both buttons', () => {
+  const src = path.join(ROOT, 'gui/src');
+  const files = ['app.js', 'bridge.js', 'cancelled.js', 'review.js', 'ui.js', 'format.js', ...fs.readdirSync(path.join(src, 'pages')).map(f => 'pages/' + f)];
+  const using = re => files.filter(f => re.test(fs.readFileSync(path.join(src, f), 'utf8').replace(/^\s*\/\/.*$/gm, '')));
+  assert.deepEqual(using(/\.confirm['"`]/), ['bridge.js'], 'the only place that names a confirm tool');
+  assert.deepEqual(using(/reviewedWrite\(/), ['bridge.js', 'review.js']);
+  assert.deepEqual(using(/reviewDialog\(ctx, \{family/).filter(f => f.startsWith('pages/')).sort(), ['pages/league.js', 'pages/play.js', 'pages/team.js']);
+  const F = guiFormat();
+  for (const action of Object.keys(F.REQUEST)) {
+    const [known, again, stop] = F.noAnswerText(action, 'Go on', {code: 'host_error'});
+    assert.equal(known, `TableRound did not answer, so the ${F.REQUEST[action]} may or may not have been recorded.`);
+    assert.ok(again.includes('"Go on"') && again.includes('without repeating it') && /Cancel or Escape/.test(stop) && stop.includes('does not send it again'));
+  }
+  assert.ok(F.noAnswerText('withdraw', 'x', {code: 'host_error', http: 502})[0].startsWith('TableRound is not available right now (the shop\'s server answered 502), so the withdrawal'));
+});

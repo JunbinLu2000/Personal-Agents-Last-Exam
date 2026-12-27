@@ -214,8 +214,8 @@ async function reviewScore(ctx, ed, m, team, draft, status, latestOwn) {
     title: (latestOwn ? 'Send correction: ' : 'Report ') + m.home.name + ' ' + score(t.score) + ' ' + m.away.name + '?', confirmLabel: latestOwn ? 'Send correction' : 'Send report',
     body: [facts([['Match', roundLabel(m.round_id) + ', ' + m.home.name + ' (home) v ' + m.away.name + ' (away)'], ['Score', score(t.score) + ' in home–away order'],
       ['Report', t.replaces_revision ? 'Correction of your report ' + t.replaces_revision : 'First report'], ['Outcome', outcome]])],
+    clear: () => drafts.delete(ed.edition_id + '/' + m.match_id),
     done: async r => {
-      drafts.delete(ed.edition_id + '/' + m.match_id);
       ctx.flash({tone: 'ok', title: 'Report sent: ' + m.home.name + ' ' + score(r.receipt.score) + ' ' + m.away.name + ' (' + matchLabel(r.receipt.match_status, true) + ').',
         body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
       await ctx.navigate(location.pathname, {replace: true});

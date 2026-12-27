@@ -2,9 +2,10 @@
 // Router and page frame (icon rail, league sidebar, main column), laid out like start.gg's tournament pages.
 // Every page reads the App through the Agent tools on each render; there is no browser-side business store.
 
-import {read, onVersion, currentVersion, currentAsOf, busy, connect} from './bridge.js';
+import {read, onVersion, currentVersion, currentAsOf, sameVersion, busy, connect} from './bridge.js';
 import {h, icon, alertBox, photo, focusKey, findByKey} from './ui.js';
-import {makeNames, scheduleEvents, span, when, errorText, finalResult, leagueStatus, changeNote} from './format.js';
+import {makeNames, scheduleEvents, span, when, errorText, finalResult, leagueStatus, changeNote, cancelledText} from './format.js';
+import {followCancelled, settleCancelled, shownRequests, dismiss, dismissSettled} from './cancelled.js';
 import {VENUE, leaguePhoto} from './brand.js';
 import * as leagues from './pages/leagues.js';
 import * as league from './pages/league.js';
@@ -118,7 +119,10 @@ async function render({quiet = false, live = false} = {}) {
   const token = ++seq;
   app.setAttribute('aria-busy', 'true');
   const route = parse();
-  const ctx = {route, league: leagueLoader(), navigate, refresh: () => render({quiet: true}), flash: setFlash, dirty: markDirty};
+  const ctx = {route, league: leagueLoader(), navigate, refresh: () => render({quiet: true}), flash: setFlash, dirty: markDirty, cancelled};
+  // Going to another page (or drawing this one from scratch) takes the answers about cancelled actions with it; one that
+  // is still not known stays until it is.
+  if (!live && !quiet) dismissSettled();
   let page, failed = false;
   try {
     await connect();
@@ -154,7 +158,7 @@ async function render({quiet = false, live = false} = {}) {
       oldSide.replaceWith(side);
       if (inside) (findByKey(inside, side) || document.getElementById('main')).focus({preventScroll: true});
     }
-    placeBar(document.getElementById('main'));
+    placeBars(document.getElementById('main'));
     if (!shownFlash) document.querySelector('#main > .flash')?.remove();
     drawn = {...next, body: drawn.body, fields: drawn.fields};
     app.setAttribute('aria-busy', 'false');
@@ -168,7 +172,7 @@ async function render({quiet = false, live = false} = {}) {
   app.className = page.bare ? 'frame-bare' : page.sidebar ? 'frame-league' + (page.banner ? ' with-banner' : '') : 'frame-plain';
   app.replaceChildren(...[page.bare ? null : rail(page.sidebar), side, main].filter(Boolean));
   for (const t of typed) restoreField(main, t);
-  placeBar(main);
+  placeBars(main);
   document.title = page.title + ' · TableRound';
   const hash = !quiet && location.hash ? decodePath(location.hash.slice(1)) : null;
   const target = hash ? document.getElementById(hash) : null;
@@ -227,23 +231,53 @@ function noteChange(prev, next) {
   notice = note ? {base, ...note} : null;
 }
 
-// The change bar at the top of the page, or none. "What you entered is kept" only when a filled field is still there.
-function placeBar(main) {
+// The bars at the top of the page, which stay in sight while it scrolls: the change bar and what became of the actions
+// cancelled without an answer. Brought up to date in place: the same words are left alone, so they are announced once.
+function placeBars(main) {
   if (!main) return;
-  const old = main.querySelector(':scope > .changed-bar');
-  if (!notice) { old?.remove(); return; }
+  const bars = [changeBar(main), ...shownRequests().map(requestBar)].filter(Boolean);
+  let box = main.querySelector(':scope > .page-bars');
+  if (!bars.length) { box?.remove(); return; }
+  if (!box) main.prepend(box = h('div.page-bars', {role: 'status'}));
+  if (box.textContent === bars.map(b => b.textContent).join('')) return;
+  const inside = box.contains(document.activeElement) ? focusKey(document.activeElement) : null;
+  box.replaceChildren(...bars);
+  if (inside) (findByKey(inside, box) || main).focus({preventScroll: true});
+}
+// Takes a bar off the page; when its own button had the focus, the main region gets it.
+function dropBar(bar) {
+  const hadFocus = bar.contains(document.activeElement);
+  placeBars(document.getElementById('main'));
+  if (hadFocus) document.getElementById('main')?.focus({preventScroll: true});
+}
+
+// "What you entered is kept" only when a filled field is still there.
+function changeBar(main) {
+  if (!notice) return null;
   const filled = [...main.querySelectorAll('input, select, textarea')].some(el => !el.closest('form[method="get"]') && el.type !== 'hidden' && (el.type === 'checkbox' ? el.checked : el.value !== ''));
-  const bar = h('div.changed-bar', {role: 'status'}, icon(notice.clock ? 'clock' : 'alert', 'icon'),
+  const bar = h('div.changed-bar', icon(notice.clock ? 'clock' : 'alert', 'icon'),
     h('p', h('strong', notice.lead), ' ', notice.lines.join(' '), filled ? ' What you entered is kept.' : ''),
-    h('button.btn.btn-outline.btn-small', {type: 'button', on: {click: () => {
-      notice = null;
-      const hadFocus = bar.contains(document.activeElement);
-      bar.remove();
-      if (hadFocus) document.getElementById('main')?.focus({preventScroll: true});
-    }}}, 'Dismiss'));
-  // The same words stay in place (no second announcement, focus on Dismiss kept).
-  if (old && old.textContent === bar.textContent) return;
-  if (old) old.replaceWith(bar); else main.prepend(bar);
+    h('button.btn.btn-outline.btn-small', {type: 'button', on: {click: () => { notice = null; dropBar(bar); }}}, 'Dismiss'));
+  return bar;
+}
+
+// An action cancelled without an answer (cancelled.js): being checked, not known yet, not recorded, or recorded with its
+// receipt. Only an answer can be dismissed.
+function requestBar(request) {
+  const {tone, lead, text} = cancelledText(request);
+  const receipts = '/league/' + request.edition_id + '/team';
+  const bar = h('div.request-bar.' + tone, icon(tone === 'warn' ? 'alert' : 'clock', 'icon'),
+    h('p', h('strong', lead), ' ', text, request.receipt && location.pathname !== receipts ? [' Your receipts are on ', h('a', {href: receipts}, 'My team'), '.'] : null),
+    request.state === 'absent' || request.state === 'recorded' ? h('button.btn.btn-outline.btn-small', {type: 'button', on: {click: () => { dismiss(request); dropBar(bar); }}}, 'Dismiss') : null);
+  return bar;
+}
+
+// The review of an action TableRound had not answered was closed (review.js): say at once that it is being checked, and
+// look. While TableRound cannot be reached, poll() looks again.
+function cancelled(request) {
+  followCancelled(request);
+  placeBars(document.getElementById('main'));
+  return catchUp();
 }
 
 function failure(error, route) {
@@ -363,11 +397,21 @@ document.addEventListener('compositionend', () => { composing = false; lastTyped
 // visible, and redraws in place when Core's version moved (render live: what was typed is kept). Nothing is redrawn
 // while a dialog is open, a page action is on its way or the captain is typing; on a page with unsent input the change
 // bar says what changed (noteChange).
-async function poll() {
+function poll() {
   if (document.hidden || document.querySelector('dialog[open]') || app.getAttribute('aria-busy') === 'true' || busy() || interacting()) return;
+  catchUp();
+}
+// Everything here reads; no write is ever sent from a poll. First what became of the actions cancelled without an answer,
+// then whether anything else changed.
+async function catchUp() {
+  const recorded = await settleCancelled();
+  placeBars(document.getElementById('main'));
+  // An action that was recorded after all is over for the page it was sent from, as after an ordinary confirmation: that
+  // page is drawn from the new state, without what was entered for it. Any other page is redrawn in place, below.
+  if (recorded.some(r => r.path === location.pathname)) { dirty = false; notice = null; await render({quiet: true}); return; }
   try { await read('editions.list', {scope: 'current'}); } catch { return; }
   const v = currentVersion();
-  if (!v || !drawn || !drawn.version || (v.epoch === drawn.version.epoch && v.revision === drawn.version.revision)) return;
+  if (!v || !drawn || !drawn.version || sameVersion(v, drawn.version)) return;
   render({quiet: true, live: true});
 }
 setInterval(poll, 4000);

@@ -23,9 +23,9 @@ async function act(ctx, {family, args, status, names: pageNames, title, confirmL
   }
   status.replaceChildren();
   reviewDialog(ctx, {family, args, preview: p, names, title, confirmLabel, tone, body: describe(p.preview.terms, names), special,
+    clear: () => candidates.delete(args.edition_id),
     done: async (r, nm) => {
       ctx.flash({tone: 'ok', title: done(r.receipt, nm), body: [h('p', 'Receipt ' + r.receipt.receipt_id.toUpperCase() + ' · ' + when(r.receipt.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});
-      candidates.delete(args.edition_id);
       await ctx.navigate(location.pathname, {replace: true});
     }});
 }

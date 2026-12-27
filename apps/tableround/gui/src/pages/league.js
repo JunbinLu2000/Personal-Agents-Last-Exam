@@ -343,8 +343,8 @@ async function review(ctx, ed, team, names, draft, action, status) {
         action === 'join' ? ['Waitlist place', 'Number ' + t.position] : ['Seat', 'Seat ' + t.seat + ' of ' + ed.capacity + ' (confirmed on registration)'],
         ['Schedule', (t.rounds || ed.rounds).map(r => roundLabel(r.round_id) + ': ' + when(r.start)).join('; ')]]),
       h('p.muted', 'By confirming you attest that both players can attend every round of this schedule.')],
+    clear: () => drafts.delete(ed.edition_id),
     done: async r => {
-      drafts.delete(ed.edition_id);
       const rc = r.receipt;
       ctx.flash({tone: 'ok', title: action === 'join' ? `${team.name} is number ${rc.position} on the waitlist.` : `${team.name} holds seat ${rc.seat}.`,
         body: [h('p', 'Receipt ' + rc.receipt_id.toUpperCase() + ' · ' + when(rc.recorded_at) + (r.duplicate ? ' · already recorded, not repeated' : ''))]});

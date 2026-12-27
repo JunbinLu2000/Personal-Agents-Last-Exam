@@ -20,6 +20,7 @@
     "web": "node examples/web.cjs",
     "gui:browser": "node tests/browser.cjs",
     "gui:responsive": "node tests/responsive.cjs",
+    "gui:lost-answer": "node tests/lost-answer.cjs",
     "gui:reference": "node tests/reference.cjs",
     "gui:layout": "node tests/layout.cjs"
   }

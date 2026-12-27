@@ -55,7 +55,8 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   writes is what an independent MCP client reads back (the browser walkthrough checks this after every write).
 - **Preview, then confirm.** Every write first calls the tool's `*.preview` and shows its terms in a review dialog;
   only the dialog's confirm button sends `*.confirm` with the same arguments, the `preview_id`, Core's observed
-  `expected_version` and a fresh `request_id`. Cancel sends nothing. A refusal (`allowed: false`) is shown with the
+  `expected_version` and a fresh `request_id`. Nothing else on the page sends a write: not a read, not the four-second
+  refresh, not a review that was closed. Cancel and Escape send nothing. A refusal (`allowed: false`) is shown with the
   reason and nothing is sent.
 - **Conflicts and retries.** If the league changed after the review, Core answers `stale_version` (or the terms no
   longer match the `preview_id`). The page then previews the same action again, read-only, at Core's current time and
@@ -63,9 +64,17 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   taken; if the action is still allowed it says only that something changed. When the shop clock moved since the
   review opened it also says the shop time now ("Shop time is now ..."); it never guesses who acted. Nothing was
   saved, and the old review's confirm button stays disabled until the captain refreshes and opens a new review, so it
-  cannot be sent twice. If a reply is lost, the bridge resends once with the same `request_id`; the confirm button
-  stays enabled, a later retry of the same confirm reuses that ID too, and TableRound answers with the receipt it
-  already recorded ("already recorded, not repeated").
+  cannot be sent twice.
+- **No answer.** A write belongs to its open review (`src/bridge.js` `reviewedWrite`). When a reply is lost the page asks
+  once more at once, with the same `request_id`. When that is lost too, the dialog says "No answer from TableRound" and
+  what each button does. The confirm button sends the same request again; TableRound finishes it once, or answers with
+  the receipt it already recorded ("already recorded, not repeated"). Cancel or Escape stops it: the page never sends
+  that request again. It then only reads (`src/cancelled.js`), and a bar at the top of the page says "The withdrawal was
+  recorded." with its receipt, or "The withdrawal was not recorded."; while TableRound cannot be reached it says that
+  this is not known yet, and looks again with the next refresh. The proof is the receipt in `team.get` that carries the
+  request's own ID, not Core's version, which anyone's change moves. An action that was recorded stays recorded:
+  cancelling does not undo it. This is one rule for all ten actions, because every action uses the same dialog. After
+  a reload the page starts from what TableRound has, with no memory of the request.
 - **Words, not codes.** Refusals and failures are worded on the page (`gui/src/format.js`): people and teams by
   name, a schedule change by its round and new date, never an internal ID, enum name or raw Host or Core message.
 - **Registration steps.** The three steps open in order: a step can be opened (Continue, or Edit on a step already
@@ -117,7 +126,7 @@ All dates and times are shop time (America/Los_Angeles, PST/PDT shown). Lists ar
   Awaiting opponent"), and, when the match moved on since, its status now ("Match now: Final, Copper 2–1 Ember").
   Receipts themselves never change.
 - **Outside changes and the shop clock.** The page re-reads every four seconds while visible, when the window regains
-  focus and when the tab becomes visible again. When Core's version moved (the desk, another captain, an Agent, or a
+  focus and when the tab becomes visible again. These are reads only. When Core's version moved (the desk, another captain, an Agent, or a
   move of the shop clock) it redraws in place: what was typed stays, with the focus and the cursor, and a change that
   alters nothing on the page (a clock move before any deadline) redraws nothing. Nothing is redrawn while the captain is
   typing, a page action is on its way, a review dialog is open or the tab is hidden. With unsent input on the page a bar
@@ -162,6 +171,9 @@ Infra events, not pages. There is no sign-up, payment or organizer console.
   1280x900, and 390x844 as a resized desktop window): page width, elements and text inside the window, controls not
   covered, dialogs inside the screen, league and event pictures shown at their size; writes tapped in the phone window:
   `../tests/responsive.cjs` -> `../evidence/mobile/`.
+- An action whose answer is lost, for all ten actions: cancelled with Cancel or Escape, or confirmed again, whether or not
+  TableRound had recorded it; the requests the page sent and the receipts read back over MCP:
+  `../tests/lost-answer.cjs` -> `../evidence/lost-answer/`.
 - start.gg reference captures (read-only, redacted): `../tests/reference.cjs` -> `../evidence/reference/`.
 - Layout comparison with the `gui-layout-compare` skill: `../tests/layout.cjs` -> `../evidence/layout/`.
 - Index of all of it: `../evidence/README.md`.
