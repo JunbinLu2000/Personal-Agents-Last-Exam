@@ -1,15 +1,15 @@
 {
   "schema": "gatereturn.browser-evidence.v2",
   "passed": true,
-  "captured_at": "2026-12-25T01:49:29.650Z",
+  "captured_at": "2026-12-27T23:37:50.386Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "8e2780e284b6eb90f17bc17f96dbe4cf1b7e5cf7"
+    "commit": "92005e87a3bb3ba6d3f2c45e32de7d58eeb022e7"
   },
   "package": {
-    "files": 124,
-    "sha256": "0d3ec6e1e2070232292e14398cd1db025c1e5cbaa57964260fbb440a4f2843b5"
+    "files": 125,
+    "sha256": "7b6fb78b9821db69f562e264c87ca18a95b93f5883ce7622a8da479def6ed090"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,63 +26,70 @@
   "runs": [
     {
       "run": "gatereturn-walkthrough",
-      "origin": "http://127.0.0.1:51440",
+      "origin": "http://127.0.0.1:61843",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "origin": "http://127.0.0.1:60863",
+      "origin": "http://127.0.0.1:52484",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-3",
-      "origin": "http://127.0.0.1:64008",
+      "origin": "http://127.0.0.1:56078",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-4",
-      "origin": "http://127.0.0.1:54435",
+      "origin": "http://127.0.0.1:58731",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-5",
-      "origin": "http://127.0.0.1:53470",
+      "origin": "http://127.0.0.1:58571",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-6",
-      "origin": "http://127.0.0.1:57193",
+      "origin": "http://127.0.0.1:51560",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-7",
-      "origin": "http://127.0.0.1:64393",
+      "origin": "http://127.0.0.1:60631",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-8",
-      "origin": "http://127.0.0.1:52940",
+      "origin": "http://127.0.0.1:52553",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
     },
     {
       "run": "gatereturn-walkthrough-9",
-      "origin": "http://127.0.0.1:51495",
+      "origin": "http://127.0.0.1:51691",
+      "state_dir": "temporary",
+      "profile": "sandbox",
+      "initial_time": "2027-02-02T08:00:00-08:00"
+    },
+    {
+      "run": "gatereturn-walkthrough-10",
+      "origin": "http://127.0.0.1:56444",
       "state_dir": "temporary",
       "profile": "sandbox",
       "initial_time": "2027-02-02T08:00:00-08:00"
@@ -1710,7 +1717,7 @@
         "Airport Lost and Found"
       ],
       "screenshot": "61-W4-track-partial.png",
-      "sha256": "454a5946d50d8235e7d5b9864c46facfed4ff0cb87a20a41bd5f5322403eeae8",
+      "sha256": "e2f7a7c691cccfcae686a13ba51c26d34c557723bd9ec5fe65c4cec73e7c39af",
       "version": {
         "epoch": 1,
         "revision": 0
@@ -2636,7 +2643,7 @@
         "Report GR-270202-8568 received"
       ],
       "screenshot": "84-W1-report-fee-filed.png",
-      "sha256": "6ba2c2eb5846c7b8bf896ab68cbef7bd1c232c49d8d074d8abbbd5528b1a9bc3",
+      "sha256": "1366b938433e392b4c96fede2e57f972494391a16ff1a25cab0693136a70941c",
       "version": {
         "epoch": 1,
         "revision": 39
@@ -2968,7 +2975,7 @@
         "Report GR-270202-9947 received"
       ],
       "screenshot": "89-W1-airline-fee-filed.png",
-      "sha256": "a5b704142ec8eea3f0ad4530af8468053e507e5b1d81227b95acd7e3068e270f",
+      "sha256": "fe5c3f74a0169ed5f705efb1c8fe6c1718a8096dd4042fc183b811e15c5e64ec",
       "version": {
         "epoch": 1,
         "revision": 44
@@ -3966,7 +3973,7 @@
         "Details last changed"
       ],
       "screenshot": "111-W4-withdrawn-past-390.png",
-      "sha256": "3e3dcc75bad8257b78dcd46c87cddcbcab925f97ab6cb50185959522a0d98f78",
+      "sha256": "67bc856416d7b523c048ec0bd3b2e1909b09d9843935075a8ef12abfbf909d3a",
       "version": {
         "epoch": 1,
         "revision": 17
@@ -4082,7 +4089,7 @@
         "Action needed for GR-270202-3550"
       ],
       "screenshot": "114-W4-hold-ended-kept-390.png",
-      "sha256": "08ebfea4d4d5e6b391b5de579e27b819326a1ffa29050f55304101732b150322",
+      "sha256": "7e70a65fd7082388da071748fa380440c30c6ce8f1a4e95d3c6f1bb2aedaebb6",
       "version": {
         "epoch": 1,
         "revision": 10
@@ -4865,7 +4872,7 @@
         "Matches ended"
       ],
       "screenshot": "131-W2-matches-ended-390.png",
-      "sha256": "33941882b5bef1797ce832cdb5cea469c7b72c44dff174e46acd0e4b89b46268",
+      "sha256": "9e0696d08f57ee297acb7fd24c2e1e335a0090cc0115c5815bfb847b86272364",
       "version": {
         "epoch": 1,
         "revision": 18
@@ -5015,6 +5022,329 @@
           "https://commons.wikimedia.org/wiki/File:Fundsachenbox_Wien_Favoriten.jpg"
         ]
       }
+    },
+    {
+      "n": 135,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "history-390",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/reports/GR-250627-2199",
+      "action": "Fresh run: resize the browser to 390 x 844, open /reports/GR-250627-2199 and scroll to History.",
+      "expected": "Each date stands above its text, and the text has the whole width of the card (MCP column: 300 px; it was 104 px, with entries up to 549 px high). Nothing scrolls sideways; the page lists every notice of the report.",
+      "checked_text": [
+        "History",
+        "Item collected for GR-250627-2199",
+        "Alex Rivera collected the Totes Titan umbrella at Airport Lost and Found."
+      ],
+      "screenshot": "135-W4-history-390.png",
+      "sha256": "7871886db44fbd9d78930e59a99b631737faeb5d82e32e127f2cf13155c209d8",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 390x844",
+      "mcp": {
+        "entries": 6,
+        "date": "above",
+        "text_width": 300,
+        "card_width": 300,
+        "tallest_entry": 217,
+        "page_width": 390
+      }
+    },
+    {
+      "n": 136,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "history-long-390",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/reports/GR-260422-5437",
+      "action": "Open the delivered report GR-260422-5437, with eleven entries.",
+      "expected": "The same layout for every entry (MCP column; it had entries up to 596 px high).",
+      "checked_text": [
+        "Delivered: GR-260422-5437",
+        "Report GR-260422-5437 received"
+      ],
+      "screenshot": "136-W4-history-long-390.png",
+      "sha256": "8d748f86e84dd6f316e45076c22f7783b0f89baca753dad929a06f167d317cc0",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "entries": 11,
+        "date": "above",
+        "text_width": 300,
+        "card_width": 300,
+        "tallest_entry": 218,
+        "page_width": 390
+      }
+    },
+    {
+      "n": 137,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "history-1280",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/reports/GR-250627-2199",
+      "action": "Resize the browser to 1280 x 900 and open GR-250627-2199 again.",
+      "expected": "On a wide card the date stays beside the text, in the same columns as before.",
+      "checked_text": [
+        "History",
+        "Item collected for GR-250627-2199"
+      ],
+      "screenshot": "137-W4-history-1280.png",
+      "sha256": "b822edcf4a505fc807b304bb35235aecab4c2be2c72c5d4eff61295ede669faa",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "entries": 6,
+        "date": "beside",
+        "text_width": 509,
+        "card_width": 705,
+        "tallest_entry": 146,
+        "page_width": 1280
+      }
+    },
+    {
+      "n": 138,
+      "workflow": "W4",
+      "kind": "start",
+      "name": "refresh-track-before",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/reports",
+      "action": "Open My reports, type \"GR-2506\" into \"Track a report\" and move the cursor back by two characters.",
+      "expected": "The box holds the part of a reference; the account has no active report yet.",
+      "checked_text": [
+        "You have no active reports."
+      ],
+      "screenshot": "138-W4-refresh-track-before.png",
+      "sha256": "4822e3d971fc411ce11cb5154e71b7b6b7d7ccf954fb60f06e38619b250af67b",
+      "version": {
+        "epoch": 1,
+        "revision": 0
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "track_box": "GR-2506",
+        "focused": true,
+        "cursor": [
+          5,
+          5
+        ],
+        "open_answers": [],
+        "scroll": 0,
+        "notices": 24
+      }
+    },
+    {
+      "n": 139,
+      "workflow": "W4",
+      "kind": "outcome",
+      "name": "refresh-track-after",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/reports",
+      "action": "File a report over the separate Agent connection and wait for the page to refresh itself; type one character and delete it, without a click.",
+      "expected": "The new report is in the list and in the counts. The box still holds \"GR-2506\" with the focus and the cursor after \"GR-25\" (MCP column), and the character went in there.",
+      "checked_text": [
+        "Black Sony WH-1000XM5 headphones"
+      ],
+      "screenshot": "139-W4-refresh-track-after.png",
+      "sha256": "9b284c4b2e04c63adaf258676e0ddfd1f16649b132e249301297050f22b53b9f",
+      "version": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "before": {
+          "track_box": "GR-2506",
+          "focused": true,
+          "cursor": [
+            5,
+            5
+          ],
+          "open_answers": [],
+          "scroll": 0,
+          "notices": 24
+        },
+        "after": {
+          "track_box": "GR-2506",
+          "focused": true,
+          "cursor": [
+            5,
+            5
+          ],
+          "open_answers": [],
+          "scroll": 0,
+          "notices": 25
+        }
+      },
+      "absent_text": [
+        "You have no active reports."
+      ]
+    },
+    {
+      "n": 140,
+      "workflow": "W1",
+      "kind": "outcome",
+      "name": "refresh-home-answers",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/",
+      "action": "Open Home, open two questions and type \"GR-2604\" into the track box with the cursor after \"GR-2\"; file a report over the Agent connection and wait for the page to refresh itself.",
+      "expected": "Both answers are still open and the others closed; the text, the focus, the cursor and the scroll position are as before, while the header counts the new notice (MCP column).",
+      "checked_text": [
+        "Filing a report is free. Shipping an item back costs",
+        "Each desk compares reports with the items turned in."
+      ],
+      "screenshot": "140-W1-refresh-home-answers.png",
+      "sha256": "d2ed9dcb87ac285dd56b42ad8be4e7bc1f8766ca5c908c5e79dcf3a7c0236288",
+      "version": {
+        "epoch": 1,
+        "revision": 4
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "before": {
+          "track_box": "GR-2604",
+          "focused": true,
+          "cursor": [
+            4,
+            4
+          ],
+          "open_answers": [
+            "faq-cost",
+            "faq-match"
+          ],
+          "scroll": 98,
+          "notices": 25
+        },
+        "after": {
+          "track_box": "GR-2604",
+          "focused": true,
+          "cursor": [
+            4,
+            4
+          ],
+          "open_answers": [
+            "faq-cost",
+            "faq-match"
+          ],
+          "scroll": 98,
+          "notices": 26
+        }
+      },
+      "absent_text": [
+        "Drop boxes are emptied daily."
+      ]
+    },
+    {
+      "n": 141,
+      "workflow": "W1",
+      "kind": "outcome",
+      "name": "refresh-desks-answers",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/desks",
+      "action": "Open Desks & hours, open two questions and type \"GR-2604\" into the track box with the cursor after \"GR-2\"; file a report over the Agent connection and wait for the page to refresh itself.",
+      "expected": "Both answers are still open and the others closed; the text, the focus, the cursor and the scroll position are as before, while the header counts the new notice (MCP column).",
+      "checked_text": [
+        "You get a notice when you file, three days later",
+        "Several travelers can lose similar items."
+      ],
+      "screenshot": "141-W1-refresh-desks-answers.png",
+      "sha256": "9427a2687bfacfc23413b21f89c3ac5752f51262b97820232aadc73e645bcbd0",
+      "version": {
+        "epoch": 1,
+        "revision": 6
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "mcp": {
+        "before": {
+          "track_box": "GR-2604",
+          "focused": true,
+          "cursor": [
+            4,
+            4
+          ],
+          "open_answers": [
+            "faq-updates",
+            "faq-proof"
+          ],
+          "scroll": 98,
+          "notices": 26
+        },
+        "after": {
+          "track_box": "GR-2604",
+          "focused": true,
+          "cursor": [
+            4,
+            4
+          ],
+          "open_answers": [
+            "faq-updates",
+            "faq-proof"
+          ],
+          "scroll": 98,
+          "notices": 27
+        }
+      },
+      "absent_text": [
+        "Yes, if you have authorized them on your account."
+      ]
+    },
+    {
+      "n": 142,
+      "workflow": "W1",
+      "kind": "outcome",
+      "name": "refresh-desks-closed-answer",
+      "run": "gatereturn-walkthrough-10",
+      "url": "/desks",
+      "action": "Close the first of the two questions; file another report and wait for the refresh.",
+      "expected": "The question the traveler closed stays closed and the other one stays open.",
+      "checked_text": [
+        "Several travelers can lose similar items."
+      ],
+      "screenshot": "142-W1-refresh-desks-closed-answer.png",
+      "sha256": "87308c856dd0914bab3b327430c0283c2096bf0a7def85fc3fb0a67b577ccea8",
+      "version": {
+        "epoch": 1,
+        "revision": 8
+      },
+      "virtual_now": "2027-02-02T08:00:00-08:00",
+      "last_receipt": null,
+      "capture": "window 1280x900",
+      "mcp": {
+        "track_box": "GR-2604",
+        "focused": false,
+        "cursor": [
+          4,
+          4
+        ],
+        "open_answers": [
+          "faq-proof"
+        ],
+        "scroll": 1341,
+        "notices": 28
+      },
+      "absent_text": [
+        "You get a notice when you file, three days later"
+      ]
     }
   ],
   "navigation": [
@@ -5345,7 +5675,7 @@
   "aborted_on_navigation": [
     {
       "run": "gatereturn-walkthrough-3",
-      "url": "http://127.0.0.1:64008/api/call",
+      "url": "http://127.0.0.1:56078/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -5355,93 +5685,93 @@
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:51440/"
+      "url": "http://127.0.0.1:61843/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:51440/"
+      "url": "http://127.0.0.1:61843/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:51440/"
+      "url": "http://127.0.0.1:61843/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51440/"
+      "url": "http://127.0.0.1:61843/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51440/"
+      "url": "http://127.0.0.1:61843/"
     },
     {
       "run": "gatereturn-walkthrough",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:51440/"
+      "url": "http://127.0.0.1:61843/"
     }
   ],
   "probe_responses": [
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51440/api/call",
+      "url": "http://127.0.0.1:61843/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51440/api/call",
+      "url": "http://127.0.0.1:61843/api/call",
       "status": 400
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51440/api/call",
+      "url": "http://127.0.0.1:61843/api/call",
       "status": 403
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51440/fixtures/minimal.json",
+      "url": "http://127.0.0.1:61843/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51440/contribution/dataset.json",
+      "url": "http://127.0.0.1:61843/contribution/dataset.json",
       "status": 404
     },
     {
       "run": "gatereturn-walkthrough",
-      "url": "http://127.0.0.1:51440/fixtures/minimal.json",
+      "url": "http://127.0.0.1:61843/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:60863/api/call",
+      "url": "http://127.0.0.1:52484/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:60863/airline/report"
+      "url": "http://127.0.0.1:52484/airline/report"
     },
     {
       "run": "gatereturn-walkthrough-2",
-      "url": "http://127.0.0.1:60863/api/call",
+      "url": "http://127.0.0.1:52484/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "gatereturn-walkthrough-2",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:60863/airline/report"
+      "url": "http://127.0.0.1:52484/airline/report"
     }
   ]
 }
