@@ -484,7 +484,8 @@ function lostAnswerReadme(r) {
   const L = ['# TableRound: an action whose answer is lost', '',
     `Generated from [lost-answer.json](lost-answer.json) by \`node apps/tableround/tests/evidence.cjs --index-only\`; produced by \`node apps/tableround/tests/lost-answer.cjs\`. Result: **${r.passed ? 'passed' : 'FAILED'}**, ${r.summary.passed} of ${r.summary.cases} cases, ${r.summary.checks} checks, captured ${r.captured_at}.`, '',
     `App ${r.app_version}, ${commit}; package sha256 \`${r.package.sha256}\` (${r.package.files} files, all but \`evidence/\`). Host ${r.host}, runtime ${r.runtime_version}. ${r.browser}, Node ${r.node} on ${r.os}.`, '',
-    'Each case has its own run on the local Host. The connection is cut in the browser. "Sent" counts the confirm requests the page really sent, "sent after closing" those after the review was closed; receipts and state are read over a separate Agent MCP connection.', ''];
+    'Each case has its own run on the local Host. The connection is cut in the browser. "Sent" counts the confirm requests the page really sent, "sent after closing" those after the review was closed; receipts and state are read over a separate Agent MCP connection.' +
+      (r.summary.lock_retries ? ` ${r.summary.lock_retries} of the test's own MCP calls had to ask again because the runtime was just releasing its lock (a Windows race; the call is refused before it reads or writes anything).` : ''), ''];
   for (const [group, title, text] of LOST_ANSWER_GROUPS) {
     const rows = r.cases.filter(c => c.group === group);
     if (!rows.length) continue;

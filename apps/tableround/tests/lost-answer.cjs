@@ -110,12 +110,31 @@ const ACTIONS = {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// The runtime's lock is a directory (runtime/core/mcp.cjs). On Windows, creating it while another process is just removing
+// it fails with EPERM instead of EEXIST, and the call is refused before it has read or written anything. The test's own
+// MCP calls then ask again, as the runtime does for a lock that is held, and the report counts it (lock_retries). Any
+// other error still fails the case, and the requests of the page are never touched.
+function askAgainWhenLocked(client, row) {
+  const call = client.call.bind(client);
+  client.call = async (name, args) => {
+    for (let tries = 1; ; tries++) {
+      const from = client.errors.length;
+      try { return await call(name, args); } catch (error) {
+        await sleep(50);
+        if (tries === 5 || !/EPERM[^\n]*, mkdir [^\n]*\.lock/.test(client.errors.slice(from))) throw error;
+        row.lock_retries = (row.lock_retries || 0) + 1;
+      }
+    }
+  };
+  return client;
+}
+
 async function openRun(browser, stateDir, id, seedId, row) {
   const seed = scenarioSeed(seedId);
   const run = ('lost-' + id).slice(0, 80);
   const host = await start({app: 'tableround', registry, run, stateDir, profile: 'sandbox'});
-  const infra = new Client('tableround', 'infra', run, stateDir, 'tableround-lost-infra', {registry});
-  const agent = new Client('tableround', 'agent', run, stateDir, 'tableround-lost-agent', {registry});
+  const infra = askAgainWhenLocked(new Client('tableround', 'infra', run, stateDir, 'tableround-lost-infra', {registry}), row);
+  const agent = askAgainWhenLocked(new Client('tableround', 'agent', run, stateDir, 'tableround-lost-agent', {registry}), row);
   await infra.initialize();
   await agent.initialize();
   const version = async () => (await infra.call('env.snapshot', {})).version;
@@ -636,14 +655,14 @@ async function main() {
     }));
     const failed = report.cases.filter(c => c.problems.length);
     report.summary = {cases: report.cases.length, passed: report.cases.length - failed.length, failed: failed.length, checks: report.cases.reduce((n, c) => n + c.checks, 0),
-      confirms_after_close: report.cases.reduce((n, c) => n + (c.sent_after_close || 0), 0)};
+      confirms_after_close: report.cases.reduce((n, c) => n + (c.sent_after_close || 0), 0), lock_retries: report.cases.reduce((n, c) => n + (c.lock_retries || 0), 0)};
     report.passed = failed.length === 0 && report.cases.length > 0;
   } finally {
     await browser.close();
     fs.writeFileSync(path.join(out, 'lost-answer.json'), JSON.stringify(report, null, 2) + '\n');
     fs.rmSync(stateDir, {recursive: true, force: true, maxRetries: 5});
   }
-  console.log(`TableRound lost answers: ${report.summary.passed} of ${report.summary.cases} cases passed, ${report.summary.checks} checks, ${report.summary.confirms_after_close} confirms sent after a review was closed; passed ${report.passed}`);
+  console.log(`TableRound lost answers: ${report.summary.passed} of ${report.summary.cases} cases passed, ${report.summary.checks} checks, ${report.summary.confirms_after_close} confirms sent after a review was closed; ${report.summary.lock_retries} MCP calls of the test asked again for the lock; passed ${report.passed}`);
   if (!report.passed) process.exitCode = 1;
 }
 

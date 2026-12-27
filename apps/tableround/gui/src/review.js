@@ -1,5 +1,5 @@
 // The review dialog every write goes through: it shows the terms the App previewed, and its confirm button sends them
-// with the preview ID, the Core version the preview saw and a request ID (bridge.confirm).
+// with the preview ID, the Core version the preview saw and a request ID (bridge.js reviewedWrite).
 //
 // When a confirm is refused because the league changed (Core's version moved or the terms no longer match), the page
 // previews the same action again, read-only, at Core's current time and state, and says why: for example that the
