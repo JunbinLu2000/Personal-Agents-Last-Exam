@@ -1,10 +1,10 @@
 {
   "schema": "tableround.runtime-suite.v1",
-  "git_head": "f87065cd979338d54b9f1a07dfa13a28d18abdb3",
-  "package_sha256": "6a74c040d0169245c5b64c79743aad5c7949f8e00be4c5298817ecd155fb9503",
+  "git_head": "1aae1dd09323927e6d8e71bcac5982dfe0557148",
+  "package_sha256": "75b1a47572df9d90e128c4aa683c8d5b78e5bc94cdf38f637ebe194de4390f71",
   "node": "v20.17.0",
   "platform": "win32",
-  "ran_at": "2026-12-26T10:13:00.636Z",
+  "ran_at": "2026-12-27T22:20:42.499Z",
   "with_app": {
     "label": "HEAD + apps/tableround",
     "contracts_check": {
@@ -12,7 +12,7 @@
       "output": "CloudEvents + receiver-owned payload copies match."
     },
     "exit_code": 1,
-    "duration_ms": 158356,
+    "duration_ms": 155436,
     "passed": 20,
     "total": 22,
     "stages": [
@@ -104,7 +104,7 @@
       {
         "name": "business-web-host",
         "status": "failed",
-        "detail": "not ok 5 - declared static root, public files and SPA fallback stay inside those trees /   error: \"EPERM: operation not permitted, symlink '<tmp>\\\\pale-web-static-1OCjfv\\\\notes\\\\secret.html' -> '<tmp>\\\\pale-web-static-1OCjfv\\\\notes\\\\dist\\\\leak.html'\" /   code: 'EPERM'"
+        "detail": "not ok 5 - declared static root, public files and SPA fallback stay inside those trees /   error: \"EPERM: operation not permitted, symlink '<tmp>\\\\pale-web-static-4y6qse\\\\notes\\\\secret.html' -> '<tmp>\\\\pale-web-static-4y6qse\\\\notes\\\\dist\\\\leak.html'\" /   code: 'EPERM'"
       }
     ]
   },
@@ -115,7 +115,7 @@
       "output": "CloudEvents + receiver-owned payload copies match."
     },
     "exit_code": 1,
-    "duration_ms": 151630,
+    "duration_ms": 152930,
     "passed": 20,
     "total": 22,
     "stages": [
@@ -207,7 +207,7 @@
       {
         "name": "business-web-host",
         "status": "failed",
-        "detail": "not ok 5 - declared static root, public files and SPA fallback stay inside those trees /   error: \"EPERM: operation not permitted, symlink '<tmp>\\\\pale-web-static-EW8e2Q\\\\notes\\\\secret.html' -> '<tmp>\\\\pale-web-static-EW8e2Q\\\\notes\\\\dist\\\\leak.html'\" /   code: 'EPERM'"
+        "detail": "not ok 5 - declared static root, public files and SPA fallback stay inside those trees /   error: \"EPERM: operation not permitted, symlink '<tmp>\\\\pale-web-static-FEGFrG\\\\notes\\\\secret.html' -> '<tmp>\\\\pale-web-static-FEGFrG\\\\notes\\\\dist\\\\leak.html'\" /   code: 'EPERM'"
       }
     ]
   },

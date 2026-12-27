@@ -1,15 +1,15 @@
 {
   "schema": "tableround.browser-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-26T09:49:39.461Z",
+  "captured_at": "2026-12-27T21:56:53.611Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "f87065cd979338d54b9f1a07dfa13a28d18abdb3"
+    "commit": "1aae1dd09323927e6d8e71bcac5982dfe0557148"
   },
   "package": {
-    "files": 110,
-    "sha256": "6a74c040d0169245c5b64c79743aad5c7949f8e00be4c5298817ecd155fb9503"
+    "files": 112,
+    "sha256": "75b1a47572df9d90e128c4aa683c8d5b78e5bc94cdf38f637ebe194de4390f71"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -26,7 +26,7 @@
   "runs": [
     {
       "run": "tableround-w1-last-seat",
-      "origin": "http://127.0.0.1:56722",
+      "origin": "http://127.0.0.1:59598",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -36,7 +36,7 @@
     },
     {
       "run": "tableround-w1-offer",
-      "origin": "http://127.0.0.1:60055",
+      "origin": "http://127.0.0.1:58485",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -46,7 +46,7 @@
     },
     {
       "run": "tableround-w1-offer-before-deadline",
-      "origin": "http://127.0.0.1:50442",
+      "origin": "http://127.0.0.1:61856",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -56,7 +56,7 @@
     },
     {
       "run": "tableround-w1-offer-expiry",
-      "origin": "http://127.0.0.1:50568",
+      "origin": "http://127.0.0.1:53856",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -66,7 +66,7 @@
     },
     {
       "run": "tableround-w1-field-full",
-      "origin": "http://127.0.0.1:58289",
+      "origin": "http://127.0.0.1:60179",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -76,7 +76,7 @@
     },
     {
       "run": "tableround-w1-clock-closes-entry",
-      "origin": "http://127.0.0.1:61176",
+      "origin": "http://127.0.0.1:63458",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -86,7 +86,7 @@
     },
     {
       "run": "tableround-w1-change-under-input",
-      "origin": "http://127.0.0.1:56300",
+      "origin": "http://127.0.0.1:55995",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -96,7 +96,7 @@
     },
     {
       "run": "tableround-w2-w4-mei",
-      "origin": "http://127.0.0.1:61480",
+      "origin": "http://127.0.0.1:52791",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -106,7 +106,7 @@
     },
     {
       "run": "tableround-w2-sunday-only",
-      "origin": "http://127.0.0.1:64582",
+      "origin": "http://127.0.0.1:49602",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -116,7 +116,7 @@
     },
     {
       "run": "tableround-w2-clock-invite",
-      "origin": "http://127.0.0.1:52438",
+      "origin": "http://127.0.0.1:55533",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -126,7 +126,7 @@
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "origin": "http://127.0.0.1:49930",
+      "origin": "http://127.0.0.1:58461",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -136,7 +136,7 @@
     },
     {
       "run": "tableround-w3-checkin-closed",
-      "origin": "http://127.0.0.1:62980",
+      "origin": "http://127.0.0.1:61788",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -146,7 +146,7 @@
     },
     {
       "run": "tableround-history",
-      "origin": "http://127.0.0.1:59877",
+      "origin": "http://127.0.0.1:54537",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/history/partitions/{2025h1,2025h2,2026h1,2026h2}.json (editions and public events concatenated)",
       "seed_sha256": "8393269a1be44a8f91e78be926cdf93823f2cbbc9a1ef6390e598d122cbdbe9b,c01ee233be77eb9a7a5e19b0b91b9ba1af579ab3789048937fab5372a6931079,95cb3a5d2050e84096043fa99d4240a930d2b903c7de84de0b2ddbd9e52a253d,6dd5323abf949f63a29fc252cc7ded42db47f8af10f857d3be2debabc3743b7a",
@@ -156,7 +156,7 @@
     },
     {
       "run": "tableround-w4-opponent-first-agree",
-      "origin": "http://127.0.0.1:58969",
+      "origin": "http://127.0.0.1:57393",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -166,7 +166,7 @@
     },
     {
       "run": "tableround-w4-opponent-first-dispute",
-      "origin": "http://127.0.0.1:59549",
+      "origin": "http://127.0.0.1:54275",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -176,7 +176,7 @@
     },
     {
       "run": "tableround-w4-one-status",
-      "origin": "http://127.0.0.1:63656",
+      "origin": "http://127.0.0.1:52955",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -186,7 +186,7 @@
     },
     {
       "run": "tableround-w4-opponent-first-away",
-      "origin": "http://127.0.0.1:59403",
+      "origin": "http://127.0.0.1:63838",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -196,7 +196,7 @@
     },
     {
       "run": "tableround-w2-withdraw-pending",
-      "origin": "http://127.0.0.1:54929",
+      "origin": "http://127.0.0.1:53487",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -206,7 +206,7 @@
     },
     {
       "run": "tableround-w2-withdraw-late",
-      "origin": "http://127.0.0.1:51657",
+      "origin": "http://127.0.0.1:52927",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -216,7 +216,7 @@
     },
     {
       "run": "tableround-w1-withdraw-entry-closed",
-      "origin": "http://127.0.0.1:61483",
+      "origin": "http://127.0.0.1:51838",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -226,7 +226,7 @@
     },
     {
       "run": "tableround-w1-history-order",
-      "origin": "http://127.0.0.1:54874",
+      "origin": "http://127.0.0.1:58532",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/last-seat.json",
       "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
@@ -236,7 +236,7 @@
     },
     {
       "run": "tableround-w1-cancelled",
-      "origin": "http://127.0.0.1:57214",
+      "origin": "http://127.0.0.1:51301",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -246,7 +246,7 @@
     },
     {
       "run": "tableround-w1-cancelled-waitlist",
-      "origin": "http://127.0.0.1:51012",
+      "origin": "http://127.0.0.1:62689",
       "account": "tr-claire (Claire, captain of Lark)",
       "seed": "fixtures/scenarios/queue-lark-first.json",
       "seed_sha256": "61cbc2506e3c8dfeb7af1b134b0410366f423a6c201ea924adebdaa47312043a",
@@ -256,7 +256,7 @@
     },
     {
       "run": "tableround-w3-two-teams",
-      "origin": "http://127.0.0.1:49229",
+      "origin": "http://127.0.0.1:52879",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
@@ -266,11 +266,31 @@
     },
     {
       "run": "tableround-w3-other-reasons",
-      "origin": "http://127.0.0.1:61475",
+      "origin": "http://127.0.0.1:62429",
       "account": "tr-inez (Inez, captain of Copper)",
       "seed": "fixtures/scenarios/november-inez.json",
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
       "virtual_now": "2026-11-01T12:00:00-08:00",
+      "state_dir": "temporary",
+      "profile": "sandbox"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "origin": "http://127.0.0.1:56618",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "state_dir": "temporary",
+      "profile": "sandbox"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "origin": "http://127.0.0.1:57932",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "seed": "fixtures/scenarios/last-seat.json",
+      "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
+      "virtual_now": "2026-11-04T07:30:00-08:00",
       "state_dir": "temporary",
       "profile": "sandbox"
     }
@@ -292,7 +312,7 @@
         "Registration Open"
       ],
       "screenshot": "01-w1-leagues.png",
-      "sha256": "8f786d868f112f2602b08ea41a84fa80cb9a0c3ae12ca2d7719014cbebe9cc83",
+      "sha256": "9b45fc9495d6a479faaed7e9dba0db90a8384140e38bbbf20e218e8f0125cb2b",
       "version": {
         "epoch": 2,
         "revision": 0
@@ -1307,7 +1327,7 @@
         "Page: /league/lantern-nov/teams"
       ],
       "screenshot": "37-w1-unavailable.png",
-      "sha256": "0d35328ede3b71d3cc12eceb8f4595da29670754bdb91ac68ea9a889b1308cc4",
+      "sha256": "c051e33d2a1aeeee5f4324332618ce9af6d9d3910acc367bb20d68a7bc95f7e2",
       "version": {
         "epoch": 2,
         "revision": 1
@@ -3296,7 +3316,7 @@
         "without repeating it"
       ],
       "screenshot": "93-w4-reply-lost.png",
-      "sha256": "e36e879ccafed0480ee6af58a026cd6ba71512248d94573d308da0e3c28b5d4a",
+      "sha256": "6022796d7f0b6f7822341e8c467ac172792ca910bb38b9dfe723dbbf822025bd",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -3606,7 +3626,7 @@
         "Go to the Round 1 match"
       ],
       "screenshot": "99-w3-checkin-closed-missing.png",
-      "sha256": "779801d016ec3e96ff7747ce2f9ad06d299b5e3a3040e3e37465fc2cacd0acae",
+      "sha256": "f45d7a627b3229b4a7cd51dfbcaa854fcf4dfa9feda04a5c1394bfa37500c174",
       "version": {
         "epoch": 2,
         "revision": 9
@@ -3844,7 +3864,7 @@
         "No official results"
       ],
       "screenshot": "105-lists-past-no-results.png",
-      "sha256": "de5931102c7559089829aa71f457e190fb9938056bbed2e6907fda541eaaae90",
+      "sha256": "9cc709bb7e37788fc6225e56c8587f077f81f2d1c09985e658ef112f522fc8bc",
       "version": {
         "epoch": 2,
         "revision": 15
@@ -6830,6 +6850,192 @@
       },
       "virtual_now": "2026-11-06T18:00:00-08:00",
       "mcp": "not_in_field"
+    },
+    {
+      "n": 166,
+      "workflow": "W1",
+      "kind": "interrupted",
+      "name": "withdraw-no-answer",
+      "run": "tableround-w1-lost-withdraw",
+      "url": "/league/lantern-nov/team",
+      "action": "New league: My team, \"Withdraw from league\"; the connection is cut (the browser goes offline); click \"Withdraw team\".",
+      "expected": "The dialog says what is known (the withdrawal may or may not have been recorded), what \"Withdraw team\" does now (tries again, without repeating it) and what Cancel or Escape does (stops it; the page then checks and tells). MCP: Copper on seat 4, no receipt.",
+      "checked_text": [
+        "No answer from TableRound",
+        "the withdrawal may or may not have been recorded",
+        "Press \"Withdraw team\" to try again",
+        "without repeating it",
+        "Press Cancel or Escape to stop"
+      ],
+      "screenshot": "166-w1-withdraw-no-answer.png",
+      "sha256": "50adc52d3cd8e9ade6a1615ad684223cfc07aa244aed719c0565d6984b0f8453",
+      "version": {
+        "epoch": 2,
+        "revision": 0
+      },
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "mcp": {
+        "confirms_sent": 2,
+        "request_ids": 1,
+        "receipts": [],
+        "standing": "seated",
+        "seat": 4,
+        "revision": 0
+      }
+    },
+    {
+      "n": 167,
+      "workflow": "W1",
+      "kind": "interrupted",
+      "name": "withdraw-not-known",
+      "run": "tableround-w1-lost-withdraw",
+      "url": "/league/lantern-nov/team",
+      "action": "Click \"Cancel\" with the connection still down.",
+      "expected": "The page stays as it was and says that it is not known yet whether the withdrawal was recorded, and that it does not send it again.",
+      "checked_text": [
+        "It is not known yet whether the withdrawal was recorded.",
+        "The page does not send it again",
+        "Copper holds seat 4"
+      ],
+      "screenshot": "167-w1-withdraw-not-known.png",
+      "sha256": "4c79b8997e69487b88d089b59aede8b80892b1f432c85ed1293c4435895a842f",
+      "version": {
+        "epoch": 2,
+        "revision": 0
+      },
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "mcp": {
+        "confirms_sent": 2,
+        "request_ids": 1,
+        "receipts": [],
+        "standing": "seated",
+        "seat": 4,
+        "revision": 0
+      }
+    },
+    {
+      "n": 168,
+      "workflow": "W1",
+      "kind": "outcome",
+      "name": "withdraw-not-recorded",
+      "run": "tableround-w1-lost-withdraw",
+      "url": "/league/lantern-nov/team",
+      "action": "The connection comes back; press nothing for two of the page's four-second polls.",
+      "expected": "The page has read that TableRound has no record of the withdrawal, and says so. It sent no confirm after Cancel. MCP: Copper still holds seat 4, no receipt, the same Core version.",
+      "checked_text": [
+        "The withdrawal was not recorded.",
+        "TableRound has no record of it",
+        "Copper holds seat 4"
+      ],
+      "screenshot": "168-w1-withdraw-not-recorded.png",
+      "sha256": "da347616548bdda13d6a020376a76a32e3d1efab4cb7c513b3f5c4792cf07b5b",
+      "version": {
+        "epoch": 2,
+        "revision": 0
+      },
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "mcp": {
+        "confirms_sent": 2,
+        "request_ids": 1,
+        "receipts": [],
+        "standing": "seated",
+        "seat": 4,
+        "revision": 0
+      }
+    },
+    {
+      "n": 169,
+      "workflow": "W1",
+      "kind": "outcome",
+      "name": "withdraw-recorded",
+      "run": "tableround-w1-lost-withdraw",
+      "url": "/league/lantern-nov/team",
+      "action": "Click \"Dismiss\", then \"Withdraw from league\" and \"Withdraw team\" again; this time TableRound records it and only the answer is lost. Press Escape; the connection comes back; press nothing.",
+      "expected": "The page says that the withdrawal was recorded, with its receipt, and shows the league as it is now. It sent nothing after Escape. MCP: withdrawn, exactly one receipt.",
+      "checked_text": [
+        "The withdrawal was recorded.",
+        "cancelling does not undo it",
+        "Receipt COPPER-WITHDRAW-01",
+        "Copper withdrew from seat 4"
+      ],
+      "screenshot": "169-w1-withdraw-recorded.png",
+      "sha256": "19c14d0fdaf7aa1d6102053f532dcb9fcb838de0abf7aefeea5ec7d912f21162",
+      "version": {
+        "epoch": 2,
+        "revision": 1
+      },
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "mcp": {
+        "confirms_sent": 4,
+        "request_ids": 2,
+        "receipts": [
+          "copper-withdraw-01"
+        ],
+        "standing": "withdrawn",
+        "seat": null,
+        "revision": 1
+      }
+    },
+    {
+      "n": 170,
+      "workflow": "W1",
+      "kind": "outcome",
+      "name": "register-not-recorded",
+      "run": "tableround-w1-lost-register",
+      "url": "/league/lantern-nov/register",
+      "action": "New league, one seat left: register with Bo up to the review; the connection is cut; \"Confirm registration\" gets no answer; press Escape; the connection comes back; press nothing for two polls.",
+      "expected": "The registration was not recorded and is not sent again: the last seat stays open and the steps keep what was entered. MCP: Copper not entered, no receipt.",
+      "checked_text": [
+        "The registration was not recorded.",
+        "1 of 4",
+        "Review registration"
+      ],
+      "screenshot": "170-w1-register-not-recorded.png",
+      "sha256": "f53f0ad451a1b906d7b0203f17abf64e1a79c7e12bd7ff1e2a83950f3e5a4b1b",
+      "version": {
+        "epoch": 2,
+        "revision": 0
+      },
+      "virtual_now": "2026-11-04T07:30:00-08:00",
+      "mcp": {
+        "confirms_sent": 2,
+        "request_ids": 1,
+        "receipts": [],
+        "standing": "not_entered",
+        "seat": null,
+        "revision": 0
+      }
+    },
+    {
+      "n": 171,
+      "workflow": "W1",
+      "kind": "confirmation",
+      "name": "register-after-cancel",
+      "run": "tableround-w1-lost-register",
+      "url": "/league/lantern-nov/team",
+      "action": "Click \"Dismiss\", then \"Review registration\" and \"Confirm registration\".",
+      "expected": "A new review is a new request and works as usual. MCP: seat 4, one receipt, for the new request.",
+      "checked_text": [
+        "Copper holds seat 4.",
+        "Receipt COPPER-ENTRY-01"
+      ],
+      "screenshot": "171-w1-register-after-cancel.png",
+      "sha256": "8b60beea39e81be85d061d28d679da46adf1ba99ba1692456d2f6b6b06badb0d",
+      "version": {
+        "epoch": 2,
+        "revision": 1
+      },
+      "virtual_now": "2026-11-04T07:30:00-08:00",
+      "mcp": {
+        "confirms_sent": 3,
+        "request_ids": 2,
+        "receipts": [
+          "copper-entry-01"
+        ],
+        "standing": "seated",
+        "seat": 4,
+        "revision": 1
+      }
     }
   ],
   "infra": [
@@ -11355,7 +11561,7 @@
       "first_seen": "tableround-w1-last-seat · step 5 register",
       "seen": 7,
       "enabled_seen": 7,
-      "clicks": 5,
+      "clicks": 6,
       "first_clicked": "tableround-w1-last-seat"
     },
     {
@@ -11364,7 +11570,7 @@
       "first_seen": "tableround-w1-last-seat · step 12 register-review",
       "seen": 2,
       "enabled_seen": 1,
-      "clicks": 2,
+      "clicks": 4,
       "first_clicked": "tableround-w1-last-seat"
     },
     {
@@ -11373,24 +11579,24 @@
       "first_seen": "tableround-w1-last-seat · step 5 register",
       "seen": 9,
       "enabled_seen": 9,
-      "clicks": 17,
+      "clicks": 19,
       "first_clicked": "tableround-w1-last-seat"
     },
     {
       "route": "/league/:id/register",
       "label": "Dismiss",
       "first_seen": "tableround-w1-clock-closes-entry · step 40 clock-entry-closed",
-      "seen": 5,
-      "enabled_seen": 5,
-      "clicks": 1,
+      "seen": 6,
+      "enabled_seen": 6,
+      "clicks": 2,
       "first_clicked": "tableround-w1-clock-closes-entry"
     },
     {
       "route": "/league/:id/register",
       "label": "Edit step 1, Team & partner",
       "first_seen": "tableround-w1-last-seat · step 10 register-schedule-required",
-      "seen": 12,
-      "enabled_seen": 12,
+      "seen": 13,
+      "enabled_seen": 13,
       "clicks": 1,
       "first_clicked": "tableround-w1-last-seat"
     },
@@ -11398,8 +11604,8 @@
       "route": "/league/:id/register",
       "label": "Edit step 2, Schedule",
       "first_seen": "tableround-w1-last-seat · step 11 register-no-consent",
-      "seen": 10,
-      "enabled_seen": 10,
+      "seen": 11,
+      "enabled_seen": 11,
       "clicks": 1,
       "first_clicked": "tableround-w1-last-seat"
     },
@@ -11434,9 +11640,9 @@
       "route": "/league/:id/register",
       "label": "Review registration",
       "first_seen": "tableround-w1-last-seat · step 11 register-no-consent",
-      "seen": 6,
-      "enabled_seen": 6,
-      "clicks": 6,
+      "seen": 7,
+      "enabled_seen": 7,
+      "clicks": 8,
       "first_clicked": "tableround-w1-last-seat"
     },
     {
@@ -11470,9 +11676,9 @@
       "route": "/league/:id/team",
       "label": "Cancel",
       "first_seen": "tableround-w1-last-seat · step 16 withdraw-review",
-      "seen": 12,
-      "enabled_seen": 12,
-      "clicks": 2,
+      "seen": 13,
+      "enabled_seen": 13,
+      "clicks": 3,
       "first_clicked": "tableround-w2-sunday-only"
     },
     {
@@ -11515,9 +11721,9 @@
       "route": "/league/:id/team",
       "label": "Dismiss",
       "first_seen": "tableround-w2-clock-invite · step 85 invite-deadline",
-      "seen": 1,
-      "enabled_seen": 1,
-      "clicks": 1,
+      "seen": 3,
+      "enabled_seen": 3,
+      "clicks": 3,
       "first_clicked": "tableround-w2-clock-invite"
     },
     {
@@ -11587,9 +11793,9 @@
       "route": "/league/:id/team",
       "label": "Withdraw from league",
       "first_seen": "tableround-w1-last-seat · step 15 registered",
-      "seen": 24,
-      "enabled_seen": 24,
-      "clicks": 7,
+      "seen": 28,
+      "enabled_seen": 28,
+      "clicks": 9,
       "first_clicked": "tableround-w1-last-seat"
     },
     {
@@ -11605,9 +11811,9 @@
       "route": "/league/:id/team",
       "label": "Withdraw team",
       "first_seen": "tableround-w1-last-seat · step 16 withdraw-review",
-      "seen": 4,
-      "enabled_seen": 3,
-      "clicks": 4,
+      "seen": 5,
+      "enabled_seen": 4,
+      "clicks": 6,
       "first_clicked": "tableround-w1-last-seat"
     },
     {
@@ -11707,142 +11913,127 @@
   "aborted_on_navigation": [
     {
       "run": "tableround-w1-offer",
-      "url": "http://127.0.0.1:60055/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w1-offer-before-deadline",
-      "url": "http://127.0.0.1:50442/api/call",
+      "url": "http://127.0.0.1:58485/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-offer-expiry",
-      "url": "http://127.0.0.1:50568/api/call",
+      "url": "http://127.0.0.1:53856/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:58289/api/call",
+      "url": "http://127.0.0.1:60179/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-clock-closes-entry",
-      "url": "http://127.0.0.1:61176/api/call",
+      "url": "http://127.0.0.1:63458/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-change-under-input",
-      "url": "http://127.0.0.1:56300/api/call",
+      "url": "http://127.0.0.1:55995/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w2-w4-mei",
+      "url": "http://127.0.0.1:52791/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-sunday-only",
-      "url": "http://127.0.0.1:64582/api/call",
+      "url": "http://127.0.0.1:49602/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-clock-invite",
-      "url": "http://127.0.0.1:52438/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:49930/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w3-checkin-closed",
-      "url": "http://127.0.0.1:62980/api/call",
+      "url": "http://127.0.0.1:55533/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
+      "url": "http://127.0.0.1:54537/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w4-opponent-first-agree",
-      "url": "http://127.0.0.1:58969/api/call",
+      "url": "http://127.0.0.1:57393/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w4-opponent-first-dispute",
-      "url": "http://127.0.0.1:59549/api/call",
+      "url": "http://127.0.0.1:54275/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-withdraw-pending",
-      "url": "http://127.0.0.1:54929/api/call",
+      "url": "http://127.0.0.1:53487/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w2-withdraw-late",
-      "url": "http://127.0.0.1:51657/api/call",
+      "url": "http://127.0.0.1:52927/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-withdraw-entry-closed",
-      "url": "http://127.0.0.1:61483/api/call",
+      "url": "http://127.0.0.1:51838/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-history-order",
-      "url": "http://127.0.0.1:54874/api/call",
+      "url": "http://127.0.0.1:58532/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w1-cancelled",
+      "url": "http://127.0.0.1:51301/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w1-cancelled-waitlist",
-      "url": "http://127.0.0.1:51012/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-w3-two-teams",
-      "url": "http://127.0.0.1:49229/api/call",
+      "url": "http://127.0.0.1:62689/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-w3-other-reasons",
-      "url": "http://127.0.0.1:61475/api/call",
+      "url": "http://127.0.0.1:62429/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "url": "http://127.0.0.1:57932/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
+      "url": "http://127.0.0.1:54537/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
+      "url": "http://127.0.0.1:54537/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
+      "url": "http://127.0.0.1:54537/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
+      "url": "http://127.0.0.1:54537/api/call",
       "failure": "net::ERR_ABORTED"
     },
     {
       "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
-      "failure": "net::ERR_ABORTED"
-    },
-    {
-      "run": "tableround-history",
-      "url": "http://127.0.0.1:59877/api/call",
+      "url": "http://127.0.0.1:54537/api/call",
       "failure": "net::ERR_ABORTED"
     }
   ],
@@ -11852,137 +12043,269 @@
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     },
     {
       "run": "tableround-w1-last-seat",
       "type": "error",
       "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
-      "url": "http://127.0.0.1:56722/"
+      "url": "http://127.0.0.1:59598/"
     }
   ],
   "probe_responses": [
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/api/call",
+      "url": "http://127.0.0.1:59598/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/api/call",
+      "url": "http://127.0.0.1:59598/api/call",
       "status": 400
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/api/call",
+      "url": "http://127.0.0.1:59598/api/call",
       "status": 403
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/fixtures/minimal.json",
+      "url": "http://127.0.0.1:59598/fixtures/minimal.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/registry.json",
+      "url": "http://127.0.0.1:59598/registry.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/tools.json",
+      "url": "http://127.0.0.1:59598/tools.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/contribution/gui.json",
+      "url": "http://127.0.0.1:59598/contribution/gui.json",
       "status": 404
     },
     {
       "run": "tableround-w1-last-seat",
-      "url": "http://127.0.0.1:56722/fixtures/minimal.json",
+      "url": "http://127.0.0.1:59598/fixtures/minimal.json",
       "status": 404
     }
   ],
   "injected_failures": [
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:58289/api/call",
+      "url": "http://127.0.0.1:60179/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:58289/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:60179/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w1-field-full",
-      "url": "http://127.0.0.1:58289/api/call",
+      "url": "http://127.0.0.1:60179/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w1-field-full",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:58289/league/lantern-nov/teams"
+      "url": "http://127.0.0.1:60179/league/lantern-nov/teams"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:49930/api/call",
+      "url": "http://127.0.0.1:58461/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:49930/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:58461/league/lantern-nov/match/r1"
     },
     {
       "run": "tableround-w2-w4-agreement",
-      "url": "http://127.0.0.1:49930/api/call",
+      "url": "http://127.0.0.1:58461/api/call",
       "failure": "net::ERR_FAILED"
     },
     {
       "run": "tableround-w2-w4-agreement",
       "type": "error",
       "text": "Failed to load resource: net::ERR_FAILED",
-      "url": "http://127.0.0.1:49930/league/lantern-nov/match/r1"
+      "url": "http://127.0.0.1:58461/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "url": "http://127.0.0.1:56618/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-w1-lost-withdraw",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:56618/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "url": "http://127.0.0.1:57932/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:57932/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "url": "http://127.0.0.1:57932/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:57932/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "url": "http://127.0.0.1:57932/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:57932/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "url": "http://127.0.0.1:57932/api/call",
+      "failure": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "run": "tableround-w1-lost-register",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "url": "http://127.0.0.1:57932/league/lantern-nov/register"
     }
   ]
 }

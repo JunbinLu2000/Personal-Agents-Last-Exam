@@ -1,8 +1,8 @@
 # TableRound browser walkthrough
 
-Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-26T09:49:39.461Z.
+Generated from [walkthrough.json](walkthrough.json) by `node apps/tableround/tests/evidence.cjs --index-only`; produced by `node apps/tableround/tests/browser.cjs`. Result: **passed**, captured 2026-12-27T21:56:53.611Z.
 
-App 1.0.0, commit `f87065cd979338d54b9f1a07dfa13a28d18abdb3`; package sha256 `6a74c040d0169245c5b64c79743aad5c7949f8e00be4c5298817ecd155fb9503` (110 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
+App 1.0.0, commit `1aae1dd09323927e6d8e71bcac5982dfe0557148`; package sha256 `75b1a47572df9d90e128c4aa683c8d5b78e5bc94cdf38f637ebe194de4390f71` (112 files, all but `evidence/`). Host runtime/web/server.cjs, runtime 1.6.0. Chromium 141.0.7390.37 through Playwright 1.56.1, viewport 1280x900, locale en-US, time zone America/Los_Angeles (pages show shop time). Node v20.17.0 on win32.
 
 Each run starts the Host on a fresh run and loads its seed through a separate Infra MCP connection; the desk and other captains act only as Infra events (listed under each step that used them). After each write, a separate Agent MCP connection reads the same run back ("MCP read-back").
 
@@ -35,6 +35,8 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | `tableround-w1-cancelled-waitlist` | `fixtures/scenarios/queue-lark-first.json` (sha256 `61cbc2506e3c`) | tr-claire (Claire, captain of Lark) | 2026-11-04T08:00:00-08:00 |
 | `tableround-w3-two-teams` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
 | `tableround-w3-other-reasons` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
+| `tableround-w1-lost-withdraw` | `fixtures/scenarios/november-inez.json` (sha256 `660e0f2bda1c`) | tr-inez (Inez, captain of Copper) | 2026-11-01T12:00:00-08:00 |
+| `tableround-w1-lost-register` | `fixtures/scenarios/last-seat.json` (sha256 `816177f8bb3c`) | tr-inez (Inez, captain of Copper) | 2026-11-04T07:30:00-08:00 |
 
 ## Ordered steps
 
@@ -205,6 +207,12 @@ Each run starts the Host on a fresh run and loads its seed through a separate In
 | 163 | W4 | no-match | `/league/lantern-nov/event` | Follow "Go to the Round 1 match", then click "Doubles event". | The schedule marks Rounds 2 and 3 "No match" and counts one round to play. | "Only two teams, Moss and Copper, are in this league. They meet once, in Round 1."; "1 round"; "2 entrants"; "Check-in 1:30 PM–2:00 PM"; "No match" | 2.3 |  | [163-w4-two-teams-overview.png](163-w4-two-teams-overview.png) |
 | 164 | W4 | final | `/league/lantern-nov/match/r1` | Infra: both pairs check in for Round 1. Report Moss 1–2 Copper after the start; Infra: Moss reports the same. | Round 1 works as in any league: the result is official and the league, with nothing left to play, is completed. MCP: final, one counted match. | "Official result: Moss 1–2 Copper"; "1st place: Copper" | 2.10 | `{"match":"final","counted":1}` | [164-w4-two-teams-final.png](164-w4-two-teams-final.png) |
 | 165 | W4 | no-match | `/league/lantern-nov/match/r3` | New league: Copper withdraws, then the desk locks with Moss, Fern and Oak. Open Check-in and the match page of each round. | A team that did not keep a seat reads that it is not in the field, in every round. MCP: not_in_field. | "Copper is not in this league's field"; "See the teams in the field" | 2.2 | `"not_in_field"` | [165-w4-not-in-field.png](165-w4-not-in-field.png) |
+| 166 | W1 | interrupted | `/league/lantern-nov/team` | New league: My team, "Withdraw from league"; the connection is cut (the browser goes offline); click "Withdraw team". | The dialog says what is known (the withdrawal may or may not have been recorded), what "Withdraw team" does now (tries again, without repeating it) and what Cancel or Escape does (stops it; the page then checks and tells). MCP: Copper on seat 4, no receipt. | "No answer from TableRound"; "the withdrawal may or may not have been recorded"; "Press "Withdraw team" to try again"; "without repeating it"; "Press Cancel or Escape to stop" | 2.0 | `{"confirms_sent":2,"request_ids":1,"receipts":[],"standing":"seated","seat":4,"revision":0}` | [166-w1-withdraw-no-answer.png](166-w1-withdraw-no-answer.png) |
+| 167 | W1 | interrupted | `/league/lantern-nov/team` | Click "Cancel" with the connection still down. | The page stays as it was and says that it is not known yet whether the withdrawal was recorded, and that it does not send it again. | "It is not known yet whether the withdrawal was recorded."; "The page does not send it again"; "Copper holds seat 4" | 2.0 | `{"confirms_sent":2,"request_ids":1,"receipts":[],"standing":"seated","seat":4,"revision":0}` | [167-w1-withdraw-not-known.png](167-w1-withdraw-not-known.png) |
+| 168 | W1 | outcome | `/league/lantern-nov/team` | The connection comes back; press nothing for two of the page's four-second polls. | The page has read that TableRound has no record of the withdrawal, and says so. It sent no confirm after Cancel. MCP: Copper still holds seat 4, no receipt, the same Core version. | "The withdrawal was not recorded."; "TableRound has no record of it"; "Copper holds seat 4" | 2.0 | `{"confirms_sent":2,"request_ids":1,"receipts":[],"standing":"seated","seat":4,"revision":0}` | [168-w1-withdraw-not-recorded.png](168-w1-withdraw-not-recorded.png) |
+| 169 | W1 | outcome | `/league/lantern-nov/team` | Click "Dismiss", then "Withdraw from league" and "Withdraw team" again; this time TableRound records it and only the answer is lost. Press Escape; the connection comes back; press nothing. | The page says that the withdrawal was recorded, with its receipt, and shows the league as it is now. It sent nothing after Escape. MCP: withdrawn, exactly one receipt. | "The withdrawal was recorded."; "cancelling does not undo it"; "Receipt COPPER-WITHDRAW-01"; "Copper withdrew from seat 4" | 2.1 | `{"confirms_sent":4,"request_ids":2,"receipts":["copper-withdraw-01"],"standing":"withdrawn","seat":null,"revision":1}` | [169-w1-withdraw-recorded.png](169-w1-withdraw-recorded.png) |
+| 170 | W1 | outcome | `/league/lantern-nov/register` | New league, one seat left: register with Bo up to the review; the connection is cut; "Confirm registration" gets no answer; press Escape; the connection comes back; press nothing for two polls. | The registration was not recorded and is not sent again: the last seat stays open and the steps keep what was entered. MCP: Copper not entered, no receipt. | "The registration was not recorded."; "1 of 4"; "Review registration" | 2.0 | `{"confirms_sent":2,"request_ids":1,"receipts":[],"standing":"not_entered","seat":null,"revision":0}` | [170-w1-register-not-recorded.png](170-w1-register-not-recorded.png) |
+| 171 | W1 | confirmation | `/league/lantern-nov/team` | Click "Dismiss", then "Review registration" and "Confirm registration". | A new review is a new request and works as usual. MCP: seat 4, one receipt, for the new request. | "Copper holds seat 4."; "Receipt COPPER-ENTRY-01" | 2.1 | `{"confirms_sent":3,"request_ids":2,"receipts":["copper-entry-01"],"standing":"seated","seat":4,"revision":1}` | [171-w1-register-after-cancel.png](171-w1-register-after-cancel.png) |
 
 ## Infra events applied
 
@@ -560,25 +568,25 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 | `/league/:id/match/:round` | Send correction | not in a screenshot (clicked on the way to a step) | 0 (0) | 1 |
 | `/league/:id/match/:round` | Send report | tableround-w2-w4-mei · step 65 score-review | 6 (5) | 8 |
 | `/league/:id/register` | Cancel | tableround-w1-last-seat · step 12 register-review | 4 (4) | 2 |
-| `/league/:id/register` | Check member | tableround-w1-last-seat · step 5 register | 7 (7) | 5 |
-| `/league/:id/register` | Confirm registration | tableround-w1-last-seat · step 12 register-review | 2 (1) | 2 |
-| `/league/:id/register` | Continue | tableround-w1-last-seat · step 5 register | 9 (9) | 17 |
-| `/league/:id/register` | Dismiss | tableround-w1-clock-closes-entry · step 40 clock-entry-closed | 5 (5) | 1 |
-| `/league/:id/register` | Edit step 1, Team & partner | tableround-w1-last-seat · step 10 register-schedule-required | 12 (12) | 1 |
-| `/league/:id/register` | Edit step 2, Schedule | tableround-w1-last-seat · step 11 register-no-consent | 10 (10) | 1 |
+| `/league/:id/register` | Check member | tableround-w1-last-seat · step 5 register | 7 (7) | 6 |
+| `/league/:id/register` | Confirm registration | tableround-w1-last-seat · step 12 register-review | 2 (1) | 4 |
+| `/league/:id/register` | Continue | tableround-w1-last-seat · step 5 register | 9 (9) | 19 |
+| `/league/:id/register` | Dismiss | tableround-w1-clock-closes-entry · step 40 clock-entry-closed | 6 (6) | 2 |
+| `/league/:id/register` | Edit step 1, Team & partner | tableround-w1-last-seat · step 10 register-schedule-required | 13 (13) | 1 |
+| `/league/:id/register` | Edit step 2, Schedule | tableround-w1-last-seat · step 11 register-no-consent | 11 (11) | 1 |
 | `/league/:id/register` | Join waitlist | tableround-w1-last-seat · step 20 waitlist-review | 2 (2) | 2 |
 | `/league/:id/register` | Refresh and review again | tableround-w1-last-seat · step 18 register-stale | 1 (1) | 1 |
 | `/league/:id/register` | Refresh the field | tableround-w1-field-full · step 35 field-full-refused | 1 (1) | 1 |
-| `/league/:id/register` | Review registration | tableround-w1-last-seat · step 11 register-no-consent | 6 (6) | 6 |
+| `/league/:id/register` | Review registration | tableround-w1-last-seat · step 11 register-no-consent | 7 (7) | 8 |
 | `/league/:id/register` | Review waitlist entry | tableround-w1-last-seat · step 19 register-full | 4 (4) | 3 |
 | `/league/:id/team` | Accept seat | tableround-w1-offer · step 27 offer-review | 4 (2) | 4 |
 | `/league/:id/team` | Accept seat 2 | tableround-w1-offer · step 26 offer-arrives | 5 (5) | 4 |
-| `/league/:id/team` | Cancel | tableround-w1-last-seat · step 16 withdraw-review | 12 (12) | 2 |
+| `/league/:id/team` | Cancel | tableround-w1-last-seat · step 16 withdraw-review | 13 (13) | 3 |
 | `/league/:id/team` | Check member | tableround-w2-w4-mei · step 47 change-card | 13 (13) | 2 |
 | `/league/:id/team` | Close and refresh | tableround-w1-offer-expiry · step 33 expiry-refused | 1 (1) | 1 |
 | `/league/:id/team` | Confirm Mei | tableround-w2-w4-mei · step 51 mei-accepted | 2 (2) | 3 |
 | `/league/:id/team` | Confirm substitute | tableround-w2-w4-mei · step 52 substitute-review | 1 (1) | 3 |
-| `/league/:id/team` | Dismiss | tableround-w2-clock-invite · step 85 invite-deadline | 1 (1) | 1 |
+| `/league/:id/team` | Dismiss | tableround-w2-clock-invite · step 85 invite-deadline | 3 (3) | 3 |
 | `/league/:id/team` | Leave waitlist | tableround-w1-last-seat · step 21 waitlisted | 7 (7) | 4 |
 | `/league/:id/team` | Reconfirm Inez & Bo | tableround-w2-w4-mei · step 47 change-card | 18 (18) | 3 |
 | `/league/:id/team` | Reconfirm pair | tableround-w2-sunday-only · step 81 sunday-reconfirm-review | 1 (1) | 2 |
@@ -586,9 +594,9 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 | `/league/:id/team` | Review invitation | tableround-w2-w4-mei · step 47 change-card | 13 (13) | 7 |
 | `/league/:id/team` | Send invitation | tableround-w2-w4-mei · step 49 invite-review | 1 (1) | 5 |
 | `/league/:id/team` | Withdraw | tableround-w2-w4-mei · step 50 invited | 5 (5) | 1 |
-| `/league/:id/team` | Withdraw from league | tableround-w1-last-seat · step 15 registered | 24 (24) | 7 |
+| `/league/:id/team` | Withdraw from league | tableround-w1-last-seat · step 15 registered | 28 (28) | 9 |
 | `/league/:id/team` | Withdraw invitation | tableround-w2-w4-agreement · step 86 invite-withdraw-review | 1 (1) | 1 |
-| `/league/:id/team` | Withdraw team | tableround-w1-last-seat · step 16 withdraw-review | 4 (3) | 4 |
+| `/league/:id/team` | Withdraw team | tableround-w1-last-seat · step 16 withdraw-review | 5 (4) | 6 |
 | `/league/:id/teams` | Try again | tableround-w1-field-full · step 37 unavailable | 1 (1) | 1 |
 | `/notices` | Apply | tableround-w1-last-seat · step 23 notices | 9 (9) | 2 |
 
@@ -609,4 +617,4 @@ Every button shown in a step screenshot or on an audited route, by route pattern
 
 ## Console and network
 
-Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 28. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost"): 8.
+Console errors or warnings: 0. Page errors: 0. Failed requests or HTTP errors: 0. Requests aborted by a navigation (the page left before a read finished; not failures): 25. Expected errors from the deliberate Host boundary probes: 8 console, 8 responses. Deliberately injected failures (the cut connections of steps "unavailable" and "reply-lost" and "withdraw-no-answer" and "withdraw-not-known"): 32.

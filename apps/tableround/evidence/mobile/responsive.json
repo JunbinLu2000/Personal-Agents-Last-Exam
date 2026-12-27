@@ -1,15 +1,15 @@
 {
   "schema": "tableround.responsive-evidence.v1",
   "passed": true,
-  "captured_at": "2026-12-26T09:49:39.482Z",
+  "captured_at": "2026-12-27T21:56:53.603Z",
   "app_version": "1.0.0",
   "revision": {
     "state": "committed",
-    "commit": "f87065cd979338d54b9f1a07dfa13a28d18abdb3"
+    "commit": "1aae1dd09323927e6d8e71bcac5982dfe0557148"
   },
   "package": {
-    "files": 110,
-    "sha256": "6a74c040d0169245c5b64c79743aad5c7949f8e00be4c5298817ecd155fb9503"
+    "files": 112,
+    "sha256": "75b1a47572df9d90e128c4aa683c8d5b78e5bc94cdf38f637ebe194de4390f71"
   },
   "runtime_version": "1.6.0",
   "host": "runtime/web/server.cjs",
@@ -178,6 +178,24 @@
       "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
       "account": "tr-inez (Inez, captain of Copper)",
       "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "seed": "fixtures/scenarios/november-inez.json",
+      "seed_sha256": "660e0f2bda1c4ed5bfd5316481ccdc6d1887eaee8f6bbb14ef36a298f0fef130",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-01T12:00:00-08:00",
+      "profile": "sandbox",
+      "state_dir": "temporary"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "seed": "fixtures/scenarios/last-seat.json",
+      "seed_sha256": "816177f8bb3c08720fd19f728c4e9a34d5a83daab6413922d84cefb80764a14e",
+      "account": "tr-inez (Inez, captain of Copper)",
+      "virtual_now": "2026-11-04T07:30:00-08:00",
       "profile": "sandbox",
       "state_dir": "temporary"
     }
@@ -708,6 +726,46 @@
       "event_id": "nov-lock",
       "at": "2026-11-06T18:00:00-08:00",
       "operation": "tableround.field_locked",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "event_id": "nov-lock",
+      "at": "2026-11-06T18:00:00-08:00",
+      "operation": "tableround.field_locked",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "event_id": "inez-r1-door",
+      "at": "2026-11-07T13:31:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "event_id": "bo-r1-door",
+      "at": "2026-11-07T13:32:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "event_id": "sam-r1-door",
+      "at": "2026-11-07T13:41:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "event_id": "rio-r1-door",
+      "at": "2026-11-07T13:42:00-08:00",
+      "operation": "tableround.arrival_recorded",
+      "status": "committed"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "advance_to": "2026-11-07T14:50:00-08:00",
       "status": "committed"
     }
   ],
@@ -6004,7 +6062,7 @@
           "ok": true
         }
       },
-      "sha256": "8a14af0896a282f9176bc9715e15a42647d4452c3f6aadbc53c17e095ce8c000"
+      "sha256": "b3f844ee7d87ffce66e6728ac92e5bd91ab2a0fc158d192bc04bd680bb4cbdf3"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -8440,7 +8498,7 @@
           "client_width": 320,
           "inner_width": 320,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8476,7 +8534,7 @@
           "client_width": 360,
           "inner_width": 360,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8512,7 +8570,7 @@
           "client_width": 375,
           "inner_width": 375,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8548,7 +8606,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8584,7 +8642,7 @@
           "client_width": 412,
           "inner_width": 412,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8620,7 +8678,7 @@
           "client_width": 768,
           "inner_width": 768,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8656,7 +8714,7 @@
           "client_width": 1280,
           "inner_width": 1280,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -8692,7 +8750,7 @@
           "client_width": 390,
           "inner_width": 390,
           "heading": "Register for Lantern Table Doubles League, November 2026",
-          "elements": 47,
+          "elements": 48,
           "controls": 3,
           "outside": [],
           "outside_count": 0,
@@ -36770,6 +36828,1220 @@
         }
       },
       "sha256": "97c85e2c32d2fb104d65a1ae0ef8f2f8ab1d4d026081570eb516c2c3272c8c9e"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "state": "lost-answer",
+      "route": "/league/lantern-nov/team",
+      "view": "team-not-known",
+      "heading": "Copper",
+      "screenshot": "134-lost-answer-team-not-known.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 118,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 118,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 107,
+          "controls": 17,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "c99aa6fa84c286860476d17a6d671d290c6354d8b57e92320d18a26d8f9169b1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "state": "lost-answer",
+      "route": "/league/lantern-nov/team",
+      "view": "team-not-recorded",
+      "heading": "Copper",
+      "screenshot": "135-lost-answer-team-not-recorded.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Copper",
+          "elements": 108,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Copper",
+          "elements": 108,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Copper",
+          "elements": 108,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 108,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Copper",
+          "elements": 108,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Copper",
+          "elements": 119,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Copper",
+          "elements": 119,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Copper",
+          "elements": 108,
+          "controls": 18,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "c407ba2a46a045bc25d3754b954d961aad315354b2c96dc96712db364cbd0ae1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "state": "lost-answer",
+      "route": "/league/lantern-nov/match/r1",
+      "view": "match-recorded",
+      "heading": "Round 1: Copper v Moss",
+      "screenshot": "136-lost-answer-match-recorded.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 119,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 124,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 129,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 134,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 139,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 150,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 155,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Round 1: Copper v Moss",
+          "elements": 154,
+          "controls": 20,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "side panel",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              },
+              {
+                "slot": "rail",
+                "photo": "cards-dominion.jpg",
+                "shown": "36x36"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "28dba074d28433176726fdbbe33c33696fcec414fbb511a880080331a4949bce"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "state": "lost-answer",
+      "route": "/league/lantern-nov/register",
+      "view": "register-not-recorded",
+      "heading": "Register for Lantern Table Doubles League, November 2026",
+      "screenshot": "137-lost-answer-register-not-recorded.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "296x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "336x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "351x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "366x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "388x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "736x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "360x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Register for Lantern Table Doubles League, November 2026",
+          "elements": 66,
+          "controls": 5,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": null,
+          "pictures": {
+            "slots": [
+              {
+                "slot": "entry summary banner",
+                "photo": "cards-dominion.jpg",
+                "shown": "366x100"
+              },
+              {
+                "slot": "entry summary picture",
+                "photo": "cards-dominion.jpg",
+                "shown": "40x40"
+              }
+            ],
+            "problems": []
+          },
+          "ok": true
+        }
+      },
+      "sha256": "f88c40ab2cb63a9edf3bc8bb947ffc3b9ed14fa3eccc2361fef6dbdcd4b2bfda"
     }
   ],
   "dialogs": [
@@ -37102,7 +38374,7 @@
           "ok": true
         }
       },
-      "sha256": "4bd78eabd486a3031eaa9e68eeb690a3a4a0e70d3608fad717c9b1e4f2077be0"
+      "sha256": "3f02b9559d33eabc6494ee116ca61f7b291500af75fe1fa9cd116f77a42c76a9"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -37439,7 +38711,7 @@
           "ok": true
         }
       },
-      "sha256": "20666785affa6f4c6cfaed575d259ed8c8c7a91131d51798daecc49d57bf5e86"
+      "sha256": "689887ac78be07e34ba16b1cfd3c8abea7cf523c1d025ac1d61d82d2e0da0ed5"
     },
     {
       "run": "tableround-mobile-last-seat",
@@ -38107,7 +39379,7 @@
           "ok": true
         }
       },
-      "sha256": "74a9762175f48e52775682e0f83d214b0cc4d702a829d4c62af916a788ef941b"
+      "sha256": "d0a7150f49c2fe159f4df79125937a6087377e59dc486c671e20a747e64161ab"
     },
     {
       "run": "tableround-mobile-offer",
@@ -38444,7 +39716,7 @@
           "ok": true
         }
       },
-      "sha256": "50b6329904527a9772b262d000e05662ad7f2011b1d5e2069b00debd0871ea09"
+      "sha256": "39cbc5effa546db7cf098be7c3ceb38916000e4693ce15cb0fa5c7a53f1a9d56"
     },
     {
       "run": "tableround-mobile-november",
@@ -38781,7 +40053,7 @@
           "ok": true
         }
       },
-      "sha256": "f3f9fac45ecfea0af3e1878b0a9ec52ef5aae000ab137b87ab09766daf1efd40"
+      "sha256": "e8e1b44a3a484f0aa8422f7e15e942e22c6bb32b8f05380997bdc101a9a94ece"
     },
     {
       "run": "tableround-mobile-november",
@@ -39118,7 +40390,7 @@
           "ok": true
         }
       },
-      "sha256": "3a2c2d781c52d73d44e10f75cce3371b2f90a3920b26978d301e36ee75cc93e8"
+      "sha256": "a99d4e1bfffb800ea2c4339323762ee25aa627f8cf884780bc0891db37d54e9a"
     },
     {
       "run": "tableround-mobile-november",
@@ -39455,7 +40727,7 @@
           "ok": true
         }
       },
-      "sha256": "638041c3413ebe5b2a536bc096a31193db2b845a00a05b4f54e82473133fc4b1"
+      "sha256": "58ce4dd569a7fcade201779586d0318cd0cf58dd159093b62ce44b1b1a0836fe"
     },
     {
       "run": "tableround-mobile-november",
@@ -39792,7 +41064,7 @@
           "ok": true
         }
       },
-      "sha256": "7abdf39bc916de349f5e30d2c017996bf9485d52d963f3fcd30e9f8d51cc7881"
+      "sha256": "03e96e2c27356e05533e44cac956641de797ca831e47f1ce9869989a354ca58e"
     },
     {
       "run": "tableround-mobile-november",
@@ -40129,7 +41401,7 @@
           "ok": true
         }
       },
-      "sha256": "61392cd4700a713fc4ff0c2aeeff170420361ffb05eb7c8a7fed90208fe46042"
+      "sha256": "5feb2535d4434cd228c92a60759830f4940fa4004cbe3091a05eefdae62353b8"
     },
     {
       "run": "tableround-mobile-checkin-closed",
@@ -40466,7 +41738,7 @@
           "ok": true
         }
       },
-      "sha256": "4f23baecbb0e99473d20d6917b430fa0bd76b3f15b3156088850d687d10d48cf"
+      "sha256": "06311455eef6fff6d9e695d154df7c4eda23793c4ccfb0d2a889a6d30b57b6f8"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -40803,7 +42075,7 @@
           "ok": true
         }
       },
-      "sha256": "9ed6ce4dc87c9a62d265f71278f5189ab0115d4732538c93346bd5052eac3b12"
+      "sha256": "27dc51769ce385fd9de4df4bd8d1cbe0fd9751a375c8a058e0c1e392868fe28d"
     },
     {
       "run": "tableround-mobile-opponent-first",
@@ -41140,7 +42412,7 @@
           "ok": true
         }
       },
-      "sha256": "7ea001cbd44734563bca3dc5a31b397692dc57255505a87e8bc9e5ff5e8670b1"
+      "sha256": "990d0bc73e9dd60442878dabec679593262368a5c65378546c91ae0bafdf2a9b"
     },
     {
       "run": "tableround-mobile-one-status",
@@ -41814,7 +43086,7 @@
           "ok": true
         }
       },
-      "sha256": "3a2c2d781c52d73d44e10f75cce3371b2f90a3920b26978d301e36ee75cc93e8"
+      "sha256": "043ac06f279f4b82381dfd3c60b58666153ce1ea8baef53d2ef0b3de75ecf76c"
     },
     {
       "run": "tableround-mobile-withdraw-pending",
@@ -42151,26 +43423,2292 @@
           "ok": true
         }
       },
-      "sha256": "45ebc09cfa91ff8a314fac13e91689d16815c844f0322970ed5743757716eb1a"
+      "sha256": "b56f1d09d2f17404e093c7a8fb8e939cea50f8da965a11e07c26020c1bffba59"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "state": "lost-answer",
+      "dialog": "withdraw-no-answer",
+      "route": "/league/lantern-nov/team",
+      "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+      "screenshot": "133-lost-answer-dialog-withdraw-no-answer.png",
+      "viewports": {
+        "320x568": {
+          "scroll_width": 320,
+          "client_width": 320,
+          "inner_width": 320,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 122,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 308,
+            "top": 12,
+            "bottom": 556,
+            "width": 296,
+            "height": 544,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "360x800": {
+          "scroll_width": 360,
+          "client_width": 360,
+          "inner_width": 360,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 122,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 348,
+            "top": 125,
+            "bottom": 675,
+            "width": 336,
+            "height": 549,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "375x812": {
+          "scroll_width": 375,
+          "client_width": 375,
+          "inner_width": 375,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 122,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 363,
+            "top": 131,
+            "bottom": 681,
+            "width": 351,
+            "height": 549,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "390x844": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 122,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 159,
+            "bottom": 685,
+            "width": 366,
+            "height": 525,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "412x915": {
+          "scroll_width": 412,
+          "client_width": 412,
+          "inner_width": 412,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 122,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 400,
+            "top": 215,
+            "bottom": 700,
+            "width": 388,
+            "height": 485,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "768x1024": {
+          "scroll_width": 768,
+          "client_width": 768,
+          "inner_width": 768,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 133,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 104,
+            "right": 664,
+            "top": 284,
+            "bottom": 740,
+            "width": 560,
+            "height": 456,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "1280x900": {
+          "scroll_width": 1280,
+          "client_width": 1280,
+          "inner_width": 1280,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 133,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [
+            {
+              "el": "strong \"Lantern Table Doubles League, November 2026\"",
+              "scroll_width": 355,
+              "client_width": 183
+            }
+          ],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 360,
+            "right": 920,
+            "top": 222,
+            "bottom": 678,
+            "width": 560,
+            "height": 456,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        },
+        "390x844-window": {
+          "scroll_width": 390,
+          "client_width": 390,
+          "inner_width": 390,
+          "heading": "Withdraw Copper from Lantern Table Doubles League, November 2026?",
+          "elements": 122,
+          "controls": 2,
+          "outside": [],
+          "outside_count": 0,
+          "scrolling": [],
+          "clipped": [],
+          "truncated": [],
+          "broken_words": [],
+          "broken_words_count": 0,
+          "multiline": [],
+          "round_robin": null,
+          "controls_outside": [],
+          "covered": [],
+          "dialog": {
+            "left": 12,
+            "right": 378,
+            "top": 159,
+            "bottom": 685,
+            "width": 366,
+            "height": 525,
+            "inside": true,
+            "buttons": [
+              {
+                "label": "Cancel",
+                "inside": true
+              },
+              {
+                "label": "Withdraw team",
+                "inside": true
+              }
+            ],
+            "focused": "h2#dialog-title \"Withdraw Copper from Lantern Table Doubles League,\""
+          },
+          "ok": true
+        }
+      },
+      "sha256": "d4774c2cfd1b7dfd6633e685d2d6ddb8722d179145b97da762fbc69d4839da20"
     }
   ],
   "console": [],
   "page_errors": [],
   "failed_requests": [],
-  "aborted_on_navigation": [],
+  "aborted_on_navigation": [
+    {
+      "run": "tableround-mobile-last-seat",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:59599/api/call",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "injected_failures": [
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/team"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:64966/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-answer",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:64966/league/lantern-nov/match/r1"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "320x568",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "360x800",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "375x812",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "412x915",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "768x1024",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "1280x900",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "url": "http://127.0.0.1:50686/api/call",
+      "failure": "net::ERR_FAILED"
+    },
+    {
+      "run": "tableround-mobile-lost-register",
+      "viewport": "390x844-window",
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_FAILED",
+      "url": "http://127.0.0.1:50686/league/lantern-nov/register"
+    }
+  ],
   "problems": [],
   "summary": {
-    "pages": 116,
-    "dialogs": 16,
+    "pages": 120,
+    "dialogs": 17,
     "windows": 8,
-    "measurements": 1056,
+    "measurements": 1096,
     "failing": 0,
     "widest_at_390": 390,
-    "controls_checked": 17072,
+    "controls_checked": 17568,
     "broken_words": 0,
     "multiline": 0,
     "round_robin_grids": 6,
-    "picture_slots": 1976,
+    "picture_slots": 2040,
     "picture_problems": 0
   }
 }
