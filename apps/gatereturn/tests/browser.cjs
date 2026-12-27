@@ -2006,6 +2006,87 @@ async function main() {
       'Photo credits lists the drop-box photo with its title, author, licence, source and changes; the licence and source links lead to CC BY-SA 4.0 and to the photo\'s Wikimedia Commons page (MCP column).',
       {expect: ['Fundsachenbox Wien Favoriten.jpg by Geolina163, CC BY-SA 4.0 (source); cropped and resized to 600x800'], screen: true, mcp: async () => dropCredit});
 
+    // ===================================================================== run J: the two points of the 2026-12-27 review
+    // The History of a report on a phone, and what the automatic refresh leaves alone. tests/gui-refresh.cjs checks both in
+    // detail (more widths, pages, reports and timings); these steps show them.
+    const Z = await open('gatereturn-walkthrough-10');
+    const z = helpers(Z);
+    const Y = Z.page;
+    await Z.settle();
+    const historyOf = async reference => {
+      const {total} = await Z.independent('notices.list', {report_id: reference, limit: 1});
+      await Z.go('/reports/' + reference);
+      const seen = await Y.evaluate(() => {
+        const list = document.querySelector('.timeline');
+        scrollTo(0, list.closest('.card').getBoundingClientRect().top + scrollY - 10);
+        const rows = [...list.children].map(li => ({date: li.querySelector('time').getBoundingClientRect(), text: li.querySelector('div').getBoundingClientRect(), height: li.getBoundingClientRect().height}));
+        return {entries: rows.length, date: rows.every(row => row.date.bottom <= row.text.top) ? 'above' : rows.every(row => row.date.right <= row.text.left) ? 'beside' : 'mixed',
+          text_width: Math.round(Math.min(...rows.map(row => row.text.width))), card_width: Math.round(list.getBoundingClientRect().width), tallest_entry: Math.round(Math.max(...rows.map(row => row.height)))};
+      });
+      assert.equal(seen.entries, total);
+      return {...seen, page_width: await z.fits()};
+    };
+    await Y.setViewportSize(phoneSize);
+    const phoneHistory = await historyOf('GR-250627-2199');
+    assert.deepEqual([phoneHistory.date, phoneHistory.text_width, phoneHistory.card_width], ['above', 300, 300]);
+    assert.ok(phoneHistory.tallest_entry < 260, JSON.stringify(phoneHistory));
+    await Z.step('W4', 'outcome', 'history-390', 'Fresh run: resize the browser to 390 x 844, open /reports/GR-250627-2199 and scroll to History.',
+      'Each date stands above its text, and the text has the whole width of the card (MCP column: 300 px; it was 104 px, with entries up to 549 px high). Nothing scrolls sideways; the page lists every notice of the report.',
+      {expect: ['History', 'Item collected for GR-250627-2199', 'Alex Rivera collected the Totes Titan umbrella at Airport Lost and Found.'], screen: true, mcp: async () => phoneHistory});
+    const longHistory = await historyOf('GR-260422-5437');
+    assert.deepEqual([longHistory.date, longHistory.text_width], ['above', 300]);
+    await Z.step('W4', 'outcome', 'history-long-390', 'Open the delivered report GR-260422-5437, with eleven entries.',
+      'The same layout for every entry (MCP column; it had entries up to 596 px high).', {expect: ['Delivered: GR-260422-5437', 'Report GR-260422-5437 received'], mcp: async () => longHistory});
+    await Y.setViewportSize(viewport);
+    const wideHistory = await historyOf('GR-250627-2199');
+    assert.deepEqual([wideHistory.date, wideHistory.text_width, wideHistory.card_width], ['beside', 509, 705]);
+    await Z.step('W4', 'outcome', 'history-1280', 'Resize the browser to 1280 x 900 and open GR-250627-2199 again.', 'On a wide card the date stays beside the text, in the same columns as before.',
+      {expect: ['History', 'Item collected for GR-250627-2199'], screen: true, mcp: async () => wideHistory});
+
+    const midway = () => Y.evaluate(() => { const box = document.querySelector('.track input');
+      return {track_box: box.value, focused: document.activeElement === box, cursor: [box.selectionStart, box.selectionEnd], open_answers: [...document.querySelectorAll('details[open]')].map(item => item.id),
+        scroll: Math.round(scrollY), notices: Number(document.querySelector('.utility .count').textContent)}; });
+    const fileOne = name => z.confirm('reports', {action: 'file', category: 'headphones', location: H7.location, loss_window: H7.loss_window, description: H7.description, item: {name, color: 'Black'}, preferred_return: 'pickup'});
+    // A report filed over MCP, then the page's own refresh: it is over when the header counts the new notice.
+    const refreshed = async name => { const {notices} = await midway(); await fileOne(name);
+      await Y.waitForFunction(count => Number(document.querySelector('.utility .count').textContent) > count, notices, {timeout: 15000}); await Z.settle(); return midway(); };
+    const trackBox = Y.getByRole('searchbox', {name: 'Track a report by reference'});
+    await Z.go('/reports');
+    await trackBox.click();
+    await Y.keyboard.type('GR-2506');
+    await Y.keyboard.press('ArrowLeft');
+    await Y.keyboard.press('ArrowLeft');
+    const typedPart = await midway();
+    await Z.step('W4', 'start', 'refresh-track-before', 'Open My reports, type "GR-2506" into "Track a report" and move the cursor back by two characters.', 'The box holds the part of a reference; the account has no active report yet.',
+      {expect: ['You have no active reports.'], screen: true, mcp: async () => typedPart});
+    const keptPart = await refreshed('Black Sony WH-1000XM5 headphones');
+    assert.deepEqual([keptPart.track_box, keptPart.focused, keptPart.cursor, keptPart.notices], ['GR-2506', true, [5, 5], typedPart.notices + 1]);
+    await Y.keyboard.type('X');
+    assert.equal((await midway()).track_box, 'GR-25X06');
+    await Y.keyboard.press('Backspace');
+    await Z.step('W4', 'outcome', 'refresh-track-after', 'File a report over the separate Agent connection and wait for the page to refresh itself; type one character and delete it, without a click.',
+      'The new report is in the list and in the counts. The box still holds "GR-2506" with the focus and the cursor after "GR-25" (MCP column), and the character went in there.',
+      {expect: ['Black Sony WH-1000XM5 headphones'], absent: ['You have no active reports.'], screen: true, mcp: async () => ({before: typedPart, after: keptPart})});
+    for (const [route, name, item, ids, answers] of [['/', 'home', 'Black Bose QuietComfort headphones', ['faq-cost', 'faq-match'], ['Filing a report is free. Shipping an item back costs', 'Each desk compares reports with the items turned in.']],
+      ['/desks', 'desks', 'Black Beats Studio headphones', ['faq-updates', 'faq-proof'], ['You get a notice when you file, three days later', 'Several travelers can lose similar items.']]]) {
+      await Z.go(route);
+      for (const id of ids) await Y.locator('#' + id + ' > summary').click();
+      await trackBox.fill('GR-2604');
+      await trackBox.evaluate(box => box.setSelectionRange(4, 4));
+      const reading = await midway();
+      assert.deepEqual(reading.open_answers, ids);
+      const stillReading = await refreshed(item);
+      assert.deepEqual({...stillReading, notices: null}, {...reading, notices: null});
+      await Z.step('W1', 'outcome', 'refresh-' + name + '-answers', 'Open ' + (route === '/' ? 'Home' : 'Desks & hours') + ', open two questions and type "GR-2604" into the track box with the cursor after "GR-2"; file a report over the Agent connection and wait for the page to refresh itself.',
+        'Both answers are still open and the others closed; the text, the focus, the cursor and the scroll position are as before, while the header counts the new notice (MCP column).',
+        {expect: answers, absent: route === '/' ? ['Drop boxes are emptied daily.'] : ['Yes, if you have authorized them on your account.'], mcp: async () => ({before: reading, after: stillReading})});
+    }
+    await Y.locator('#faq-updates > summary').click();
+    const oneClosed = await refreshed('Black JBL headphones');
+    assert.deepEqual(oneClosed.open_answers, ['faq-proof']);
+    await Z.step('W1', 'outcome', 'refresh-desks-closed-answer', 'Close the first of the two questions; file another report and wait for the refresh.', 'The question the traveler closed stays closed and the other one stays open.',
+      {expect: ['Several travelers can lose similar items.'], absent: ['You get a notice when you file, three days later'], screen: true, mcp: async () => oneClosed});
+
     assert.deepEqual(report.page_errors, []);
     assert.deepEqual(report.failed_requests, []);
     assert.deepEqual(report.console.filter(row => row.type === 'error'), []);

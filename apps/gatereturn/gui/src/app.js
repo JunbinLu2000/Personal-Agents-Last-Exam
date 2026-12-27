@@ -24,7 +24,10 @@ const ROUTES = [
 ];
 
 const root = document.getElementById('app');
-const state = {desks: null, account: null, unread: 0, guard: null, rendering: 0, lastVersion: null, flash: null};
+// shown: the page on screen, by the number of the render that drew it and the address it was drawn for.
+const state = {desks: null, account: null, unread: 0, guard: null, rendering: 0, shown: {number: 0, address: null}, lastVersion: null, flash: null};
+// The fragment is left out: it only says where on the page to start.
+const address = () => location.pathname + location.search;
 // A whole report reference, as filing assigns it.
 const REFERENCE = /^GR-\d{6}-\d{4}$/;
 
@@ -33,7 +36,7 @@ const REFERENCE = /^GR-\d{6}-\d{4}$/;
 // forward never return to the address that was corrected.
 class Redirect { constructor(to) { this.to = to; } }
 
-// The leave guard belongs to the page on screen: every render clears it and the page sets its own while it holds
+// The leave guard belongs to the page on screen: every page drawn replaces it, and sets its own while it holds
 // unsent input. A page that no longer has a form (the report was withdrawn meanwhile) therefore asks nothing.
 const mayLeave = () => !state.guard?.() || confirm('Leave this page? What you typed has not been sent.');
 
@@ -128,7 +131,7 @@ function airlineBar() {
 export const app = {
   read, readAll, write, navigate, currentVersion,
   setGuard(fn) { state.guard = fn; },
-  refresh: () => render({keepScroll: true}),
+  refresh: () => render({refresh: true}),
   redirect(to) { throw new Redirect(to); },
   // The one-time confirmation for this page, if the last navigation brought one. stamp describes the record it
   // confirms; once the record changes (a desk reply, a review), the confirmation is gone for good. It lives in memory
@@ -143,18 +146,60 @@ export const app = {
 };
 const safeDecode = text => { try { return decodeURIComponent(text); } catch { return text; } };
 
-async function render({keepScroll = false} = {}, redirects = 0) {
+// What the traveler is in the middle of on the page a refresh replaces: which answers are open or closed, and the
+// control that has the focus, with its selection. draw() reads it at the moment the old page goes, after all waiting,
+// so what was opened, closed or typed while the new data was loading counts; the function returned puts it back.
+function interaction() {
+  const answers = new Map([...root.querySelectorAll('details[id]')].map(item => [item.id, item.open]));
+  const focused = root.contains(document.activeElement) ? document.activeElement : null;
+  // The same control on the new page: same kind, name and address, counted among those that look alike.
+  const identity = node => JSON.stringify([node.id, node.className, node.getAttribute('href'), node.getAttribute('name'),
+    node.type === 'radio' ? node.value : null, ['button', 'summary'].includes(node.localName) ? node.textContent : null]);
+  const known = focused && identity(focused);
+  const alike = () => [...root.querySelectorAll(focused.localName)].filter(node => identity(node) === known);
+  const position = focused && alike().indexOf(focused);
+  const selection = focused && typeof focused.selectionStart === 'number' ? [focused.selectionStart, focused.selectionEnd, focused.selectionDirection] : null;
+  return () => {
+    for (const item of root.querySelectorAll('details[id]')) if (answers.has(item.id)) item.open = answers.get(item.id);
+    // Nothing had the focus, or it is in the navigation bar, which never left the page.
+    if (!focused || focused.isConnected) return;
+    const control = alike()[position];
+    control?.focus({preventScroll: true});
+    if (control && selection) control.setSelectionRange(...selection);
+  };
+}
+
+// Puts a page on screen. A refresh leaves the navigation bar in the document and exchanges everything around it: the bar
+// shows no data, only which page is open, and its track box stays the same element, so typing, the cursor, a selection,
+// an input method's composition and a search already sent go on undisturbed.
+function draw(parts, refreshing) {
+  const kept = refreshing ? root.querySelector(':scope > .site-nav') : null;
+  const place = kept ? parts.findIndex(part => part.matches('.site-nav')) : -1;
+  const restore = refreshing ? interaction() : null;
+  if (place < 0) root.replaceChildren(...parts);
+  else {
+    for (const part of [...root.childNodes]) if (part !== kept) part.remove();
+    kept.before(...parts.slice(0, place));
+    kept.after(...parts.slice(place + 1));
+  }
+  restore?.();
+}
+
+// refresh: read the page on screen again, in place; for any other address it is an ordinary visit. background: nobody
+// asked for it (see poll), so it gives way to what the traveler has started meanwhile.
+async function render({refresh = false, background = false} = {}, redirects = 0) {
   const number = ++state.rendering;
-  state.guard = null;
+  const refreshing = refresh && state.shown.address === address();
+  if (!refreshing) state.guard = null;
   root.setAttribute('aria-busy', 'true');
   let path = location.pathname.replace(/\/+$/, '') || '/';
   // References are upper case: a lower-case link opens the same report, at its canonical address.
   const canonical = path.replace(/^\/reports\/([^/]+)/, (all, reference) => '/reports/' + reference.toUpperCase());
   if (canonical !== path) { history.replaceState(history.state, '', canonical + location.search + location.hash); path = canonical; }
   const route = ROUTES.find(([pattern]) => pattern.test(path));
-  const scroll = window.scrollY;
-  // The page's own app: a guard it sets counts only while this render is still the one on screen.
-  const page = {...app, setGuard(fn) { if (number === state.rendering) state.guard = fn; }};
+  // The page's own app: the guard it sets counts from the moment it is drawn, for as long as it is the one on screen.
+  let guard = null;
+  const page = {...app, setGuard(fn) { if (number === state.shown.number) state.guard = fn; else guard = fn; }};
   try {
     await connect();
     const ctx = await context();
@@ -171,22 +216,34 @@ async function render({keepScroll = false} = {}, redirects = 0) {
       chrome = 'site';
     }
     if (number !== state.rendering) return;
-    state.lastVersion = currentVersion();
+    // What the traveler began while the page was read again is left alone; the next poll finds the change again.
+    if (background && refreshing && occupied()) { root.setAttribute('aria-busy', 'false'); return; }
+    // The version of the first read: a change that came in between two reads of this page is then seen by the next poll.
+    state.lastVersion = ctx.version;
     const body = chrome === 'portal' ? [content, footer(ctx)]
       : chrome === 'airline' ? [airlineBar(), h('main', {id: 'main', class: 'airline-main'}, content), footer(ctx)]
         : [...header(ctx), h('main', {id: 'main', class: 'site-main'}, content), footer(ctx)];
     document.body.dataset.chrome = chrome;
-    root.replaceChildren(h('a', {class: 'skip', href: '#main'}, 'Skip to content'), ...body);
+    const scroll = window.scrollY;
+    draw([h('a', {class: 'skip', href: '#main'}, 'Skip to content'), ...body], refreshing);
+    state.shown = {number, address: address()};
+    state.guard = guard;
     root.setAttribute('aria-busy', 'false');
-    if (keepScroll) window.scrollTo(0, scroll);
+    if (refreshing) window.scrollTo(0, scroll);
     else if (location.hash) document.getElementById(safeDecode(location.hash.slice(1)))?.scrollIntoView();
     else window.scrollTo(0, 0);
   } catch (error) {
     if (number !== state.rendering) return;
     if (error instanceof Redirect && redirects < 3) {
       history.replaceState(history.state, '', error.to);
-      return render({keepScroll}, redirects + 1);
+      // A refresh that corrects the address (the last report of a page has closed) is still the same page.
+      if (refreshing) state.shown.address = address();
+      return render({refresh, background}, redirects + 1);
     }
+    // A background refresh that got no answer leaves the page as it is; the next poll tries again.
+    if (background && refreshing) { root.setAttribute('aria-busy', 'false'); return; }
+    state.shown = {number, address: null};
+    state.guard = null;
     root.replaceChildren(h('main', {class: 'site-main'}, h('div', {class: 'wrap'},
       notice('error', 'GateReturn could not load this page.', error.message, h('p', {}, h('button', {type: 'button', class: 'button', onclick: () => render()}, 'Try again'))))));
     root.setAttribute('aria-busy', 'false');
@@ -200,15 +257,23 @@ function notFound(message) {
     h('p', {}, link('/', {class: 'button'}, 'Go to Lost and Found'), ' ', link('/reports', {class: 'button button-quiet'}, 'My reports')));
 }
 
+// What a redraw would destroy and nothing could put back: input that has not been sent, an open dialog or drop-down list,
+// and a date or time typed halfway (its field has no value yet).
+const OPEN = 'dialog[open]' + (CSS.supports('selector(select:open)') ? ', select:open' : '');
+const occupied = () => Boolean(state.guard?.() || document.querySelector(OPEN) || [...root.querySelectorAll('main input')].some(field => field.validity.badInput));
+
 // Desk and carrier updates arrive through separate Infra events. Re-read when the window regains focus and every
-// few seconds while visible, unless the traveler is editing a form.
+// few seconds while visible, unless the traveler is editing a form. What is typed in the track box and which answers
+// are open does not hold a refresh back: draw() keeps them. A page still being read is not started over: on a slow
+// connection it would never be finished.
+const loading = () => root.getAttribute('aria-busy') === 'true';
 async function poll() {
-  if (document.visibilityState !== 'visible' || state.guard?.() || document.querySelector('dialog[open]')) return;
+  if (document.visibilityState !== 'visible' || loading() || occupied()) return;
   try {
-    const before = state.lastVersion;
     await read('desks.list');
+    const shown = state.lastVersion;
     const now = currentVersion();
-    if (before && now && (before.epoch !== now.epoch || before.revision !== now.revision)) render({keepScroll: true});
+    if (!loading() && shown && now && (shown.epoch !== now.epoch || shown.revision !== now.revision)) render({refresh: true, background: true});
   } catch { /* the next poll retries */ }
 }
 setInterval(poll, 4000);

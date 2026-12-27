@@ -236,7 +236,7 @@ export async function reportForm(ctx, app) {
   }});
   const summary = summaryBox(draft, 'Please fix the highlighted fields.');
   const banner = bannerBox(draft, app);
-  const serialHelp = h('details', {class: 'serial-help'}, h('summary', {}, h('span', {}, 'How to find the serial number'), h('span', {class: 'show'}, 'Show')),
+  const serialHelp = h('details', {class: 'serial-help', id: 'serial-help'}, h('summary', {}, h('span', {}, 'How to find the serial number'), h('span', {class: 'show'}, 'Show')),
     h('p', {}, 'Headphones: inside the headband or under an ear cushion, and on the box. Apple products: Settings › General › About on a paired iPhone. Keep it for the proof step; do not type it here.'));
 
   const form = h('form', {class: 'portal-card', novalidate: true, onsubmit: async event => {

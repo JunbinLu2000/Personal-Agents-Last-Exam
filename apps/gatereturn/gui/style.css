@@ -288,8 +288,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .next-muted { background: #f3f4f3; border-color: var(--line); color: #4f5753; }
 .next .button { margin-top: 6px; }
 .form-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
-.timeline { list-style: none; margin: 0; padding: 0; }
-.timeline li { display: grid; grid-template-columns: 180px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid #edf0ef; }
+/* The date stands beside the text while the text keeps at least 300 px, or above it where the card is narrower (phones,
+   and the main column of a small window). */
+.timeline { list-style: none; margin: 0; padding: 0; container-type: inline-size; }
+.timeline li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid #edf0ef; overflow-wrap: break-word; }
+@container (max-width: 495px) { .timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .timeline time { color: var(--muted); font-size: .88rem; }
 .timeline strong { color: var(--ink); }
 .timeline p { margin: 2px 0 0; color: #45514d; font-size: .95rem; }
@@ -379,4 +382,9 @@ dialog.review-dialog::backdrop { background: rgba(10, 25, 20, .45); }
   .who .avatar { font-size: .8rem; }
   .track input { width: 140px; }
   .facts-wide, .report-head { grid-template-columns: 1fr; }
+  .table th, .table td { padding: 8px 6px; }
+}
+@media (max-width: 359px) {
+  /* The six steps need 351 px side by side. */
+  .progress { grid-template-columns: repeat(3, 1fr); }
 }
